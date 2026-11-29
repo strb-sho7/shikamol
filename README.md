@@ -74,10 +74,10 @@ In the "Display & export" tab, open "⑤ Save & share" and press "🔗 Share thi
 - Linked display: the residues with the same chain name and number as the selection are shown as sticks in the other structures too, with interactions calculated for each (for comparing apo and holo forms, mutants, etc.)
 
 **Electron density and maps**
-- X-ray structures: 2mFo-DFc / mFo-DFc maps from the PDBe density server, shown in a sphere around the clicked residue
+- X-ray structures: 2mFo-DFc / mFo-DFc maps from the PDBe density server, shown in a sphere around the clicked residue ("Show all" next to the display range shows the whole structure)
 - When the density server has no map yet (e.g. a newly released entry): the wwPDB map coefficients (published with the validation report) are fetched from RCSB PDB and 2Fo-Fc / Fo-Fc maps are computed in the browser
 - In the "Density" tab the button to press next is highlighted, with a short note under it (PDBe density server → if that fails, the RCSB map coefficients → if those fail too, reading the files); "Details" opens the full description. Old entries without structure factors (some deposited before 2008) and non-X-ray entries are told apart
-- Cryo-EM structures: EMDB maps at the recommended contour level registered with the entry ("Back to recommended" returns to it after changing the level)
+- Cryo-EM structures: EMDB maps at the recommended contour level registered with the entry ("Back to recommended" returns to it after changing the level); "Whole map file (fine)" fetches the EMDB map file and shows it at its own sampling (for a PC; asks first above 1 GB; if it cannot be fetched, drop the downloaded file on the page; tablets and phones are asked to use a PC, as their memory runs out)
 - Local map files (`.ccp4` / `.map` / `.mrc`, etc.)
 - 2Fo-Fc / Fo-Fc maps computed in the browser from refinement MTZ files (e.g. Phenix 2FOFCWT / FOFCWT, Refmac FWT / DELFWT) or from wwPDB map coefficients downloaded from RCSB PDB (`…_2fo-fc_map_coef.cif`, `…_fo-fc_map_coef.cif`); MTZ files also work for unpublished structures without a PDB ID. Files can also be dragged and dropped anywhere on the page
 - Maps are grouped by structure in collapsible lists
