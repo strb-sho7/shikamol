@@ -77,10 +77,11 @@ In the "Display & export" tab, open "⑤ Save & share" and press "🔗 Share thi
 - X-ray structures: 2mFo-DFc / mFo-DFc maps from the PDBe density server, shown in a sphere around the clicked residue
 - When the density server has no map yet (e.g. a newly released entry): the wwPDB map coefficients (published with the validation report) are fetched from RCSB PDB and 2Fo-Fc / Fo-Fc maps are computed in the browser
 - In the "Density" tab the button to press next is highlighted, with a short note under it (PDBe density server → if that fails, the RCSB map coefficients → if those fail too, reading the files); "Details" opens the full description. Old entries without structure factors (some deposited before 2008) and non-X-ray entries are told apart
-- Cryo-EM structures: EMDB maps at the recommended contour level registered with the entry
+- Cryo-EM structures: EMDB maps at the recommended contour level registered with the entry ("Back to recommended" returns to it after changing the level)
 - Local map files (`.ccp4` / `.map` / `.mrc`, etc.)
 - 2Fo-Fc / Fo-Fc maps computed in the browser from refinement MTZ files (e.g. Phenix 2FOFCWT / FOFCWT, Refmac FWT / DELFWT) or from wwPDB map coefficients downloaded from RCSB PDB (`…_2fo-fc_map_coef.cif`, `…_fo-fc_map_coef.cif`); MTZ files also work for unpublished structures without a PDB ID. Files can also be dragged and dropped anywhere on the page
 - Maps are grouped by structure in collapsible lists
+- Map display: mesh, transparent surface or solid surface; one colour, or "Chain colours" (each point of the surface takes the chain colour of the nearest atom within 4 Å, the idea of ChimeraX's color zone; points with no atom nearby are grey; distance adjustable from 2 to 8 Å)
 
 **Analysis**
 - Interaction list for the clicked residue: hydrogen bonds, salt bridges, hydrophobic contacts, π-stacking, cation–π, metal coordination, halogen bonds, and water-mediated hydrogen bonds

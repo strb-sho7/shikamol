@@ -1051,6 +1051,8 @@ const JPRE = /[　-ヿ㐀-鿿＀-￯]/;
 let LANG = 'ja';
 try { LANG = localStorage.getItem('pdv_lang') || 'ja'; } catch (e) {}
 const EXACT = new Map(Object.entries({
+  "面": "Surface", "単色": "One colour", "Chain の色": "Chain colours", "距離": "Distance", "この距離より近い原子の Chain の色で塗ります": "Points closer than this to an atom take its chain colour", "Chain の色：マップの表面の各点を、近く（距離以内）にある原子の Chain の色で塗ります（ChimeraX の color zone と同じ考え方）。近くに原子がない所は灰色": "Chain colours: each point of the map surface takes the chain colour of the nearest atom within the distance (the idea of ChimeraX's color zone); points with no atom nearby are grey",
+  "推奨値に戻す": "Back to recommended",
   "欠けた残基": "Missing residues", "座標のない部分を点線でつなぐ": "Join missing parts with dashed lines", "座標のない残基（電子密度が見えず置かれていない部分）の前後を、Chain の色の点線でつなぎます。残基番号が飛んでいるか、隣どうしの Cα（核酸は C4'）が離れすぎている所を探します": "Joins the residues on both sides of residues without coordinates (not built, e.g. no density) with a dashed line in the chain colour. Gaps are where residue numbers jump, or where neighbouring Cα (C4' in nucleic acids) are too far apart",
   "この残基を選んでズームします（Ctrl／⌘／Shift を押しながらだと、いまの選択に追加）": "Selects these residues and zooms to them (with Ctrl/⌘/Shift: adds them to the current selection)", "カートゥーンも": "Cartoon too",
   "動画に使わない": "Not in the video", "開始": "Start", "停止": "Hold", "移動": "Move", "移動は行の「回すのにかける時間」": "Its move is the turn time in the row", "最初のシーンには移動はありません": "The first scene has no move", "前のシーンからこのシーンへ移るのにかける時間": "Time to move from the previous scene into this one", "このシーンで止まっている時間": "Time to stay on this scene", "空欄なら全体の設定": "Empty: the overall setting", "全体の設定に戻す": "Back to the overall setting", "動画でこのシーンに移る時間と止まる時間（押すと変更できます）": "Time to move into this scene and to stay on it in the video (press to change)", "移動・停止・回転の時間の合計（表面などの計算を待つと少し長くなります）": "Sum of the move, hold and turn times (a little longer when surfaces have to be built)",
@@ -1367,6 +1369,8 @@ const P = (re, f) => [re, f];
 const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベース': 'structure-based', '残基番号': 'residue numbers', '自動': 'auto'};
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
 const PATTERNS = [
+  P(/^EMDB に登録された推奨レベル（(.+)）に戻します$/, (m, v) => `Back to the contour level recommended in EMDB (${v})`),
+  P(/^(.+): EMDB の推奨レベル (.+)（(.+)σ）に戻しました$/, (m, n, v, s) => `${n}: back to the EMDB recommended level ${v} (${s}σ)`),
   P(/^([\d.]+)秒$/, (m, n) => `${n} s`),
   P(/^合計 約 ([\d.]+) 秒$/, (m, n) => `Total about ${n} s`),
   P(/^その場で (\d+)° (横回転|縦回転)（(\d+(?:\.\d+)?) 秒）$/, (m, d, a, t) => `${d}° ${a === '縦回転' ? 'vertical' : 'sideways'} turn in place (${t} s)`),
@@ -3028,7 +3032,7 @@ function focusDraw(idx) {
     ...sticksByChain(idx, {radiusType: 'vdw', radiusScale: 0.19 * (1 + (w - 1) / 2)}, 'spacefill')];
   return sticksByChain(idx, {radiusScale: 0.7 * w});
 }
-function refreshChainColored() { if (lastFocus) focusOn(lastFocus, false); if (ifc) drawIfc(); }
+function refreshChainColored() { if (lastFocus) focusOn(lastFocus, false); if (ifc) drawIfc(); try { mapZoneRefresh(); } catch (e) {} }
 
 /* ---------- surface colouring ---------- */
 const KD = {ILE: 4.5, VAL: 4.2, LEU: 3.8, PHE: 2.8, CYS: 2.5, MET: 1.9, ALA: 1.8, GLY: -0.4, THR: -0.7, SER: -0.8, TRP: -0.9, TYR: -1.3,
@@ -4409,13 +4413,50 @@ async function loadMap(src, o, name, kind, source, settings = {}) {
   mapReps(m); maps.push(m); renderMaps();
   status(`マップ読込完了: ${name}`);
 }
+/* Colour a map by the nearest chain (like ChimeraX's "color zone"): every point of the map surface takes the colour
+   of the chain of the nearest atom within m.zoneD Å (4 by default) of the visible structures; points with no atom that
+   near (density without a model) stay grey. The atoms are put in a grid of zoneD-sized cells so each point looks only
+   at the 27 cells around it. */
+const ZONE_GREY = 0xbfbfbf;
+function mapZoneIndex(d) {
+  const cells = new Map(), key = (i, j, k) => i + ',' + j + ',' + k;
+  structs.forEach(S => {
+    if (S.visible === false || !S.comp || !S.comp.structure) return;
+    const cols = new Map((S.chains || []).map(ch => [ch.name, /^#[0-9a-f]{6}$/i.test(ch.color || '') ? parseInt(ch.color.slice(1), 16) : ZONE_GREY]));
+    S.comp.structure.eachAtom(a => {
+      if (a.isWater()) return;
+      const c = cols.get(a.chainname); if (c === undefined) return;
+      const kk = key(Math.floor(a.x / d), Math.floor(a.y / d), Math.floor(a.z / d));
+      let L = cells.get(kk); if (!L) cells.set(kk, L = []);
+      L.push(a.x, a.y, a.z, c);
+    });
+  });
+  return {cells, key, d};
+}
+function mapZoneScheme(m) {
+  const d = Math.min(8, Math.max(1, +m.zoneD || 4)), Z = mapZoneIndex(d), d2 = d * d;
+  return NGL.ColormakerRegistry.addScheme(function () {
+    this.positionColor = v => {
+      const i0 = Math.floor(v.x / d), j0 = Math.floor(v.y / d), k0 = Math.floor(v.z / d);
+      let best = d2, col = ZONE_GREY;
+      for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) for (let k = k0 - 1; k <= k0 + 1; k++) {
+        const L = Z.cells.get(Z.key(i, j, k)); if (!L) continue;
+        for (let q = 0; q < L.length; q += 4) { const dx = L[q] - v.x, dy = L[q + 1] - v.y, dz = L[q + 2] - v.z, r = dx * dx + dy * dy + dz * dz; if (r < best) { best = r; col = L[q + 3]; } }
+      }
+      return col;
+    };
+  }, 'map-zone');
+}
+function mapZoneRefresh() { maps.forEach(m => { if (m.cmode === 'chain' && m.kind !== 'diff') mapReps(m); }); }
 function mapReps(m) {
   if (!m.mc) return;
   m.reps.forEach(r => m.mc.removeRepresentation(r)); m.reps = [];
   if (m.mc.volume && !m.mc.volume.__sphere) sphereClip(m.mc.volume);
+  const solid = m.style === 'solid';
   const base = {isolevelType: 'sigma', isolevel: m.level, boxSize: m.box ? 2 * m.box : 0, useWorker: false, contour: m.style === 'mesh',
-                opacity: m.style === 'mesh' ? 1 : 0.45, opaqueBack: false, side: 'double', isolevelScroll: false, visible: m.visible};
-  m.reps.push(m.mc.addRepresentation('surface', {...base, color: m.color}));
+                opacity: m.style === 'mesh' || solid ? 1 : 0.45, opaqueBack: false, side: solid ? 'front' : 'double', isolevelScroll: false, visible: m.visible};
+  const zone = m.kind !== 'diff' && m.cmode === 'chain' ? mapZoneScheme(m) : null;
+  m.reps.push(m.mc.addRepresentation('surface', {...base, ...(zone ? {color: zone} : {color: m.color})}));
   if (m.kind === 'diff') m.reps.push(m.mc.addRepresentation('surface', {...base, color: m.neg, negateIsolevel: true}));
   if (m.style === 'mesh') m.reps.forEach(wideMesh);
 }
@@ -4517,13 +4558,14 @@ function renderMaps() {
       <div class="row"><input type="checkbox" data-k="vis" ${m.visible ? 'checked' : ''}><b class="mapkind ${m.kind === 'diff' ? 'diff' : ''}" title="${esc(m.name)}">${esc(mapShortName(m, g))}</b>
         <span class="small">${m.kind === 'diff' ? '差マップ（＋/−）' : ''}</span><button class="x" data-k="del" title="このマップだけ削除">✕</button></div>
       <div class="row"><span class="small">レベル</span><input type="range" data-k="lvl" min="0.1" max="${Math.max(8, Math.ceil(m.level * 2))}" step="0.05" value="${m.level}"><span class="lv" data-sig>${m.kind === 'diff' ? '±' : ''}${m.level.toFixed(2)}σ</span></div>
-      <div class="row"><span class="small">絶対値</span><input type="number" data-k="absIn" data-abs="${i}" step="any" value="${absVal(m)}" style="width:90px" title="マップの値で直接指定（EMマップの推奨レベルなど）">${m.recAbs != null ? `<span class="small">EMDB推奨 ${m.recAbs}</span>` : ''}</div>
+      <div class="row"><span class="small">絶対値</span><input type="number" data-k="absIn" data-abs="${i}" step="any" value="${absVal(m)}" style="width:90px" title="マップの値で直接指定（EMマップの推奨レベルなど）">${m.recAbs != null ? `<span class="small">EMDB推奨 ${m.recAbs}</span><button data-k="recAbs" style="font-size:11px;padding:1px 8px;margin-left:6px" title="EMDB に登録された推奨レベル（${m.recAbs}）に戻します">推奨値に戻す</button>` : ''}</div>
       ${showBox ? `<div class="row"><span class="small">表示範囲</span><input type="range" data-k="box" min="0" max="30" step="1" value="${m.box}"><span class="lv">${boxText(m)}</span></div>` : ''}
       <div class="row">
-        <select data-k="style"><option value="mesh" ${m.style === 'mesh' ? 'selected' : ''}>メッシュ</option><option value="surf" ${m.style === 'surf' ? 'selected' : ''}>半透明面</option></select>
-        <span class="small">${m.kind === 'diff' ? '＋' : '色'}</span><button class="sw" data-k="col" style="background:${m.color}"></button>
+        <select data-k="style"><option value="mesh" ${m.style === 'mesh' ? 'selected' : ''}>メッシュ</option><option value="surf" ${m.style === 'surf' ? 'selected' : ''}>半透明面</option><option value="solid" ${m.style === 'solid' ? 'selected' : ''}>面</option></select>
+        <span class="small">${m.kind === 'diff' ? '＋' : '色'}</span>${m.kind === 'diff' ? '' : `<select data-k="cmode" title="Chain の色：マップの表面の各点を、近く（距離以内）にある原子の Chain の色で塗ります（ChimeraX の color zone と同じ考え方）。近くに原子がない所は灰色"><option value="one"${m.cmode !== 'chain' ? ' selected' : ''}>単色</option><option value="chain"${m.cmode === 'chain' ? ' selected' : ''}>Chain の色</option></select>`}${m.cmode === 'chain' && m.kind !== 'diff' ? '' : `<button class="sw" data-k="col" style="background:${m.color}"></button>`}
         ${m.kind === 'diff' ? `<span class="small">−</span><button class="sw" data-k="neg" style="background:${m.neg}"></button>` : ''}
       </div>
+      ${m.cmode === 'chain' && m.kind !== 'diff' ? `<div class="row"><span class="small">距離</span><input type="range" data-k="zd" min="2" max="8" step="0.5" value="${m.zoneD || 4}" title="この距離より近い原子の Chain の色で塗ります"><span class="lv">${m.zoneD || 4} Å</span></div>` : ''}
     </div>`;
   $('#maps').innerHTML = [...groups.entries()].map(([g, idx]) => {
     idx.sort((a, b) => (maps[a].kind === 'diff') - (maps[b].kind === 'diff'));
@@ -4582,6 +4624,8 @@ $('#maps').addEventListener('input', e => {
   if (k === 'vis') { m.visible = e.target.checked; m.reps.forEach(r => r.setVisibility(m.visible)); if (m.visible && m.srv) srvFetch(m.srv);
     const gc = card.closest('[data-g]'), gv = gc && gc.querySelector('[data-gk=gvis]'); if (gv) gv.checked = maps.filter(x => mapGroup(x) === gc.dataset.g).every(x => x.visible); return; }
   if (k === 'style') { m.style = v; mapReps(m); sceneSweepSoon(); }
+  if (k === 'cmode') { m.cmode = v === 'chain' ? 'chain' : 'one'; if (!m.zoneD) m.zoneD = 4; mapReps(m); renderMaps(); }
+  if (k === 'zd') { m.zoneD = +v; e.target.nextElementSibling.textContent = `${m.zoneD} Å`; clearTimeout(m.zt); m.zt = setTimeout(() => mapReps(m), 250); }
 });
 $('#meshLW').value = String(meshLW);
 $('#meshLW').onchange = e => { meshLW = +e.target.value; try { localStorage.setItem(MESH_KEY, meshLW); } catch (er) {} setMeshWidth(1); };
@@ -4612,6 +4656,12 @@ $('#maps').addEventListener('click', e => {
     maps.filter(m => mapGroup(m) === g).forEach(removeMap); renderMaps(); return;
   }
   const k = e.target.dataset.k;
+  if (k === 'recAbs') {                                 // back to the EMDB recommended contour: same as typing it as the absolute value
+    const card = e.target.closest('[data-i]'), m = maps[+card.dataset.i], ai = card.querySelector('[data-k=absIn]');
+    if (!m || m.recAbs == null || !ai) return;
+    ai.value = m.recAbs; ai.dispatchEvent(new Event('input', {bubbles: true}));
+    return status(`${m.name}: EMDB の推奨レベル ${m.recAbs}（${m.level.toFixed(2)}σ）に戻しました`);
+  }
   if (k === 'col' || k === 'neg') {
     const m = maps[+e.target.closest('[data-i]').dataset.i];
     return openPicker(e.target, k === 'col' ? m.color : m.neg, c => { if (k === 'col') m.color = c; else m.neg = c; mapReps(m); });
@@ -5267,7 +5317,7 @@ function dataURLToFile(url, name) {
   return new File([u8], name);
 }
 const readText = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsText(f); });
-const mapSettings = m => ({level: m.level, color: m.color, neg: m.neg, style: m.style, box: m.box, rv: 1, visible: m.visible});
+const mapSettings = m => ({level: m.level, color: m.color, neg: m.neg, style: m.style, box: m.box, rv: 1, visible: m.visible, ...(m.cmode === 'chain' ? {cmode: 'chain', zoneD: m.zoneD || 4} : {})});
 
 async function structToJSON(st) {
   const src = st.structSrc;
