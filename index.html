@@ -899,9 +899,10 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="row">
     <button class="pri" id="saveSes">セッションを保存</button>
     <button id="openSes">セッションを開く…</button>
-    <input type="file" id="sesFile" accept=".json" hidden>
+    <input type="file" id="sesFile" accept=".json,.pse,.gz" hidden>
   </div>
   <div class="small">構造・Chainの色と表示形式・選択範囲・マップの設定・相互作用解析・視点をまとめて .json に保存します。手元の構造ファイルや40 MB以下のマップファイルは中に埋め込みます。.jsonは画面のどこにドロップしても開けます。</div>
+  <div class="small">PyMOL の .pse も開けます。読み込んだ表示は ShikaMol の .json に保存できます。</div>
   <div class="row" style="margin-top:10px"><button id="shareBtn">🔗 今の表示をリンクで共有</button></div>
   <input type="text" id="shareUrl" readonly style="display:none;width:100%;margin-top:6px;font-size:12px">
   <div class="small">PDB ID で開いた構造、Chainごとの色と表示形式、リガンド・水の表示、保存した選択、選んでいる残基、視点、見た目、サーバーから読み込んだ電子密度（レベルと色）がリンクに入ります。リンクを開いた人は同じ画面から始められます。手元のファイル（構造・マップ・MTZ）はリンクに入りません（全部渡すときはセッションの .json を送ってください）。</div>
@@ -1326,6 +1327,11 @@ const EXACT = new Map(Object.entries({
   '透過背景': 'Transparent',
   'セッションを保存': 'Save session',
   'セッションを開く…': 'Open session…',
+  'PyMOL の .pse も開けます。読み込んだ表示は ShikaMol の .json に保存できます。': 'You can also open PyMOL .pse files and save the imported view as ShikaMol .json.',
+  'PyMOL セッションを読み込み中…': 'Reading PyMOL session…',
+  'PyMOL セッションを読み込みました': 'PyMOL session imported',
+  'PyMOL セッションを読み込みました。一部のモデル・表示形式・状態は省略されました。': 'PyMOL session imported. Some objects, representations, or states were omitted.',
+  '現在の作業を閉じて PyMOL セッションを開きますか？': 'Close the current work and open the PyMOL session?',
   '構造・Chainの色と表示形式・選択範囲・マップの設定・相互作用解析・視点をまとめて .json に保存します。手元の構造ファイルや40 MB以下のマップファイルは中に埋め込みます。.jsonは画面のどこにドロップしても開けます。': 'Saves structures, chain colours and styles, selections, map settings, interaction analyses and the view to a .json file. Local structure files and map files up to 40 MB are embedded. Drop a .json anywhere on the page to open it.',
   '左ドラッグ: 回転　右ドラッグ: 平行移動　ホイール: ズーム': 'Left drag: rotate   Right drag: pan   Wheel: zoom',
   '＋ホイール: 奥行きクリップ（スラブ）': '+ wheel: depth clipping (slab)',
@@ -1635,6 +1641,7 @@ const PATTERNS = [
   P(/^密度サーバーの応答に (.+) がありません$/, (m, a) => `The density-server response lacks ${a}`),
   P(/^値の個数が合いません（(.+)）$/, (m, a) => `Value count mismatch (${a})`),
   P(/^構造の読み込みに失敗: (.*)$/, (m, e) => `Could not load the structure: ${tr(e)}`),
+  P(/^PyMOL セッションを開けませんでした: (.*)$/, (m, reason) => 'Could not open PyMOL session: ' + reason),
   P(/^セッションの保存に失敗: (.*)$/, (m, e) => `Could not save the session: ${tr(e)}`),
   P(/^セッションファイルを読めませんでした: (.*)$/, (m, e) => `Could not read the session file: ${e}`),
   P(/^解析に失敗: (.*)$/, (m, e) => `Analysis failed: ${tr(e)}`),
@@ -3848,15 +3855,24 @@ $('#addSele').addEventListener('click', () => {
   addExtra(s, $('#seleType').value, $('#seleColor').dataset.v, $('#seleElem').checked);
   renderExtras(); status(`追加: ${s}`);
 });
-function addExtra(s, t, col, elem) {
+const ATOM_RGB_SCHEME = NGL.ColormakerRegistry.addScheme(function (params) {
+  this.atomColor = a => params.data.atomData[a.index];
+}, 'imported-atom-rgb');
+const extraToJSON = ({s, t, col, elem, atomColors}) => ({s, t, col, elem, atomColors});
+function addExtra(s, t, col, elem, atomColors) {
   const p = {sele: s};
-  if (elem && !['cartoon','trace','surface'].includes(t)) Object.assign(p, {color: 'element', colorValue: hexNum(col)});
-  else p.color = col;
-  extras.push({s, t, col, elem, rep: comp.addRepresentation(t === 'trace' ? 'backbone' : t, p)});
+  if (typeof atomColors === 'string' && atomColors.length === 6 * comp.structure.atomCount && /^[0-9a-f]+$/i.test(atomColors)) {
+    const atomData = new Uint32Array(comp.structure.atomCount);
+    for (let i = 0; i < atomData.length; i++) atomData[i] = parseInt(atomColors.slice(i * 6, i * 6 + 6), 16);
+    Object.assign(p, {color: ATOM_RGB_SCHEME, colorData: {atomData}});
+  } else atomColors = undefined;
+  if (!atomColors && elem && !['cartoon','trace','surface'].includes(t)) Object.assign(p, {color: 'element', colorValue: hexNum(col)});
+  else if (!atomColors) p.color = col;
+  extras.push({s, t, col, elem, atomColors, rep: comp.addRepresentation(t === 'trace' ? 'backbone' : t, p)});
   spotRefresh();
 }
 function renderExtras() {
-  $('#extras').innerHTML = extras.map((x, i) => `<div class="row card" style="margin:4px 0"><span style="width:12px;height:12px;border-radius:3px;background:${x.col}"></span><span style="flex:1;font-family:ui-monospace,monospace;font-size:12px">${esc(x.s)}</span><span class="small">${(SELE_TYPES.find(t => t[0] === x.t) || ['', x.t])[1]}</span><button class="x" data-i="${i}">✕</button></div>`).join('');
+  $('#extras').innerHTML = extras.map((x, i) => `<div class="row card" style="margin:4px 0"><span style="width:12px;height:12px;border-radius:3px;background:${x.col}"></span><span style="flex:1;font-family:ui-monospace,monospace;font-size:12px">${esc(x.atomColors ? 'PyMOL' : x.s)}</span><span class="small">${(SELE_TYPES.find(t => t[0] === x.t) || ['', x.t])[1]}</span><button class="x" data-i="${i}">✕</button></div>`).join('');
 }
 $('#extras').addEventListener('click', e => {
   if (e.target.dataset.i === undefined) return;
@@ -5618,7 +5634,7 @@ async function structToJSON(st) {
     het: {lig: u.lig, ion: u.ion, wat: u.wat, ligColor: u.ligColor},
     surface: {color: u.surfColor, style: u.surfStyle, type: u.surfType, res: u.surfRes, opacity: u.surfOp, elec: u.elec, apbsR: u.apbsR}, prevColors: st.prevColors || null,
     apbs: st.apbs ? {name: st.apbs.name, data: st.apbs.file.size <= MAX_EMBED ? await fileToDataURL(st.apbs.file) : null} : null,
-    extras: st.extras.map(x => ({s: x.s, t: x.t, col: x.col, elem: x.elem})),
+    extras: st.extras.map(extraToJSON),
     ifc: st.ifc ? {A: st.ifc.chA, B: st.ifc.chB, cut: st.ifc.cut, on: {...u.ifOn}, labels: u.ifLabels, dist: u.ifDist, show: u.ifShow} : null,
     sym: {on: u.symOn && !st.xf, cut: u.symCut, opacity: u.symOp},
     focus: st.lastFocus,
@@ -5695,6 +5711,12 @@ async function restoreStruct(j) {
   if (j.prevColors) S.prevColors = j.prevColors;
   if (j.cons) { S.cons = j.cons; consRebuild(S); renderCons(); }
   if (j.plddt !== undefined && !!j.plddt !== !!S.comp.structure.__plddt) setPlddt(!!j.plddt, true);
+  if (j.pymolImport) {
+    chains.forEach(c => { c.type = 'none'; chainReps(c); });
+    $('#showWat').checked = false;
+    S.het = Object.fromEntries(hetGroups(S).map(g => [g.rn, {show: false}]));
+    applyHet();
+  }
   (j.chains || []).forEach(sc => {
     const c = chains.find(x => x.name === sc.name); if (!c) return;
     const old = sc.type === 'surface';             // earlier versions had "surface" as a display style
@@ -5706,7 +5728,7 @@ async function restoreStruct(j) {
     if (j.het.ligColor) { $('#ligColor').dataset.v = j.het.ligColor; $('#ligColor').style.background = j.het.ligColor; }
     applyHet();
   }
-  (j.extras || []).forEach(x => { try { addExtra(x.s, x.t, x.col, x.elem); } catch (e) { log('選択範囲の復元に失敗: ' + x.s); } });
+  (j.extras || []).forEach(x => { try { addExtra(x.s, x.t, x.col, x.elem, x.atomColors); } catch (e) { log('選択範囲の復元に失敗: ' + x.s); } });
   if (j.apbs) {
     if (j.apbs.data) { const keep = $('#surfColor').value; await loadApbs(dataURLToFile(j.apbs.data, j.apbs.name)); $('#surfColor').value = keep; renderSurfLegend(); }
     else log(`APBSのマップ ${j.apbs.name} はセッションに埋め込まれていません。.dx を読み込み直してください`);
@@ -5732,6 +5754,7 @@ async function restoreStruct(j) {
     S.het = {};
     Object.entries(j.hetKinds).forEach(([rn, c]) => { if (!/^[A-Za-z0-9]{1,5}$/.test(rn) || !c) return;
       S.het[rn] = {...(c.show === false ? {show: false} : {}), ...(/^#[0-9a-f]{6}$/i.test(c.color || '') ? {color: c.color} : {}), ...(['ball+stick', 'licorice', 'spacefill', 'surface', 'sphere'].includes(c.style) ? {style: c.style} : {})}; });
+    applyHet();
   }
   if (Array.isArray(j.mutHist)) S.mutHist = j.mutHist.filter(h => h && typeof h.txt === 'string').slice(0, 10).map(h => ({txt: h.txt, ch: String(h.ch || ''), off: +h.off || 0, num: h.num === 'unp' ? 'unp' : 'struct', cb: h.cb === 'value' ? 'value' : 'group', rev: !!h.rev}));
   if (j.mut && j.mut.txt) { S.mut = {txt: String(j.mut.txt), ch: j.mut.ch || '', off: +j.mut.off || 0, hide: !!j.mut.hide, num: j.mut.num === 'unp' ? 'unp' : 'struct', cb: j.mut.cb === 'value' ? 'value' : 'group', rev: !!j.mut.rev}; try { mutRun(true); } catch (e) { log('変異の表示の復元に失敗: ' + (e.message || e)); } }
@@ -5739,7 +5762,47 @@ async function restoreStruct(j) {
   if (j.visible === false) setStructVisible(structs.indexOf(S), false);
   return S;
 }
+let importingPymol = false;
+async function openPymolSession(file) {
+  if (importingPymol) return;
+  importingPymol = true;
+  status('PyMOL セッションを読み込み中…');
+  let worker;
+  try {
+    worker = new Worker('pymol-session.js');
+    const imported = await new Promise((resolve, reject) => {
+      worker.onmessage = ({data}) => data.error ? reject(new Error(data.error)) : resolve(data.result);
+      worker.onerror = () => reject(new Error('PyMOL reader failed'));
+      worker.postMessage(file);
+    });
+    const entries = await Promise.all(imported.structures.map(async ({name, text, visible, extras}) => {
+      const cif = new File([text], name + '.cif', {type: 'text/plain'});
+      return {
+        name, visible, extras, pymolImport: true,
+        structure: {type: 'file', name: cif.name, ext: 'cif', data: await fileToDataURL(cif)},
+      };
+    }));
+    if ((structs.length || maps.length) && !confirm(tr2('現在の作業を閉じて PyMOL セッションを開きますか？'))) {
+      status('');
+      return;
+    }
+    await openSessionObj({
+      app: 'pdb-density-viewer', version: 2, saved: new Date().toISOString(),
+      active: Math.max(0, entries.findIndex(s => s.visible)), structs: entries, view: imported.view,
+    });
+    if (!structs.length) throw Error('No molecular structures could be rendered');
+    status(imported.partial || structs.length !== entries.length
+      ? 'PyMOL セッションを読み込みました。一部のモデル・表示形式・状態は省略されました。'
+      : 'PyMOL セッションを読み込みました');
+  } catch (error) {
+    status('PyMOL セッションを開けませんでした: ' + error.message, true);
+  } finally {
+    if (worker) worker.terminate();
+    importingPymol = false;
+  }
+}
 async function openSession(file) {
+  if (extOf(file.name).ext === 'pse') return openPymolSession(file);
   let s;
   try { s = JSON.parse(await readText(file)); } catch (e) { return status('セッションファイルを読めませんでした: ' + e.message, true); }
   return openSessionObj(s);
@@ -5931,7 +5994,7 @@ $('#pdbId').addEventListener('keydown', e => { if (e.key === 'Enter') loadById()
 
 function extOf(name) {
   // iPad/iPhone downloads sometimes add ".txt" (1d66.pdb.txt): use the extension in front of it
-  const parts = name.toLowerCase().replace(/\.txt$/, m => /\.(pdb|ent|cif|mmcif|json|dx|fasta|fa|a3m|aln|sto)\.txt$/i.test(name) ? '' : m).split('.');
+  const parts = name.toLowerCase().replace(/\.txt$/, m => /\.(pdb|ent|cif|mmcif|json|pse|dx|fasta|fa|a3m|aln|sto)\.txt$/i.test(name) ? '' : m).split('.');
   const gz = parts[parts.length - 1] === 'gz';
   return {ext: parts.length > 1 ? parts[parts.length - (gz ? 2 : 1)] : '', gz};
 }
@@ -5947,7 +6010,7 @@ async function sniffStruct(f) {
 }
 async function handleFile(f, asMap = false) {
   let {ext, gz} = extOf(f.name);
-  if (!gz && !asMap && !STRUCT_EXT.includes(ext) && !MAP_EXT[ext] && ext !== 'json' && ext !== 'dx' && ext !== 'mtz') {
+  if (!gz && !asMap && !STRUCT_EXT.includes(ext) && !MAP_EXT[ext] && ext !== 'json' && ext !== 'pse' && ext !== 'dx' && ext !== 'mtz') {
     const guess = await sniffStruct(f);
     if (guess) { ext = guess; status(`${f.name} を ${guess === 'cif' ? 'mmCIF' : 'PDB'} 形式として読み込みます`); }
   }
@@ -5965,8 +6028,8 @@ async function handleFile(f, asMap = false) {
             {type: 'file', file: f, name: f.name, ext: MAP_EXT[ext], gz}, em ? {box: 0} : {});
     const m = em && maps.length > before ? maps[maps.length - 1] : null;
     if (m) { const {rec} = await info; if (rec != null && maps.includes(m)) { m.recAbs = rec; m.pendingAbs = rec; applyPendingAbs(m); renderMaps(); } }
-  } else if (ext === 'json') {
-    openSession(f);
+  } else if (ext === 'json' || ext === 'pse') {
+    return openSession(f);
   } else status('対応していない拡張子です: ' + f.name, true);
 }
 $('#structFile').addEventListener('change', e => { if (e.target.files[0]) routeFiles([e.target.files[0]]); e.target.value = ''; });
@@ -8626,7 +8689,7 @@ function undoSnap() {
     st: structs.map(st => ({sid: st.sid, vis: st.visible !== false,
       chains: st.chains.map(c => ({name: c.name, color: c.color, type: c.type, surf: !!c.surf, visible: c.visible})),
       het: st.ui ? {lig: st.ui.lig, ion: st.ui.ion, wat: st.ui.wat, ligColor: st.ui.ligColor} : null,
-      extras: st.extras.map(x => ({s: x.s, t: x.t, col: x.col, elem: x.elem})),
+      extras: st.extras.map(extraToJSON),
       groups: (st.groups || []).map(g => ({id: g.id, name: g.name, res: clone(g.res), on: !!g.on, color: g.color, style: g.style, w: g.w || 1, cart: !!g.cart})),
       focus: st.lastFocus ? clone(st.lastFocus) : null, fch: !!(st.lastFocus && st.lastFocus.chainSel)})),
     maps: maps.map(m => ({m, level: m.level, color: m.color, neg: m.neg, style: m.style, vis: !!m.visible}))
@@ -8663,9 +8726,9 @@ function undoApplyStruct(t) {
     $('#ligColor').dataset.v = t.het.ligColor; $('#ligColor').style.background = t.het.ligColor;
     applyHet();
   }
-  if (JSON.stringify(extras.map(x => ({s: x.s, t: x.t, col: x.col, elem: x.elem}))) !== JSON.stringify(t.extras)) {
+  if (JSON.stringify(extras.map(extraToJSON)) !== JSON.stringify(t.extras)) {
     extras.forEach(x => { try { comp.removeRepresentation(x.rep); } catch (e) {} }); extras = [];
-    t.extras.forEach(x => { try { addExtra(x.s, x.t, x.col, x.elem); } catch (e) {} });
+    t.extras.forEach(x => { try { addExtra(x.s, x.t, x.col, x.elem, x.atomColors); } catch (e) {} });
     renderExtras();
   }
   const S = structs[active];
