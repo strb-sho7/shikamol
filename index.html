@@ -746,6 +746,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div class="row">
       <button id="pdbe2fo">2Fo-Fc（PDBe）</button>
       <button id="pdbeDiff">Fo-Fc（PDBe）</button>
+      <button id="emFileBtn" title="上の EMDB ID の欄の番号のマップを、ファイルごと EMDB から取得して元の細かさで表示します">EM マップ（EMDB のファイル）</button>
     </div>
     <div class="small">ファイルは結晶の一部の範囲しか含まないことがあり、その場合モデルの一部で密度が欠けます。</div>
   <div class="frow"><span class="fl">手元のマップ<small>ファイルの種類</small></span><div class="fc nowrap"><select id="mapKind"><option value="normal">通常マップ（2Fo-Fc / EM）</option><option value="diff">差マップ（Fo-Fc, ±表示）</option></select><input type="file" id="mapFile" accept=".ccp4,.map,.mrc,.dsn6,.omap,.brix,.dx,.mtz,.gz" hidden><button id="mapBtn">開く…</button></div></div>
@@ -783,6 +784,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="subh">カートゥーン</div>
   <div class="frow"><span class="fl">描き方</span><select id="sheetArrow" title="「二次構造をはっきり」は PyMOL の Flat Sheets ＋ Fancy Sheets に近い描き方です。ヘリックスは端で切り、βストランドは平たい矢印、ループ・ターンは細い筒にします"><option value="0">標準</option><option value="2">二次構造をはっきり</option></select></div>
   <div class="frow"><span class="fl">透明度</span><div class="fc"><input type="range" id="cartOp" min="0" max="90" step="5" value="0"><span class="lv">0%</span></div></div>
+  <div class="frow"><span class="fl">欠けた残基</span><label class="fc" title="座標のない残基（電子密度が見えず置かれていない部分）の前後を、Chain の色の点線でつなぎます。残基番号が飛んでいるか、隣どうしの Cα（核酸は C4'）が離れすぎている所を探します"><input type="checkbox" id="gapOn"> 座標のない部分を点線でつなぐ</label></div>
   <div class="frow" style="display:none"><span class="fl">まとめて設定</span><div class="fc btns"><button id="toonPreset" title="質感をフラット、背景を白、輪郭線を標準、奥行きのぼかしを強めにします">イラスト風</button><button id="softPreset" title="Chain の色を淡い色にし、質感を「淡い」、背景を白、輪郭線を細めにします">淡い色調</button></div></div>
   <div class="row" style="display:none">
     <label><input type="checkbox" id="seqOn" checked> 配列（1文字）を画面下に表示</label>
@@ -1050,6 +1052,11 @@ const JPRE = /[　-ヿ㐀-鿿＀-￯]/;
 let LANG = 'ja';
 try { LANG = localStorage.getItem('pdv_lang') || 'ja'; } catch (e) {}
 const EXACT = new Map(Object.entries({
+  "マップファイルを丸ごと（細かい）": "Whole map file (fine)", "EMDB からマップのファイルを丸ごと取得し、元の細かさで表示します（数十〜数百 MB。時間がかかります）": "Fetches the whole map file from EMDB and shows it at its own sampling (tens to hundreds of MB; takes time)", "EM マップ（EMDB のファイル）": "EM map (EMDB file)", "上の EMDB ID の欄の番号のマップを、ファイルごと EMDB から取得して元の細かさで表示します": "Fetches the map of the EMDB ID above as a whole file from EMDB and shows it at its own sampling",
+  "全体を表示": "Show all", "中心のまわりに戻す": "Back to the centre region", "画面の中心のまわりだけの表示に戻します": "Back to showing only the region around the centre of the view", "構造全体（ファイルならマップ全体）の範囲を表示します。サーバーから取るマップは粗くなります": "Shows the whole structure (the whole map for a file); maps from the server come coarser",
+  "面": "Surface", "単色": "One colour", "Chain の色": "Chain colours", "距離": "Distance", "この距離より近い原子の Chain の色で塗ります": "Points closer than this to an atom take its chain colour", "Chain の色：マップの表面の各点を、近く（距離以内）にある原子の Chain の色で塗ります（ChimeraX の color zone と同じ考え方）。近くに原子がない所は灰色": "Chain colours: each point of the map surface takes the chain colour of the nearest atom within the distance (the idea of ChimeraX's color zone); points with no atom nearby are grey",
+  "推奨値に戻す": "Back to recommended",
+  "欠けた残基": "Missing residues", "座標のない部分を点線でつなぐ": "Join missing parts with dashed lines", "座標のない残基（電子密度が見えず置かれていない部分）の前後を、Chain の色の点線でつなぎます。残基番号が飛んでいるか、隣どうしの Cα（核酸は C4'）が離れすぎている所を探します": "Joins the residues on both sides of residues without coordinates (not built, e.g. no density) with a dashed line in the chain colour. Gaps are where residue numbers jump, or where neighbouring Cα (C4' in nucleic acids) are too far apart",
   "この残基を選んでズームします（Ctrl／⌘／Shift を押しながらだと、いまの選択に追加）": "Selects these residues and zooms to them (with Ctrl/⌘/Shift: adds them to the current selection)", "カートゥーンも": "Cartoon too",
   "動画に使わない": "Not in the video", "開始": "Start", "停止": "Hold", "移動": "Move", "移動は行の「回すのにかける時間」": "Its move is the turn time in the row", "最初のシーンには移動はありません": "The first scene has no move", "前のシーンからこのシーンへ移るのにかける時間": "Time to move from the previous scene into this one", "このシーンで止まっている時間": "Time to stay on this scene", "空欄なら全体の設定": "Empty: the overall setting", "全体の設定に戻す": "Back to the overall setting", "動画でこのシーンに移る時間と止まる時間（押すと変更できます）": "Time to move into this scene and to stay on it in the video (press to change)", "移動・停止・回転の時間の合計（表面などの計算を待つと少し長くなります）": "Sum of the move, hold and turn times (a little longer when surfaces have to be built)",
   "矢印の向きに、真ん中の角度だけ分子を回します（真ん中を押すと 30°・45°・90°・180° を切り替え）": "Turns the molecule by the angle in the middle, in the direction of the arrow (press the middle to switch between 30°, 45°, 90° and 180°)", "上へ回す": "Turn up", "左へ回す": "Turn left", "右へ回す": "Turn right", "下へ回す": "Turn down", "回す角度（押すたびに 30° → 45° → 90° → 180°）": "Angle to turn (each press: 30° → 45° → 90° → 180°)",
@@ -1365,6 +1372,12 @@ const P = (re, f) => [re, f];
 const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベース': 'structure-based', '残基番号': 'residue numbers', '自動': 'auto'};
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
 const PATTERNS = [
+  P(/^(EMD-\d+) のマップは約 (\d+) MB あります。.*$/, (m, id, mb) => `The map of ${id} is about ${mb} MB. Loading takes time, and depending on the PC's memory the browser may stop. Load it?`),
+  P(/^マップのファイルを丸ごと読み込むのは PC で行ってください.*「(EMD-\d+) を表示（推奨レベル）」.*$/, (m, id) => `Please load whole map files on a PC (iPads and the like may run out of memory). On this device, "Show ${id} (recommended level)" shows the region around the centre`),
+  P(/^(EMD-\d+) のマップファイルを取得中(?:（約 (\d+) MB）)? …$/, (m, id, mb) => `Fetching the map file of ${id}${mb ? ` (about ${mb} MB)` : ''} …`),
+  P(/^(EMD-\d+) のマップファイルを自動で取得できませんでした.*（(emd_\d+\.map\.gz)）.*$/, (m, id, f) => `Could not fetch the map file of ${id} automatically (the connection may be blocked). Download the map (${f}) from "Download" on the EMDB page of ${id} and drop it on the page`),
+  P(/^EMDB に登録された推奨レベル（(.+)）に戻します$/, (m, v) => `Back to the contour level recommended in EMDB (${v})`),
+  P(/^(.+): EMDB の推奨レベル (.+)（(.+)σ）に戻しました$/, (m, n, v, s) => `${n}: back to the EMDB recommended level ${v} (${s}σ)`),
   P(/^([\d.]+)秒$/, (m, n) => `${n} s`),
   P(/^合計 約 ([\d.]+) 秒$/, (m, n) => `Total about ${n} s`),
   P(/^その場で (\d+)° (横回転|縦回転)（(\d+(?:\.\d+)?) 秒）$/, (m, d, a, t) => `${d}° ${a === '縦回転' ? 'vertical' : 'sideways'} turn in place (${t} s)`),
@@ -1672,7 +1685,7 @@ const stage = new NGL.Stage('viewport', {backgroundColor: 'black', tooltip: true
 stage.viewer.signals.rendered.add(() => surfDepthPatch());
 /* NGL counts the work still running (surfaces are built in a background worker): the deer runs while that takes over 0.4 s.
    NGL's overall count can stay above zero when a representation is removed mid-build, so the representations that
-   still exist are asked one by one; and the deer stops after 60 s whatever happens */
+   still exist are asked one by one; and the deer stops when everything is built (or after 15 min as a guard) */
 { let t = 0, t0 = 0;
   const pending = () => { let n = 0; try { stage.compList.forEach(c => c.reprList.forEach(r => { if (r.repr && r.repr.tasks && r.repr.tasks.count > 0) n++; })); } catch (e) {} return n; };
   const check = () => {
@@ -1680,9 +1693,12 @@ stage.viewer.signals.rendered.add(() => surfDepthPatch());
     const busy = pending() > 0;
     if (busy && !t0) t0 = Date.now();
     if (!busy) t0 = 0;
-    const on = busy && Date.now() - t0 > 400 && Date.now() - t0 < 60000;
+    // the deer runs until everything is built, so that a long surface on a big structure shows it is still going;
+    // a quarter of an hour is kept only as a guard against a count that never comes back to zero
+    const LIMIT = 15 * 60000;
+    const on = busy && Date.now() - t0 > 400 && Date.now() - t0 < LIMIT;
     if (on !== deerByNgl) { deerByNgl = on; deerSync(); }
-    if (busy && Date.now() - t0 < 60000) t = setTimeout(check, on ? 300 : 420);
+    if (busy && Date.now() - t0 < LIMIT) t = setTimeout(check, on ? 300 : 420);
   };
   try { stage.tasks.signals.countChanged.add(() => { clearTimeout(t); t = setTimeout(check, 0); }); } catch (e) {} }
 addEventListener('resize', () => stage.handleResize());
@@ -2500,11 +2516,60 @@ function setupChains() {
 }
 const chainColor = name => { const c = chains.find(x => x.name === name); return c ? c.color : '#c8c8c8'; };
 
+/* Missing residues: where a chain has no coordinates for some residues (no density), the residues on both sides are
+   joined by a dashed line in the chain colour, as in PyMOL and ChimeraX, so it can be seen where the chain goes on.
+   A gap is where the residue numbers jump, or where the trace atoms of neighbours (Cα; C4' in nucleic acids) are too
+   far apart for a bond (4.3 Å; 8.5 Å). The dashes are a representation of the structure, so they follow its
+   superposition and go with its chain. */
+let gapOn = (() => { try { return localStorage.getItem('pdv_gaps') !== '0'; } catch (e) { return true; } })();
+function chainGaps(st, name) {
+  const out = [], ap = st.getAtomProxy(); let prev = null;
+  st.eachResidue(r => {
+    const prot = r.isProtein(), nuc = r.isNucleic(); if (!prot && !nuc) return;
+    let t = -1; r.eachAtom(a => { if (a.atomname === (prot ? 'CA' : "C4'")) t = a.index; });
+    if (t < 0) return;
+    ap.index = t;
+    const cur = {resno: r.resno, x: ap.x, y: ap.y, z: ap.z, prot};
+    if (prev && prev.prot === prot) {
+      const d = Math.hypot(cur.x - prev.x, cur.y - prev.y, cur.z - prev.z), dn = cur.resno - prev.resno;
+      if (dn > 1 || d > (prot ? 4.3 : 8.5)) out.push([prev, cur]);
+    }
+    prev = cur;
+  }, new NGL.Selection(`:${name} and /0 and polymer`));
+  return out;
+}
+function gapRep(c, ch) {
+  if (!gapOn || !ch.visible || ch.type === 'none' || !c || !c.structure) return null;
+  const gaps = chainGaps(c.structure, ch.name); if (!gaps.length) return null;
+  const col = /^#[0-9a-f]{6}$/i.test(ch.color || '') ? hexRgb(ch.color) : [0.7, 0.7, 0.7];
+  const p1 = [], p2 = [], cl = [], rad = [];
+  const DASH = 1.0, GAP = 0.8;                       // Å: clearly dashes next to a cartoon, not a spring
+  gaps.forEach(([A, B]) => {
+    const P = [A.x, A.y, A.z], Q = [B.x, B.y, B.z], L = Math.hypot(Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]);
+    const n = Math.max(1, Math.round((L + GAP) / (DASH + GAP))), step = L / n, len = step * DASH / (DASH + GAP);
+    for (let k = 0; k < n; k++) {
+      const t0 = (k * step + (step - len) / 2) / L, t1 = t0 + len / L;
+      p1.push(...P.map((v, j) => v + (Q[j] - v) * t0)); p2.push(...P.map((v, j) => v + (Q[j] - v) * t1)); cl.push(...col); rad.push(0.16);
+    }
+  });
+  const buf = new NGL.CylinderBuffer({position1: new Float32Array(p1), position2: new Float32Array(p2), color: new Float32Array(cl), color2: new Float32Array(cl), radius: new Float32Array(rad)}, {});
+  const r = c.addBufferRepresentation(buf, {disablePicking: true, name: 'gaps'});
+  r.__gap = true;
+  return r;
+}
+function gapsRedraw() {
+  structs.forEach(S => (S.chains || []).forEach(ch => {
+    (ch.reps || []).filter(r => r.__gap).forEach(r => { try { S.comp.removeRepresentation(r); } catch (e) {} });
+    ch.reps = (ch.reps || []).filter(r => !r.__gap);
+    try { const g = gapRep(S.comp, ch); if (g) ch.reps.push(g); } catch (e) {}
+  }));
+}
 function chainReps(ch) {
   ch.reps.forEach(r => comp.removeRepresentation(r)); ch.reps = [];
   bridgesSoon();
   if (!ch.visible) return;
   repSpecs(ch).forEach(([t, p]) => { const r = addSpec(comp, t, p); if (p && p.name === SURF_DEPTH) { r.__pickOnly = true; r.__depthPre = true; } ch.reps.push(r); });
+  try { const g = gapRep(comp, ch); if (g) ch.reps.push(g); } catch (e) {}
   try { emphChain(ch); } catch (e) {}
   spotRefresh();
 }
@@ -2974,7 +3039,7 @@ function focusDraw(idx) {
     ...sticksByChain(idx, {radiusType: 'vdw', radiusScale: 0.19 * (1 + (w - 1) / 2)}, 'spacefill')];
   return sticksByChain(idx, {radiusScale: 0.7 * w});
 }
-function refreshChainColored() { if (lastFocus) focusOn(lastFocus, false); if (ifc) drawIfc(); }
+function refreshChainColored() { if (lastFocus) focusOn(lastFocus, false); if (ifc) drawIfc(); try { mapZoneRefresh(); } catch (e) {} }
 
 /* ---------- surface colouring ---------- */
 const KD = {ILE: 4.5, VAL: 4.2, LEU: 3.8, PHE: 2.8, CYS: 2.5, MET: 1.9, ALA: 1.8, GLY: -0.4, THR: -0.7, SER: -0.8, TRP: -0.9, TYR: -1.3,
@@ -4355,13 +4420,50 @@ async function loadMap(src, o, name, kind, source, settings = {}) {
   mapReps(m); maps.push(m); renderMaps();
   status(`マップ読込完了: ${name}`);
 }
+/* Colour a map by the nearest chain (like ChimeraX's "color zone"): every point of the map surface takes the colour
+   of the chain of the nearest atom within m.zoneD Å (4 by default) of the visible structures; points with no atom that
+   near (density without a model) stay grey. The atoms are put in a grid of zoneD-sized cells so each point looks only
+   at the 27 cells around it. */
+const ZONE_GREY = 0xbfbfbf;
+function mapZoneIndex(d) {
+  const cells = new Map(), key = (i, j, k) => i + ',' + j + ',' + k;
+  structs.forEach(S => {
+    if (S.visible === false || !S.comp || !S.comp.structure) return;
+    const cols = new Map((S.chains || []).map(ch => [ch.name, /^#[0-9a-f]{6}$/i.test(ch.color || '') ? parseInt(ch.color.slice(1), 16) : ZONE_GREY]));
+    S.comp.structure.eachAtom(a => {
+      if (a.isWater()) return;
+      const c = cols.get(a.chainname); if (c === undefined) return;
+      const kk = key(Math.floor(a.x / d), Math.floor(a.y / d), Math.floor(a.z / d));
+      let L = cells.get(kk); if (!L) cells.set(kk, L = []);
+      L.push(a.x, a.y, a.z, c);
+    });
+  });
+  return {cells, key, d};
+}
+function mapZoneScheme(m) {
+  const d = Math.min(8, Math.max(1, +m.zoneD || 4)), Z = mapZoneIndex(d), d2 = d * d;
+  return NGL.ColormakerRegistry.addScheme(function () {
+    this.positionColor = v => {
+      const i0 = Math.floor(v.x / d), j0 = Math.floor(v.y / d), k0 = Math.floor(v.z / d);
+      let best = d2, col = ZONE_GREY;
+      for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) for (let k = k0 - 1; k <= k0 + 1; k++) {
+        const L = Z.cells.get(Z.key(i, j, k)); if (!L) continue;
+        for (let q = 0; q < L.length; q += 4) { const dx = L[q] - v.x, dy = L[q + 1] - v.y, dz = L[q + 2] - v.z, r = dx * dx + dy * dy + dz * dz; if (r < best) { best = r; col = L[q + 3]; } }
+      }
+      return col;
+    };
+  }, 'map-zone');
+}
+function mapZoneRefresh() { maps.forEach(m => { if (m.cmode === 'chain' && m.kind !== 'diff') mapReps(m); }); }
 function mapReps(m) {
   if (!m.mc) return;
   m.reps.forEach(r => m.mc.removeRepresentation(r)); m.reps = [];
   if (m.mc.volume && !m.mc.volume.__sphere) sphereClip(m.mc.volume);
+  const solid = m.style === 'solid';
   const base = {isolevelType: 'sigma', isolevel: m.level, boxSize: m.box ? 2 * m.box : 0, useWorker: false, contour: m.style === 'mesh',
-                opacity: m.style === 'mesh' ? 1 : 0.45, opaqueBack: false, side: 'double', isolevelScroll: false, visible: m.visible};
-  m.reps.push(m.mc.addRepresentation('surface', {...base, color: m.color}));
+                opacity: m.style === 'mesh' || solid ? 1 : 0.45, opaqueBack: false, side: solid ? 'front' : 'double', isolevelScroll: false, visible: m.visible};
+  const zone = m.kind !== 'diff' && m.cmode === 'chain' ? mapZoneScheme(m) : null;
+  m.reps.push(m.mc.addRepresentation('surface', {...base, ...(zone ? {color: zone} : {color: m.color})}));
   if (m.kind === 'diff') m.reps.push(m.mc.addRepresentation('surface', {...base, color: m.neg, negateIsolevel: true}));
   if (m.style === 'mesh') m.reps.forEach(wideMesh);
 }
@@ -4375,6 +4477,7 @@ function wideMesh(rep) {
   if (!R || R.__wide || !NGL.WidelineBuffer || typeof R.create !== 'function') return;
   const orig = R.create;
   R.create = function () {
+    if (this.__dead) return;
     if (!this.contour) return orig.call(this);
     try {
       const P = this.surface.getPosition(), I = this.surface.getIndex(), C = this.surface.getColor(this.getColorParams());
@@ -4391,7 +4494,12 @@ function wideMesh(rep) {
   };
   // partial updates (the box following the view centre, colours) expect the plain buffer's attributes: rebuild instead
   const origUpdate = R.update;
+  // a rebuild that was queued (the box following the view) may run after the representation was removed (style
+  // switched, map deleted): it must not add a new mesh to the scene then, or that mesh would stay there for good
+  const origDispose = R.dispose;
+  R.dispose = function () { this.__dead = true; return origDispose.apply(this, arguments); };
   R.update = function (what) {
+    if (this.__dead) return;
     if (!this.contour || !this.__wideOk) return origUpdate.call(this, what);
     if (!what || what.position || what.index || what.color) {
       this.clear(); this.create();
@@ -4457,13 +4565,14 @@ function renderMaps() {
       <div class="row"><input type="checkbox" data-k="vis" ${m.visible ? 'checked' : ''}><b class="mapkind ${m.kind === 'diff' ? 'diff' : ''}" title="${esc(m.name)}">${esc(mapShortName(m, g))}</b>
         <span class="small">${m.kind === 'diff' ? '差マップ（＋/−）' : ''}</span><button class="x" data-k="del" title="このマップだけ削除">✕</button></div>
       <div class="row"><span class="small">レベル</span><input type="range" data-k="lvl" min="0.1" max="${Math.max(8, Math.ceil(m.level * 2))}" step="0.05" value="${m.level}"><span class="lv" data-sig>${m.kind === 'diff' ? '±' : ''}${m.level.toFixed(2)}σ</span></div>
-      <div class="row"><span class="small">絶対値</span><input type="number" data-k="absIn" data-abs="${i}" step="any" value="${absVal(m)}" style="width:90px" title="マップの値で直接指定（EMマップの推奨レベルなど）">${m.recAbs != null ? `<span class="small">EMDB推奨 ${m.recAbs}</span>` : ''}</div>
-      ${showBox ? `<div class="row"><span class="small">表示範囲</span><input type="range" data-k="box" min="0" max="30" step="1" value="${m.box}"><span class="lv">${boxText(m)}</span></div>` : ''}
+      <div class="row"><span class="small">絶対値</span><input type="number" data-k="absIn" data-abs="${i}" step="any" value="${absVal(m)}" style="width:90px" title="マップの値で直接指定（EMマップの推奨レベルなど）">${m.recAbs != null ? `<span class="small">EMDB推奨 ${m.recAbs}</span><button data-k="recAbs" style="font-size:11px;padding:1px 8px;margin-left:6px" title="EMDB に登録された推奨レベル（${m.recAbs}）に戻します">推奨値に戻す</button>` : ''}</div>
+      ${showBox ? `<div class="row"><span class="small">表示範囲</span><input type="range" data-k="box" min="0" max="30" step="1" value="${m.box}"><span class="lv">${boxText(m)}</span><button data-k="boxAll" style="font-size:11px;padding:1px 8px;margin-left:6px" title="${m.box ? '構造全体（ファイルならマップ全体）の範囲を表示します。サーバーから取るマップは粗くなります' : '画面の中心のまわりだけの表示に戻します'}">${m.box ? '全体を表示' : '中心のまわりに戻す'}</button></div>` : ''}
       <div class="row">
-        <select data-k="style"><option value="mesh" ${m.style === 'mesh' ? 'selected' : ''}>メッシュ</option><option value="surf" ${m.style === 'surf' ? 'selected' : ''}>半透明面</option></select>
-        <span class="small">${m.kind === 'diff' ? '＋' : '色'}</span><button class="sw" data-k="col" style="background:${m.color}"></button>
+        <select data-k="style"><option value="mesh" ${m.style === 'mesh' ? 'selected' : ''}>メッシュ</option><option value="surf" ${m.style === 'surf' ? 'selected' : ''}>半透明面</option><option value="solid" ${m.style === 'solid' ? 'selected' : ''}>面</option></select>
+        <span class="small">${m.kind === 'diff' ? '＋' : '色'}</span>${m.kind === 'diff' ? '' : `<select data-k="cmode" title="Chain の色：マップの表面の各点を、近く（距離以内）にある原子の Chain の色で塗ります（ChimeraX の color zone と同じ考え方）。近くに原子がない所は灰色"><option value="one"${m.cmode !== 'chain' ? ' selected' : ''}>単色</option><option value="chain"${m.cmode === 'chain' ? ' selected' : ''}>Chain の色</option></select>`}${m.cmode === 'chain' && m.kind !== 'diff' ? '' : `<button class="sw" data-k="col" style="background:${m.color}"></button>`}
         ${m.kind === 'diff' ? `<span class="small">−</span><button class="sw" data-k="neg" style="background:${m.neg}"></button>` : ''}
       </div>
+      ${m.cmode === 'chain' && m.kind !== 'diff' ? `<div class="row"><span class="small">距離</span><input type="range" data-k="zd" min="2" max="8" step="0.5" value="${m.zoneD || 4}" title="この距離より近い原子の Chain の色で塗ります"><span class="lv">${m.zoneD || 4} Å</span></div>` : ''}
     </div>`;
   $('#maps').innerHTML = [...groups.entries()].map(([g, idx]) => {
     idx.sort((a, b) => (maps[a].kind === 'diff') - (maps[b].kind === 'diff'));
@@ -4474,7 +4583,7 @@ function renderMaps() {
     return `<details class="card mapgroup" data-g="${esc(g)}"${mapClosed.has(g) ? '' : ' open'}>
       <summary><span class="mgarrow"></span><input type="checkbox" data-gk="gvis" ${allOn ? 'checked' : ''} title="この構造のマップをまとめて表示・非表示"><b class="mapgname">${esc(g)}</b><button class="x" data-gk="gdel" title="この構造のマップをすべて削除">✕</button>
         <span class="small mgsub">${esc(mapGroupNote(list))}・${esc(kinds)}</span></summary>
-      ${shared ? `<div class="row" data-i="${idx[0]}"><span class="small">表示範囲</span><input type="range" data-k="box" min="0" max="30" step="1" value="${list[0].box}"><span class="lv">${boxText(list[0])}</span></div>` : ''}
+      ${shared ? `<div class="row" data-i="${idx[0]}"><span class="small">表示範囲</span><input type="range" data-k="box" min="0" max="30" step="1" value="${list[0].box}"><span class="lv">${boxText(list[0])}</span><button data-k="boxAll" style="font-size:11px;padding:1px 8px;margin-left:6px" title="${list[0].box ? '構造全体（ファイルならマップ全体）の範囲を表示します。サーバーから取るマップは粗くなります' : '画面の中心のまわりだけの表示に戻します'}">${list[0].box ? '全体を表示' : '中心のまわりに戻す'}</button></div>` : ''}
       ${idx.map(i => row(maps[i], i, g, !shared)).join('')}
     </details>`;
   }).join('');
@@ -4521,14 +4630,32 @@ $('#maps').addEventListener('input', e => {
   }
   if (k === 'vis') { m.visible = e.target.checked; m.reps.forEach(r => r.setVisibility(m.visible)); if (m.visible && m.srv) srvFetch(m.srv);
     const gc = card.closest('[data-g]'), gv = gc && gc.querySelector('[data-gk=gvis]'); if (gv) gv.checked = maps.filter(x => mapGroup(x) === gc.dataset.g).every(x => x.visible); return; }
-  if (k === 'style') { m.style = v; mapReps(m); }
+  if (k === 'style') { m.style = v; mapReps(m); sceneSweepSoon(); }
+  if (k === 'cmode') { m.cmode = v === 'chain' ? 'chain' : 'one'; if (!m.zoneD) m.zoneD = 4; mapReps(m); renderMaps(); }
+  if (k === 'zd') { m.zoneD = +v; e.target.nextElementSibling.textContent = `${m.zoneD} Å`; clearTimeout(m.zt); m.zt = setTimeout(() => mapReps(m), 250); }
 });
 $('#meshLW').value = String(meshLW);
 $('#meshLW').onchange = e => { meshLW = +e.target.value; try { localStorage.setItem(MESH_KEY, meshLW); } catch (er) {} setMeshWidth(1); };
+/* Pieces of the scene that belong to no representation any more (a mesh left behind by a map that was switched or
+   deleted) are taken away. Only meshes and line sets of more than 8 points inside the model group are looked at, so
+   NGL's own helpers stay. Run shortly after map changes, when pending rebuilds have finished. */
+function sceneSweep() {
+  try {
+    const V = stage.viewer, own = new Set();
+    stage.compList.forEach(c => c.reprList.forEach(r => ((r.repr && r.repr.bufferList) || []).forEach(b => [b.group, b.wireframeGroup, b.pickingGroup].forEach(g => g && g.traverse(o => own.add(o))))));
+    const gone = [];
+    (V.modelGroup || V.scene).traverse(o => { if ((o.isMesh || o.isLine || o.isLineSegments) && !own.has(o) && o.geometry && o.geometry.attributes && o.geometry.attributes.position && o.geometry.attributes.position.count > 8) gone.push(o); });
+    gone.forEach(o => { if (o.parent) o.parent.remove(o); try { o.geometry.dispose(); } catch (e) {} });
+    if (gone.length) { log(`表示から取り残された部品を ${gone.length} 個片付けました`); V.requestRender(); }
+  } catch (e) {}
+}
+let sweepT = 0;
+function sceneSweepSoon() { clearTimeout(sweepT); sweepT = setTimeout(sceneSweep, 1200); }
 function removeMap(m) {
   if (m.mc) stage.removeComponent(m.mc);
   if (m.srv) { m.srv.maps = m.srv.maps.filter(x => x !== m); if (!m.srv.maps.length) { m.srv.ctrl && m.srv.ctrl.abort(); servers = servers.filter(s => s !== m.srv); } }
   maps.splice(maps.indexOf(m), 1);
+  sceneSweepSoon();
 }
 $('#maps').addEventListener('click', e => {
   if (e.target.dataset.gk === 'gdel') {
@@ -4536,6 +4663,20 @@ $('#maps').addEventListener('click', e => {
     maps.filter(m => mapGroup(m) === g).forEach(removeMap); renderMaps(); return;
   }
   const k = e.target.dataset.k;
+  if (k === 'boxAll') {                                 // whole structure / map, or back to the region around the centre
+    const row = e.target.closest('.row'), sl = row && row.querySelector('[data-k=box]'), m = maps[+e.target.closest('[data-i]').dataset.i];
+    if (!sl || !m) return;
+    if (+sl.value > 0) m.boxPrev = +sl.value;
+    sl.value = +sl.value > 0 ? 0 : (m.boxPrev || (m.srv ? 12 : 10));
+    sl.dispatchEvent(new Event('input', {bubbles: true}));
+    return renderMaps();
+  }
+  if (k === 'recAbs') {                                 // back to the EMDB recommended contour: same as typing it as the absolute value
+    const card = e.target.closest('[data-i]'), m = maps[+card.dataset.i], ai = card.querySelector('[data-k=absIn]');
+    if (!m || m.recAbs == null || !ai) return;
+    ai.value = m.recAbs; ai.dispatchEvent(new Event('input', {bubbles: true}));
+    return status(`${m.name}: EMDB の推奨レベル ${m.recAbs}（${m.level.toFixed(2)}σ）に戻しました`);
+  }
   if (k === 'col' || k === 'neg') {
     const m = maps[+e.target.closest('[data-i]').dataset.i];
     return openPicker(e.target, k === 'col' ? m.color : m.neg, c => { if (k === 'col') m.color = c; else m.neg = c; mapReps(m); });
@@ -4667,6 +4808,7 @@ async function srvFetch(srv, force) {
       m.reps = []; mapReps(m); applyPendingAbs(m);
       if (old) stage.removeComponent(old);
     }
+    sceneSweepSoon();
     srv.center = c; srv.all = !srv.box; srv.warned = false;
     refreshAbs();
     status(`密度を表示: ${srv.label}（${srv.box ? '中心から半径 ' + srv.box + ' Å' : '構造全体'}）`);
@@ -4887,6 +5029,7 @@ function mtzShow(srv, a, b, c) {
       m.reps = []; mapReps(m); applyPendingAbs(m);
       if (old) stage.removeComponent(old);
     }
+    sceneSweepSoon();
     srv.center = c; srv.all = !srv.box; srv.warned = false;
     refreshAbs();
   } catch (e) { status(`MTZ の密度の表示に失敗: ${e.message || e}`, true); }
@@ -5024,8 +5167,12 @@ async function loadCoefFiles(files, restore) {
 var DENS_BTNS = ['#srvXray', '#coefBtn', '#mtzBtn'], densStep = new Map();     // var: renderAllPanels may run before this line
 function densSync() {
   if (!DENS_BTNS) return;
-  const n = !pdbId && structs.length ? 2 : densStep.has(pdbId) ? densStep.get(pdbId) : 0;     // a structure from a file: only reading map files applies
+  // a cryo-EM structure: only the EM map button is highlighted, none of the X-ray steps
+  const S = structs[active], em = !!(S && S.method && /ELECTRON MICROSCOPY/i.test(S.method));
+  const n = em ? -1 : !pdbId && structs.length ? 2 : densStep.has(pdbId) ? densStep.get(pdbId) : 0;     // a structure from a file: only reading map files applies
   DENS_BTNS.forEach((q, i) => { const b = $(q); if (b) b.classList.toggle('pri', i === n); });
+  // the hint below already offers the entry's own EMDB map as a highlighted button; otherwise the general EM button
+  const eb = $('#srvEm'); if (eb) eb.classList.toggle('pri', em && !(S.emdb && S.emdb.length));
   document.querySelectorAll('.dstep').forEach(d => d.classList.toggle('on', +d.dataset.step === n));
 }
 function densSet(idRaw, n) { const S = structs.find(x => (x.pdbId || '').toLowerCase() === String(idRaw || '').toLowerCase()); if (S) densStep.set(S.pdbId, n); densSync(); }
@@ -5125,7 +5272,7 @@ async function fetchEntryInfo(S) {
       S.emdb = [...new Set([...(ci.emdb_ids || []), ...(ci.related_emdb_ids || [])])];
     }
     if (!structs.includes(S)) return;
-    renderStructs(); renderEmHint();
+    renderStructs(); renderEmHint(); densSync();
     if (S.emdb && S.emdb.length && structs[active] === S)
       status(`${id} は cryo-EM 構造です（${S.emdb.join('・')}${S.resolution ? '、' + (+S.resolution).toFixed(2) + ' Å' : ''}）。マップは「電子密度」タブから表示できます`);
   } catch (e) { log(`${id} のエントリー情報（手法・分解能）を取得できませんでした: ${e.message || e}`); }
@@ -5137,10 +5284,52 @@ function renderEmHint() {
   const box = $('#emdbId');
   if (!box.value || box.dataset.auto) { box.value = n; box.dataset.auto = '1'; }
   el.innerHTML = `${S.name} は cryo-EM 構造${S.resolution ? `（${(+S.resolution).toFixed(2)} Å）` : ''}です。対応するマップ: ${S.emdb.map(x => `<b>${x}</b>`).join('・')}
-    <div class="row" style="margin-top:4px"><button class="pri" id="emAuto">${S.emdb[0]} を表示（推奨レベル）</button></div>`;
+    <div class="row" style="margin-top:4px"><button class="pri" id="emAuto">${S.emdb[0]} を表示（推奨レベル）</button><button id="emWhole" title="EMDB からマップのファイルを丸ごと取得し、元の細かさで表示します（数十〜数百 MB。時間がかかります）">マップファイルを丸ごと（細かい）</button></div>`;
   el.style.display = 'block';
   $('#emAuto').onclick = () => openEm(n);
+  $('#emWhole').onclick = () => openEmFile(n);
 }
+/* The whole EMDB map file, at its own sampling (the density server sends a coarser sampling for large regions).
+   The EMDB entry gives the recommended contour and the grid size (to warn before a very large download); the file
+   is taken from the EMDB archive at EBI, or the wwPDB mirror. If neither can be read from the browser, the message
+   names the file to download and drop on the page. Tablets and phones are asked to use a PC instead. */
+async function openEmFile(n) {
+  n = String(n || '').replace(/\D/g, ''); if (!n) return status('EMDB ID の数字を入力してください', true);
+  // a tablet or phone is told by its system (iOS / iPadOS, Android), not by its input: a PC with a touch screen can
+  // report touch as its main input and must still count as a PC
+  const id = `EMD-${n}`, file = `emd_${n}.map.gz`, touch = (() => {
+    try { return /iPad|iPhone|iPod|Android/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+    catch (e) { return false; } })();
+  // whole EM maps are tens to hundreds of MB, often more: on tablets and phones the memory runs out, so this is for a PC
+  if (touch) return status(`マップのファイルを丸ごと読み込むのは PC で行ってください（iPad などではメモリが足りず止まることがあります）。この端末では「${id} を表示（推奨レベル）」で、画面の中心のまわりを表示できます`, true);
+  let rec = null, mb = null;
+  try {
+    const r = await fetch(`https://www.ebi.ac.uk/emdb/api/entry/map/${id}`);
+    if (r.ok) {
+      const j = await r.json(), mp = (j && j.map) || {};
+      const list = ((mp.contour_list || {}).contour) || [], c = list.find(x => x.primary === true || x.primary === 'true') || list[0];
+      const lv = c ? parseFloat(c.level ?? c.valueOf_ ?? c.value) : NaN; if (isFinite(lv)) rec = lv;
+      const d = mp.dimensions || {}, nx = +d.col, ny = +d.row, nz = +d.sec;
+      if (nx > 0 && ny > 0 && nz > 0) mb = nx * ny * nz * 4 / 1048576;
+    }
+  } catch (e) {}
+  const limit = 1000;                                 // MB: above this a PC browser may run out of memory, so it asks first
+  if (mb && mb > limit && !confirm(tr2(`${id} のマップは約 ${Math.round(mb)} MB あります。読み込みに時間がかかり、PC のメモリによってはブラウザが止まることがあります。読み込みますか？`))) return;
+  const urls = [`https://ftp.ebi.ac.uk/pub/databases/emdb/structures/${id}/map/${file}`, `https://files.wwpdb.org/pub/emdb/structures/${id}/map/${file}`];
+  for (const u of urls) {
+    status(`${id} のマップファイルを取得中${mb ? `（約 ${Math.round(mb)} MB）` : ''} …`);
+    let buf;
+    try { const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status); buf = await r.arrayBuffer(); }
+    catch (e) { log(`${id}: ${u} から取得できませんでした（${e.message || e}）`); continue; }
+    const before = maps.length;
+    await loadMap(new File([buf], file), {ext: 'map', compressed: 'gz', name: file}, `${id}（ファイル）`, 'normal', {type: 'url', url: u, ext: 'map', gz: true}, {box: 0});
+    const m = maps.length > before ? maps[maps.length - 1] : null;
+    if (m && rec != null) { m.recAbs = rec; m.pendingAbs = rec; applyPendingAbs(m); renderMaps(); }
+    return;
+  }
+  status(`${id} のマップファイルを自動で取得できませんでした（通信が止められた可能性があります）。EMDB の ${id} のページの「Download」からマップ（${file}）をダウンロードし、画面にドラッグ＆ドロップしてください`, true);
+}
+$('#emFileBtn').onclick = () => openEmFile($('#emdbId').value);
 async function openEm(n) {
   addServer('em', `emd-${n}`, `EMD-${n}`, [[`EMD-${n}`, 'normal', 'em']]);
   const m = servers[servers.length - 1].maps[0];
@@ -5189,7 +5378,7 @@ function dataURLToFile(url, name) {
   return new File([u8], name);
 }
 const readText = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsText(f); });
-const mapSettings = m => ({level: m.level, color: m.color, neg: m.neg, style: m.style, box: m.box, rv: 1, visible: m.visible});
+const mapSettings = m => ({level: m.level, color: m.color, neg: m.neg, style: m.style, box: m.box, rv: 1, visible: m.visible, ...(m.cmode === 'chain' ? {cmode: 'chain', zoneD: m.zoneD || 4} : {})});
 
 async function structToJSON(st) {
   const src = st.structSrc;
@@ -5392,7 +5581,7 @@ async function openSessionObj(s, auto) {
       if (!groups.has(k)) groups.set(k, {src: src.src, id: src.id, label: src.label, box: m.box, ch: []});
       groups.get(k).ch.push([m.name, m.kind, src.channel, set]);
     } else if (src.type === 'url') {
-      await loadMap(src.url, {ext: src.ext, name: m.name}, m.name, m.kind, src, set);
+      await loadMap(src.url, {ext: src.ext, name: m.name, ...(src.gz ? {compressed: 'gz'} : {})}, m.name, m.kind, src, set);
     } else if (src.type === 'file') {
       if (!src.data) { status(`マップ ${src.name} は埋め込まれていません。ファイルを画面にドロップしてください`, true); continue; }
       const f = dataURLToFile(src.data, src.name);
@@ -7677,6 +7866,8 @@ function setStickK(v, redraw = true) {
 setStickK(stickK, false);
 $('#stickK').oninput = e => { const el = e.target; el.nextElementSibling.textContent = (+el.value).toFixed(1) + '×'; };
 $('#stickK').onchange = e => setStickK(e.target.value);
+$('#gapOn').checked = gapOn;
+$('#gapOn').onchange = e => { gapOn = e.target.checked; try { localStorage.setItem('pdv_gaps', gapOn ? '1' : '0'); } catch (er) {} gapsRedraw(); };
 $('#sheetArrow').value = String(sheetArrow);
 $('#sheetArrow').onchange = e => { setSheetArrow(+e.target.value); status(sheetArrow ? 'ヘリックスとβストランドをはっきり描き、ループ・ターンを細い筒にしています（βストランドの矢印の先が C 末側）' : 'カートゥーンを標準の描き方に戻しました'); };
 setCartOp(cartOp);

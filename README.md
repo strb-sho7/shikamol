@@ -47,6 +47,7 @@ In the "Display & export" tab, open "⑤ Save & share" and press "🔗 Share thi
 **Display**
 - Colouring by chain, one colour per structure, N- to C-terminus (purple → green → yellow), secondary structure (helix red, β strand sky blue), amino-acid type, charge (+ blue, − red, His sky blue, neutral grey; a version that also shows Cys in yellow) or polarity (hydrophobic / hydrophilic); the letters of the sequence strip take the same colours
 - Cartoon, sticks, surface and other representations; adjustable cartoon transparency; cartoon styles: standard, or clear secondary structure (close to PyMOL's Flat Sheets + Fancy Sheets: helices as ribbons that do not twist at their ends, β strands as flat arrows, loops and turns as thin tubes; outlines supported; the arrows make parallel and antiparallel sheets clear at a glance)
+- Missing parts of a chain (residues without coordinates, e.g. no density) are bridged by a dashed line in the chain colour between the residues on both sides, as in PyMOL and ChimeraX (switch with "Missing residues" in the Display tab)
 - Look: background (white to black), material (standard, matte, flat, soft), shading strength (0 gives flat, painted colours), outlines (width, colour and the depth step for lines on sliders), depth fade, spin speed (slider, 0 stops), stick thickness (overall), stick carbon colour
 - Stick thickness for a selection only: from the right-click menu in the viewer, or in each row of "Saved selections"
 - Colour of selected residues: "Colour" in the right-click menu paints the sticks only, or the cartoon too (switch with "Cartoon too" in "Saved selections")
@@ -73,13 +74,14 @@ In the "Display & export" tab, open "⑤ Save & share" and press "🔗 Share thi
 - Linked display: the residues with the same chain name and number as the selection are shown as sticks in the other structures too, with interactions calculated for each (for comparing apo and holo forms, mutants, etc.)
 
 **Electron density and maps**
-- X-ray structures: 2mFo-DFc / mFo-DFc maps from the PDBe density server, shown in a sphere around the clicked residue
+- X-ray structures: 2mFo-DFc / mFo-DFc maps from the PDBe density server, shown in a sphere around the clicked residue ("Show all" next to the display range shows the whole structure)
 - When the density server has no map yet (e.g. a newly released entry): the wwPDB map coefficients (published with the validation report) are fetched from RCSB PDB and 2Fo-Fc / Fo-Fc maps are computed in the browser
 - In the "Density" tab the button to press next is highlighted, with a short note under it (PDBe density server → if that fails, the RCSB map coefficients → if those fail too, reading the files); "Details" opens the full description. Old entries without structure factors (some deposited before 2008) and non-X-ray entries are told apart
-- Cryo-EM structures: EMDB maps at the recommended contour level registered with the entry
+- Cryo-EM structures: EMDB maps at the recommended contour level registered with the entry ("Back to recommended" returns to it after changing the level); "Whole map file (fine)" fetches the EMDB map file and shows it at its own sampling (for a PC; asks first above 1 GB; if it cannot be fetched, drop the downloaded file on the page; tablets and phones are asked to use a PC, as their memory runs out)
 - Local map files (`.ccp4` / `.map` / `.mrc`, etc.)
 - 2Fo-Fc / Fo-Fc maps computed in the browser from refinement MTZ files (e.g. Phenix 2FOFCWT / FOFCWT, Refmac FWT / DELFWT) or from wwPDB map coefficients downloaded from RCSB PDB (`…_2fo-fc_map_coef.cif`, `…_fo-fc_map_coef.cif`); MTZ files also work for unpublished structures without a PDB ID. Files can also be dragged and dropped anywhere on the page
 - Maps are grouped by structure in collapsible lists
+- Map display: mesh, transparent surface or solid surface; one colour, or "Chain colours" (each point of the surface takes the chain colour of the nearest atom within 4 Å, the idea of ChimeraX's color zone; points with no atom nearby are grey; distance adjustable from 2 to 8 Å)
 
 **Analysis**
 - Interaction list for the clicked residue: hydrogen bonds, salt bridges, hydrophobic contacts, π-stacking, cation–π, metal coordination, halogen bonds, and water-mediated hydrogen bonds
