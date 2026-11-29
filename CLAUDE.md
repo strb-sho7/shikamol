@@ -1,0 +1,136 @@
+# ShikaMol — notes for Claude
+
+ShikaMol is a browser molecular viewer for structural biology (X-ray and cryo-EM), built on NGL.
+It is published with GitHub Pages at https://strb-sho7.github.io/shikamol/ from `main`.
+
+## The owner and how we work
+
+- **Reply in Japanese**, plainly, and say what was and was not checked.
+- Each change follows this flow:
+  1. Implement the change and test it in a browser (Playwright, see below).
+  2. Report in Japanese, with screenshots when the change is visible.
+  3. **Do not push until the owner says 「送って」/「おくって」.** Then push a feature branch made from
+     the latest `origin/main` (one topic per branch) and open a PR with `gh api repos/strb-sho7/shikamol/pulls`.
+- The owner merges PRs themselves. Never push to `main`, force-push, or merge.
+- A Stop hook may ask to commit and push. Committing locally on the feature branch is fine; pushing
+  still waits for 「送って」.
+- When citing papers or software, check the reference (WebSearch) and give the source.
+- Keep the token cost down:
+  - Never read `index.html` or `ngl.js` whole. Grep for a name, then read only that part.
+  - Start a new session for each new topic.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | The whole app: HTML, CSS and one big `<script>` (about 10,800 lines, 950 KB). All features live here. |
+| `ngl.js` | NGL Viewer, minified, unchanged. Read it only with `grep -o ".\{200\}name.\{200\}" ngl.js`. |
+| `README.md`, `README.ja.md` | Feature list (English, Japanese). **Update both** when a feature is added or changed. |
+| `manifest.webmanifest`, icons | PWA files. |
+| `THIRD_PARTY_LICENSES.txt` | Licences (NGL, PeptideBuilder data, …). |
+
+## Map of index.html
+
+Line numbers move, so search for these names. Sections start with `/* ----------` or
+`/* =====` banners; list them with:
+
+```bash
+grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
+```
+
+### Overall layout
+
+- Side-panel tabs (`<div class="tabpane" data-tab="…">`):
+  - `struct` 構造
+  - `ana` 解析
+  - `map` 電子密度
+  - `view` 表示・出力, in folding sections `details.sec[data-sec=look|label|focus|img|ses]`
+- Bottom pane tabs (`#btabs button[data-b=…]`): sequence, interactions, saved selections, scenes (`scn`), operation log.
+- Molecule window: `#vwrap` contains the NGL canvas, `#lblLayer` (HTML labels, scale bar), `#chainLegend`,
+  `#info` (status line), `#deerRun` (busy indicator) and `#vtools` (buttons on the view).
+
+### Core
+
+- **State.** `const stage = new NGL.Stage(…)`; the globals `structSrc, comp, pdbId, chains, extras, maps, servers, …`
+  are for the active structure.
+  - `structs[]` holds every loaded structure, and `active` is the one being edited.
+  - `stash()` saves the globals into `structs[active]`; `activate(i)` switches to another structure.
+- **Messages.** `status(msg, err)` shows a message at the bottom and in the operation log. A message
+  ending in `…` means work is going on (the deer runs). `log()` writes to the error log.
+- **Language switch.** The page is written in Japanese; English mode translates text as it appears.
+  - Fixed text goes in the `EXACT` map. Text with variable parts goes in `PATTERNS` (`P(/regex/, fn)`),
+    and single words in `FRAGS`. `tr()` translates, `tr2()` translates only when `LANG === 'en'`.
+  - **Every new Japanese UI text or status message needs an `EXACT` or `PATTERNS` entry.**
+- **Undo and scenes.**
+  - `undoSnap()` / `undoApply()` record and restore the display state, including `g.leg` (the chain legend).
+  - Scenes reuse these snapshots: `sceneGo`, `scenesToJSON` / `scenesFromJSON`.
+  - The scene video is `vidRun`; it draws overlays in its `paint` loop.
+- **Sessions.** `buildSession()` / `openSessionObj()` handle structures; `s.view` holds the view settings.
+  `mapSettings(m)` holds the per-map settings.
+
+### Features (search terms)
+
+- **Loading.** `loadStructure`, `loadPdbEntry`, `normPdbId`, AlphaFold `loadAfEntry`.
+  - Drag and drop goes through `routeFiles` → `handleFile`.
+  - A dropped `emd_N.map(.gz)` is shown whole at the EMDB recommended level.
+- **Chains and colours.** `setupChains`, `chainReps`, `renderChains`, `PALETTES`.
+- **Maps** (banner "Maps"):
+  - Creating and drawing them: `newMap`, `loadMap`, `mapReps`. Map surfaces use `side: 'double'`,
+    because the winding follows the grid's handedness.
+  - Mesh line width: `wideMesh`. Spherical display range: `sphereClip`.
+  - Colouring by the nearest chain: `mapZoneScheme` (color zone).
+  - Smoothing: `mapSmooth`, `SMOOTH_WORKER` (Gaussian blur in a worker; the level is matched by enclosed volume).
+  - The map list: `renderMaps`.
+- **Density sources.**
+  - PDBe density server: `srvFetch`, `parseCif`.
+  - MTZ files: `loadMtz` (FFT in the browser).
+  - wwPDB map coefficients: `loadCoefById`.
+  - EMDB: `openEm` (density server), `openEmFile` (whole file, with progress, a 30 s stall timeout and a
+    mirror fallback), `emdbInfo`, `renderEmManual`, `applyPendingAbs`.
+- **Interactions and interfaces.** Banner "Interface analysis"; PLIP thresholds; buried surface area (`SASA`).
+- **Click focus.** `focusOn`, spotlight, focus interactions list, linked display across structures.
+- **Selections.** Box selection, saved groups (`drawGroups`), the sequence strip (`renderSeq`).
+- **Labels.** `lblPref`, `lblFrame`, `lblSnapshot` / `lblDraw` (drawn into exports), `lblColors()`.
+- **Overlays.**
+  - Scale bar: `scaleFrame`, `scaleSnapshot`, `scaleDraw`.
+  - Chain legend: `legend`, `legItems`, `legRender`, `legSnapshot`, `legDraw`.
+  - Measurement texts: `ovlSnapshot`.
+  - `layoutBottom()` places the status line between the deer and the scale bar.
+- **Export.**
+  - PNG: `exportImage` (tiles through `stage.makeImage`, then draws labels, measurements, the scale bar
+    and the legend on a 2D canvas; `pngSetDpi`).
+  - Figure text: `figInfo` (structures, maps and levels, smoothing, a draft legend and Methods sentence).
+- **Other.**
+  - Superposition (TM-align-like); symmetry mates (`computeSym`).
+  - Mutations: `mutRun`, mutagenesis.
+  - Measurements; the right-click menu ("the menu"); share links (`packLink`).
+- **Devices.** `IOS` and the user-agent checks: tablets favour speed, and whole EM maps are for a PC only.
+
+## Testing
+
+- Chromium and Playwright are installed: `require('playwright')`. Do not install them again.
+- Write test scripts in the scratchpad, not in the repo.
+- Serve the repo with `python3 -m http.server 8765`.
+- Block or mock outside hosts with `context.route`. The network here usually cannot reach EBI or RCSB,
+  so mock EMDB/PDBe/RCSB answers.
+- To reach NGL from a test, make a debug copy that adds `window.__stage = stage;`:
+  ```bash
+  sed "s/^const stage = new NGL.Stage(.*);\$/& window.__stage = stage;/" index.html > DEBUGDIR/index.html
+  ```
+  Copy `ngl.js` next to it.
+- Test data:
+  - Use small local PDB files; download them into the scratchpad when needed.
+  - Make synthetic MRC maps with numpy: a 1024-byte header, `MAP ` at byte 208, mode 2 floats.
+  - Gzip them, and name them `emd_N.map.gz` to exercise the EMDB path.
+- Check that the script still parses:
+  ```bash
+  node -e "const s=require('fs').readFileSync('index.html','utf8');[...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach(x=>new Function(x[1]))"
+  ```
+- Look at screenshots yourself before reporting. A closed `details` section hides its buttons, so open it,
+  or click with `element.click()` in `evaluate`.
+
+## Style
+
+- Code comments are in plain English and explain why, not what.
+- The UI text is Japanese; keep the help texts short and put details in `title` or a `詳しく` fold.
+- Keep everything in `index.html` (no build step), and do not add dependencies.
