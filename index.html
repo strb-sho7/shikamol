@@ -202,6 +202,7 @@ button:hover{background:#364052}
 .ddet>summary{cursor:pointer;font-size:11.5px;color:var(--mute);width:max-content}
 .dstep .ddet>summary{cursor:pointer;font-size:11.5px;color:var(--mute);width:max-content}
 .dstep .ddet .small{margin-top:2px}
+.mapgroup.cur{border-color:#5aa9ff66}
 .mapsec{display:flex;align-items:center;gap:8px;margin:16px 0 6px;color:var(--ink);font-weight:700;font-size:13px}
 .mapsec::after{content:"";flex:1;height:1px;background:var(--line)}
 .mapsec:first-of-type{margin-top:6px}
@@ -750,18 +751,16 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div class="small">ファイルは結晶の一部の範囲しか含まないことがあり、その場合モデルの一部で密度が欠けます。</div>
   </details>
   <div class="mapsec"><span>クライオ電顕構造</span></div>
-  <div class="row">
-    <input type="text" id="emdbId" placeholder="EMDB ID（例 8116）">
-    <button id="srvEm">EMマップ（密度サーバー）</button>
-  </div>
   <div class="card small" id="emHint" style="display:none;margin:4px 0"></div>
-  <div class="small">EMマップは EMDB に登録された推奨レベル（著者が指定した等高線）で表示します。取得できないときは 1σ です。</div>
-  <div class="row">
-    <button id="emFileBtn" title="上の EMDB ID の欄の番号のマップを、ファイルごと EMDB から取得して元の細かさで表示します">EM マップ（EMDB のファイル）</button>
-  </div>
+  <div class="row"><input type="text" id="emdbId" placeholder="EMDB ID（例 8116）" title="構造を開くと、その構造のマップの ID が自動で入ります。ほかのマップを見るときは書き換えてください"></div>
+  <div class="row"><button id="srvEm">マップを表示（速い）</button></div>
+  <div class="dshort1 small">密度サーバーから画面の中心のまわりを取ってきます。EMDB の推奨レベル（著者が指定した等高線）で表示し、iPad でも軽く動きます。</div>
+  <div class="row"><button id="emFileBtn">マップファイルを丸ごと（細かい・PC 向け）</button></div>
+  <div class="dshort1 small">EMDB からファイルごと取ってきて、元の細かさで全体を表示します。大きいので PC で使ってください。</div>
   <div class="mapsec"><span>手元のマップ・表示</span></div>
   <div class="frow"><span class="fl">手元のマップ<small>ファイルの種類</small></span><div class="fc nowrap"><select id="mapKind"><option value="normal">通常マップ（2Fo-Fc / EM）</option><option value="diff">差マップ（Fo-Fc, ±表示）</option></select><input type="file" id="mapFile" accept=".ccp4,.map,.mrc,.dsn6,.omap,.brix,.dx,.mtz,.gz" hidden><button id="mapBtn">開く…</button></div></div>
   <div class="frow"><span class="fl">メッシュの線<small>すべてのマップ</small></span><select id="meshLW"><option value="1">細い</option><option value="1.5">標準</option><option value="2.5">太い</option></select></div>
+  <div class="mapsec" id="mapsHead" style="display:none"><span>読み込んだマップ</span></div>
   <div id="maps"></div>
   <div class="small">「表示範囲」は画面中心を中心とする球の半径（Å）。0で構造全体（サーバー取得）／マップ全体（ファイル）。</div>
 
@@ -1062,6 +1061,8 @@ const JPRE = /[　-ヿ㐀-鿿＀-￯]/;
 let LANG = 'ja';
 try { LANG = localStorage.getItem('pdv_lang') || 'ja'; } catch (e) {}
 const EXACT = new Map(Object.entries({
+  "読み込んだマップ": "Loaded maps",
+  "マップを表示（速い）": "Show the map (fast)", "マップファイルを丸ごと（細かい・PC 向け）": "Whole map file (fine, for a PC)", "密度サーバーから画面の中心のまわりを取ってきます。EMDB の推奨レベル（著者が指定した等高線）で表示し、iPad でも軽く動きます。": "Fetches the region around the centre of the view from the density server, at the contour level recommended in EMDB; light enough for an iPad.", "EMDB からファイルごと取ってきて、元の細かさで全体を表示します。大きいので PC で使ってください。": "Fetches the whole file from EMDB and shows all of it at its own sampling; large, so use it on a PC.", "構造を開くと、その構造のマップの ID が自動で入ります。ほかのマップを見るときは書き換えてください": "Filled in with the map of the structure you open; change it to see another map",
   "X 線結晶構造": "X-ray structures", "クライオ電顕構造": "Cryo-EM structures", "手元のマップ・表示": "Your own maps and display", "PDBe のマップファイル（2Fo-Fc・Fo-Fc）": "PDBe map files (2Fo-Fc, Fo-Fc)",
   "マップファイルを丸ごと（細かい）": "Whole map file (fine)", "EMDB からマップのファイルを丸ごと取得し、元の細かさで表示します（数十〜数百 MB。時間がかかります）": "Fetches the whole map file from EMDB and shows it at its own sampling (tens to hundreds of MB; takes time)", "EM マップ（EMDB のファイル）": "EM map (EMDB file)", "上の EMDB ID の欄の番号のマップを、ファイルごと EMDB から取得して元の細かさで表示します": "Fetches the map of the EMDB ID above as a whole file from EMDB and shows it at its own sampling",
   "全体を表示": "Show all", "中心のまわりに戻す": "Back to the centre region", "画面の中心のまわりだけの表示に戻します": "Back to showing only the region around the centre of the view", "構造全体（ファイルならマップ全体）の範囲を表示します。サーバーから取るマップは粗くなります": "Shows the whole structure (the whole map for a file); maps from the server come coarser",
@@ -1383,8 +1384,9 @@ const P = (re, f) => [re, f];
 const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベース': 'structure-based', '残基番号': 'residue numbers', '自動': 'auto'};
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
 const PATTERNS = [
+  P(/^(.+) は cryo-EM 構造(?:（([\d.]+) Å）)?です。対応するマップ (.+) を下の欄に入れました。$/, (m, n, r, ids) => `${n} is a cryo-EM structure${r ? ` (${r} Å)` : ''}. Its map ${ids} is filled in below.`),
   P(/^(EMD-\d+) のマップは約 (\d+) MB あります。.*$/, (m, id, mb) => `The map of ${id} is about ${mb} MB. Loading takes time, and depending on the PC's memory the browser may stop. Load it?`),
-  P(/^マップのファイルを丸ごと読み込むのは PC で行ってください.*「(EMD-\d+) を表示（推奨レベル）」.*$/, (m, id) => `Please load whole map files on a PC (iPads and the like may run out of memory). On this device, "Show ${id} (recommended level)" shows the region around the centre`),
+  P(/^マップのファイルを丸ごと読み込むのは PC で行ってください.*$/, () => 'Please load whole map files on a PC (iPads and the like may run out of memory). On this device, "Show the map (fast)" shows the region around the centre'),
   P(/^(EMD-\d+) のマップファイルを取得中(?:（約 (\d+) MB）)? …$/, (m, id, mb) => `Fetching the map file of ${id}${mb ? ` (about ${mb} MB)` : ''} …`),
   P(/^(EMD-\d+) のマップファイルを自動で取得できませんでした.*（(emd_\d+\.map\.gz)）.*$/, (m, id, f) => `Could not fetch the map file of ${id} automatically (the connection may be blocked). Download the map (${f}) from "Download" on the EMDB page of ${id} and drop it on the page`),
   P(/^EMDB に登録された推奨レベル（(.+)）に戻します$/, (m, v) => `Back to the contour level recommended in EMDB (${v})`),
@@ -1609,6 +1611,8 @@ const PATTERNS = [
   P(/^・(.+?): 失敗（(.*)）$/, (m, a, e) => `· ${a}: failed (${tr(e)})`),
 ];
 const FRAGS = Object.entries({
+  "EM マップ": "EM map", "ファイル": "file",
+  "クライオ電顕・": "Cryo-EM · ", "X線・": "X-ray · ", "密度サーバー": "density server", "のマップファイル": " map file", "EMDB のファイル": "EMDB file", "手元のファイル": "local file", "マップ係数": "map coefficients",
   "表面（露出 ": "surface (exposed ", "保存度 データ不足": "conservation: insufficient data", "保存度 ": "conservation ", "相互作用: ": "Interactions: ", "（主鎖）": " (main chain)", "（核酸）": " (nucleic acid)", "（リガンド・イオン）": " (ligand/ion)", "埋もれている": "buried", "一部露出": "partly exposed", "（露出 ": " (exposed ", "、Chain 単独では ": ", chain alone ", "αヘリックス": "α-helix", "3₁₀ヘリックス": "3₁₀-helix", "πヘリックス": "π-helix", "βストランド": "β-strand", "βブリッジ": "β-bridge", "ループ": "loop", "；": "; ", " ・ ": " · ",
   '（重ね合わせ済み）': ' (superposed)', '（非表示）': ' (hidden)', '（PDBeファイル）': ' (PDBe file)', '（RCSBファイル）': ' (RCSB file)',
   '水を介した水素結合': 'Water bridge', 'ハロゲン結合': 'Halogen bond', '金属配位': 'Metal coordination', 'πスタッキング': 'π-stacking', 'カチオン-π': 'Cation–π', 'その他の接触': 'Other contact', '水素結合': 'H-bond', '塩橋': 'Salt bridge',
@@ -1868,7 +1872,7 @@ function activate(i) {
 function renderAllPanels() {
   renderStructs(); renderChains(); renderExtras(); fillIfSelects(); fillConsChain(); renderCons(); renderEmHint(); renderIfc(); renderSeq(); renderGroups(); renderSymList(); renderMut();
   document.querySelectorAll('.an').forEach(x => x.textContent = structs[active] ? '— ' + structs[active].name : '');
-  linkUI(); densSync();
+  linkUI(); densSync(); try { renderMaps(); } catch (e) {}
   try { dimPanels(); if (measures.length || measPend.length) measDraw(); } catch (e) {}
 }
 /* Disulfide bonds that the file does not record (no CONECT / struct_conn, e.g. files written by refinement or
@@ -4558,19 +4562,32 @@ function mapGroup(m) {
 }
 function mapGroupNote(list) {
   const m = list[0];
-  if (m.srv) return m.srv.src === 'mtz' ? `${/\.cif$/i.test(m.srv.id) ? 'マップ係数' : 'MTZ'}（${m.srv.id}）` : m.srv.src === 'em' ? 'EMDB（密度サーバー）' : 'PDBe 密度サーバー';
-  if (m.source && m.source.type === 'url') return /rcsb/.test(m.source.url || '') ? 'RCSB のマップファイル' : 'PDBe のマップファイル';
+  if (m.srv) return m.srv.src === 'mtz' ? `X線・${/\.cif$/i.test(m.srv.id) ? 'マップ係数' : 'MTZ'}（${m.srv.id}）` : m.srv.src === 'em' ? 'クライオ電顕・EMDB（密度サーバー）' : 'X線・PDBe 密度サーバー';
+  if (m.source && m.source.type === 'url') { const u = m.source.url || ''; return /emdb/i.test(u) ? 'クライオ電顕・EMDB のファイル' : /rcsb/.test(u) ? 'X線・RCSB のマップファイル' : 'X線・PDBe のマップファイル'; }
   return '手元のファイル';
+}
+/* does a group of maps belong to the structure being edited? by its PDB ID, its name or its EMDB maps */
+function mapGroupActive(g) {
+  const S = structs[active]; if (!S) return false;
+  const keys = [S.name, S.pdbId, ...(S.emdb || [])].filter(Boolean).map(x => String(x).toUpperCase());
+  return keys.includes(String(g).toUpperCase());
 }
 function mapShortName(m, g) {
   if (m.srv && m.srv.src === 'em') return 'EM マップ';
   let t = m.name.startsWith(g + ' ') ? m.name.slice(g.length + 1) : m.name;
   return t.replace(/（(PDBe|RCSB)ファイル）/, '');
 }
-const mapClosed = new Set();     // structures whose map group the user folded
+const mapFold = new Map();       // groups the user opened (true) or folded (false), for the structure being edited
+const mapFoldDefault = (g, n) => mapGroupActive(g) || n === 1;
+let mapFoldFor = null;
 function renderMaps() {
+  const sid = structs[active] ? structs[active].sid : null;
+  if (sid !== mapFoldFor) { mapFold.clear(); mapFoldFor = sid; }
+  const head = $('#mapsHead'); if (head) head.style.display = maps.length ? '' : 'none';
   const groups = new Map();
   maps.forEach((m, i) => { const g = mapGroup(m); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(i); });
+  const order = [...groups.entries()].sort((a, b) => mapGroupActive(b[0]) - mapGroupActive(a[0]));
+  const isOpen = g => mapFold.has(g) ? mapFold.get(g) : mapFoldDefault(g, order.length);
   const row = (m, i, g, showBox) => `
     <div class="maprow" data-i="${i}">
       <div class="row"><input type="checkbox" data-k="vis" ${m.visible ? 'checked' : ''}><b class="mapkind ${m.kind === 'diff' ? 'diff' : ''}" title="${esc(m.name)}">${esc(mapShortName(m, g))}</b>
@@ -4585,13 +4602,13 @@ function renderMaps() {
       </div>
       ${m.cmode === 'chain' && m.kind !== 'diff' ? `<div class="row"><span class="small">距離</span><input type="range" data-k="zd" min="2" max="8" step="0.5" value="${m.zoneD || 4}" title="この距離より近い原子の Chain の色で塗ります"><span class="lv">${m.zoneD || 4} Å</span></div>` : ''}
     </div>`;
-  $('#maps').innerHTML = [...groups.entries()].map(([g, idx]) => {
+  $('#maps').innerHTML = order.map(([g, idx]) => {
     idx.sort((a, b) => (maps[a].kind === 'diff') - (maps[b].kind === 'diff'));
     const list = idx.map(i => maps[i]), srv = list[0].srv, allOn = list.every(m => m.visible);
     // maps fetched together from the server share one range; file maps each keep their own
     const shared = srv && list.every(m => m.srv === srv);
     const kinds = list.map(m => mapShortName(m, g).replace(/\.(ccp4|map|mrc|dsn6|omap|brix|dx)(\.gz)?$/i, '')).join(' / ');
-    return `<details class="card mapgroup" data-g="${esc(g)}"${mapClosed.has(g) ? '' : ' open'}>
+    return `<details class="card mapgroup${mapGroupActive(g) ? ' cur' : ''}" data-g="${esc(g)}"${isOpen(g) ? ' open' : ''}>
       <summary><span class="mgarrow"></span><input type="checkbox" data-gk="gvis" ${allOn ? 'checked' : ''} title="この構造のマップをまとめて表示・非表示"><b class="mapgname">${esc(g)}</b><button class="x" data-gk="gdel" title="この構造のマップをすべて削除">✕</button>
         <span class="small mgsub">${esc(mapGroupNote(list))}・${esc(kinds)}</span></summary>
       ${shared ? `<div class="row" data-i="${idx[0]}"><span class="small">表示範囲</span><input type="range" data-k="box" min="0" max="30" step="1" value="${list[0].box}"><span class="lv">${boxText(list[0])}</span><button data-k="boxAll" style="font-size:11px;padding:1px 8px;margin-left:6px" title="${list[0].box ? '構造全体（ファイルならマップ全体）の範囲を表示します。サーバーから取るマップは粗くなります' : '画面の中心のまわりだけの表示に戻します'}">${list[0].box ? '全体を表示' : '中心のまわりに戻す'}</button></div>` : ''}
@@ -4600,7 +4617,11 @@ function renderMaps() {
   }).join('');
 }
 // fold/unfold a structure's maps; the checkbox and ✕ in the heading must not fold it
-$('#maps').addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.mapgroup')) { if (d.open) mapClosed.delete(d.dataset.g); else mapClosed.add(d.dataset.g); } }, true);
+$('#maps').addEventListener('toggle', e => {
+  const d = e.target; if (!(d.matches && d.matches('details.mapgroup'))) return;
+  const n = document.querySelectorAll('#maps details.mapgroup').length;
+  if (d.open === mapFoldDefault(d.dataset.g, n)) mapFold.delete(d.dataset.g); else mapFold.set(d.dataset.g, d.open);
+}, true);
 $('#maps').addEventListener('click', e => { if (e.target.closest('summary') && e.target.matches('input,button')) { const sm = e.target.closest('summary'); sm.dataset.skip = '1'; setTimeout(() => delete sm.dataset.skip, 0); } }, true);
 $('#maps').addEventListener('click', e => { const sm = e.target.closest('summary'); if (sm && sm.dataset.skip && !e.target.matches('input')) e.preventDefault(); });
 const refreshAbs = () => document.querySelectorAll('[data-abs]').forEach(el => {
@@ -5183,7 +5204,7 @@ function densSync() {
   const n = em ? -1 : !pdbId && structs.length ? 2 : densStep.has(pdbId) ? densStep.get(pdbId) : 0;     // a structure from a file: only reading map files applies
   DENS_BTNS.forEach((q, i) => { const b = $(q); if (b) b.classList.toggle('pri', i === n); });
   // the hint below already offers the entry's own EMDB map as a highlighted button; otherwise the general EM button
-  const eb = $('#srvEm'); if (eb) eb.classList.toggle('pri', em && !(S.emdb && S.emdb.length));
+  const eb = $('#srvEm'); if (eb) eb.classList.toggle('pri', em);
   document.querySelectorAll('.dstep').forEach(d => d.classList.toggle('on', +d.dataset.step === n));
 }
 function densSet(idRaw, n) { const S = structs.find(x => (x.pdbId || '').toLowerCase() === String(idRaw || '').toLowerCase()); if (S) densStep.set(S.pdbId, n); densSync(); }
@@ -5294,11 +5315,8 @@ function renderEmHint() {
   const n = S.emdb[0].replace(/\D/g, '');
   const box = $('#emdbId');
   if (!box.value || box.dataset.auto) { box.value = n; box.dataset.auto = '1'; }
-  el.innerHTML = `${S.name} は cryo-EM 構造${S.resolution ? `（${(+S.resolution).toFixed(2)} Å）` : ''}です。対応するマップ: ${S.emdb.map(x => `<b>${x}</b>`).join('・')}
-    <div class="row" style="margin-top:4px"><button class="pri" id="emAuto">${S.emdb[0]} を表示（推奨レベル）</button><button id="emWhole" title="EMDB からマップのファイルを丸ごと取得し、元の細かさで表示します（数十〜数百 MB。時間がかかります）">マップファイルを丸ごと（細かい）</button></div>`;
+  el.innerHTML = `${S.name} は cryo-EM 構造${S.resolution ? `（${(+S.resolution).toFixed(2)} Å）` : ''}です。対応するマップ ${esc(S.emdb.join('・'))} を下の欄に入れました。`;
   el.style.display = 'block';
-  $('#emAuto').onclick = () => openEm(n);
-  $('#emWhole').onclick = () => openEmFile(n);
 }
 /* The whole EMDB map file, at its own sampling (the density server sends a coarser sampling for large regions).
    The EMDB entry gives the recommended contour and the grid size (to warn before a very large download); the file
@@ -5312,7 +5330,7 @@ async function openEmFile(n) {
     try { return /iPad|iPhone|iPod|Android/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
     catch (e) { return false; } })();
   // whole EM maps are tens to hundreds of MB, often more: on tablets and phones the memory runs out, so this is for a PC
-  if (touch) return status(`マップのファイルを丸ごと読み込むのは PC で行ってください（iPad などではメモリが足りず止まることがあります）。この端末では「${id} を表示（推奨レベル）」で、画面の中心のまわりを表示できます`, true);
+  if (touch) return status(`マップのファイルを丸ごと読み込むのは PC で行ってください（iPad などではメモリが足りず止まることがあります）。この端末では「マップを表示（速い）」で、画面の中心のまわりを表示できます`, true);
   let rec = null, mb = null;
   try {
     const r = await fetch(`https://www.ebi.ac.uk/emdb/api/entry/map/${id}`);
