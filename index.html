@@ -887,6 +887,9 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="frow"><span class="fl">縦横比</span><select id="imgAspect"><option value="view">画面と同じ</option><option value="1">1:1</option><option value="1.3333">4:3</option><option value="0.75">3:4</option><option value="1.7778">16:9</option></select></div>
     <div class="small" id="imgInfo"></div>
     <div class="row"><button class="pri" id="snap">PNGを書き出す</button><label class="small"><input type="checkbox" id="transp"> 透過背景</label></div>
+    <div class="row"><button id="figInfoBtn" title="いま表示している図の作り方（構造・Chain の色・マップのレベル・なめらか・色の塗り方・視点・使ったソフト）を英語の文にまとめてコピーします。図の説明文（legend）や Methods の下書きに使えます">図の情報をコピー</button><label class="small" title="PNG を書き出すとき、同じ名前の .txt に図の情報も保存します"><input type="checkbox" id="figInfoSave"> PNG と一緒に .txt も保存</label></div>
+    <textarea id="figInfoTxt" readonly style="display:none;width:100%;box-sizing:border-box;height:180px;font:11px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:4px"></textarea>
+    <div class="small">図の情報と「⑤ 保存と共有」のセッション（.json）を一緒に残しておけば、同じ図をいつでも作り直せます。</div>
     <div class="small">PNGに解像度（dpi）の情報を書き込むので、Illustrator・PowerPoint・Word に配置すると指定した大きさになります。縦横比を変えると、書き出しの間だけ画面の枠がその比率に変わります（画面に見えている範囲が基準です）。</div>
   </div>
   </div>
@@ -1087,7 +1090,13 @@ const EXACT = new Map(Object.entries({
   "マップファイルを丸ごと（細かい）": "Whole map file (fine)", "EMDB からマップのファイルを丸ごと取得し、元の細かさで表示します（数十〜数百 MB。時間がかかります）": "Fetches the whole map file from EMDB and shows it at its own sampling (tens to hundreds of MB; takes time)", "EM マップ（EMDB のファイル）": "EM map (EMDB file)", "上の EMDB ID の欄の番号のマップを、ファイルごと EMDB から取得して元の細かさで表示します": "Fetches the map of the EMDB ID above as a whole file from EMDB and shows it at its own sampling",
   "全体を表示": "Show all", "中心のまわりに戻す": "Back to the centre region", "画面の中心のまわりだけの表示に戻します": "Back to showing only the region around the centre of the view", "構造全体（ファイルならマップ全体）の範囲を表示します。サーバーから取るマップは粗くなります": "Shows the whole structure (the whole map for a file); maps from the server come coarser",
   "面": "Surface", "単色": "One colour", "Chain の色": "Chain colours", "距離": "Distance", "この距離より近い原子の Chain の色で塗ります": "Points closer than this to an atom take its chain colour", "Chain の色：マップの表面の各点を、近く（距離以内）にある原子の Chain の色で塗ります（ChimeraX の color zone と同じ考え方）。近くに原子がない所は灰色": "Chain colours: each point of the map surface takes the chain colour of the nearest atom within the distance (the idea of ChimeraX's color zone); points with no atom nearby are grey",
-  "推奨値に戻す": "Back to recommended", "なめらか": "Smooth", "なし（元のマップ）": "None (original map)", "計算中…": "Working…",
+  "推奨値に戻す": "Back to recommended", "図の情報をコピー": "Copy figure information", "PNG と一緒に .txt も保存": "Save a .txt with the PNG",
+  "図の情報と「⑤ 保存と共有」のセッション（.json）を一緒に残しておけば、同じ図をいつでも作り直せます。": "Keep the figure information together with a session (.json) from \"⑤ Save & share\" and you can make the same figure again at any time.",
+  "いま表示している図の作り方（構造・Chain の色・マップのレベル・なめらか・色の塗り方・視点・使ったソフト）を英語の文にまとめてコピーします。図の説明文（legend）や Methods の下書きに使えます": "Copies how the figure on screen was made (structures, chain colours, map levels, smoothing, colouring, view, software) as English text, a draft for the legend or Methods",
+  "PNG を書き出すとき、同じ名前の .txt に図の情報も保存します": "When exporting a PNG, also saves the figure information in a .txt of the same name",
+  "図の情報: 表示しているものがありません": "Figure information: nothing is shown",
+  "図の情報をコピーしました（下の欄にも表示しています）。図の説明文や Methods の下書きに使えます": "Copied the figure information (also shown below); use it as a draft for the legend or Methods",
+  "図の情報を下の欄に表示しました（コピーできなかったので、欄から選んでコピーしてください）": "The figure information is shown below (it could not be copied; select it in the box and copy)", "なめらか": "Smooth", "なし（元のマップ）": "None (original map)", "計算中…": "Working…",
   "マップをガウス関数でぼかして、表面をなめらかにします（ChimeraX の volume gaussian と同じ考え方。数字はぼかす幅 σ）。ぼかすと値が低くなるので、レベルは囲まれる体積が変わらないように合わせ直します。元のマップは残るので「なし」で戻せます": "Blurs the map with a Gaussian for a smoother surface (the idea of ChimeraX's volume gaussian; the number is the width σ). Blurring lowers the values, so the level is reset to enclose the same volume. The original map is kept, so \"None\" brings it back", "Chain の凡例（色と名前）": "Chain legend (colours and names)", "ドラッグで動かす": "Move by dragging", "元の場所に戻す": "Back to its place",
   "分子ウィンドウに、Chain の色とその名前の一覧を出します（はじめは左下）。書き出す画像・動画にも入ります": "Shows a list of chain colours and their names in the molecule window (bottom left at first); it goes into exported images and videos too",
   "オンのあいだ、凡例をドラッグ（タブレットでは指でなぞる）して好きな場所に動かせます。オフにすると、分子の操作のじゃまになりません": "While on, drag the legend (on a tablet, slide a finger) to put it anywhere; turn it off so it does not get in the way of moving the molecule",
@@ -8221,11 +8230,74 @@ async function exportImage() {
     const u8 = pngSetDpi(new Uint8Array(await png.arrayBuffer()), dpi);
     const nm = (structs[active] && structs[active].name) || pdbId || 'structure';
     NGL.download(new Blob([u8], {type: 'image/png'}), `${nm}_${W}x${H}_${dpi}dpi.png`);
+    if ($('#figInfoSave').checked) { await new Promise(r => setTimeout(r, 300)); NGL.download(new Blob([figInfo({W, H, dpi})], {type: 'text/plain'}), `${nm}_${W}x${H}_${dpi}dpi.txt`); }
     status(`PNGを書き出しました: ${W.toLocaleString()} × ${H.toLocaleString()} px（${dpi} dpi、${(W / dpi * 25.4).toFixed(1)} × ${(H / dpi * 25.4).toFixed(1)} mm）`);
   } catch (e) { status('画像の書き出しに失敗: ' + (e.message || e), true); }
   finally { if (resized) { cont.style.width = keep.w; cont.style.height = keep.h; stage.handleResize(); } }
 }
 $('#snap').onclick = exportImage;
+/* ---------- figure information ----------
+   How the figure on screen was made, in English for a legend or Methods: the structures and chain colours, every
+   map shown with its contour (absolute and σ, against the EMDB recommendation), smoothing, colouring and range,
+   the view, and the software to cite. With the session file it is enough to make the same figure again. */
+function figInfo(img) {
+  const L = [], f3 = x => (+x).toPrecision(3), today = new Date().toISOString().slice(0, 10);
+  L.push(`Figure information (ShikaMol, ${today})`, '');
+  if (img) L.push(`Image: ${img.W} x ${img.H} px, ${img.dpi} dpi (${(img.W / img.dpi * 25.4).toFixed(1)} x ${(img.H / img.dpi * 25.4).toFixed(1)} mm)${$('#transp').checked ? ', transparent background' : ''}`);
+  L.push(`View: ${$('#cam').value === 'orthographic' ? 'orthographic' : 'perspective'} projection, ${darkBg() ? 'dark' : 'white'} background`);
+  stash();
+  const vis = structs.filter(S => S.visible !== false), lgNames = new Map(legItems(true).map(it => [it.k, it.name]));
+  if (vis.length) L.push('', 'Structures');
+  vis.forEach(S => {
+    const src = S.structSrc || {}, what = src.type === 'pdb' ? `PDB ${String(src.id).toUpperCase()}${src.asm ? `, biological assembly ${src.asm}` : ', asymmetric unit'}` : src.type === 'af' ? `AlphaFold DB ${src.id}` : `file ${src.name || S.name}`;
+    const extra = [S.method, S.resolution ? `${(+S.resolution).toFixed(2)} Å` : '', S.emdb && S.emdb.length ? S.emdb.join(', ') : ''].filter(Boolean).join(', ');
+    L.push(`- ${S.name} (${what}${extra ? '; ' + extra : ''})`);
+    (S.chains || []).filter(c => c.visible !== false && !(c.type === 'none' && !c.surf)).forEach(c => {
+      const nm = legend.on ? lgNames.get(`${S.name}:${c.name}`) : null;
+      L.push(`    chain ${c.name}: ${c.type === 'none' ? '' : c.type}${c.surf ? (c.type === 'none' ? '' : ' + ') + 'surface' : ''}, ${c.color}${nm ? ` ("${nm}")` : ''}`);
+    });
+  });
+  const shown = maps.filter(m => m.visible && m.mc && m.mc.volume);
+  const lgd = [];
+  if (shown.length) L.push('', 'Maps');
+  shown.forEach(m => {
+    const v = m.mc.volume, abs = v.getValueForSigma(m.level), em = (m.name.match(/EMD-\d+/i) || [])[0] || ((m.name.match(/emd_(\d+)/i) || [])[1] ? 'EMD-' + m.name.match(/emd_(\d+)/i)[1] : '');
+    const srv = m.srv, isEm = !!em || (srv && srv.src === 'em');
+    const source = srv ? (srv.src === 'em' ? `${srv.label || em} from the PDBe density server (sampled for the shown region)` : srv.src === 'mtz' ? `computed from ${srv.id}` : `PDBe density server (${String(srv.id).toUpperCase()})`)
+      : m.source && m.source.type === 'url' ? `${m.name} (${m.source.url})` : `${m.name} (local file)`;
+    const style = {mesh: 'mesh', surf: 'transparent surface', solid: 'surface'}[m.style] || m.style;
+    const lvl = m.kind === 'diff' ? `±${m.level.toFixed(2)}σ (±${f3(m.level * v.rms)})` : `${f3(abs)} (${m.level.toFixed(2)}σ)`;
+    const rec = m.recAbs != null ? `; EMDB recommended level ${m.recAbs}${m.smooth > 0 && m.recAbsS != null ? `, equivalent to ${f3(m.recAbsS)} after smoothing` : ''}` : '';
+    const range = m.box ? `within ${m.box} Å of the centre of the view` : (srv ? 'whole structure' : 'whole map');
+    const col = m.kind === 'diff' ? `positive ${m.color}, negative ${m.neg}` : m.cmode === 'chain' ? `coloured by the chain of the nearest atom within ${m.zoneD || 4} Å (grey: no atom)` : `colour ${m.color}`;
+    L.push(`- ${source}`, `    ${style}, contour ${lvl}${rec}`, `    ${m.smooth > 0 ? `Gaussian-filtered, σ = ${m.smooth} Å (contour set to enclose the same volume as before filtering); ` : ''}${col}; ${range}`);
+    // a sentence for the legend
+    let t = isEm ? `Cryo-EM map${em ? ' ' + em : ''}` : m.kind === 'diff' ? 'Difference map (mFo–DFc)' : 'Electron density map (2mFo–DFc)';
+    t += ` shown as a ${style}`;
+    t += m.kind === 'diff' ? ` contoured at ±${m.level.toFixed(1)}σ` : isEm ? ` at a contour level of ${f3(abs)}${m.recAbs != null && !(m.smooth > 0) && Math.abs(abs - m.recAbs) <= Math.abs(m.recAbs) * 0.01 ? ' (EMDB-recommended level)' : ''}` : ` contoured at ${m.level.toFixed(1)}σ`;
+    if (m.smooth > 0) t += ` after Gaussian filtering (σ = ${m.smooth} Å)`;
+    if (m.cmode === 'chain' && m.kind !== 'diff') t += `, coloured by the chain of the nearest atom within ${m.zoneD || 4} Å`;
+    if (m.box) t += `, within ${m.box} Å of the region shown`;
+    lgd.push(t + '.');
+  });
+  const mdl = S => S.structSrc && S.structSrc.type === 'pdb' && !S.structSrc.asm ? `PDB ${String(S.structSrc.id).toUpperCase()}` : S.name;
+  if (vis.length) lgd.push(`Model${vis.length > 1 ? 's' : ''}: ${vis.map(mdl).join(', ')}.`);
+  L.push('', 'Draft legend', lgd.join(' '));
+  L.push('', 'Draft methods', 'Figures were prepared with ShikaMol (https://strb-sho7.github.io/shikamol/), which renders with NGL Viewer (Rose et al., 2018, Bioinformatics 34:3755-3758).');
+  try { L.push('', `Camera (NGL orientation matrix): ${stage.viewerControls.getOrientation().toArray().map(x => +x.toFixed(4)).join(' ')}`); } catch (e) {}
+  L.push('To make the same figure again, keep the session file (.json) from "Save & share" with this text.');
+  return L.join('\n');
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (er) {} a.remove(); return ok; }
+}
+$('#figInfoBtn').onclick = async () => {
+  if (!structs.length && !maps.length) return status('図の情報: 表示しているものがありません', true);
+  const t = figInfo($('#imgW') ? imgTarget() : null), box = $('#figInfoTxt');
+  box.value = t; box.style.display = 'block';
+  status(await copyText(t) ? '図の情報をコピーしました（下の欄にも表示しています）。図の説明文や Methods の下書きに使えます' : '図の情報を下の欄に表示しました（コピーできなかったので、欄から選んでコピーしてください）');
+};
 renderImgInfo();
 /* ---------- demo structure on first open ----------
    DEMO_ID (if set) is loaded when the page opens. A URL can choose one:
