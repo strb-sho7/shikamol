@@ -783,6 +783,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="subh">カートゥーン</div>
   <div class="frow"><span class="fl">描き方</span><select id="sheetArrow" title="「二次構造をはっきり」は PyMOL の Flat Sheets ＋ Fancy Sheets に近い描き方です。ヘリックスは端で切り、βストランドは平たい矢印、ループ・ターンは細い筒にします"><option value="0">標準</option><option value="2">二次構造をはっきり</option></select></div>
   <div class="frow"><span class="fl">透明度</span><div class="fc"><input type="range" id="cartOp" min="0" max="90" step="5" value="0"><span class="lv">0%</span></div></div>
+  <div class="frow"><span class="fl">欠けた残基</span><label class="fc" title="座標のない残基（電子密度が見えず置かれていない部分）の前後を、Chain の色の点線でつなぎます。残基番号が飛んでいるか、隣どうしの Cα（核酸は C4'）が離れすぎている所を探します"><input type="checkbox" id="gapOn"> 座標のない部分を点線でつなぐ</label></div>
   <div class="frow" style="display:none"><span class="fl">まとめて設定</span><div class="fc btns"><button id="toonPreset" title="質感をフラット、背景を白、輪郭線を標準、奥行きのぼかしを強めにします">イラスト風</button><button id="softPreset" title="Chain の色を淡い色にし、質感を「淡い」、背景を白、輪郭線を細めにします">淡い色調</button></div></div>
   <div class="row" style="display:none">
     <label><input type="checkbox" id="seqOn" checked> 配列（1文字）を画面下に表示</label>
@@ -1050,6 +1051,7 @@ const JPRE = /[　-ヿ㐀-鿿＀-￯]/;
 let LANG = 'ja';
 try { LANG = localStorage.getItem('pdv_lang') || 'ja'; } catch (e) {}
 const EXACT = new Map(Object.entries({
+  "欠けた残基": "Missing residues", "座標のない部分を点線でつなぐ": "Join missing parts with dashed lines", "座標のない残基（電子密度が見えず置かれていない部分）の前後を、Chain の色の点線でつなぎます。残基番号が飛んでいるか、隣どうしの Cα（核酸は C4'）が離れすぎている所を探します": "Joins the residues on both sides of residues without coordinates (not built, e.g. no density) with a dashed line in the chain colour. Gaps are where residue numbers jump, or where neighbouring Cα (C4' in nucleic acids) are too far apart",
   "この残基を選んでズームします（Ctrl／⌘／Shift を押しながらだと、いまの選択に追加）": "Selects these residues and zooms to them (with Ctrl/⌘/Shift: adds them to the current selection)", "カートゥーンも": "Cartoon too",
   "動画に使わない": "Not in the video", "開始": "Start", "停止": "Hold", "移動": "Move", "移動は行の「回すのにかける時間」": "Its move is the turn time in the row", "最初のシーンには移動はありません": "The first scene has no move", "前のシーンからこのシーンへ移るのにかける時間": "Time to move from the previous scene into this one", "このシーンで止まっている時間": "Time to stay on this scene", "空欄なら全体の設定": "Empty: the overall setting", "全体の設定に戻す": "Back to the overall setting", "動画でこのシーンに移る時間と止まる時間（押すと変更できます）": "Time to move into this scene and to stay on it in the video (press to change)", "移動・停止・回転の時間の合計（表面などの計算を待つと少し長くなります）": "Sum of the move, hold and turn times (a little longer when surfaces have to be built)",
   "矢印の向きに、真ん中の角度だけ分子を回します（真ん中を押すと 30°・45°・90°・180° を切り替え）": "Turns the molecule by the angle in the middle, in the direction of the arrow (press the middle to switch between 30°, 45°, 90° and 180°)", "上へ回す": "Turn up", "左へ回す": "Turn left", "右へ回す": "Turn right", "下へ回す": "Turn down", "回す角度（押すたびに 30° → 45° → 90° → 180°）": "Angle to turn (each press: 30° → 45° → 90° → 180°)",
@@ -1672,7 +1674,7 @@ const stage = new NGL.Stage('viewport', {backgroundColor: 'black', tooltip: true
 stage.viewer.signals.rendered.add(() => surfDepthPatch());
 /* NGL counts the work still running (surfaces are built in a background worker): the deer runs while that takes over 0.4 s.
    NGL's overall count can stay above zero when a representation is removed mid-build, so the representations that
-   still exist are asked one by one; and the deer stops after 60 s whatever happens */
+   still exist are asked one by one; and the deer stops when everything is built (or after 15 min as a guard) */
 { let t = 0, t0 = 0;
   const pending = () => { let n = 0; try { stage.compList.forEach(c => c.reprList.forEach(r => { if (r.repr && r.repr.tasks && r.repr.tasks.count > 0) n++; })); } catch (e) {} return n; };
   const check = () => {
@@ -1680,9 +1682,12 @@ stage.viewer.signals.rendered.add(() => surfDepthPatch());
     const busy = pending() > 0;
     if (busy && !t0) t0 = Date.now();
     if (!busy) t0 = 0;
-    const on = busy && Date.now() - t0 > 400 && Date.now() - t0 < 60000;
+    // the deer runs until everything is built, so that a long surface on a big structure shows it is still going;
+    // a quarter of an hour is kept only as a guard against a count that never comes back to zero
+    const LIMIT = 15 * 60000;
+    const on = busy && Date.now() - t0 > 400 && Date.now() - t0 < LIMIT;
     if (on !== deerByNgl) { deerByNgl = on; deerSync(); }
-    if (busy && Date.now() - t0 < 60000) t = setTimeout(check, on ? 300 : 420);
+    if (busy && Date.now() - t0 < LIMIT) t = setTimeout(check, on ? 300 : 420);
   };
   try { stage.tasks.signals.countChanged.add(() => { clearTimeout(t); t = setTimeout(check, 0); }); } catch (e) {} }
 addEventListener('resize', () => stage.handleResize());
@@ -2500,11 +2505,60 @@ function setupChains() {
 }
 const chainColor = name => { const c = chains.find(x => x.name === name); return c ? c.color : '#c8c8c8'; };
 
+/* Missing residues: where a chain has no coordinates for some residues (no density), the residues on both sides are
+   joined by a dashed line in the chain colour, as in PyMOL and ChimeraX, so it can be seen where the chain goes on.
+   A gap is where the residue numbers jump, or where the trace atoms of neighbours (Cα; C4' in nucleic acids) are too
+   far apart for a bond (4.3 Å; 8.5 Å). The dashes are a representation of the structure, so they follow its
+   superposition and go with its chain. */
+let gapOn = (() => { try { return localStorage.getItem('pdv_gaps') !== '0'; } catch (e) { return true; } })();
+function chainGaps(st, name) {
+  const out = [], ap = st.getAtomProxy(); let prev = null;
+  st.eachResidue(r => {
+    const prot = r.isProtein(), nuc = r.isNucleic(); if (!prot && !nuc) return;
+    let t = -1; r.eachAtom(a => { if (a.atomname === (prot ? 'CA' : "C4'")) t = a.index; });
+    if (t < 0) return;
+    ap.index = t;
+    const cur = {resno: r.resno, x: ap.x, y: ap.y, z: ap.z, prot};
+    if (prev && prev.prot === prot) {
+      const d = Math.hypot(cur.x - prev.x, cur.y - prev.y, cur.z - prev.z), dn = cur.resno - prev.resno;
+      if (dn > 1 || d > (prot ? 4.3 : 8.5)) out.push([prev, cur]);
+    }
+    prev = cur;
+  }, new NGL.Selection(`:${name} and /0 and polymer`));
+  return out;
+}
+function gapRep(c, ch) {
+  if (!gapOn || !ch.visible || ch.type === 'none' || !c || !c.structure) return null;
+  const gaps = chainGaps(c.structure, ch.name); if (!gaps.length) return null;
+  const col = /^#[0-9a-f]{6}$/i.test(ch.color || '') ? hexRgb(ch.color) : [0.7, 0.7, 0.7];
+  const p1 = [], p2 = [], cl = [], rad = [];
+  const DASH = 1.0, GAP = 0.8;                       // Å: clearly dashes next to a cartoon, not a spring
+  gaps.forEach(([A, B]) => {
+    const P = [A.x, A.y, A.z], Q = [B.x, B.y, B.z], L = Math.hypot(Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]);
+    const n = Math.max(1, Math.round((L + GAP) / (DASH + GAP))), step = L / n, len = step * DASH / (DASH + GAP);
+    for (let k = 0; k < n; k++) {
+      const t0 = (k * step + (step - len) / 2) / L, t1 = t0 + len / L;
+      p1.push(...P.map((v, j) => v + (Q[j] - v) * t0)); p2.push(...P.map((v, j) => v + (Q[j] - v) * t1)); cl.push(...col); rad.push(0.16);
+    }
+  });
+  const buf = new NGL.CylinderBuffer({position1: new Float32Array(p1), position2: new Float32Array(p2), color: new Float32Array(cl), color2: new Float32Array(cl), radius: new Float32Array(rad)}, {});
+  const r = c.addBufferRepresentation(buf, {disablePicking: true, name: 'gaps'});
+  r.__gap = true;
+  return r;
+}
+function gapsRedraw() {
+  structs.forEach(S => (S.chains || []).forEach(ch => {
+    (ch.reps || []).filter(r => r.__gap).forEach(r => { try { S.comp.removeRepresentation(r); } catch (e) {} });
+    ch.reps = (ch.reps || []).filter(r => !r.__gap);
+    try { const g = gapRep(S.comp, ch); if (g) ch.reps.push(g); } catch (e) {}
+  }));
+}
 function chainReps(ch) {
   ch.reps.forEach(r => comp.removeRepresentation(r)); ch.reps = [];
   bridgesSoon();
   if (!ch.visible) return;
   repSpecs(ch).forEach(([t, p]) => { const r = addSpec(comp, t, p); if (p && p.name === SURF_DEPTH) { r.__pickOnly = true; r.__depthPre = true; } ch.reps.push(r); });
+  try { const g = gapRep(comp, ch); if (g) ch.reps.push(g); } catch (e) {}
   try { emphChain(ch); } catch (e) {}
   spotRefresh();
 }
@@ -4375,6 +4429,7 @@ function wideMesh(rep) {
   if (!R || R.__wide || !NGL.WidelineBuffer || typeof R.create !== 'function') return;
   const orig = R.create;
   R.create = function () {
+    if (this.__dead) return;
     if (!this.contour) return orig.call(this);
     try {
       const P = this.surface.getPosition(), I = this.surface.getIndex(), C = this.surface.getColor(this.getColorParams());
@@ -4391,7 +4446,12 @@ function wideMesh(rep) {
   };
   // partial updates (the box following the view centre, colours) expect the plain buffer's attributes: rebuild instead
   const origUpdate = R.update;
+  // a rebuild that was queued (the box following the view) may run after the representation was removed (style
+  // switched, map deleted): it must not add a new mesh to the scene then, or that mesh would stay there for good
+  const origDispose = R.dispose;
+  R.dispose = function () { this.__dead = true; return origDispose.apply(this, arguments); };
   R.update = function (what) {
+    if (this.__dead) return;
     if (!this.contour || !this.__wideOk) return origUpdate.call(this, what);
     if (!what || what.position || what.index || what.color) {
       this.clear(); this.create();
@@ -4521,14 +4581,30 @@ $('#maps').addEventListener('input', e => {
   }
   if (k === 'vis') { m.visible = e.target.checked; m.reps.forEach(r => r.setVisibility(m.visible)); if (m.visible && m.srv) srvFetch(m.srv);
     const gc = card.closest('[data-g]'), gv = gc && gc.querySelector('[data-gk=gvis]'); if (gv) gv.checked = maps.filter(x => mapGroup(x) === gc.dataset.g).every(x => x.visible); return; }
-  if (k === 'style') { m.style = v; mapReps(m); }
+  if (k === 'style') { m.style = v; mapReps(m); sceneSweepSoon(); }
 });
 $('#meshLW').value = String(meshLW);
 $('#meshLW').onchange = e => { meshLW = +e.target.value; try { localStorage.setItem(MESH_KEY, meshLW); } catch (er) {} setMeshWidth(1); };
+/* Pieces of the scene that belong to no representation any more (a mesh left behind by a map that was switched or
+   deleted) are taken away. Only meshes and line sets of more than 8 points inside the model group are looked at, so
+   NGL's own helpers stay. Run shortly after map changes, when pending rebuilds have finished. */
+function sceneSweep() {
+  try {
+    const V = stage.viewer, own = new Set();
+    stage.compList.forEach(c => c.reprList.forEach(r => ((r.repr && r.repr.bufferList) || []).forEach(b => [b.group, b.wireframeGroup, b.pickingGroup].forEach(g => g && g.traverse(o => own.add(o))))));
+    const gone = [];
+    (V.modelGroup || V.scene).traverse(o => { if ((o.isMesh || o.isLine || o.isLineSegments) && !own.has(o) && o.geometry && o.geometry.attributes && o.geometry.attributes.position && o.geometry.attributes.position.count > 8) gone.push(o); });
+    gone.forEach(o => { if (o.parent) o.parent.remove(o); try { o.geometry.dispose(); } catch (e) {} });
+    if (gone.length) { log(`表示から取り残された部品を ${gone.length} 個片付けました`); V.requestRender(); }
+  } catch (e) {}
+}
+let sweepT = 0;
+function sceneSweepSoon() { clearTimeout(sweepT); sweepT = setTimeout(sceneSweep, 1200); }
 function removeMap(m) {
   if (m.mc) stage.removeComponent(m.mc);
   if (m.srv) { m.srv.maps = m.srv.maps.filter(x => x !== m); if (!m.srv.maps.length) { m.srv.ctrl && m.srv.ctrl.abort(); servers = servers.filter(s => s !== m.srv); } }
   maps.splice(maps.indexOf(m), 1);
+  sceneSweepSoon();
 }
 $('#maps').addEventListener('click', e => {
   if (e.target.dataset.gk === 'gdel') {
@@ -4667,6 +4743,7 @@ async function srvFetch(srv, force) {
       m.reps = []; mapReps(m); applyPendingAbs(m);
       if (old) stage.removeComponent(old);
     }
+    sceneSweepSoon();
     srv.center = c; srv.all = !srv.box; srv.warned = false;
     refreshAbs();
     status(`密度を表示: ${srv.label}（${srv.box ? '中心から半径 ' + srv.box + ' Å' : '構造全体'}）`);
@@ -4887,6 +4964,7 @@ function mtzShow(srv, a, b, c) {
       m.reps = []; mapReps(m); applyPendingAbs(m);
       if (old) stage.removeComponent(old);
     }
+    sceneSweepSoon();
     srv.center = c; srv.all = !srv.box; srv.warned = false;
     refreshAbs();
   } catch (e) { status(`MTZ の密度の表示に失敗: ${e.message || e}`, true); }
@@ -7677,6 +7755,8 @@ function setStickK(v, redraw = true) {
 setStickK(stickK, false);
 $('#stickK').oninput = e => { const el = e.target; el.nextElementSibling.textContent = (+el.value).toFixed(1) + '×'; };
 $('#stickK').onchange = e => setStickK(e.target.value);
+$('#gapOn').checked = gapOn;
+$('#gapOn').onchange = e => { gapOn = e.target.checked; try { localStorage.setItem('pdv_gaps', gapOn ? '1' : '0'); } catch (er) {} gapsRedraw(); };
 $('#sheetArrow').value = String(sheetArrow);
 $('#sheetArrow').onchange = e => { setSheetArrow(+e.target.value); status(sheetArrow ? 'ヘリックスとβストランドをはっきり描き、ループ・ターンを細い筒にしています（βストランドの矢印の先が C 末側）' : 'カートゥーンを標準の描き方に戻しました'); };
 setCartOp(cartOp);
