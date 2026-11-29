@@ -5,8 +5,7 @@ It is published with GitHub Pages at https://strb-sho7.github.io/shikamol/ from 
 
 ## The owner and how we work
 
-- The owner is a Japanese assistant professor in structural biology (X-ray crystallography, moving
-  into cryo-EM; DNA repair proteins). **Reply in Japanese**, plainly, and say what was and was not checked.
+- **Reply in Japanese**, plainly, and say what was and was not checked.
 - Each change follows this flow:
   1. Implement the change and test it in a browser (Playwright, see below).
   2. Report in Japanese, with screenshots when the change is visible.
