@@ -1384,6 +1384,9 @@ const P = (re, f) => [re, f];
 const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベース': 'structure-based', '残基番号': 'residue numbers', '自動': 'auto'};
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
 const PATTERNS = [
+  P(/^(EMD-\d+) のマップファイルを取得中 ([\d.]+)(?: \/ ([\d.]+) MB（(\d+)%）| MB)（Esc で中止）$/, (m, id, a, b, pc) => `Fetching the map file of ${id}: ${a}${b ? ` / ${b} MB (${pc}%)` : ' MB'} (Esc to stop)`),
+  P(/^(EMD-\d+) のマップファイルの取得を中止しました$/, (m, id) => `Stopped fetching the map file of ${id}`),
+  P(/^(EMD-\d+) のマップファイルを展開・読み込み中（([\d.]+) MB を受け取りました。.*$/, (m, id, mb) => `Unpacking and reading the map file of ${id} (${mb} MB received; the deer runs until the surface is built) …`),
   P(/^(.+) は cryo-EM 構造(?:（([\d.]+) Å）)?です。対応するマップ (.+) を下の欄に入れました。$/, (m, n, r, ids) => `${n} is a cryo-EM structure${r ? ` (${r} Å)` : ''}. Its map ${ids} is filled in below.`),
   P(/^(EMD-\d+) のマップは約 (\d+) MB あります。.*$/, (m, id, mb) => `The map of ${id} is about ${mb} MB. Loading takes time, and depending on the PC's memory the browser may stop. Load it?`),
   P(/^マップのファイルを丸ごと読み込むのは PC で行ってください.*$/, () => 'Please load whole map files on a PC (iPads and the like may run out of memory). On this device, "Show the map (fast)" shows the region around the centre'),
@@ -5348,8 +5351,29 @@ async function openEmFile(n) {
   for (const u of urls) {
     status(`${id} のマップファイルを取得中${mb ? `（約 ${Math.round(mb)} MB）` : ''} …`);
     let buf;
-    try { const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status); buf = await r.arrayBuffer(); }
-    catch (e) { log(`${id}: ${u} から取得できませんでした（${e.message || e}）`); continue; }
+    // read the download piece by piece to show how far it has got; Esc stops it
+    const ctrl = new AbortController(), esc = ev => { if (ev.key === 'Escape') ctrl.abort(); };
+    addEventListener('keydown', esc);
+    try {
+      const r = await fetch(u, {signal: ctrl.signal}); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const total = +r.headers.get('content-length') || 0, MB = v => (v / 1048576).toFixed(v < 10485760 ? 1 : 0);
+      if (r.body && r.body.getReader) {
+        const rd = r.body.getReader(), parts = []; let got = 0, shown = 0;
+        for (;;) {
+          const {done, value} = await rd.read(); if (done) break;
+          parts.push(value); got += value.length;
+          if (performance.now() - shown > 400) { shown = performance.now(); status(`${id} のマップファイルを取得中 ${MB(got)}${total ? ` / ${MB(total)} MB（${Math.round(got / total * 100)}%）` : ' MB'}（Esc で中止）`); }
+        }
+        const all = new Uint8Array(got); let o = 0; parts.forEach(pt => { all.set(pt, o); o += pt.length; }); buf = all.buffer;
+      } else buf = await r.arrayBuffer();
+    } catch (e) {
+      removeEventListener('keydown', esc);
+      if (e.name === 'AbortError') return status(`${id} のマップファイルの取得を中止しました`);
+      log(`${id}: ${u} から取得できませんでした（${e.message || e}）`); continue;
+    }
+    removeEventListener('keydown', esc);
+    status(`${id} のマップファイルを展開・読み込み中（${(buf.byteLength / 1048576).toFixed(buf.byteLength < 10485760 ? 1 : 0)} MB を受け取りました。表面の計算が終わるまで左下のシカが走ります）…`);
+    await new Promise(r => setTimeout(r, 30));
     const before = maps.length;
     await loadMap(new File([buf], file), {ext: 'map', compressed: 'gz', name: file}, `${id}（ファイル）`, 'normal', {type: 'url', url: u, ext: 'map', gz: true}, {box: 0});
     const m = maps.length > before ? maps[maps.length - 1] : null;
