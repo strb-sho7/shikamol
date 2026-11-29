@@ -5295,7 +5295,11 @@ function renderEmHint() {
    names the file to download and drop on the page. Tablets and phones are asked to use a PC instead. */
 async function openEmFile(n) {
   n = String(n || '').replace(/\D/g, ''); if (!n) return status('EMDB ID の数字を入力してください', true);
-  const id = `EMD-${n}`, file = `emd_${n}.map.gz`, touch = (() => { try { return matchMedia('(hover: none)').matches; } catch (e) { return false; } })();
+  // a tablet or phone is told by its system (iOS / iPadOS, Android), not by its input: a PC with a touch screen can
+  // report touch as its main input and must still count as a PC
+  const id = `EMD-${n}`, file = `emd_${n}.map.gz`, touch = (() => {
+    try { return /iPad|iPhone|iPod|Android/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+    catch (e) { return false; } })();
   // whole EM maps are tens to hundreds of MB, often more: on tablets and phones the memory runs out, so this is for a PC
   if (touch) return status(`マップのファイルを丸ごと読み込むのは PC で行ってください（iPad などではメモリが足りず止まることがあります）。この端末では「${id} を表示（推奨レベル）」で、画面の中心のまわりを表示できます`, true);
   let rec = null, mb = null;
