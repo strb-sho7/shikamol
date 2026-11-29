@@ -56,6 +56,15 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 #lblLayer.hold{opacity:0;transition:none}
 #scaleBar{position:absolute;right:16px;bottom:14px;display:none;text-align:center;font:700 13px Arial,Helvetica,sans-serif;pointer-events:none}
 #scaleBar .bar{height:4px;margin-top:3px;border-radius:1px}
+#chainLegend{position:absolute;z-index:3;display:none;font-family:Arial,Helvetica,sans-serif;font-weight:700;line-height:1.35;white-space:nowrap;pointer-events:none;user-select:none;-webkit-user-select:none}
+#chainLegend .lgr{display:flex;align-items:center;gap:.45em;height:1.35em}
+#chainLegend .lgs{width:.9em;height:.9em;border-radius:2px;flex:none;box-shadow:0 0 0 1px rgba(128,128,128,.6)}
+#chainLegend.mv{pointer-events:auto;cursor:move;touch-action:none;outline:1px dashed #4da3ffaa;outline-offset:3px}
+#chainLegend.drag{outline-style:solid}
+#legList .lgrow{display:flex;align-items:center;gap:6px;padding:2px 0}
+#legList .lgrow .lgs{width:14px;height:14px;border-radius:2px;flex:none;box-shadow:0 0 0 1px #0006}
+#legList .lgrow input[type=text]{flex:1;min-width:0}
+#legList .lgrow small{flex:none;opacity:.7;max-width:6em;overflow:hidden;text-overflow:ellipsis}
 .mlbl{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;font:700 13px Arial,Helvetica,sans-serif;line-height:1.15;padding:0 2px}
 #measList .mrow{display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid #22262e;font-size:12px}
 #measList .mrow b{min-width:5.5em;text-align:right}
@@ -822,6 +831,14 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <button id="lblAuto" class="pri lblgo" title="図用の表示に切り替えて、重なっているラベルを、元の残基からなるべく離れないように押し広げます">✦ ラベルを自動配置</button>
     <button id="lblReset" class="lblFigOnly lblsub" title="動かしたラベルをすべて元の位置（残基の上）に戻します">位置をリセット</button>
   </div>
+  <div class="subh">Chain の凡例（色と名前）</div>
+  <div class="row">
+    <label title="分子ウィンドウに、Chain の色とその名前の一覧を出します（はじめは左下）。書き出す画像・動画にも入ります"><input type="checkbox" id="legOn"> 表示する</label>
+    <label title="オンのあいだ、凡例をドラッグ（タブレットでは指でなぞる）して好きな場所に動かせます。オフにすると、分子の操作のじゃまになりません"><input type="checkbox" id="legMove"> ドラッグで動かす</label>
+  </div>
+  <div class="frow"><span class="fl">文字の大きさ</span><div class="fc nowrap"><select id="legSize"><option value="12">小</option><option value="14">中</option><option value="18" selected>大</option><option value="24">特大</option><option value="32">最大</option></select><button id="legReset" title="動かした凡例を、元の場所（左下）に戻します">元の場所に戻す</button></div></div>
+  <div id="legList"></div>
+  <div class="small">名前は欄を書き換えると変わります（空にすると元の名前）。チェックを外した Chain は凡例に出しません。表示していない Chain は自動で外れます。位置・名前はシーンとセッションにも保存されます。</div>
   </div>
   </details>
   <details class="sec" data-sec="focus" id="focusOpts" open><summary><b>③ クリックしたときの表示</b><span class="sechint">残基の周りのスティック・相互作用・周りを薄くする</span></summary>
@@ -910,6 +927,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div id="vwrap">
     <div id="viewport"></div>
     <div id="lblLayer"><svg id="lblLines"></svg></div>
+    <div id="chainLegend"></div>
     <div id="boxLayer"><div id="boxRect"></div></div>
     <div id="vtools"><div class="vrow"><button id="undoBtn" disabled title="1つ前の表示に戻す（Ctrl／⌘＋Z）">↶ 戻す</button><button id="redoBtn" disabled title="戻した操作をやり直す（Ctrl／⌘＋Shift＋Z）">↷</button><button id="boxBtn" title="オンの間は、分子ウィンドウ上でドラッグした四角の中の残基をまとめて選択します（Alt／Option を押しながらドラッグでも同じ）。Ctrl／⌘／Shift を押しながら、または「＋ 追加選択」がオンのときは選択に追加します">▭ 範囲選択</button></div><div class="vrow"><select id="measKind" style="display:none" title="測るもの"><option value="2">距離（2原子）</option><option value="3">角度（3原子）</option><option value="4">二面角（4原子）</option></select><button id="measBtn" title="オンの間は、タップ（クリック）した原子どうしの距離・角度・二面角を測ります（Esc でオフ）">📏 測定</button><button id="fullBtn" title="分子ウィンドウだけを画面いっぱいに表示します（F キー。もう一度押すか Esc で戻る）">⛶ 全画面</button></div><div class="vrow"><button id="sceneBtn" title="今の表示（視点・色・表示形式・選択・ラベル）に名前を付けてシーンとして残します。画面下の「シーン」タブから切り替えられます">🎬 シーンを追加</button></div><div class="vrow"><div id="turnPad" title="矢印の向きに、真ん中の角度だけ分子を回します（真ん中を押すと 30°・45°・90°・180° を切り替え）"><button data-t="u" title="上へ回す">▲</button><button data-t="l" title="左へ回す">◀</button><button id="turnDeg" title="回す角度（押すたびに 30° → 45° → 90° → 180°）">90°</button><button data-t="r" title="右へ回す">▶</button><button data-t="d" title="下へ回す">▼</button></div></div><div id="measPanel"></div></div>
     <div id="info"><span id="infoT"></span><button id="selSave" title="いまの選択に名前を付けて保存します（画面下の「保存した選択」に入ります）">★ 選択を保存</button><button id="scBtn" title="選んだ残基の周囲もスティック表示するかどうか（「表示・出力」タブの「③ クリックしたときの表示」と同じ設定）">周囲 5 Å</button><button id="ixOpen" style="display:none" title="画面下の「相互作用」タブを開いて、選んだ残基の相互作用の一覧を表示します"><span>⇄ 相互作用</span> <span id="ixOpenN"></span></button><button id="ctxBtn" title="右クリックと同じメニューを開きます（タブレットでは分子ウィンドウの長押しでも開けます）">⋯ メニュー</button><button id="addMode" title="オンの間は、タップ（クリック）した残基を選択に追加します。キーボードの Ctrl／⌘ と同じ働きです。タブレット向け">＋ 追加選択</button><button id="keepBtn" style="display:none" title="ほかの構造の残基をクリックしても、この構造の選択（スティックと相互作用）を残します">📌 残す</button><button id="linkBtn" style="display:none" title="ほかの構造でも、同じ Chain 名・残基番号の残基をスティック表示します（相互作用も構造ごとに計算）">🔗 連動</button></div>
@@ -1069,7 +1087,14 @@ const EXACT = new Map(Object.entries({
   "マップファイルを丸ごと（細かい）": "Whole map file (fine)", "EMDB からマップのファイルを丸ごと取得し、元の細かさで表示します（数十〜数百 MB。時間がかかります）": "Fetches the whole map file from EMDB and shows it at its own sampling (tens to hundreds of MB; takes time)", "EM マップ（EMDB のファイル）": "EM map (EMDB file)", "上の EMDB ID の欄の番号のマップを、ファイルごと EMDB から取得して元の細かさで表示します": "Fetches the map of the EMDB ID above as a whole file from EMDB and shows it at its own sampling",
   "全体を表示": "Show all", "中心のまわりに戻す": "Back to the centre region", "画面の中心のまわりだけの表示に戻します": "Back to showing only the region around the centre of the view", "構造全体（ファイルならマップ全体）の範囲を表示します。サーバーから取るマップは粗くなります": "Shows the whole structure (the whole map for a file); maps from the server come coarser",
   "面": "Surface", "単色": "One colour", "Chain の色": "Chain colours", "距離": "Distance", "この距離より近い原子の Chain の色で塗ります": "Points closer than this to an atom take its chain colour", "Chain の色：マップの表面の各点を、近く（距離以内）にある原子の Chain の色で塗ります（ChimeraX の color zone と同じ考え方）。近くに原子がない所は灰色": "Chain colours: each point of the map surface takes the chain colour of the nearest atom within the distance (the idea of ChimeraX's color zone); points with no atom nearby are grey",
-  "推奨値に戻す": "Back to recommended", "自動で取れないとき（手でダウンロードする）": "If it cannot be fetched automatically (download by hand)",
+  "推奨値に戻す": "Back to recommended", "Chain の凡例（色と名前）": "Chain legend (colours and names)", "ドラッグで動かす": "Move by dragging", "元の場所に戻す": "Back to its place",
+  "分子ウィンドウに、Chain の色とその名前の一覧を出します（はじめは左下）。書き出す画像・動画にも入ります": "Shows a list of chain colours and their names in the molecule window (bottom left at first); it goes into exported images and videos too",
+  "オンのあいだ、凡例をドラッグ（タブレットでは指でなぞる）して好きな場所に動かせます。オフにすると、分子の操作のじゃまになりません": "While on, drag the legend (on a tablet, slide a finger) to put it anywhere; turn it off so it does not get in the way of moving the molecule",
+  "動かした凡例を、元の場所（左下）に戻します": "Puts the legend back in its place (bottom left)", "凡例に出す": "Show in the legend", "構造を開くと、ここに Chain が並びます": "The chains are listed here once a structure is open",
+  "名前は欄を書き換えると変わります（空にすると元の名前）。チェックを外した Chain は凡例に出しません。表示していない Chain は自動で外れます。位置・名前はシーンとセッションにも保存されます。": "Edit a box to rename (empty: the original name). Unticked chains are left out; hidden chains are left out by themselves. The place and names are kept in scenes and sessions too.",
+  "凡例を元の場所（左下）に戻しました": "Put the legend back in its place (bottom left)",
+  "凡例に出す Chain がありません（構造を開くか、表示する Chain にチェックを入れてください）": "No chains to show in the legend (open a structure, or tick the chains to show)",
+  "凡例をドラッグして好きな場所に動かせます（終わったら「ドラッグで動かす」をオフにすると、分子の操作のじゃまになりません）": "Drag the legend to put it anywhere (then turn \"Move by dragging\" off so it does not get in the way of moving the molecule)", "自動で取れないとき（手でダウンロードする）": "If it cannot be fetched automatically (download by hand)",
   "欠けた残基": "Missing residues", "座標のない部分を点線でつなぐ": "Join missing parts with dashed lines", "座標のない残基（電子密度が見えず置かれていない部分）の前後を、Chain の色の点線でつなぎます。残基番号が飛んでいるか、隣どうしの Cα（核酸は C4'）が離れすぎている所を探します": "Joins the residues on both sides of residues without coordinates (not built, e.g. no density) with a dashed line in the chain colour. Gaps are where residue numbers jump, or where neighbouring Cα (C4' in nucleic acids) are too far apart",
   "この残基を選んでズームします（Ctrl／⌘／Shift を押しながらだと、いまの選択に追加）": "Selects these residues and zooms to them (with Ctrl/⌘/Shift: adds them to the current selection)", "カートゥーンも": "Cartoon too",
   "動画に使わない": "Not in the video", "開始": "Start", "停止": "Hold", "移動": "Move", "移動は行の「回すのにかける時間」": "Its move is the turn time in the row", "最初のシーンには移動はありません": "The first scene has no move", "前のシーンからこのシーンへ移るのにかける時間": "Time to move from the previous scene into this one", "このシーンで止まっている時間": "Time to stay on this scene", "空欄なら全体の設定": "Empty: the overall setting", "全体の設定に戻す": "Back to the overall setting", "動画でこのシーンに移る時間と止まる時間（押すと変更できます）": "Time to move into this scene and to stay on it in the video (press to change)", "移動・停止・回転の時間の合計（表面などの計算を待つと少し長くなります）": "Sum of the move, hold and turn times (a little longer when surfaces have to be built)",
@@ -2163,6 +2188,7 @@ function idHelpSync() {
   idHelpHad = has;
 }
 function renderStructs() {
+  legSoon();
   try { idHelpSync(); } catch (e) {}
   stash();
   const panel = $('#chainPanel');
@@ -3516,6 +3542,7 @@ $('#colorBy').onchange = e => {
 };
 
 function renderChains() {
+  legSoon();
   try { renderHet(); } catch (e) {}
   stash();
   try { if (lblPref.color === 'chain') lblStyle(); } catch (e) {}   // labels in chain colours follow colour changes
@@ -5508,7 +5535,7 @@ async function buildSession() {
         s.maps.push({...base, source: {type: 'file', name: m.source.name, ext: m.source.ext, gz: m.source.gz, data: big ? null : await fileToDataURL(m.source.file)}});
       }
     }
-    s.view = {meas: measToJSON(), scale: scaleOn, orientation: stage.viewerControls.getOrientation().toArray(), bg: $('#bg').value, cam: $('#cam').value, look: $('#look').value, shade, outline: outlineLevel, fog: +String(fogV), cartOp, sheetArrow, stickK, stickC, lbl: {...lblPref}, lblOff: [...lblOff],
+    s.view = {meas: measToJSON(), scale: scaleOn, leg: clone(legend), orientation: stage.viewerControls.getOrientation().toArray(), bg: $('#bg').value, cam: $('#cam').value, look: $('#look').value, shade, outline: outlineLevel, fog: +String(fogV), cartOp, sheetArrow, stickK, stickC, lbl: {...lblPref}, lblOff: [...lblOff],
               focusSc: $('#focusSc').checked, focusR, focusSurf: $('#focusSurf').checked, focusZoom: $('#focusZoom').checked, spin: $('#spin').checked, spinSpeed: +$('#spinV').value,
               focusIx: $('#focusIx').checked, focusScope, focusDist: $('#focusDist').checked, seq: $('#seqOn').checked,
               hb: {...HBSET}, ifCat: {...ifCat}, focusCat: {...focusCat}, stick: {...stickPref},
@@ -5626,6 +5653,7 @@ async function openSessionObj(s, auto) {
   if (v.lbl) { Object.assign(lblPref, v.lbl); lblWriteUI(); lblSavePref(); lblRetext(); lblStyle(); lblFrame(); }
   if (Array.isArray(v.meas)) measFromJSON(v.meas);
   if (typeof v.scale === 'boolean') { scaleOn = v.scale; $('#scaleOn').checked = scaleOn; ovlFrame(); }
+  if (v.leg && typeof v.leg === 'object') { Object.assign(legend, legSanitize(v.leg)); legSyncUI(); legRender(); }
   if (Array.isArray(v.lblOff)) { lblOff.clear(); v.lblOff.forEach(([k, o]) => lblOff.set(k, o)); }
   if (v.fog !== undefined) setFog(v.fog);
   if (v.focusSc !== undefined) $('#focusSc').checked = v.focusSc;
@@ -7487,7 +7515,7 @@ $('#focusScope').onchange = e => setFocusScope(e.target.value);
 $('#focusIx').oninput = $('#focusDist').oninput = () => { if (lastFocus) focusOn(lastFocus, false); };
 
 /* ---------- view / export ---------- */
-$('#bg').onchange = e => { stage.setParameters({backgroundColor: bgNorm(e.target.value)}); bgSliderSync(); refreshChainColored(); renderSeq(); };
+$('#bg').onchange = e => { stage.setParameters({backgroundColor: bgNorm(e.target.value)}); bgSliderSync(); refreshChainColored(); renderSeq(); legSoon(); };
 function bgSliderSync() { const v = Math.round((1 - bgLum($('#bg').value) / 255) * 20) * 5; $('#bgR').value = String(v); $('#bgRV').textContent = v === 0 ? '白' : v === 100 ? '黒' : `${v}%`; }
 $('#bgR').oninput = e => { const g = Math.round(255 * (1 - +e.target.value / 100)).toString(16).padStart(2, '0'); $('#bg').value = '#' + g + g + g; $('#bg').dispatchEvent(new Event('change')); };
 bgSliderSync();
@@ -8052,7 +8080,7 @@ async function exportImage() {
   const {W, H, dpi, asp} = imgTarget();
   if (W > 16000 || H > 16000 || W * H > 200e6 || (IOS && W * H > 16.7e6)) return status(`画像が大きすぎます（${IOS ? 'iPad・iPhone では約 1,670 万画素まで' : '一辺 16,000 px まで'}）。幅か dpi を下げてください`, true);
   try { clearHL(); } catch (e) {}
-  const lblSnap = lblSnapshot(), ovSnap = ovlSnapshot(), sbSnap = scaleSnapshot();
+  const lblSnap = lblSnapshot(), ovSnap = ovlSnapshot(), sbSnap = scaleSnapshot(), lgSnap = legSnapshot();
   ovSnap.vw = stage.viewer.width; ovSnap.vh = stage.viewer.height;
   const cont = stage.viewer.container, vw0 = stage.viewer.width, vh0 = stage.viewer.height;
   const keep = {w: cont.style.width, h: cont.style.height};
@@ -8085,6 +8113,7 @@ async function exportImage() {
       ctx.restore();
     }
     scaleDraw(ctx, W, H, sbSnap);
+    legDraw(ctx, W, H, lgSnap);
     const png = await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('PNGを作れませんでした（メモリ不足の可能性）')), 'image/png'));
     const u8 = pngSetDpi(new Uint8Array(await png.arrayBuffer()), dpi);
     const nm = (structs[active] && structs[active].name) || pdbId || 'structure';
@@ -8272,11 +8301,150 @@ async function openShared(q) {
 const undoStack = [], redoStack = [];
 let undoCur = null, undoBusy = false, undoT = null;
 const clone = o => JSON.parse(JSON.stringify(o));
+/* ---------- chain legend ----------
+   A list of the chain colours with a name for each (as in figures: "which colour is which protein"), drawn over the
+   molecule window and into exported images and videos. Its place is kept as a corner and the distance from it
+   (left/right, top/bottom), so it stays in that corner whatever the shape of the image. Names start from the entity
+   description of the chain (mmCIF / PDB COMPND) and can be renamed; chains can be left out. The whole state goes into
+   undo snapshots, so scenes and sessions keep it too. */
+const LEG_DEF = {ax: 'l', ay: 'b', x: 12, y: 12};
+const legend = {on: false, move: false, size: 18, pos: null, names: {}, hide: {}};
+function legSanitize(o) {
+  const L = {on: !!(o && o.on), move: !!(o && o.move), size: [12, 14, 18, 24, 32].includes(+(o && o.size)) ? +o.size : 18, pos: null, names: {}, hide: {}};
+  const p = o && o.pos;
+  if (p && (p.ax === 'l' || p.ax === 'r') && (p.ay === 't' || p.ay === 'b') && isFinite(+p.x) && isFinite(+p.y)) L.pos = {ax: p.ax, ay: p.ay, x: Math.max(0, +p.x), y: Math.max(0, +p.y)};
+  if (o && o.names && typeof o.names === 'object') Object.entries(o.names).slice(0, 500).forEach(([k, v]) => { if (typeof v === 'string' && v.trim()) L.names[String(k).slice(0, 80)] = v.slice(0, 120); });
+  if (o && o.hide && typeof o.hide === 'object') Object.entries(o.hide).slice(0, 500).forEach(([k, v]) => { if (v) L.hide[String(k).slice(0, 80)] = true; });
+  return L;
+}
+/* the chains shown now (visible structures, visible chains), in order, with their default and current names */
+function legItems(all) {
+  const out = [], vis = structs.filter(S => S.visible !== false), multi = vis.length > 1;
+  structs.forEach((S, i) => {
+    if (S.visible === false) return;
+    (i === active ? chains : S.chains || []).forEach(c => {
+      if (c.visible === false || (c.type === 'none' && !c.surf)) return;
+      const k = `${S.name}:${c.name}`, desc = legDesc(c);
+      const def = (multi ? S.name + ' ' : '') + (desc ? `${desc} (${c.name})` : `Chain ${c.name}`);
+      const it = {k, def, name: legend.names[k] || def, color: c.color || '#c8c8c8', hide: !!legend.hide[k], chain: c.name, sname: S.name};
+      if (all || !it.hide) out.push(it);
+    });
+  });
+  return out;
+}
+/* a short default name from the entity description: nucleic-acid descriptions are often the whole sequence
+   ("DNA (5'-D(*CP*CP*GP...)-3')"), so those become DNA / RNA; "PROTEIN (GAL4)" becomes GAL4; long names are cut */
+function legDesc(c) {
+  let d = String(c.desc || '').replace(/\s+/g, ' ').trim();
+  if (c.nucleic && (!d || /5'|\*|^(DNA|RNA)\b/i.test(d))) return /RNA|\bR\(/i.test(d) && !/^DNA/i.test(d) ? 'RNA' : 'DNA';
+  d = d.replace(/^PROTEIN \((.+)\)$/i, '$1');
+  return d.length > 40 ? d.slice(0, 38) + '…' : d;
+}
+let legT = 0, legListSig = '';
+function legSoon() { clearTimeout(legT); legT = setTimeout(() => { try { legRender(); } catch (e) {} }, 0); }
+/* the default place sits above the status line and the running deer (both at the bottom left) on screen only */
+function legLift() {
+  if (legend.pos) return 0;
+  let h = 0; const inf = $('#info'), d = $('#deerRun');
+  if (inf && inf.style.display !== 'none' && inf.offsetHeight) h = Math.max(h, inf.offsetHeight);
+  if (d && d.classList.contains('on')) h = Math.max(h, d.offsetHeight || 58);
+  return h ? h + 6 : 0;
+}
+function legRender() {
+  const el = $('#chainLegend'); if (!el) return;
+  const items = legItems(false), {fg, bg} = lblColors();
+  if (!legend.on || !items.length) el.style.display = 'none';
+  else {
+    el.style.display = 'block'; el.style.fontSize = legend.size + 'px'; el.style.color = fg;
+    el.style.textShadow = `0 0 2px ${bg}, 0 0 2px ${bg}, 0 0 3px ${bg}`;
+    el.innerHTML = items.map(it => `<div class="lgr"><span class="lgs" style="background:${esc(it.color)}"></span><span>${esc(it.name)}</span></div>`).join('');
+    el.classList.toggle('mv', legend.move);
+    legPlace();
+  }
+  legList();
+}
+function legPlace() {
+  const el = $('#chainLegend'); if (!el || el.style.display === 'none') return;
+  const p = legend.pos || LEG_DEF, lift = legLift();
+  el.style.left = p.ax === 'l' ? p.x + 'px' : ''; el.style.right = p.ax === 'r' ? p.x + 'px' : '';
+  el.style.top = p.ay === 't' ? p.y + 'px' : ''; el.style.bottom = p.ay === 'b' ? (p.y + lift) + 'px' : '';
+}
+if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(() => legPlace()); ['#info', '#deerRun'].forEach(q => { const e = $(q); if (e) ro.observe(e); }); }
+new MutationObserver(() => legPlace()).observe($('#deerRun') || document.body, {attributes: true, attributeFilter: ['class', 'style']});
+new MutationObserver(() => legPlace()).observe($('#info'), {attributes: true, attributeFilter: ['style']});
+/* the list in the panel: show or leave out each chain, and rename it */
+function legList() {
+  const box = $('#legList'); if (!box) return;
+  const items = legItems(true), sig = JSON.stringify(items.map(it => [it.k, it.def, it.color, it.hide, legend.names[it.k] || '']));
+  if (sig === legListSig || box.contains(document.activeElement)) return;
+  legListSig = sig;
+  box.innerHTML = items.length ? '' : '<div class="small">構造を開くと、ここに Chain が並びます</div>';
+  items.forEach(it => {
+    const r = document.createElement('div'); r.className = 'lgrow';
+    r.innerHTML = `<input type="checkbox" ${it.hide ? '' : 'checked'} title="凡例に出す"><span class="lgs" style="background:${esc(it.color)}"></span><input type="text"><small title="${esc(it.sname)} の Chain ${esc(it.chain)}">${esc(it.chain)}</small>`;
+    const [cb, , tx] = r.children;
+    tx.value = legend.names[it.k] || ''; tx.placeholder = it.def; tx.title = '凡例に出す名前（空にすると元の名前: ' + it.def + '）';
+    cb.onchange = () => { if (cb.checked) delete legend.hide[it.k]; else legend.hide[it.k] = true; legRender(); };
+    tx.oninput = () => { const v = tx.value.trim(); if (v && v !== it.def) legend.names[it.k] = tx.value; else delete legend.names[it.k]; legRender(); };
+    tx.onblur = () => legSoon();
+    box.appendChild(r);
+  });
+}
+function legSyncUI() { $('#legOn').checked = legend.on; $('#legMove').checked = legend.move; $('#legSize').value = String(legend.size); }
+$('#legOn').onchange = e => { legend.on = e.target.checked; legRender();
+  if (legend.on && !legItems(false).length) status('凡例に出す Chain がありません（構造を開くか、表示する Chain にチェックを入れてください）', true); };
+$('#legMove').onchange = e => { legend.move = e.target.checked; if (legend.move && !legend.on) { legend.on = true; legSyncUI(); } legRender();
+  if (legend.move) status('凡例をドラッグして好きな場所に動かせます（終わったら「ドラッグで動かす」をオフにすると、分子の操作のじゃまになりません）'); };
+$('#legSize').onchange = e => { legend.size = +e.target.value || 18; legRender(); };
+$('#legReset').onclick = () => { legend.pos = null; legRender(); status('凡例を元の場所（左下）に戻しました'); };
+/* dragging: the legend keeps the distance to the nearest corner of the window */
+(function () {
+  const el = $('#chainLegend'); let dr = null;
+  el.addEventListener('pointerdown', e => {
+    if (!legend.move) return;
+    e.preventDefault(); e.stopPropagation();
+    const w = $('#vwrap').getBoundingClientRect(), r = el.getBoundingClientRect();
+    dr = {dx: e.clientX - r.left, dy: e.clientY - r.top, w, bw: r.width, bh: r.height};
+    el.classList.add('drag'); try { el.setPointerCapture(e.pointerId); } catch (er) {}
+  });
+  el.addEventListener('pointermove', e => {
+    if (!dr) return;
+    const W = dr.w.width, H = dr.w.height;
+    const x = Math.min(Math.max(0, e.clientX - dr.w.left - dr.dx), Math.max(0, W - dr.bw)), y = Math.min(Math.max(0, e.clientY - dr.w.top - dr.dy), Math.max(0, H - dr.bh));
+    const ax = x + dr.bw / 2 < W / 2 ? 'l' : 'r', ay = y + dr.bh / 2 < H / 2 ? 't' : 'b';
+    legend.pos = {ax, ay, x: Math.round(ax === 'l' ? x : W - x - dr.bw), y: Math.round(ay === 't' ? y : H - y - dr.bh)};
+    legPlace();
+  });
+  const end = () => { if (!dr) return; dr = null; el.classList.remove('drag'); };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+})();
+/* for exported images and videos: the same layout, scaled from the window to the image */
+function legSnapshot() {
+  if (!legend.on) return null;
+  const items = legItems(false); if (!items.length) return null;
+  const {fg, bg} = lblColors();
+  return {items: items.map(it => ({name: it.name, color: it.color})), size: legend.size, pos: {...(legend.pos || LEG_DEF)}, vh: stage.viewer.height, fg, bg};
+}
+function legDraw(ctx, W, H, L) {
+  if (!L) return;
+  const s = H / L.vh, f = L.size * s, lh = f * 1.35, sw = f * 0.9, gap = f * 0.45;
+  ctx.save(); ctx.font = `bold ${f}px Arial, Helvetica, sans-serif`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
+  const tw = Math.max(...L.items.map(it => ctx.measureText(it.name).width)), bw = sw + gap + tw, bh = lh * L.items.length;
+  const x0 = L.pos.ax === 'l' ? L.pos.x * s : W - L.pos.x * s - bw, y0 = L.pos.ay === 't' ? L.pos.y * s : H - L.pos.y * s - bh;
+  L.items.forEach((it, i) => {
+    const yc = y0 + i * lh + lh / 2;
+    ctx.fillStyle = it.color; ctx.fillRect(x0, yc - sw / 2, sw, sw);
+    ctx.strokeStyle = 'rgba(128,128,128,.6)'; ctx.lineWidth = Math.max(1, s); ctx.strokeRect(x0, yc - sw / 2, sw, sw);
+    ctx.strokeStyle = L.bg; ctx.lineWidth = 3 * s; ctx.strokeText(it.name, x0 + sw + gap, yc);
+    ctx.fillStyle = L.fg; ctx.fillText(it.name, x0 + sw + gap, yc);
+  });
+  ctx.restore();
+}
 function undoSnap() {
   stash();
   return {
     active: structs[active] ? structs[active].sid : null,
-    g: {look: $('#look').value, shade, outline: outlineLevel, fog: String(fogV), cartOp, bg: $('#bg').value},
+    g: {look: $('#look').value, shade, outline: outlineLevel, fog: String(fogV), cartOp, bg: $('#bg').value, leg: clone(legend)},
     st: structs.map(st => ({sid: st.sid, vis: st.visible !== false,
       chains: st.chains.map(c => ({name: c.name, color: c.color, type: c.type, surf: !!c.surf, visible: c.visible})),
       het: st.ui ? {lig: st.ui.lig, ion: st.ui.ion, wat: st.ui.wat, ligColor: st.ui.ligColor} : null,
@@ -8341,6 +8509,7 @@ async function undoApply(snap) {
     if (g.fog !== cg.fog) { setFog(g.fog); }
     if (g.cartOp !== cg.cartOp) setCartOp(g.cartOp);
     if (g.bg !== cg.bg) { $('#bg').value = g.bg; $('#bg').dispatchEvent(new Event('change')); }
+    if (g.leg && JSON.stringify(g.leg) !== JSON.stringify(cg.leg)) { Object.assign(legend, legSanitize(g.leg)); legSyncUI(); legRender(); }
     // structures
     for (const t of snap.st) {
       const i = structs.findIndex(x => x.sid === t.sid), c = cur.st.find(x => x.sid === t.sid);
@@ -8706,6 +8875,7 @@ async function vidRun(record) {
           } catch (e) {}
           try { scaleDraw(ctx, W, H, scaleSnapshot()); } catch (e) {}
         }
+        try { legDraw(ctx, W, H, legSnapshot()); } catch (e) {}
         raf = requestAnimationFrame(paint);
       };
       V.requestRender();
