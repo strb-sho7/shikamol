@@ -4613,13 +4613,16 @@ async function mapSmooth(m, sd, keepLevel) {
   } catch (e) { m.smoothing = false; renderMaps(); status(`${m.name} をなめらかにできませんでした（${e.message || e}）`, true); }
   finally { m.smoothing = false; }
 }
+/* Map surfaces are drawn on both sides: the winding of NGL's isosurface triangles follows the handedness of the map
+   grid, so for an ordinary (right-handed) grid "front" showed the inner side of the surface (as if looking into the
+   density), and only a mirrored grid looked right. Both sides draw the outer surface in either case. */
 function mapReps(m) {
   if (!m.mc) return;
   m.reps.forEach(r => m.mc.removeRepresentation(r)); m.reps = [];
   if (m.mc.volume && !m.mc.volume.__sphere) sphereClip(m.mc.volume);
   const solid = m.style === 'solid';
   const base = {isolevelType: 'sigma', isolevel: m.level, boxSize: m.box ? 2 * m.box : 0, useWorker: false, contour: m.style === 'mesh',
-                opacity: m.style === 'mesh' || solid ? 1 : 0.45, opaqueBack: false, side: solid ? 'front' : 'double', isolevelScroll: false, visible: m.visible};
+                opacity: m.style === 'mesh' || solid ? 1 : 0.45, opaqueBack: false, side: 'double', isolevelScroll: false, visible: m.visible};
   const zone = m.kind !== 'diff' && m.cmode === 'chain' ? mapZoneScheme(m) : null;
   m.reps.push(m.mc.addRepresentation('surface', {...base, ...(zone ? {color: zone} : {color: m.color})}));
   if (m.kind === 'diff') m.reps.push(m.mc.addRepresentation('surface', {...base, color: m.neg, negateIsolevel: true}));
