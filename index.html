@@ -1087,7 +1087,8 @@ const EXACT = new Map(Object.entries({
   "マップファイルを丸ごと（細かい）": "Whole map file (fine)", "EMDB からマップのファイルを丸ごと取得し、元の細かさで表示します（数十〜数百 MB。時間がかかります）": "Fetches the whole map file from EMDB and shows it at its own sampling (tens to hundreds of MB; takes time)", "EM マップ（EMDB のファイル）": "EM map (EMDB file)", "上の EMDB ID の欄の番号のマップを、ファイルごと EMDB から取得して元の細かさで表示します": "Fetches the map of the EMDB ID above as a whole file from EMDB and shows it at its own sampling",
   "全体を表示": "Show all", "中心のまわりに戻す": "Back to the centre region", "画面の中心のまわりだけの表示に戻します": "Back to showing only the region around the centre of the view", "構造全体（ファイルならマップ全体）の範囲を表示します。サーバーから取るマップは粗くなります": "Shows the whole structure (the whole map for a file); maps from the server come coarser",
   "面": "Surface", "単色": "One colour", "Chain の色": "Chain colours", "距離": "Distance", "この距離より近い原子の Chain の色で塗ります": "Points closer than this to an atom take its chain colour", "Chain の色：マップの表面の各点を、近く（距離以内）にある原子の Chain の色で塗ります（ChimeraX の color zone と同じ考え方）。近くに原子がない所は灰色": "Chain colours: each point of the map surface takes the chain colour of the nearest atom within the distance (the idea of ChimeraX's color zone); points with no atom nearby are grey",
-  "推奨値に戻す": "Back to recommended", "Chain の凡例（色と名前）": "Chain legend (colours and names)", "ドラッグで動かす": "Move by dragging", "元の場所に戻す": "Back to its place",
+  "推奨値に戻す": "Back to recommended", "なめらか": "Smooth", "なし（元のマップ）": "None (original map)", "計算中…": "Working…",
+  "マップをガウス関数でぼかして、表面をなめらかにします（ChimeraX の volume gaussian と同じ考え方。数字はぼかす幅 σ）。ぼかすと値が低くなるので、レベルは囲まれる体積が変わらないように合わせ直します。元のマップは残るので「なし」で戻せます": "Blurs the map with a Gaussian for a smoother surface (the idea of ChimeraX's volume gaussian; the number is the width σ). Blurring lowers the values, so the level is reset to enclose the same volume. The original map is kept, so \"None\" brings it back", "Chain の凡例（色と名前）": "Chain legend (colours and names)", "ドラッグで動かす": "Move by dragging", "元の場所に戻す": "Back to its place",
   "分子ウィンドウに、Chain の色とその名前の一覧を出します（はじめは左下）。書き出す画像・動画にも入ります": "Shows a list of chain colours and their names in the molecule window (bottom left at first); it goes into exported images and videos too",
   "オンのあいだ、凡例をドラッグ（タブレットでは指でなぞる）して好きな場所に動かせます。オフにすると、分子の操作のじゃまになりません": "While on, drag the legend (on a tablet, slide a finger) to put it anywhere; turn it off so it does not get in the way of moving the molecule",
   "動かした凡例を、元の場所（左下）に戻します": "Puts the legend back in its place (bottom left)", "凡例に出す": "Show in the legend", "構造を開くと、ここに Chain が並びます": "The chains are listed here once a structure is open",
@@ -1419,6 +1420,15 @@ const PATTERNS = [
   P(/^(EMD-\d+) のマップは約 (\d+) MB あります。.*$/, (m, id, mb) => `The map of ${id} is about ${mb} MB. Loading takes time, and depending on the PC's memory the browser may stop. Load it?`),
   P(/^マップのファイルを丸ごと読み込むのは PC で行ってください.*$/, () => 'Please load whole map files on a PC (iPads and the like may run out of memory). On this device, "Show the map (fast)" shows the region around the centre'),
   P(/^(EMD-\d+) のマップファイルを取得中(?:（約 (\d+) MB）)? …$/, (m, id, mb) => `Fetching the map file of ${id}${mb ? ` (about ${mb} MB)` : ''} …`),
+  P(/^(弱|中|強|もっと強く|最強)（([\d.]+) Å）$/, (m, a, b) => `${{'弱': 'Light', '中': 'Medium', '強': 'Strong', 'もっと強く': 'Stronger', '最強': 'Strongest'}[a]} (${b} Å)`),
+  P(/^(.+) をなめらかにしています（([\d.]+) Å(?:、(\d)\/3)?）…$/, (m, a, b, c) => `Smoothing ${a} (${b} Å${c ? `, ${c}/3` : ''})…`),
+  P(/^(.+) をなめらかにしました（([\d.]+) Å）。囲まれる体積が変わらないようにレベルを (.+)σ に合わせました$/, (m, a, b, c) => `Smoothed ${a} (${b} Å); the level is set to ${c}σ to enclose the same volume`),
+  P(/^(.+) を元のマップに戻しています…$/, (m, a) => `Restoring the original map of ${a}…`),
+  P(/^(.+) を元のマップに戻しました（(.+)σ）$/, (m, a, b) => `Restored the original map of ${a} (${b}σ)`),
+  P(/^(.+) をなめらかにできませんでした（(.+)）$/, (m, a, b) => `Could not smooth ${a} (${b})`),
+  P(/^EMDB推奨 (\S+)（なめらか後 (\S+) 相当）$/, (m, a, b) => `EMDB recommended ${a} (${b} after smoothing)`),
+  P(/^(.+): EMDB の推奨レベル (\S+) に相当するレベル（なめらかにしたマップで (\S+)、(.+)σ）に戻しました$/, (m, a, b, c, d) => `${a}: back to the level matching the EMDB recommendation ${b} (${c} in the smoothed map, ${d}σ)`),
+  P(/^(.+) は大きなマップ（(\d+) 百万点）です。.*約 (\d+) MB.*$/, (m, a, b, c) => `${a} is a large map (${b} million points). Smoothing keeps the original map as well and uses about ${c} MB more memory. Continue?`),
   P(/^(EMD-\d+) のマップファイルを自動で取得できませんでした.*（(emd_\d+\.map\.gz)）.*$/, (m, id, f) => `Could not fetch the map file of ${id} automatically (the connection may be blocked). Download the map (${f}) from "Download" on the EMDB page of ${id} and drop it on the page`),
   P(/^EMDB に登録された推奨レベル（(.+)）に戻します$/, (m, v) => `Back to the contour level recommended in EMDB (${v})`),
   P(/^(.+): EMDB の推奨レベル (.+)（(.+)σ）に戻しました$/, (m, n, v, s) => `${n}: back to the EMDB recommended level ${v} (${s}σ)`),
@@ -4466,8 +4476,11 @@ async function loadMap(src, o, name, kind, source, settings = {}) {
   catch (e) { status(`マップの読み込みに失敗: ${name}（${e.message || e}）`, true); return; }
   const grp = settings.group || ((name.match(/^(\S+) (?:2Fo-Fc|Fo-Fc)/) || [])[1]) || (structs[active] && structs[active].name) || '手元のマップ';
   const m = newMap(name, kind, {mc, box: o.box ?? 10, source: source === 'url' ? {type: 'url', url: src, ext: o.ext} : source, group: grp, ...settings});
+  if (!(SMOOTH_SD.includes(+m.smooth) && m.smooth > 0) || m.srv) m.smooth = 0;
+  const sd = m.smooth; m.smooth = 0;
   mapReps(m); maps.push(m); renderMaps();
   status(`マップ読込完了: ${name}`);
+  if (sd) await mapSmooth(m, sd, true);      // a session keeps the level of the smoothed map as it was
 }
 /* Colour a map by the nearest chain (like ChimeraX's "color zone"): every point of the map surface takes the colour
    of the chain of the nearest atom within m.zoneD Å (4 by default) of the visible structures; points with no atom that
@@ -4504,6 +4517,93 @@ function mapZoneScheme(m) {
   }, 'map-zone');
 }
 function mapZoneRefresh() { maps.forEach(m => { if (m.cmode === 'chain' && m.kind !== 'diff') mapReps(m); }); }
+/* ---------- smoothing a map (Gaussian blur, like ChimeraX "volume gaussian") ----------
+   The map is blurred with a 3D Gaussian of width sd (Å) along each grid axis (separable: three 1D passes), in a
+   worker so the page keeps moving. Blurring lowers and widens the peaks, so the level is moved to the value that
+   encloses the same number of grid points as before (the same volume): the picture keeps its size and only loses its
+   fine roughness. The original values are kept (m.raw), so any width is made from the original, and "none" restores it. */
+const SMOOTH_SD = [0, 0.5, 1, 1.5, 2, 3], SMOOTH_NAME = {0.5: '弱', 1: '中', 1.5: '強', 2: 'もっと強く', 3: '最強'};
+const SMOOTH_WORKER = `self.onmessage = e => {
+  const {buf, nx, ny, nz, sv, counts} = e.data;
+  let a = new Float32Array(buf), b = new Float32Array(a.length);
+  const kern = sg => { const r = Math.max(1, Math.ceil(3 * sg)), k = new Float32Array(2 * r + 1); let t = 0;
+    for (let i = -r; i <= r; i++) { k[i + r] = Math.exp(-i * i / (2 * sg * sg)); t += k[i + r]; } for (let i = 0; i < k.length; i++) k[i] /= t; return {k, r}; };
+  const dims = [nx, ny, nz], strides = [1, nx, nx * ny];
+  for (let ax = 0; ax < 3; ax++) {
+    if (!(sv[ax] > 0.05)) continue;
+    const {k, r} = kern(sv[ax]), n = dims[ax], st = strides[ax], line = new Float32Array(n);
+    const o1 = ax === 0 ? ny : nx, o2 = ax === 2 ? ny : nz, s1 = ax === 0 ? nx : 1, s2 = ax === 2 ? nx : nx * ny;
+    for (let j = 0; j < o2; j++) for (let i = 0; i < o1; i++) {
+      const base = i * s1 + j * s2;
+      for (let q = 0; q < n; q++) line[q] = a[base + q * st];
+      for (let q = 0; q < n; q++) { let v = 0;
+        for (let t = -r; t <= r; t++) { let p = q + t; if (p < 0) p = 0; else if (p >= n) p = n - 1; v += k[t + r] * line[p]; }
+        b[base + q * st] = v; }
+    }
+    const c = a; a = b; b = c;
+    self.postMessage({progress: ax + 1});
+  }
+  b = null;
+  // the level that encloses the same number of points as each count (from a fine histogram)
+  let mn = Infinity, mx = -Infinity; for (let i = 0; i < a.length; i++) { const v = a[i]; if (v < mn) mn = v; if (v > mx) mx = v; }
+  const NB = 1 << 16, h = new Uint32Array(NB), sc = (NB - 1) / ((mx - mn) || 1);
+  for (let i = 0; i < a.length; i++) h[Math.floor((a[i] - mn) * sc)]++;
+  const levels = counts.map(c => { let acc = 0; for (let i = NB - 1; i >= 0; i--) { acc += h[i]; if (acc >= c) return mn + i / sc; } return mn; });
+  self.postMessage({done: true, buf: a.buffer, levels}, [a.buffer]);
+};`;
+let smoothWorkerUrl = null;
+function voxelSize(v) {
+  const e = v.matrix.elements;
+  return [Math.hypot(e[0], e[1], e[2]), Math.hypot(e[4], e[5], e[6]), Math.hypot(e[8], e[9], e[10])];
+}
+async function mapSmooth(m, sd, keepLevel) {
+  const v = m.mc && m.mc.volume; if (!v || m.smoothing) return;
+  sd = SMOOTH_SD.includes(sd) ? sd : 0;
+  if ((+m.smooth || 0) === sd) return;
+  const n = v.data.length;
+  if (sd && !m.raw && n > 150e6 && !confirm(tr2(`${m.name} は大きなマップ（${Math.round(n / 1e6)} 百万点）です。なめらかにするには元のマップを残すため、メモリを約 ${Math.round(n * 12 / 1048576)} MB 使います。続けますか？`))) return renderMaps();
+  // levels to carry over: the current one, and the EMDB recommendation (counted on the map as shown now)
+  const cur = v.data, curAbs = v.getValueForSigma(m.level), recNow = m.recAbs == null ? null : (m.smooth > 0 && m.recAbsS != null ? m.recAbsS : m.recAbs);
+  const countAbove = L => { let c = 0; for (let i = 0; i < cur.length; i++) if (cur[i] >= L) c++; return Math.max(1, c); };
+  const counts = [countAbove(curAbs), ...(recNow != null ? [countAbove(recNow)] : [])];
+  const raw = m.raw || v.data;
+  m.smoothing = true; renderMaps();
+  status(sd ? `${m.name} をなめらかにしています（${sd} Å）…` : `${m.name} を元のマップに戻しています…`);
+  try {
+    let out, levels;
+    if (sd) {
+      const vs = voxelSize(v), sv = vs.map(x => x > 0 ? sd / x : 0);
+      if (!smoothWorkerUrl) smoothWorkerUrl = URL.createObjectURL(new Blob([SMOOTH_WORKER], {type: 'text/javascript'}));
+      const w = new Worker(smoothWorkerUrl), copy = raw.slice();
+      ({out, levels} = await new Promise((res, rej) => {
+        w.onmessage = e => { const d = e.data; if (d.done) res({out: new Float32Array(d.buf), levels: d.levels});
+          else status(`${m.name} をなめらかにしています（${sd} Å、${d.progress}/3）…`); };
+        w.onerror = e => rej(new Error(e.message || 'worker error'));
+        w.postMessage({buf: copy.buffer, nx: v.nx, ny: v.ny, nz: v.nz, sv, counts}, [copy.buffer]);
+      }).finally(() => w.terminate()));
+    } else {
+      out = raw;
+      levels = counts.map(c => { let mn = Infinity, mx = -Infinity; for (let i = 0; i < out.length; i++) { const x = out[i]; if (x < mn) mn = x; if (x > mx) mx = x; }
+        const NB = 1 << 16, h = new Uint32Array(NB), sc = (NB - 1) / ((mx - mn) || 1); for (let i = 0; i < out.length; i++) h[Math.floor((out[i] - mn) * sc)]++;
+        let acc = 0; for (let i = NB - 1; i >= 0; i--) { acc += h[i]; if (acc >= c) return mn + i / sc; } return mn; });
+    }
+    if (!maps.includes(m) || !m.mc) return;
+    // the original map's statistics may come from the file header: they are kept and put back with the original values
+    const SK = ['_min', '_max', '_sum', '_mean', '_rms'];
+    if (sd && !m.raw) { m.raw = v.data; m.rawStats = SK.map(k => v[k]); }
+    v.data = out;
+    SK.forEach((k, i) => { v[k] = !sd && m.rawStats ? m.rawStats[i] : undefined; });
+    if (!sd) { m.raw = null; m.rawStats = null; }
+    v.volsurf = undefined;
+    m.smooth = sd;
+    if (!keepLevel && v.rms > 0) m.level = Math.max(0.05, (levels[0] - v.mean) / v.rms);
+    m.recAbsS = sd && recNow != null ? levels[1] : null;
+    m.smoothing = false;
+    mapReps(m); renderMaps();
+    status(sd ? `${m.name} をなめらかにしました（${sd} Å）。囲まれる体積が変わらないようにレベルを ${m.level.toFixed(2)}σ に合わせました` : `${m.name} を元のマップに戻しました（${m.level.toFixed(2)}σ）`);
+  } catch (e) { m.smoothing = false; renderMaps(); status(`${m.name} をなめらかにできませんでした（${e.message || e}）`, true); }
+  finally { m.smoothing = false; }
+}
 function mapReps(m) {
   if (!m.mc) return;
   m.reps.forEach(r => m.mc.removeRepresentation(r)); m.reps = [];
@@ -4627,13 +4727,14 @@ function renderMaps() {
       <div class="row"><input type="checkbox" data-k="vis" ${m.visible ? 'checked' : ''}><b class="mapkind ${m.kind === 'diff' ? 'diff' : ''}" title="${esc(m.name)}">${esc(mapShortName(m, g))}</b>
         <span class="small">${m.kind === 'diff' ? '差マップ（＋/−）' : ''}</span><button class="x" data-k="del" title="このマップだけ削除">✕</button></div>
       <div class="row"><span class="small">レベル</span><input type="range" data-k="lvl" min="0.1" max="${Math.max(8, Math.ceil(m.level * 2))}" step="0.05" value="${m.level}"><span class="lv" data-sig>${m.kind === 'diff' ? '±' : ''}${m.level.toFixed(2)}σ</span></div>
-      <div class="row"><span class="small">絶対値</span><input type="number" data-k="absIn" data-abs="${i}" step="any" value="${absVal(m)}" style="width:90px" title="マップの値で直接指定（EMマップの推奨レベルなど）">${m.recAbs != null ? `<span class="small">EMDB推奨 ${m.recAbs}</span><button data-k="recAbs" style="font-size:11px;padding:1px 8px;margin-left:6px" title="EMDB に登録された推奨レベル（${m.recAbs}）に戻します">推奨値に戻す</button>` : ''}</div>
+      <div class="row"><span class="small">絶対値</span><input type="number" data-k="absIn" data-abs="${i}" step="any" value="${absVal(m)}" style="width:90px" title="マップの値で直接指定（EMマップの推奨レベルなど）">${m.recAbs != null ? `<span class="small">EMDB推奨 ${m.recAbs}${m.smooth > 0 && m.recAbsS != null ? `（なめらか後 ${(+m.recAbsS).toPrecision(3)} 相当）` : ''}</span><button data-k="recAbs" style="font-size:11px;padding:1px 8px;margin-left:6px" title="EMDB に登録された推奨レベル（${m.recAbs}）に戻します">推奨値に戻す</button>` : ''}</div>
       ${showBox ? `<div class="row"><span class="small">表示範囲</span><input type="range" data-k="box" min="0" max="30" step="1" value="${m.box}"><span class="lv">${boxText(m)}</span><button data-k="boxAll" style="font-size:11px;padding:1px 8px;margin-left:6px" title="${m.box ? '構造全体（ファイルならマップ全体）の範囲を表示します。サーバーから取るマップは粗くなります' : '画面の中心のまわりだけの表示に戻します'}">${m.box ? '全体を表示' : '中心のまわりに戻す'}</button></div>` : ''}
       <div class="row">
         <select data-k="style"><option value="mesh" ${m.style === 'mesh' ? 'selected' : ''}>メッシュ</option><option value="surf" ${m.style === 'surf' ? 'selected' : ''}>半透明面</option><option value="solid" ${m.style === 'solid' ? 'selected' : ''}>面</option></select>
         <span class="small">${m.kind === 'diff' ? '＋' : '色'}</span>${m.kind === 'diff' ? '' : `<select data-k="cmode" title="Chain の色：マップの表面の各点を、近く（距離以内）にある原子の Chain の色で塗ります（ChimeraX の color zone と同じ考え方）。近くに原子がない所は灰色"><option value="one"${m.cmode !== 'chain' ? ' selected' : ''}>単色</option><option value="chain"${m.cmode === 'chain' ? ' selected' : ''}>Chain の色</option></select>`}${m.cmode === 'chain' && m.kind !== 'diff' ? '' : `<button class="sw" data-k="col" style="background:${m.color}"></button>`}
         ${m.kind === 'diff' ? `<span class="small">−</span><button class="sw" data-k="neg" style="background:${m.neg}"></button>` : ''}
       </div>
+      ${m.kind !== 'diff' && !m.srv ? `<div class="row"><span class="small">なめらか</span><select data-k="smooth" title="マップをガウス関数でぼかして、表面をなめらかにします（ChimeraX の volume gaussian と同じ考え方。数字はぼかす幅 σ）。ぼかすと値が低くなるので、レベルは囲まれる体積が変わらないように合わせ直します。元のマップは残るので「なし」で戻せます"${m.smoothing ? ' disabled' : ''}>${SMOOTH_SD.map(v => `<option value="${v}"${(+m.smooth || 0) === v ? ' selected' : ''}>${v ? `${SMOOTH_NAME[v]}（${v} Å）` : 'なし（元のマップ）'}</option>`).join('')}</select>${m.smoothing ? '<span class="small">計算中…</span>' : ''}</div>` : ''}
       ${m.cmode === 'chain' && m.kind !== 'diff' ? `<div class="row"><span class="small">距離</span><input type="range" data-k="zd" min="2" max="8" step="0.5" value="${m.zoneD || 4}" title="この距離より近い原子の Chain の色で塗ります"><span class="lv">${m.zoneD || 4} Å</span></div>` : ''}
     </div>`;
   $('#maps').innerHTML = order.map(([g, idx]) => {
@@ -4697,6 +4798,7 @@ $('#maps').addEventListener('input', e => {
   if (k === 'vis') { m.visible = e.target.checked; m.reps.forEach(r => r.setVisibility(m.visible)); if (m.visible && m.srv) srvFetch(m.srv);
     const gc = card.closest('[data-g]'), gv = gc && gc.querySelector('[data-gk=gvis]'); if (gv) gv.checked = maps.filter(x => mapGroup(x) === gc.dataset.g).every(x => x.visible); return; }
   if (k === 'style') { m.style = v; mapReps(m); sceneSweepSoon(); }
+  if (k === 'smooth') { mapSmooth(m, +v); return; }
   if (k === 'cmode') { m.cmode = v === 'chain' ? 'chain' : 'one'; if (!m.zoneD) m.zoneD = 4; mapReps(m); renderMaps(); }
   if (k === 'zd') { m.zoneD = +v; e.target.nextElementSibling.textContent = `${m.zoneD} Å`; clearTimeout(m.zt); m.zt = setTimeout(() => mapReps(m), 250); }
 });
@@ -4740,7 +4842,8 @@ $('#maps').addEventListener('click', e => {
   if (k === 'recAbs') {                                 // back to the EMDB recommended contour: same as typing it as the absolute value
     const card = e.target.closest('[data-i]'), m = maps[+card.dataset.i], ai = card.querySelector('[data-k=absIn]');
     if (!m || m.recAbs == null || !ai) return;
-    ai.value = m.recAbs; ai.dispatchEvent(new Event('input', {bubbles: true}));
+    ai.value = m.smooth > 0 && m.recAbsS != null ? (+m.recAbsS).toPrecision(4) : m.recAbs; ai.dispatchEvent(new Event('input', {bubbles: true}));
+    if (m.smooth > 0 && m.recAbsS != null) return status(`${m.name}: EMDB の推奨レベル ${m.recAbs} に相当するレベル（なめらかにしたマップで ${ai.value}、${m.level.toFixed(2)}σ）に戻しました`);
     return status(`${m.name}: EMDB の推奨レベル ${m.recAbs}（${m.level.toFixed(2)}σ）に戻しました`);
   }
   if (k === 'col' || k === 'neg') {
@@ -5490,7 +5593,7 @@ function dataURLToFile(url, name) {
   return new File([u8], name);
 }
 const readText = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsText(f); });
-const mapSettings = m => ({level: m.level, color: m.color, neg: m.neg, style: m.style, box: m.box, rv: 1, visible: m.visible, ...(m.cmode === 'chain' ? {cmode: 'chain', zoneD: m.zoneD || 4} : {})});
+const mapSettings = m => ({level: m.level, color: m.color, neg: m.neg, style: m.style, box: m.box, rv: 1, visible: m.visible, ...(m.cmode === 'chain' ? {cmode: 'chain', zoneD: m.zoneD || 4} : {}), ...(m.smooth > 0 && !m.srv ? {smooth: m.smooth} : {})});
 
 async function structToJSON(st) {
   const src = st.structSrc;
