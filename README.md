@@ -10,6 +10,8 @@ Load a PDB ID or a file, and you can display the structure, overlay electron den
 
 **▶ Open the viewer: https://strb-sho7.github.io/shikamol/**
 
+**Already using PyMOL?** Drag a `.pse` or `.pse.gz` session into ShikaMol to open your structures with their colours, common display styles and current viewpoint.
+
 ---
 
 ## Getting started
