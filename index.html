@@ -904,8 +904,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </div>
   <div class="small">構造・Chainの色と表示形式・選択範囲・マップの設定・相互作用解析・視点をまとめて .json に保存します。手元の構造ファイルや40 MB以下のマップファイルは中に埋め込みます。.jsonは画面のどこにドロップしても開けます。</div>
   <div class="small">PyMOL の .pse も開けます。読み込んだ表示は ShikaMol の .json に保存できます。</div>
-  <div class="row" style="margin-top:10px"><button id="savePymol">PyMOL 用に書き出す（.pml）</button></div>
-  <div class="small">書き出したファイルを PyMOL で開き、Save Session で .pse に保存できます。</div>
+  <div class="row" style="margin-top:10px"><button id="savePymol">PyMOL で開ける .pml を書き出す</button></div>
+  <div class="small">座標も .pml に含まれます。PyMOL で開いた後、Save Session で .pse に保存できます。</div>
   <div class="row" style="margin-top:10px"><button id="shareBtn">🔗 今の表示をリンクで共有</button></div>
   <input type="text" id="shareUrl" readonly style="display:none;width:100%;margin-top:6px;font-size:12px">
   <div class="small">PDB ID で開いた構造、Chainごとの色と表示形式、リガンド・水の表示、保存した選択、選んでいる残基、視点、見た目、サーバーから読み込んだ電子密度（レベルと色）がリンクに入ります。リンクを開いた人は同じ画面から始められます。手元のファイル（構造・マップ・MTZ）はリンクに入りません（全部渡すときはセッションの .json を送ってください）。</div>
@@ -1329,8 +1329,8 @@ const EXACT = new Map(Object.entries({
   'EMマップは EMDB に登録された推奨レベル（著者が指定した等高線）で表示します。取得できないときは 1σ です。': 'EM maps open at the EMDB recommended contour level (set by the authors); 1σ if it is unavailable.',
   '透過背景': 'Transparent',
   'セッションを保存': 'Save session',
-  'PyMOL 用に書き出す（.pml）': 'Export to PyMOL (.pml)',
-  '書き出したファイルを PyMOL で開き、Save Session で .pse に保存できます。': 'Open the exported file in PyMOL, then use Save Session to save a .pse.',
+  'PyMOL で開ける .pml を書き出す': 'Export a .pml file for PyMOL',
+  '座標も .pml に含まれます。PyMOL で開いた後、Save Session で .pse に保存できます。': 'The .pml includes the coordinates. After opening it in PyMOL, use Save Session to save a .pse.',
   'PyMOL 用ファイルを書き出し中…': 'Exporting to PyMOL…',
   'PyMOL 用ファイルを書き出しました': 'PyMOL file exported',
   'セッションを開く…': 'Open session…',
