@@ -208,6 +208,7 @@ button:hover{background:#364052}
 .mapsec:first-of-type{margin-top:6px}
 .mapmore{margin:2px 0 6px}
 .mapmore>summary{cursor:pointer;font-size:12px;color:var(--mute);width:max-content}
+#emManualBody a{color:var(--acc)}
 button.pri{background:var(--acc);border-color:var(--acc);color:#04121f;font-weight:600}
 button.lblgo{padding:6px 14px;border-radius:16px}
 button.lblgo:hover{background:#7dbcff}
@@ -757,6 +758,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="dshort1 small">密度サーバーから画面の中心のまわりを取ってきます。EMDB の推奨レベル（著者が指定した等高線）で表示し、iPad でも軽く動きます。</div>
   <div class="row"><button id="emFileBtn">マップファイルを丸ごと（細かい・PC 向け）</button></div>
   <div class="dshort1 small">EMDB からファイルごと取ってきて、元の細かさで全体を表示します。大きいので PC で使ってください。</div>
+  <details class="mapmore" id="emManual"><summary>自動で取れないとき（手でダウンロードする）</summary><div class="small" id="emManualBody"></div></details>
   <div class="mapsec"><span>手元のマップ・表示</span></div>
   <div class="frow"><span class="fl">手元のマップ<small>ファイルの種類</small></span><div class="fc nowrap"><select id="mapKind"><option value="normal">通常マップ（2Fo-Fc / EM）</option><option value="diff">差マップ（Fo-Fc, ±表示）</option></select><input type="file" id="mapFile" accept=".ccp4,.map,.mrc,.dsn6,.omap,.brix,.dx,.mtz,.gz" hidden><button id="mapBtn">開く…</button></div></div>
   <div class="frow"><span class="fl">メッシュの線<small>すべてのマップ</small></span><select id="meshLW"><option value="1">細い</option><option value="1.5">標準</option><option value="2.5">太い</option></select></div>
@@ -1067,7 +1069,7 @@ const EXACT = new Map(Object.entries({
   "マップファイルを丸ごと（細かい）": "Whole map file (fine)", "EMDB からマップのファイルを丸ごと取得し、元の細かさで表示します（数十〜数百 MB。時間がかかります）": "Fetches the whole map file from EMDB and shows it at its own sampling (tens to hundreds of MB; takes time)", "EM マップ（EMDB のファイル）": "EM map (EMDB file)", "上の EMDB ID の欄の番号のマップを、ファイルごと EMDB から取得して元の細かさで表示します": "Fetches the map of the EMDB ID above as a whole file from EMDB and shows it at its own sampling",
   "全体を表示": "Show all", "中心のまわりに戻す": "Back to the centre region", "画面の中心のまわりだけの表示に戻します": "Back to showing only the region around the centre of the view", "構造全体（ファイルならマップ全体）の範囲を表示します。サーバーから取るマップは粗くなります": "Shows the whole structure (the whole map for a file); maps from the server come coarser",
   "面": "Surface", "単色": "One colour", "Chain の色": "Chain colours", "距離": "Distance", "この距離より近い原子の Chain の色で塗ります": "Points closer than this to an atom take its chain colour", "Chain の色：マップの表面の各点を、近く（距離以内）にある原子の Chain の色で塗ります（ChimeraX の color zone と同じ考え方）。近くに原子がない所は灰色": "Chain colours: each point of the map surface takes the chain colour of the nearest atom within the distance (the idea of ChimeraX's color zone); points with no atom nearby are grey",
-  "推奨値に戻す": "Back to recommended",
+  "推奨値に戻す": "Back to recommended", "自動で取れないとき（手でダウンロードする）": "If it cannot be fetched automatically (download by hand)",
   "欠けた残基": "Missing residues", "座標のない部分を点線でつなぐ": "Join missing parts with dashed lines", "座標のない残基（電子密度が見えず置かれていない部分）の前後を、Chain の色の点線でつなぎます。残基番号が飛んでいるか、隣どうしの Cα（核酸は C4'）が離れすぎている所を探します": "Joins the residues on both sides of residues without coordinates (not built, e.g. no density) with a dashed line in the chain colour. Gaps are where residue numbers jump, or where neighbouring Cα (C4' in nucleic acids) are too far apart",
   "この残基を選んでズームします（Ctrl／⌘／Shift を押しながらだと、いまの選択に追加）": "Selects these residues and zooms to them (with Ctrl/⌘/Shift: adds them to the current selection)", "カートゥーンも": "Cartoon too",
   "動画に使わない": "Not in the video", "開始": "Start", "停止": "Hold", "移動": "Move", "移動は行の「回すのにかける時間」": "Its move is the turn time in the row", "最初のシーンには移動はありません": "The first scene has no move", "前のシーンからこのシーンへ移るのにかける時間": "Time to move from the previous scene into this one", "このシーンで止まっている時間": "Time to stay on this scene", "空欄なら全体の設定": "Empty: the overall setting", "全体の設定に戻す": "Back to the overall setting", "動画でこのシーンに移る時間と止まる時間（押すと変更できます）": "Time to move into this scene and to stay on it in the video (press to change)", "移動・停止・回転の時間の合計（表面などの計算を待つと少し長くなります）": "Sum of the move, hold and turn times (a little longer when surfaces have to be built)",
@@ -1384,6 +1386,7 @@ const P = (re, f) => [re, f];
 const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベース': 'structure-based', '残基番号': 'residue numbers', '自動': 'auto'};
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
 const PATTERNS = [
+  P(/^(.+): (.+) から取得できませんでした（30 秒間データが届かなかったため打ち切り）$/, (m, id, u) => `${id}: could not fetch from ${u} (no data for 30 s, given up)`),
   P(/^(EMD-\d+) のマップファイルを取得中 ([\d.]+)(?: \/ ([\d.]+) MB（(\d+)%）| MB)（Esc で中止）$/, (m, id, a, b, pc) => `Fetching the map file of ${id}: ${a}${b ? ` / ${b} MB (${pc}%)` : ' MB'} (Esc to stop)`),
   P(/^(EMD-\d+) のマップファイルの取得を中止しました$/, (m, id) => `Stopped fetching the map file of ${id}`),
   P(/^(EMD-\d+) のマップファイルを展開・読み込み中（([\d.]+) MB を受け取りました。.*$/, (m, id, mb) => `Unpacking and reading the map file of ${id} (${mb} MB received; the deer runs until the surface is built) …`),
@@ -1679,6 +1682,7 @@ function setLang(l) {
   $('#lang').value = l;
   if (l === 'en') trNode(document.body); else restoreNode(document.body);
   try { oplogRedraw(); } catch (e) {}
+  try { renderEmManual(); } catch (e) {}
 }
 $('#lang').onchange = e => setLang(e.target.value);
 /* sidebar tabs */
@@ -5317,7 +5321,7 @@ function renderEmHint() {
   if (!S || !S.emdb || !S.emdb.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
   const n = S.emdb[0].replace(/\D/g, '');
   const box = $('#emdbId');
-  if (!box.value || box.dataset.auto) { box.value = n; box.dataset.auto = '1'; }
+  if (!box.value || box.dataset.auto) { box.value = n; box.dataset.auto = '1'; renderEmManual(); }
   el.innerHTML = `${S.name} は cryo-EM 構造${S.resolution ? `（${(+S.resolution).toFixed(2)} Å）` : ''}です。対応するマップ ${esc(S.emdb.join('・'))} を下の欄に入れました。`;
   el.style.display = 'block';
 }
@@ -5325,15 +5329,8 @@ function renderEmHint() {
    The EMDB entry gives the recommended contour and the grid size (to warn before a very large download); the file
    is taken from the EMDB archive at EBI, or the wwPDB mirror. If neither can be read from the browser, the message
    names the file to download and drop on the page. Tablets and phones are asked to use a PC instead. */
-async function openEmFile(n) {
-  n = String(n || '').replace(/\D/g, ''); if (!n) return status('EMDB ID の数字を入力してください', true);
-  // a tablet or phone is told by its system (iOS / iPadOS, Android), not by its input: a PC with a touch screen can
-  // report touch as its main input and must still count as a PC
-  const id = `EMD-${n}`, file = `emd_${n}.map.gz`, touch = (() => {
-    try { return /iPad|iPhone|iPod|Android/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
-    catch (e) { return false; } })();
-  // whole EM maps are tens to hundreds of MB, often more: on tablets and phones the memory runs out, so this is for a PC
-  if (touch) return status(`マップのファイルを丸ごと読み込むのは PC で行ってください（iPad などではメモリが足りず止まることがあります）。この端末では「マップを表示（速い）」で、画面の中心のまわりを表示できます`, true);
+/* the recommended contour (the author's primary level) and the grid size in MB of an EMDB map, from the EMDB entry */
+async function emdbInfo(id) {
   let rec = null, mb = null;
   try {
     const r = await fetch(`https://www.ebi.ac.uk/emdb/api/entry/map/${id}`);
@@ -5345,6 +5342,36 @@ async function openEmFile(n) {
       if (nx > 0 && ny > 0 && nz > 0) mb = nx * ny * nz * 4 / 1048576;
     }
   } catch (e) {}
+  return {rec, mb};
+}
+/* how to fetch the whole map by hand: which file, a direct link (a link opened by the browser is not limited the way
+   a page's own download is, so it often works when the automatic one does not), and what to do with it */
+function renderEmManual() {
+  const n = String($('#emdbId').value || '').replace(/\D/g, ''), el = $('#emManualBody'); if (!el) return;
+  const N = n || 'N', id = `EMD-${N}`, file = `emd_${N}.map.gz`;
+  const a = (u, t) => n ? `<a href="${u}" target="_blank" rel="noopener">${t}</a>` : t;
+  const ebi = a(`https://ftp.ebi.ac.uk/pub/databases/emdb/structures/${id}/map/${file}`, LANG === 'en' ? 'save from EBI' : 'EBI から直接保存'),
+        wwpdb = a(`https://files.wwpdb.org/pub/emdb/structures/${id}/map/${file}`, LANG === 'en' ? 'save from wwPDB' : 'wwPDB から直接保存'),
+        page = a(`https://www.ebi.ac.uk/emdb/${id}`, LANG === 'en' ? `the EMDB page of ${id}` : `EMDB の ${id} のページ`);
+  el.innerHTML = '<ol style="margin:4px 0;padding-left:18px">' + (LANG === 'en' ? `
+    <li>The file to get is <b>${file}</b> (the primary map): ${ebi} or ${wwpdb} (the same file).</li>
+    <li>Or choose the primary map (${file}) under "Download" on ${page}. Half maps (emd_${N}_half_map_1.map.gz …) and additional maps (emd_${N}_additional_1.map.gz …) are different files.</li>
+    <li>Drop the saved ${file} on the page as it is, without unpacking it (or use "Open…" under your own maps). Under its own name emd_${N} it is shown whole, at the EMDB recommended level.</li>` : `
+    <li>取ってくるのは <b>${file}</b>（主マップ）です。${ebi}・${wwpdb}（どちらも同じファイル）。</li>
+    <li>または ${page} の「Download」から、主マップ（${file}）を選びます。half map（emd_${N}_half_map_1.map.gz など）や additional map（emd_${N}_additional_1.map.gz など）は別のものです。</li>
+    <li>保存した ${file} を、展開せずにそのまま画面にドラッグ＆ドロップします（「手元のマップ」の「開く…」からでも可）。ファイル名が emd_${N} のままなら、EMDB の推奨レベルで全体を表示します。</li>`) + '</ol>';
+}
+$("#emdbId").addEventListener("input", renderEmManual); renderEmManual();
+async function openEmFile(n) {
+  n = String(n || '').replace(/\D/g, ''); if (!n) return status('EMDB ID の数字を入力してください', true);
+  // a tablet or phone is told by its system (iOS / iPadOS, Android), not by its input: a PC with a touch screen can
+  // report touch as its main input and must still count as a PC
+  const id = `EMD-${n}`, file = `emd_${n}.map.gz`, touch = (() => {
+    try { return /iPad|iPhone|iPod|Android/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+    catch (e) { return false; } })();
+  // whole EM maps are tens to hundreds of MB, often more: on tablets and phones the memory runs out, so this is for a PC
+  if (touch) return status(`マップのファイルを丸ごと読み込むのは PC で行ってください（iPad などではメモリが足りず止まることがあります）。この端末では「マップを表示（速い）」で、画面の中心のまわりを表示できます`, true);
+  const {rec, mb} = await emdbInfo(id);
   const limit = 1000;                                 // MB: above this a PC browser may run out of memory, so it asks first
   if (mb && mb > limit && !confirm(tr2(`${id} のマップは約 ${Math.round(mb)} MB あります。読み込みに時間がかかり、PC のメモリによってはブラウザが止まることがあります。読み込みますか？`))) return;
   const urls = [`https://ftp.ebi.ac.uk/pub/databases/emdb/structures/${id}/map/${file}`, `https://files.wwpdb.org/pub/emdb/structures/${id}/map/${file}`];
@@ -5352,8 +5379,11 @@ async function openEmFile(n) {
     status(`${id} のマップファイルを取得中${mb ? `（約 ${Math.round(mb)} MB）` : ''} …`);
     let buf;
     // read the download piece by piece to show how far it has got; Esc stops it
-    const ctrl = new AbortController(), esc = ev => { if (ev.key === 'Escape') ctrl.abort(); };
-    addEventListener('keydown', esc);
+    // Esc stops it; a download that receives nothing for 30 s is given up and the next place is tried
+    const ctrl = new AbortController(), esc = ev => { if (ev.key === 'Escape') { ctrl.stalled = false; ctrl.abort(); } };
+    const STALL = 30000; let stallT = 0;
+    const watch = () => { clearTimeout(stallT); stallT = setTimeout(() => { ctrl.stalled = true; ctrl.abort(); }, STALL); };
+    addEventListener('keydown', esc); watch();
     try {
       const r = await fetch(u, {signal: ctrl.signal}); if (!r.ok) throw new Error('HTTP ' + r.status);
       const total = +r.headers.get('content-length') || 0, MB = v => (v / 1048576).toFixed(v < 10485760 ? 1 : 0);
@@ -5361,17 +5391,17 @@ async function openEmFile(n) {
         const rd = r.body.getReader(), parts = []; let got = 0, shown = 0;
         for (;;) {
           const {done, value} = await rd.read(); if (done) break;
-          parts.push(value); got += value.length;
+          parts.push(value); got += value.length; watch();
           if (performance.now() - shown > 400) { shown = performance.now(); status(`${id} のマップファイルを取得中 ${MB(got)}${total ? ` / ${MB(total)} MB（${Math.round(got / total * 100)}%）` : ' MB'}（Esc で中止）`); }
         }
         const all = new Uint8Array(got); let o = 0; parts.forEach(pt => { all.set(pt, o); o += pt.length; }); buf = all.buffer;
       } else buf = await r.arrayBuffer();
     } catch (e) {
-      removeEventListener('keydown', esc);
-      if (e.name === 'AbortError') return status(`${id} のマップファイルの取得を中止しました`);
-      log(`${id}: ${u} から取得できませんでした（${e.message || e}）`); continue;
+      clearTimeout(stallT); removeEventListener('keydown', esc);
+      if (e.name === 'AbortError' && !ctrl.stalled) return status(`${id} のマップファイルの取得を中止しました`);
+      log(`${id}: ${u} から取得できませんでした（${ctrl.stalled ? '30 秒間データが届かなかったため打ち切り' : e.message || e}）`); continue;
     }
-    removeEventListener('keydown', esc);
+    clearTimeout(stallT); removeEventListener('keydown', esc);
     status(`${id} のマップファイルを展開・読み込み中（${(buf.byteLength / 1048576).toFixed(buf.byteLength < 10485760 ? 1 : 0)} MB を受け取りました。表面の計算が終わるまで左下のシカが走ります）…`);
     await new Promise(r => setTimeout(r, 30));
     const before = maps.length;
@@ -5381,6 +5411,8 @@ async function openEmFile(n) {
     return;
   }
   status(`${id} のマップファイルを自動で取得できませんでした（通信が止められた可能性があります）。EMDB の ${id} のページの「Download」からマップ（${file}）をダウンロードし、画面にドラッグ＆ドロップしてください`, true);
+  if ($('#emdbId').value.replace(/\D/g, '') !== n) { $('#emdbId').value = n; }
+  renderEmManual(); const g = $('#emManual'); g.open = true; g.scrollIntoView({block: 'nearest', behavior: 'smooth'});
 }
 $('#emFileBtn').onclick = () => openEmFile($('#emdbId').value);
 async function openEm(n) {
@@ -5784,8 +5816,12 @@ async function handleFile(f, asMap = false) {
   } else if (ext === 'mtz') {
     loadMtz(f);
   } else if (MAP_EXT[ext]) {
-    loadMap(f, {ext: MAP_EXT[ext], compressed: gz ? 'gz' : false, name: f.name, box: ext === 'mrc' ? 0 : 10}, f.name, $('#mapKind').value,
-            {type: 'file', file: f, name: f.name, ext: MAP_EXT[ext], gz});
+    // an EMDB map file kept under its own name (emd_N.map.gz): shown whole, at the EMDB recommended level
+    const em = f.name.match(/^emd_(\d+)\.map(\.gz)?$/i), info = em ? emdbInfo(`EMD-${em[1]}`) : null, before = maps.length;
+    await loadMap(f, {ext: MAP_EXT[ext], compressed: gz ? 'gz' : false, name: f.name, box: (ext === 'mrc' || em) ? 0 : 10}, f.name, em ? 'normal' : $('#mapKind').value,
+            {type: 'file', file: f, name: f.name, ext: MAP_EXT[ext], gz}, em ? {box: 0} : {});
+    const m = em && maps.length > before ? maps[maps.length - 1] : null;
+    if (m) { const {rec} = await info; if (rec != null && maps.includes(m)) { m.recAbs = rec; m.pendingAbs = rec; applyPendingAbs(m); renderMaps(); } }
   } else if (ext === 'json') {
     openSession(f);
   } else status('対応していない拡張子です: ' + f.name, true);
