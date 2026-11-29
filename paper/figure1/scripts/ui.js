@@ -1,0 +1,20 @@
+// The whole interface, as a user sees it: 2QSG with the hairpin selected, its 2Fo-Fc density and the interaction list.
+const L=require('./lib.js'), O=require('./orient.js'), U=require('./lib2.js'); const S=require('os').tmpdir(), P=require('path').join(__dirname,'..','panels');
+(async()=>{ const {b,p}=await L.open(1600,900,2);
+  await L.loadId(p,'2QSG');
+  await U.set(p,'#palette','okabe'); await L.idle(p);
+  await U.set(p,'#focusR',4,'input'); await U.set(p,'#focusZoom',false); await U.set(p,'#olW',1.0,'input');
+  await p.evaluate(()=>__ev(`{ const st=comp.structure, list=[];
+    st.eachResidue(r=>{ const c=r.chainname, n=r.resno; if((c==='A'&&n>=597&&n<=599)||(c==='W'&&n>=15&&n<=17)){ let a=null; r.eachAtom(x=>{ if(!a&&(x.atomname==='CA'||x.atomname==="C1'")) a=st.getAtomProxy(x.index);}); list.push(focusOf(a)); } });
+    applySelection(list, null); }`));
+  await L.idle(p);
+  await p.evaluate(s=>__ev(s), O(':W or :Y', '596-606:A and .CA', '(590-610:A) or (10-22:W) or (3-16:Y)', 1.0));
+  await p.evaluate(()=>__ev(`stage.viewerControls.spin([0,1,0], -35*Math.PI/180)`));
+  await U.set(p,'#legOn',true); await U.set(p,'#legSize','14');
+  await p.click('[data-tab="map"]').catch(()=>p.evaluate(()=>document.querySelector('.tabs [data-tab="map"], [data-tab="map"]').click()));
+  await U.click(p,'#srvXray'); await L.idle(p, 120000); await p.waitForTimeout(3000);
+  await p.evaluate(()=>__ev(`{ maps.filter(m=>m.kind!=='diff').forEach(m=>{ m.box=9; mapReps(m); }); renderMaps(); srvFetch(servers[0], true); }`));
+  await p.click('#btabs button[data-b="ix"]').catch(async()=>{ const bs=await p.$$eval('#btabs button',x=>x.map(e=>e.dataset.b+':'+e.textContent)); console.log('btabs',bs); });
+  await p.waitForTimeout(4000);
+  await p.screenshot({path:P+'/ui.png'});
+  await b.close(); })();
