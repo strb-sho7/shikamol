@@ -202,6 +202,11 @@ button:hover{background:#364052}
 .ddet>summary{cursor:pointer;font-size:11.5px;color:var(--mute);width:max-content}
 .dstep .ddet>summary{cursor:pointer;font-size:11.5px;color:var(--mute);width:max-content}
 .dstep .ddet .small{margin-top:2px}
+.mapsec{display:flex;align-items:center;gap:8px;margin:16px 0 6px;color:var(--ink);font-weight:700;font-size:13px}
+.mapsec::after{content:"";flex:1;height:1px;background:var(--line)}
+.mapsec:first-of-type{margin-top:6px}
+.mapmore{margin:2px 0 6px}
+.mapmore>summary{cursor:pointer;font-size:12px;color:var(--mute);width:max-content}
 button.pri{background:var(--acc);border-color:var(--acc);color:#04121f;font-weight:600}
 button.lblgo{padding:6px 14px;border-radius:16px}
 button.lblgo:hover{background:#7dbcff}
@@ -723,6 +728,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
 
   <div class="tabpane" data-tab="map">
   <h2>電子密度・マップ</h2>
+  <div class="mapsec"><span>X 線結晶構造</span></div>
   <div class="row">
     <button class="pri" id="srvXray">2Fo-Fc ＋ Fo-Fc（PDBe密度サーバー）</button>
   </div>
@@ -736,22 +742,26 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <button id="mtzBtn">MTZ・マップ係数から計算（2Fo-Fc ＋ Fo-Fc）…</button>
   </div>
   <div class="dstep" data-step="2"><div class="dshort">手元の MTZ や、RCSB PDB の「Download Files」で取ったマップ係数のファイル（Validation 2fo-fc / fo-fc coefficients）を読み込みます。画面にドラッグ＆ドロップしても読み込めます。</div><details class="ddet"><summary>詳しく</summary><div class="small">精密化の MTZ（Phenix の 2FOFCWT / FOFCWT、Refmac の FWT / DELFWT など）から、ブラウザの中で密度を計算します。PDB ID のない構造でも使えます。RCSB PDB のエントリーのページの「Download Files」から取った wwPDB のマップ係数（2fo-fc と fo-fc の map coefficients の CIF。2つ同時に選べます。.gz のままで可）も読み込めます。ボタンを使わず、ファイルを画面のどこにでもドラッグ＆ドロップしても読み込めます。ファイルはどこにも送信されません。</div></details></div>
+  <details class="mapmore"><summary>PDBe のマップファイル（2Fo-Fc・Fo-Fc）</summary>
+    <div class="row">
+      <button id="pdbe2fo">2Fo-Fc（PDBe）</button>
+      <button id="pdbeDiff">Fo-Fc（PDBe）</button>
+    </div>
+    <div class="small">ファイルは結晶の一部の範囲しか含まないことがあり、その場合モデルの一部で密度が欠けます。</div>
+  </details>
+  <div class="mapsec"><span>クライオ電顕構造</span></div>
   <div class="row">
     <input type="text" id="emdbId" placeholder="EMDB ID（例 8116）">
     <button id="srvEm">EMマップ（密度サーバー）</button>
   </div>
   <div class="card small" id="emHint" style="display:none;margin:4px 0"></div>
   <div class="small">EMマップは EMDB に登録された推奨レベル（著者が指定した等高線）で表示します。取得できないときは 1σ です。</div>
-  <details style="margin-top:6px"><summary>マップファイルを丸ごと取得・手元のマップ</summary>
-    <div class="row">
-      <button id="pdbe2fo">2Fo-Fc（PDBe）</button>
-      <button id="pdbeDiff">Fo-Fc（PDBe）</button>
-      <button id="emFileBtn" title="上の EMDB ID の欄の番号のマップを、ファイルごと EMDB から取得して元の細かさで表示します">EM マップ（EMDB のファイル）</button>
-    </div>
-    <div class="small">ファイルは結晶の一部の範囲しか含まないことがあり、その場合モデルの一部で密度が欠けます。</div>
+  <div class="row">
+    <button id="emFileBtn" title="上の EMDB ID の欄の番号のマップを、ファイルごと EMDB から取得して元の細かさで表示します">EM マップ（EMDB のファイル）</button>
+  </div>
+  <div class="mapsec"><span>手元のマップ・表示</span></div>
   <div class="frow"><span class="fl">手元のマップ<small>ファイルの種類</small></span><div class="fc nowrap"><select id="mapKind"><option value="normal">通常マップ（2Fo-Fc / EM）</option><option value="diff">差マップ（Fo-Fc, ±表示）</option></select><input type="file" id="mapFile" accept=".ccp4,.map,.mrc,.dsn6,.omap,.brix,.dx,.mtz,.gz" hidden><button id="mapBtn">開く…</button></div></div>
   <div class="frow"><span class="fl">メッシュの線<small>すべてのマップ</small></span><select id="meshLW"><option value="1">細い</option><option value="1.5">標準</option><option value="2.5">太い</option></select></div>
-  </details>
   <div id="maps"></div>
   <div class="small">「表示範囲」は画面中心を中心とする球の半径（Å）。0で構造全体（サーバー取得）／マップ全体（ファイル）。</div>
 
@@ -1052,6 +1062,7 @@ const JPRE = /[　-ヿ㐀-鿿＀-￯]/;
 let LANG = 'ja';
 try { LANG = localStorage.getItem('pdv_lang') || 'ja'; } catch (e) {}
 const EXACT = new Map(Object.entries({
+  "X 線結晶構造": "X-ray structures", "クライオ電顕構造": "Cryo-EM structures", "手元のマップ・表示": "Your own maps and display", "PDBe のマップファイル（2Fo-Fc・Fo-Fc）": "PDBe map files (2Fo-Fc, Fo-Fc)",
   "マップファイルを丸ごと（細かい）": "Whole map file (fine)", "EMDB からマップのファイルを丸ごと取得し、元の細かさで表示します（数十〜数百 MB。時間がかかります）": "Fetches the whole map file from EMDB and shows it at its own sampling (tens to hundreds of MB; takes time)", "EM マップ（EMDB のファイル）": "EM map (EMDB file)", "上の EMDB ID の欄の番号のマップを、ファイルごと EMDB から取得して元の細かさで表示します": "Fetches the map of the EMDB ID above as a whole file from EMDB and shows it at its own sampling",
   "全体を表示": "Show all", "中心のまわりに戻す": "Back to the centre region", "画面の中心のまわりだけの表示に戻します": "Back to showing only the region around the centre of the view", "構造全体（ファイルならマップ全体）の範囲を表示します。サーバーから取るマップは粗くなります": "Shows the whole structure (the whole map for a file); maps from the server come coarser",
   "面": "Surface", "単色": "One colour", "Chain の色": "Chain colours", "距離": "Distance", "この距離より近い原子の Chain の色で塗ります": "Points closer than this to an atom take its chain colour", "Chain の色：マップの表面の各点を、近く（距離以内）にある原子の Chain の色で塗ります（ChimeraX の color zone と同じ考え方）。近くに原子がない所は灰色": "Chain colours: each point of the map surface takes the chain colour of the nearest atom within the distance (the idea of ChimeraX's color zone); points with no atom nearby are grey",
