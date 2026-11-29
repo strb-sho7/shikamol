@@ -14,6 +14,7 @@
 <meta name="theme-color" content="#14161b">
 <!-- NGL 2.3.1: the copy next to this page (GitHub Pages) first; unpkg only when this page is opened on its own -->
 <script src="ngl.js"></script>
+<script src="pymol-export.js"></script>
 <script>if (!window.NGL) document.write('<script src="https://unpkg.com/ngl@2.3.1/dist/ngl.js"><\/script>');</script>
 <style>
 :root{--bg:#14161b;--panel:#1c1f26;--line:#2c313b;--ink:#e8eaee;--mute:#9aa2b1;--acc:#5aa9ff;--warn:#ff7a7a}
@@ -903,6 +904,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </div>
   <div class="small">構造・Chainの色と表示形式・選択範囲・マップの設定・相互作用解析・視点をまとめて .json に保存します。手元の構造ファイルや40 MB以下のマップファイルは中に埋め込みます。.jsonは画面のどこにドロップしても開けます。</div>
   <div class="small">PyMOL の .pse も開けます。読み込んだ表示は ShikaMol の .json に保存できます。</div>
+  <div class="row" style="margin-top:10px"><button id="savePymol">PyMOL 用に書き出す（.pml）</button></div>
+  <div class="small">書き出したファイルを PyMOL で開き、Save Session で .pse に保存できます。</div>
   <div class="row" style="margin-top:10px"><button id="shareBtn">🔗 今の表示をリンクで共有</button></div>
   <input type="text" id="shareUrl" readonly style="display:none;width:100%;margin-top:6px;font-size:12px">
   <div class="small">PDB ID で開いた構造、Chainごとの色と表示形式、リガンド・水の表示、保存した選択、選んでいる残基、視点、見た目、サーバーから読み込んだ電子密度（レベルと色）がリンクに入ります。リンクを開いた人は同じ画面から始められます。手元のファイル（構造・マップ・MTZ）はリンクに入りません（全部渡すときはセッションの .json を送ってください）。</div>
@@ -1326,6 +1329,10 @@ const EXACT = new Map(Object.entries({
   'EMマップは EMDB に登録された推奨レベル（著者が指定した等高線）で表示します。取得できないときは 1σ です。': 'EM maps open at the EMDB recommended contour level (set by the authors); 1σ if it is unavailable.',
   '透過背景': 'Transparent',
   'セッションを保存': 'Save session',
+  'PyMOL 用に書き出す（.pml）': 'Export to PyMOL (.pml)',
+  '書き出したファイルを PyMOL で開き、Save Session で .pse に保存できます。': 'Open the exported file in PyMOL, then use Save Session to save a .pse.',
+  'PyMOL 用ファイルを書き出し中…': 'Exporting to PyMOL…',
+  'PyMOL 用ファイルを書き出しました': 'PyMOL file exported',
   'セッションを開く…': 'Open session…',
   'PyMOL の .pse も開けます。読み込んだ表示は ShikaMol の .json に保存できます。': 'You can also open PyMOL .pse files and save the imported view as ShikaMol .json.',
   'PyMOL セッションを読み込み中…': 'Reading PyMOL session…',
@@ -1642,6 +1649,7 @@ const PATTERNS = [
   P(/^値の個数が合いません（(.+)）$/, (m, a) => `Value count mismatch (${a})`),
   P(/^構造の読み込みに失敗: (.*)$/, (m, e) => `Could not load the structure: ${tr(e)}`),
   P(/^PyMOL セッションを開けませんでした: (.*)$/, (m, reason) => 'Could not open PyMOL session: ' + reason),
+  P(/^PyMOL 用ファイルの書き出しに失敗: (.*)$/, (m, reason) => 'PyMOL export failed: ' + reason),
   P(/^セッションの保存に失敗: (.*)$/, (m, e) => `Could not save the session: ${tr(e)}`),
   P(/^セッションファイルを読めませんでした: (.*)$/, (m, e) => `Could not read the session file: ${e}`),
   P(/^解析に失敗: (.*)$/, (m, e) => `Analysis failed: ${tr(e)}`),
@@ -5894,6 +5902,23 @@ async function openSessionObj(s, auto) {
               : `セッションを復元しました（構造 ${structs.length} 個、保存日時 ${new Date(s.saved).toLocaleString()}）`);
 }
 $('#saveSes').onclick = saveSession;
+$('#savePymol').onclick = async () => {
+  stash();
+  if (!structs.length) return status('保存する構造がありません', true);
+  $('#savePymol').disabled = true;
+  status('PyMOL 用ファイルを書き出し中…');
+  try {
+    const stem = String(structs[0].name).replace(/[^a-z0-9_-]/gi, '_').slice(0, 48) || 'structure';
+    const models = structs.map(pymolModel);
+    const script = await pymolScript(models, pymolView(stage), hexNum(bgNorm($('#bg').value)));
+    NGL.download(new Blob([script], {type: 'text/plain'}), `ShikaMol_${stem}.pml`);
+    status('PyMOL 用ファイルを書き出しました');
+  } catch (error) {
+    status('PyMOL 用ファイルの書き出しに失敗: ' + error.message, true);
+  } finally {
+    $('#savePymol').disabled = false;
+  }
+};
 $('#openSes').onclick = () => $('#sesFile').click();
 $('#sesFile').addEventListener('change', e => { if (e.target.files[0]) openSession(e.target.files[0]); e.target.value = ''; });
 
