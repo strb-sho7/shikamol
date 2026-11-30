@@ -110,15 +110,16 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 .mmt tr[data-i]{cursor:pointer}
 .mmt tr.on td{background:#5aa9ff26}
 .mmt .bad{color:#ff6b6b;font-weight:700}
-#ctxMenu{position:fixed;z-index:50;display:none;min-width:210px;max-width:300px;background:#1c1f26;border:1px solid #3a404c;border-radius:8px;box-shadow:0 6px 24px #0009;padding:4px;font-size:13px;color:#e8eaee}
+#ctxMenu{position:fixed;z-index:50;display:none;min-width:210px;max-width:300px;max-height:calc(100dvh - 12px);overflow:auto;background:#1c1f26;border:1px solid #3a404c;border-radius:8px;box-shadow:0 6px 24px #0009;padding:4px;font-size:13px;color:#e8eaee}
 #ctxMenu .mh{padding:4px 8px 6px;color:#9aa2b1;font-size:12px;border-bottom:1px solid #2c313b;margin-bottom:3px}
 #ctxMenu .ms{padding:2px 8px;color:#9aa2b1;font-size:11px}
 #ctxMenu button{display:block;width:100%;text-align:left;background:transparent;border:0;color:inherit;padding:5px 8px;border-radius:5px;font-size:13px}
 #ctxMenu button:hover{background:#5aa9ff26}
 #ctxMenu .mrow{display:flex;flex-wrap:wrap;gap:2px;padding:0 4px 3px}
-#ctxMenu .mrow button.on{background:#5aa9ff33;border-color:#5aa9ff88}
+#ctxMenu button.on{background:#5aa9ff33;border-color:#5aa9ff88}
 #ctxMenu .mrow button{width:auto;flex:1 1 auto;text-align:center;border:1px solid #2c313b;padding:3px 6px}
 #ctxMenu .msep{height:1px;background:#2c313b;margin:3px 4px}
+#ctxMenu .ctxSwatch{display:inline-block;vertical-align:middle;width:18px;height:14px;border:1px solid #ffffff55;border-radius:3px;margin-right:6px}
 #deerRun{position:absolute;left:10px;bottom:10px;width:84px;height:58px;padding:2px 4px;border-radius:10px;background:rgba(20,24,30,.72);z-index:5;pointer-events:none;display:none}
 #deerRun.on{display:block}
 #deerRun svg{width:100%;height:100%;overflow:visible}
@@ -267,8 +268,10 @@ label{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
 .chain:last-child{border-bottom:0}
 .chain.colhead{padding:0 0 2px;border-bottom:0;font-size:11px;color:var(--mute)}
 .chain.colhead span{white-space:nowrap}
-.chain.bulk{background:#1b2433;border:1px solid #2d3d57;border-radius:6px;padding:4px 0;margin:0 -4px 4px;padding-inline:4px}
-.chain.bulk .cname{font-size:12px;color:#9cc4ff}
+.chain.bulk{background:#1b1f26;border:1px solid var(--line);border-radius:6px;padding:4px 0;margin:0 -4px 4px;padding-inline:4px}
+.chain.bulk .cname{font-size:12px;color:var(--mute)}
+.chain[data-i]{cursor:pointer}
+.chain[data-i] button.cname{border:0;background:transparent;padding:2px 0;text-align:left;color:var(--ink)}
 .colsw{width:30px}
 .chain .surfc{display:flex;justify-content:center}
 .chain.colhead > span:first-child{text-align:center}
@@ -337,6 +340,8 @@ details.sec{margin-bottom:12px}
 .hetrow button.cname{border:0;background:transparent;padding:2px 0;text-align:left;color:var(--ink);font:inherit}
 .hetCopies{display:grid;gap:4px;max-height:200px;overflow:auto;margin:0 0 4px 28px;padding:4px 8px;border-left:1px solid #353e50}
 .hetCopy{display:grid;grid-template-columns:minmax(0,1fr) 24px auto 24px;gap:6px;align-items:center}
+.hetCopyName{display:flex;align-items:center;gap:7px;min-width:0}
+.hetCopyName button{border:0;background:transparent;padding:2px 0;text-align:left;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hetCopy label.hetCopySurface{gap:4px;font-size:11px;white-space:nowrap}
 .hetCopySurface input{margin:0}
 .hetCopy label{display:flex;align-items:center;gap:7px;padding:2px 0;font-size:12px}
@@ -346,6 +351,8 @@ details.sec{margin-bottom:12px}
 .hetrow > .hetwarn{color:#ffb454}
 .hetrow > .hetinfo{color:#8fb8e8}
 .hetrow > .desc{grid-row:2;grid-column:2 / -1;font-size:11.5px;color:#b4bcc9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chain.picked,.hetrow.picked,.hetCopy.picked{background:#214979;box-shadow:inset 3px 0 #6ab0ff;border-radius:4px}
+#chainPanel .link-hover{outline:1px solid #ffe14d;outline-offset:-1px;border-radius:4px}
 .mmt.mms td{padding:2px 8px;cursor:pointer}
 .mmt.mms button{font-size:11px;padding:1px 8px}
 .mcard button.mmgo{font-size:11px;padding:1px 8px}
@@ -429,6 +436,8 @@ details.sec{margin-bottom:12px}
 .sqr i:hover{background:#ffffff33}
 .sqr i.on{background:#fff;color:#000!important}
 .sqr i.dr{background:#ffe14d;color:#000!important}
+#seq .sqr.link-hover{background:#ffe14d24}
+#seq .sqr.link-hover .sqc,#seq .lgc.link-hover,#seq i.link-hover{color:#ffe14d!important;box-shadow:inset 0 -2px #ffe14d}
 #seq{user-select:none;-webkit-user-select:none}
 #info button{font-size:11px;padding:1px 6px;margin-left:8px}
 #info button#ixOpen.on{background:#2f6fd6;border-color:#5aa9ff;color:#fff}
@@ -1125,6 +1134,9 @@ const EXACT = new Map(Object.entries({
   "＋ 回転を追加": "+ Add rotation", "その場で回転するだけのシーンを追加します（角度・秒数・向きは行の中で変えられます）": "Adds a scene that just turns the view in place (angle, seconds and direction can be changed in its row)", "🎥 動画": "🎥 Video", "チェックしたシーンを上から順に": "checked scenes, top to bottom", "移動": "Move", "停止": "Hold", "秒": "s", "サイズ": "Size", "画面のまま": "As on screen", "1920×1080（16:9）": "1920×1080 (16:9)", "1280×720（16:9）": "1280×720 (16:9)", "次のシーンへ移るのにかける時間": "Time to move to the next scene", "各シーンで止まっている時間": "Time to stay on each scene", "動画の大きさ。16:9 は分子ウィンドウの中に横長の枠をとって録画します": "Video size. For 16:9 a wide frame is taken inside the viewer", "ラベルも入れる": "Include labels", "図用ラベル・測定値・スケールバーを動画に入れます": "Puts figure labels, measurement values and the scale bar in the video", "▶ 通して再生": "▶ Play through", "録画せずに、動画と同じ流れで再生します": "Plays the same sequence as the video, without recording", "● 動画に書き出す": "● Export video", "チェックしたシーンを順に再生しながら録画し、動画ファイルとして保存します（Esc で中止）": "Plays the checked scenes in order while recording, and saves a video file (Esc to stop)", "■ 止める": "■ Stop", "■ 録画を止める": "■ Stop recording", "動画に使う": "Use in the video", "その場で回転させます": "Turn the view in place", "回す角度": "Angle to turn", "回す向き": "Direction", "回すのにかける時間": "Time for the turn", "横回転": "turn sideways", "縦回転": "turn vertically", "回転": "Rotation", "動画に使うシーンにチェックを入れてください": "Check the scenes to use in the video", "回転だけでは始められません。最初に表示のシーンを1つ入れてください": "A video cannot be only rotations; include at least one view scene", "回転のシーンを追加しました（角度・秒数・向きは行の中で変えられます）": "Added a rotation scene (change its angle, seconds and direction in its row)", "録画を中止しました": "Recording stopped", "再生を止めました": "Playback stopped", "最後まで再生しました": "Played to the end", "このブラウザは動画の録画に対応していません": "This browser cannot record video", "この端末では大きすぎます": "Too large for this device",
   "🎬 シーンを追加": "🎬 Add scene", "今の表示（視点・色・表示形式・選択・ラベル）に名前を付けてシーンとして残します。画面下の「シーン」タブから切り替えられます": "Keeps the current view (camera, colours, styles, selection, labels) as a named scene. Switch between scenes in the \"Scenes\" tab below", "シーン": "Scenes", "保存したシーンの一覧（押すとその表示に移ります）": "Saved scenes (press one to go to it)", "＋ 今の表示を追加": "+ Add current view", "名前を押すとその表示に移ります（PgUp／PgDn で前後のシーン）": "Press a name to go to that scene (PgUp/PgDn for the previous/next one)", "このシーンの表示に移ります": "Go to this scene", "名前を変えます": "Rename", "上書き保存": "Overwrite", "このシーンを今の表示で上書きします": "Replace this scene with the current view", "1つ上へ": "Move up", "1つ下へ": "Move down", "このシーンを消します": "Delete this scene", "構造を読み込んでからシーンを追加してください": "Load a structure before adding a scene", "シーンをすべて消しました": "All scenes deleted",
   'リガンド・イオン・水': 'Ligands, ions and water',
+  'このChainの残基をすべて選択': 'Select all residues in this chain',
+  'このリガンド・イオンを選択': 'Select this ligand or ion',
+  '種類ごとの表示形式': 'Display style for this ligand or ion type',
   '個別の表示を切り替える': 'Show or hide individual copies',
   'このリガンドの炭素の色を変える': 'Change the carbon colour of this ligand',
   'このイオンの色を変える': 'Change the colour of this ion',
@@ -2218,7 +2230,7 @@ $('#closeAll').onclick = () => {
   clearAll(); status('すべて閉じました');
 };
 function clearAll() {
-  hl = null;
+  clearHL();
   spot.ghosts = []; spot.hidden = []; spot.sym = []; spot.live = false;      // their components are removed below
   focusItems = []; focusRef = null; renderFlist(); $('#info').style.display = 'none';
   servers.forEach(s => s.ctrl && s.ctrl.abort());
@@ -3622,6 +3634,7 @@ $('#colorBy').onchange = e => {
 };
 
 function renderChains() {
+  clearHL();
   legSoon();
   try { renderHet(); } catch (e) {}
   stash();
@@ -3645,7 +3658,7 @@ function renderChains() {
   box.innerHTML = head + chains.map((c, i) => `
     <div class="chain" data-i="${i}">
       <input type="checkbox" data-k="vis" ${c.visible ? 'checked' : ''} title="表示/非表示">
-      <span class="cname">${c.name}</span>
+      <button class="cname" type="button" title="このChainの残基をすべて選択">${esc(c.name)}</button>
       <span class="desc" data-k="desc" title="${esc(c.desc)}">${esc(c.desc) || '（分子名なし）'} <span class="small">(${c.nres}${c.nucleic ? ' nt' : ' aa'})</span></span>
       <button class="sw" data-k="col" style="background:${comp && comp.structure.__plddt ? PLDDT_GRAD : c.color}" title="色を選ぶ"></button>
       <select data-k="type">${typeOpts(c.type)}</select>
@@ -3655,9 +3668,9 @@ function renderChains() {
   const tri = (k, f) => { const el = box.querySelector(`[data-k=${k}]`), n = chains.filter(f).length; el.checked = n === chains.length; el.indeterminate = n > 0 && n < chains.length; };
   tri('allvis', c => c.visible);
   tri('allsurf', c => c.surf);
+  markStructureSelection();
   renderActiveBar();
 }
-$('#chains').addEventListener('click', e => { const d = e.target.closest('.desc[data-k=desc]'); if (d) d.classList.toggle('full'); });
 $('#chains').addEventListener('input', e => {
   const k = e.target.dataset.k;
   if (k === 'allvis' || k === 'allsurf' || k === 'alltype') {
@@ -3688,6 +3701,11 @@ function setPlddt(on, quiet) {
   if (!quiet) status(on ? `${structs[active].name} を予測の信頼度（pLDDT）で色分けしました：` + PLDDT_BANDS.map(b => b[2]).join('・') : `${structs[active].name} を Chain ごとの色に戻しました`);
 }
 $('#chains').addEventListener('click', e => {
+  const row = e.target.closest('.chain[data-i]');
+  if (row && !e.target.closest('input, select, button:not(.cname), .surfc')) {
+    e.target.closest('.desc[data-k=desc]')?.classList.toggle('full');
+    return selectSeqChain(structs[active], chains[+row.dataset.i].name, modeOf(e));
+  }
   if (e.target.dataset.k === 'plddt') return setPlddt(!(comp && comp.structure.__plddt));
   if (e.target.dataset.k === 'allcol') {
     const S = structs[active];
@@ -3747,6 +3765,10 @@ function hetGroups(S) {
 }
 const HET_STYLES = {lig: [['ball+stick', 'ボール＆スティック'], ['licorice', 'スティック'], ['spacefill', 'CPK'], ['surface', 'スティック＋表面']],
   ion: [['sphere', '小さい球'], ['spacefill', 'CPK']], wat: [['sphere', '小さい球'], ['spacefill', 'CPK']]};
+const hetStyle = (g, c) => HET_STYLES[g.kind].some(([v]) => v === c.style) ? c.style : (g.kind === 'lig' ? 'ball+stick' : 'sphere');
+const HET_SWATCH = 'linear-gradient(135deg,#9aa 0 50%,#c8c 50% 100%)';
+const hetKindColor = (g, c) => c.color || (g.kind === 'lig' ? $('#ligColor').dataset.v : g.kind === 'wat' ? '#ff5050' : '');
+const hetColorChoice = (g, c, ri, imported) => c.copyColors?.[ri] || c.color || (imported ? '' : hetKindColor(g, c));
 /* names of chemical components: from the file, a few common ones built in, otherwise the wwPDB Chemical Component
    Dictionary through the RCSB PDB API (kept in the browser) */
 const CCD_BUILTIN = {HOH: 'WATER', ZN: 'ZINC ION', MG: 'MAGNESIUM ION', CA: 'CALCIUM ION', NA: 'SODIUM ION', K: 'POTASSIUM ION',
@@ -3876,40 +3898,45 @@ function openHetCopyColor(anchor, S, g, ri, restoreFocus) {
     else delete copyColors[ri];
     hetSet(g.rn, {copyColors}, restoreFocus);
   };
-  openPicker(anchor, current || c.color || (g.kind === 'lig' ? $('#ligColor').dataset.v : '#cccccc'), setColor,
+  openPicker(anchor, hetColorChoice(g, c, ri, importedHetCopies(S).has(+ri)), setColor,
     current ? {label: '個別の色を解除', onClick: () => setColor(null)} : null);
 }
 function renderHet(restoreFocus) {
   const el = $('#hetList'); if (!el) return;
+  clearHL();
   const S = structs[active], H = hetGroups(S);
   if (!H.length) { el.innerHTML = ''; return; }
   const cfg = S.het || {}, imported = importedHetCopies(S), partial = new Set();
   const scroll = new Map([...el.querySelectorAll('.hetCopies')].map(box => [box.dataset.rn, box.scrollTop]));
   const copyShown = (g, r) => !S.hetHidden?.has(r.ri) && (hetShown(g, cfg[g.rn] || {}) || imported.has(r.ri));
   el.innerHTML = `<div class="hett">${H.map(g => {
-    const c = cfg[g.rn] || {}, col = c.color || (g.kind === 'lig' ? $('#ligColor').dataset.v : g.kind === 'wat' ? '#ff5050' : '');
-    const st = HET_STYLES[g.kind].some(([v]) => v === c.style) ? c.style : (g.kind === 'lig' ? 'ball+stick' : 'sphere'), nm = hetName(g);
+    const c = cfg[g.rn] || {}, col = hetKindColor(g, c);
+    const st = hetStyle(g, c), nm = hetName(g);
     const open = !!S.hetOpen?.has(g.rn), expandable = g.copies.length > 0;
     const label = `${esc(g.rn)} <span class="small">×${g.n}</span>`;
     const count = g.copies.filter(r => copyShown(g, r)).length;
     if (count && count < g.copies.length) partial.add(g.rn);
     const shown = g.copies.length ? count === g.copies.length : hetShown(g, c);
-    const rows = open ? `<div class="hetCopies" data-rn="${esc(g.rn)}">${g.copies.map(r => `
-      <div class="hetCopy">
-        <label><input type="checkbox" data-k="copy" data-ri="${r.ri}" ${copyShown(g, r) ? 'checked' : ''}>
-          <span>${esc(r.chain || '–')}:${esc(g.rn)} ${r.resno}${esc(r.ins)}</span></label>
+    const rows = open ? `<div class="hetCopies" data-rn="${esc(g.rn)}">${g.copies.map(r => {
+      const name = `${r.chain || '–'}:${g.rn} ${r.resno}${r.ins}`;
+      return `
+      <div class="hetCopy" data-ri="${r.ri}">
+        <div class="hetCopyName"><input type="checkbox" data-k="copy" data-ri="${r.ri}" ${copyShown(g, r) ? 'checked' : ''}
+          aria-label="${esc(name + ' — ' + tr2('表示/非表示'))}" title="表示/非表示">
+          <button type="button" data-k="copySelect" data-ri="${r.ri}" title="このリガンド・イオンを選択">${esc(name)}</button></div>
         <button class="sw" type="button" data-k="copyColor" data-ri="${r.ri}"
-          style="background:${c.copyColors?.[r.ri] || col || 'linear-gradient(135deg,#9aa 0 50%,#c8c 50% 100%)'}"
+          style="background:${hetColorChoice(g, c, r.ri, imported.has(r.ri)) || HET_SWATCH}"
           title="${g.kind === 'lig' ? 'このリガンドの炭素の色を変える' : 'このイオンの色を変える'}"></button>
         <label class="hetCopySurface" title="このリガンド・イオンの表面表示を切り替える">
           <input type="checkbox" data-k="copySurface" data-ri="${r.ri}" ${hetCopySurfaceOn(c, r.ri) ? 'checked' : ''}>
           <span>表面</span>
         </label>
         <button class="x" type="button" data-k="copyZoom" data-ri="${r.ri}" title="このリガンド・イオンにズーム">◎</button>
-      </div>`).join('')}</div>` : '';
+      </div>`;
+    }).join('')}</div>` : '';
     return `<div class="hetrow" data-rn="${esc(g.rn)}"><input type="checkbox" data-k="show" ${shown ? 'checked' : ''} title="この種類を表示する">
       ${expandable ? `<button class="cname" type="button" data-k="expand" aria-expanded="${open}" title="個別の表示を切り替える">${open ? '▾' : '▸'} ${label}</button>` : `<span class="cname">${label}</span>`}
-      <button class="sw" data-k="col" style="background:${col || 'linear-gradient(135deg,#9aa 0 50%,#c8c 50% 100%)'}" title="${g.kind === 'lig' ? '炭素の色（N・O などは元素の色）' : '色（元に戻すときは「元素の色」）'}"></button>
+      <button class="sw" data-k="col" style="background:${col || HET_SWATCH}" title="${g.kind === 'lig' ? '炭素の色（N・O などは元素の色）' : '色（元に戻すときは「元素の色」）'}"></button>
       <select data-k="style">${HET_STYLES[g.kind].map(([v, t]) => `<option value="${v}"${v === st ? ' selected' : ''}>${t}</option>`).join('')}</select>
       <button class="x" data-k="zoom" title="この種類の場所にズーム">◎</button>
       ${nm ? `<span class="desc" title="${esc(nm)}">${esc(nm)}</span>` : ''}${hetNoteHtml(S, g)}</div>${rows}`;
@@ -3918,6 +3945,7 @@ function renderHet(restoreFocus) {
     input.indeterminate = partial.has(input.parentElement.dataset.rn);
   });
   el.querySelectorAll('.hetCopies').forEach(box => { box.scrollTop = scroll.get(box.dataset.rn) || 0; });
+  markStructureSelection();
   if (restoreFocus) {
     const {rn, k, ri} = restoreFocus;
     const target = [...el.querySelectorAll(`[data-k="${k}"]`)].find(x => x.closest('[data-rn]').dataset.rn === rn && x.dataset.ri === ri);
@@ -3963,9 +3991,15 @@ $('#hetList').addEventListener('change', e => {
   renderHet({rn, k, ri});
 });
 $('#hetList').addEventListener('click', e => {
-  const tr = e.target.closest('[data-rn]'), {k, ri} = e.target.dataset; if (!tr || !k) return;
+  const button = e.target.closest('button[data-k]'), tr = button?.closest('[data-rn]'); if (!tr) return;
+  const {k, ri} = button.dataset;
   const S = structs[active], g = hetGroups(S).find(x => x.rn === tr.dataset.rn); if (!g) return;
-  if (k === 'copyColor') return openHetCopyColor(e.target, S, g, ri, {rn: g.rn, k, ri});
+  if (k === 'copySelect') {
+    const structure = S.comp.structure;
+    const atom = structure.getAtomProxy(structure.getResidueProxy(+ri).atomOffset);
+    return selectAtom(atom, modeOf(e));
+  }
+  if (k === 'copyColor') return openHetCopyColor(button, S, g, ri, {rn: g.rn, k, ri});
   if (k === 'copyZoom') {
     const copy = g.copies.find(r => r.ri === +ri); if (!copy) return;
     const structure = S.comp.structure;
@@ -3979,7 +4013,7 @@ $('#hetList').addEventListener('click', e => {
     if (S.hetOpen.has(g.rn)) S.hetOpen.delete(g.rn); else S.hetOpen.add(g.rn);
     return renderHet({rn: g.rn, k});
   }
-  if (k === 'col') openPicker(e.target, (S.het && S.het[g.rn] && S.het[g.rn].color) || (g.kind === 'lig' ? $('#ligColor').dataset.v : '#cccccc'), c => hetSet(g.rn, {color: c}),
+  if (k === 'col') openPicker(button, hetKindColor(g, S.het?.[g.rn] || {}), c => hetSet(g.rn, {color: c}),
     g.kind === 'lig' ? null : {label: '元素の色に戻す', onClick: () => hetSet(g.rn, {color: null})});
   if (k === 'zoom') { try { S.comp.autoView(`[${g.rn}] and (ligand or ion or water) and /0`, 600); } catch (er) {} }
 });
@@ -4024,7 +4058,7 @@ function hetSpecs(S) {
     const c = cfg[g.rn] || {};
     const drawNative = hetShown(g, c) && (!g.copies.length || g.copies.some(r => !S.hetHidden?.has(r.ri)));
     const col = c.color || (g.kind === 'lig' ? $('#ligColor').dataset.v : null);
-    const st = HET_STYLES[g.kind].some(([v]) => v === c.style) ? c.style : (g.kind === 'lig' ? 'ball+stick' : 'sphere');
+    const st = hetStyle(g, c);
     const withCopies = (p, whole = false) => c.copyColors && Object.keys(c.copyColors).length ? hetCopyParams(p, whole) : p;
     const el = withCopies(col ? {color: 'element', colorValue: hexNum(col)} : {color: 'element'});
     const uni = withCopies(col ? {color: col} : (g.kind === 'wat' ? {color: '#ff5050'} : {color: 'element'}));
@@ -4085,7 +4119,8 @@ function applyHet() {
       hetReps.push(faded);
     }
   };
-  hetSpecs(structs[active]).forEach(([t, sele, p]) => add(t, sele, p));
+  // The native surface can be clicked like the sticks underneath it.
+  hetSpecs(structs[active]).forEach(([t, sele, p]) => add(t, sele, t === 'surface' ? {...p, disablePicking: false} : p));
   spotRefresh();
 }
 ['#showLig','#showIon','#showWat'].forEach(id => $(id).addEventListener('input', () => { applyHet(); drawSym(); }));
@@ -5883,6 +5918,7 @@ async function structToJSON(st) {
     ifc: st.ifc ? {A: st.ifc.chA, B: st.ifc.chB, cut: st.ifc.cut, on: {...u.ifOn}, labels: u.ifLabels, dist: u.ifDist, show: u.ifShow} : null,
     sym: {on: u.symOn && !st.xf, cut: u.symCut, opacity: u.symOp},
     focus: st.lastFocus,
+    ...(st.lastFocus?.chainSel ? {focusChain: true} : {}),
     groups: (st.groups || []).map(g => ({name: g.name, res: g.res, on: !!g.on, color: g.color, style: g.style, w: g.w || 1, ...(g.cart ? {cart: 1} : {})})),
     cons: st.cons || null, plddt: !!(st.comp && st.comp.structure.__plddt),
     mutHist: (st.mutHist || []).slice(0, 10),
@@ -6006,6 +6042,7 @@ async function restoreStruct(j) {
   }
   lastFocus = null;
   S._focus = j.focus || null;
+  if (j.focusChain && Array.isArray(S._focus)) S._focus.chainSel = true;
   if (Array.isArray(j.groups)) S.groups = j.groups.filter(g => g && Array.isArray(g.res)).map((g, i) => ({id: 'g' + i, name: String(g.name || ''), res: g.res,
     on: !!g.on, color: /^#[0-9a-f]{6}$/i.test(g.color) ? g.color : GROUP_COLS[i % GROUP_COLS.length], style: parseStyle(g.style).t, w: parseStyle(`x|${g.w}`).w, cart: !!g.cart, reps: []}));
   drawGroups(S);
@@ -6818,7 +6855,7 @@ function bottomUpdate() {
   try { ixBtnSync(); } catch (e) {}
   try { cellInfoSync(); } catch (e) {}
   try { mmTargetSync(); } catch (e) {}
-  const hasSeq = !!($('#seqOn').checked && seqData.length), hasIx = ixHas > 0, hasGrp = structs.length > 0, hasIfc = !!ifc;
+  const hasSeq = !!($('#seqOn').checked && (seqData.length || ligData.length)), hasIx = ixHas > 0, hasGrp = structs.length > 0, hasIfc = !!ifc;
   // the tab shown; btab itself is kept (the user's choice): the interaction list is redrawn when a display setting
   // changes, and while it is briefly empty the tab must not jump to the sequence
   let eff = btab;
@@ -7154,6 +7191,7 @@ function focusOn(list, move) {
 }
 function unfocus() {
   if (!comp) return;
+  clearHL();
   if (keepOn) clearOtherFocus();
   clearFocusDraw(); seqMark(null);
   if (lastFocus) oplog('選択を解除');
@@ -7182,6 +7220,7 @@ stage.signals.clicked.add(pp => {
   const mode = (i < 0 || i === active) ? modeOf(pp) : 'set';
   if (i >= 0 && i !== active) activate(i);
   selectAtom(atom, mode);
+  if (i >= 0) revealStructureSelection(atom, atom.residueIndex);
 });
 /* touch screens: holding a finger still for a moment opens the same menu as a right click (the usual touch gesture for it;
    iPad Safari sends no contextmenu event of its own). Moving, a second finger or lifting early cancels it, so rotation and pinch are unchanged. */
@@ -7453,6 +7492,7 @@ $('#addMode').onclick = () => {
 /* make `list` (residues) the current selection; `a` = the clicked atom, for the one-residue info line */
 function applySelection(list, a, noHist) {
   if (!list.length) return unfocus();
+  clearHL();
   oplog(`選択: ${(structs[active] || {}).name || ''} ${selLabel(list, 6)}（${list.length} 残基）`);
   lastFocus = list;
   setInfo(infoBase = infoFor(list, a));
@@ -7636,6 +7676,8 @@ try { stage.mouseControls.remove('clickPick-ctrl-left'); } catch (e) {}
 const ONE = {ALA:'A',ARG:'R',ASN:'N',ASP:'D',CYS:'C',GLN:'Q',GLU:'E',GLY:'G',HIS:'H',ILE:'I',LEU:'L',LYS:'K',MET:'M',PHE:'F',PRO:'P',
   SER:'S',THR:'T',TRP:'W',TYR:'Y',VAL:'V',MSE:'M',SEC:'U',PYL:'O',SEP:'S',TPO:'T',PTR:'Y',CSO:'C',HYP:'P',MLY:'K',
   DA:'A',DT:'T',DG:'G',DC:'C',DU:'U',DI:'I',A:'A',U:'U',G:'G',C:'C',I:'I',T:'T'};
+const ligandKey = (rn, ch, rs, ic) => `${rn}|${ch}|${rs}|${ic || ''}`;
+const ligandFocusKey = f => ligandKey(f.resname, f.chainname, f.resno, f.inscode);
 function buildSeq() {
   stash();
   seqData = []; ligData = [];
@@ -7649,7 +7691,7 @@ function buildSeq() {
       seqData.push({sid: S.sid, ch: ch.name, res});
     });
     // ligands and ions (not water) for the row under the sequences
-    st.eachResidue(r => ligData.push({sid: S.sid, ch: r.chainname, rn: r.resname, rs: r.resno, ic: r.inscode || '', ti: r.atomOffset}),
+    st.eachResidue(r => ligData.push({sid: S.sid, ch: r.chainname, rn: r.resname, rs: r.resno, ic: r.inscode || '', ti: r.atomOffset, ri: r.index}),
       new NGL.Selection('/0 and (ligand or ion) and not water and not polymer'));
   });
   renderSeq();
@@ -7667,7 +7709,7 @@ function ligRowHtml(multi, sid) {
     const ch = S.chains.find(c => c.name === l.ch), grp = `${l.sid}|${l.ch}`;
     if (grp !== last) { html += `<span class="lgh">${esc(multi && sid === undefined ? S.name + ':' : '')}${esc(l.ch || '-')}</span>`; last = grp; }
     const g = hetGroups(S).find(x => x.rn === l.rn), nm = g ? hetName(g) : '';
-    html += `<span class="lgc${S.visible === false ? ' off' : ''}" data-l="${li}" data-k="${l.sid}|${l.ch}|${l.rs}|${l.ic}" style="border-color:${(ch && ch.color) || '#3a414e'}" title="${esc(`${l.ch}:${l.rn}${l.rs}${l.ic}${nm ? '（' + nm + '）' : ''}${LANG === 'en' ? ' — click to select and zoom; Ctrl/⌘+click adds to the selection' : '（クリックで選択・ズーム。Ctrl／⌘＋クリックで選択に追加）'}`)}">${esc(l.rn)}<small>${l.rs}${esc(l.ic)}</small></span>`;
+    html += `<span class="lgc${S.visible === false ? ' off' : ''}" data-l="${li}" data-sid="${l.sid}" data-rn="${esc(l.rn)}" data-ri="${l.ri}" data-k="${esc(l.sid + '|' + ligandKey(l.rn, l.ch, l.rs, l.ic))}" style="border-color:${(ch && ch.color) || '#3a414e'}" title="${esc(`${l.ch}:${l.rn}${l.rs}${l.ic}${nm ? '（' + nm + '）' : ''}${LANG === 'en' ? ' — click to select and zoom; Ctrl/⌘+click adds to the selection' : '（クリックで選択・ズーム。Ctrl／⌘＋クリックで選択に追加）'}`)}">${esc(l.rn)}<small>${l.rs}${esc(l.ic)}</small></span>`;
   });
   if (!html) return '';
   if (extra) html += `<span class="lgt">${LANG === 'en' ? `… and ${extra} more (use the ligand table in the Structure tab)` : `…ほか ${extra} 個（「構造」タブの「リガンド・イオン・水」の表で種類ごとに操作できます）`}</span>`;
@@ -7675,16 +7717,16 @@ function ligRowHtml(multi, sid) {
 }
 function renderSeq() {
   const el = $('#seq');
+  clearHL();
   el.className = '';          // always dark like the side panel (the letter colours are made for it)
-  if (!$('#seqOn').checked || !seqData.length) { el.innerHTML = ''; bottomUpdate(); return; }
+  if (!$('#seqOn').checked || !(seqData.length || ligData.length)) { el.innerHTML = ''; bottomUpdate(); return; }
   bottomUpdate();
   stash();
   const multi = structs.length > 1;
   if (el.clientWidth) el.style.setProperty('--sqvw', el.clientWidth + 'px');
-  el.innerHTML = '<div class="sqw">' + seqData.map((s, ci) => {
-    const endOfStruct = !seqData[ci + 1] || seqData[ci + 1].sid !== s.sid;
-    return seqRowHtml(s, ci, multi) + (endOfStruct ? ligRowHtml(multi, s.sid) : '');
-  }).join('') + '</div>';   // one wrapper as wide as the longest row, so every chain name can stay pinned at the left
+  const rows = new Map();
+  seqData.forEach((s, ci) => rows.set(s.sid, (rows.get(s.sid) || '') + seqRowHtml(s, ci, multi)));
+  el.innerHTML = '<div class="sqw">' + structs.map(S => (rows.get(S.sid) || '') + ligRowHtml(multi, S.sid)).join('') + '</div>';
   if (lastFocus) seqMark(lastFocus);
 }
 function seqRowHtml(s, ci, multi) {
@@ -7710,18 +7752,66 @@ function seqRowHtml(s, ci, multi) {
     return `<div class="sqr${shown ? '' : ' off'}" style="color:${ch.color}"><span class="sqc" data-c="${ci}" style="width:calc(${multi ? 7 : 3.2}em + 8px)${mode && !CD ? ';color:' + ($('#seq').classList.contains('light') ? '#222' : '#e8eaee') : ''}" title="${esc(multi ? S.name + ':' + s.ch : s.ch)}（クリックでこの Chain の残基をすべて選択。Ctrl／⌘＋クリックで選択に追加）">${lab}</span>${html}</div>`;
   }).join('');
 }
+function markStructureSelection(list = lastFocus) {
+  const S = structs[active];
+  const picked = list ? (Array.isArray(list) ? list : [list]) : [];
+  const residues = new Set(picked.map(ligandFocusKey)), kinds = new Set(picked.map(f => f.resname));
+  const ligandKeys = new Set(), ligandRows = new Set(), ligandKinds = new Set();
+  for (const g of hetGroups(S)) {
+    if (!kinds.has(g.rn)) continue;
+    if (g.kind === 'wat') ligandKinds.add(g.rn);
+    for (const r of g.copies) {
+      const key = ligandKey(g.rn, r.chain, r.resno, r.ins);
+      if (!residues.has(key)) continue;
+      ligandKeys.add(key);
+      ligandRows.add(r.ri);
+      ligandKinds.add(g.rn);
+    }
+  }
+  const chainNames = new Set(picked.filter(f => !ligandKeys.has(ligandFocusKey(f)) && !ligandKinds.has(f.resname)).map(f => f.chainname));
+  $('#chains').querySelectorAll('.chain[data-i]').forEach(row => row.classList.toggle('picked', chainNames.has(chains[+row.dataset.i]?.name)));
+  $('#hetList').querySelectorAll('.hetrow').forEach(row => {
+    const rn = row.dataset.rn;
+    row.classList.toggle('picked', ligandKinds.has(rn) && !S?.hetOpen?.has(rn));
+  });
+  $('#hetList').querySelectorAll('.hetCopy').forEach(row => row.classList.toggle('picked', ligandRows.has(+row.dataset.ri)));
+}
+function structureChainRow(S, name) {
+  if (S !== structs[active]) return null;
+  const index = chains.findIndex(c => c.name === name);
+  return $('#chains').querySelector(`.chain[data-i="${index}"]`);
+}
+function revealStructureSelection(focus, ri) {
+  const key = ligandFocusKey(focus);
+  if (!lastFocus?.some(f => ligandFocusKey(f) === key)) return;
+  const S = structs[active], g = hetGroups(S).find(group => group.rn === focus.resname);
+  const copy = g?.copies.find(r => r.ri === ri) || g?.copies.find(r => ligandKey(g.rn, r.chain, r.resno, r.ins) === key);
+  let row = null;
+  if (copy) {
+    if (!S.hetOpen?.has(g.rn)) {
+      (S.hetOpen ||= new Set()).add(g.rn);
+      renderHet();
+    }
+    row = $('#hetList').querySelector(`.hetCopy[data-ri="${copy.ri}"]`);
+  } else if (g?.kind === 'wat') row = $('#hetList').querySelector(`.hetrow[data-rn="${CSS.escape(g.rn)}"]`);
+  else row = structureChainRow(S, focus.chainname);
+  if (row?.getClientRects().length) row.scrollIntoView({block: 'nearest', inline: 'nearest'});
+}
 function seqMark(list) {
-  document.querySelectorAll('#seq i.on, #seq .lgc.on').forEach(x => x.classList.remove('on'));
-  if (!list) return;
+  const box = $('#seq');
+  box.querySelectorAll('i.on, .lgc.on').forEach(x => x.classList.remove('on'));
+  markStructureSelection(list);
+  const S = structs[active]; if (!S || !list) return;
   if (!Array.isArray(list)) list = [list];
-  const S = structs[active]; if (!S) return;
   list.forEach((a, k) => {
-    const lg = document.querySelector(`#seq .lgc[data-k="${S.sid}|${a.chainname}|${a.resno}|${a.inscode || ''}"]`); if (lg) lg.classList.add('on');
-    const e = document.querySelector(`#seq i[data-k="${S.sid}|${a.chainname}|${a.resno}|${a.inscode || ''}"]`);
+    const lg = box.querySelector(`.lgc[data-k="${CSS.escape(S.sid + '|' + ligandFocusKey(a))}"]`);
+    const e = lg || box.querySelector(`i[data-k="${CSS.escape(S.sid + '|' + focusKey(a))}"]`);
     if (!e) return;
     e.classList.add('on');
-    if (k === list.length - 1) { const box = $('#seq'), r = e.getBoundingClientRect(), b = box.getBoundingClientRect();
-      if (r.left < b.left + 40 || r.right > b.right - 40) box.scrollLeft += r.left - b.left - b.width / 2; }
+    if (k !== list.length - 1 || !box.clientHeight) return;
+    const r = e.getBoundingClientRect(), b = box.getBoundingClientRect();
+    if (r.left < b.left + 40 || r.right > b.right - 16) box.scrollLeft += r.left - b.left - b.width / 2;
+    if (r.top < b.top + 2 || r.bottom > b.bottom - 2) box.scrollTop += r.top - b.top - (b.height - r.height) / 2;
   });
 }
 /* drag across the letters of one chain to select that stretch (Ctrl/⌘/Shift + drag adds it to the selection) */
@@ -7777,25 +7867,31 @@ addEventListener('pointerup', () => {
   focusRef = {...end, sid: structs[active].sid};
   applySelection(list, null);
 });
+// A chain name in either pane selects the same residues and uses the same camera movement.
+function selectSeqChain(S, name, mode) {
+  const row = seqData.find(s => s.sid === S.sid && s.ch === name);
+  if (!row?.res.length) return;
+  const i = structs.indexOf(S), add = i === active && mode !== 'set';
+  if (i !== active) activate(i);
+  const st = comp.structure, picked = row.res.map(r => focusOf(st.getAtomProxy(r.ao ?? r.ti)));
+  let list = picked;
+  if (add && Array.isArray(lastFocus)) { const have = new Set(lastFocus.map(focusKey)); list = lastFocus.concat(picked.filter(f => !have.has(focusKey(f)))); }
+  focusRef = null;
+  list.chainSel = !(add && Array.isArray(lastFocus)) || !!lastFocus.chainSel;
+  focusStay = true;
+  try { applySelection(list, null); } finally { focusStay = false; }
+  try {
+    const names = [...new Set(list.map(f => f.chainname))];
+    comp.autoView('(' + names.map(n => `:${n}`).join(' or ') + ') and /0', 600);
+  } catch (er) {}
+}
 $('#seq').addEventListener('click', e => {
   if (seqSkipClick) return;
   // the chain name: select every residue of that chain, outline it and bring it to the centre (no sticks)
   const c = e.target.closest('.sqc[data-c]');
   if (c && comp) {
-    const row = seqData[+c.dataset.c]; if (!row) return;
-    const i = structs.findIndex(x => x.sid === row.sid); if (i < 0) return;
-    const add = i === active && modeOf(e) !== 'set';
-    if (i !== active) activate(i);
-    const st = comp.structure, picked = row.res.map(r => focusOf(st.getAtomProxy(r.ao !== undefined ? r.ao : r.ti)));
-    let list = picked;
-    if (add && Array.isArray(lastFocus)) { const have = new Set(lastFocus.map(focusKey)); list = lastFocus.concat(picked.filter(f => !have.has(focusKey(f)))); }
-    clearHL();
-    focusRef = null;
-    list.chainSel = !(add && Array.isArray(lastFocus)) || !!lastFocus.chainSel;   // chains picked from their names: an outline only
-    focusStay = true;
-    try { applySelection(list, null); } finally { focusStay = false; }
-    try { const names = [...new Set(list.map(f => f.chainname))]; comp.autoView(names.map(n => `:${n}`).join(' or ') + ' and /0', 600); } catch (er) {}
-    return;
+    const row = seqData[+c.dataset.c], S = row && structs.find(x => x.sid === row.sid);
+    if (S) return selectSeqChain(S, row.ch, modeOf(e));
   }
   const lg = e.target.closest('.lgc[data-l]');
   if (lg && comp) {
@@ -7803,7 +7899,9 @@ $('#seq').addEventListener('click', e => {
     const i = structs.findIndex(x => x.sid === l.sid); if (i < 0) return;
     const mode = i === active ? modeOf(e) : 'set';
     if (i !== active) activate(i);
-    selectAtom(comp.structure.getAtomProxy(l.ti), mode);
+    const atom = comp.structure.getAtomProxy(l.ti);
+    selectAtom(atom, mode);
+    revealStructureSelection(atom, atom.residueIndex);
     return;
   }
   const t = e.target.closest('i'); if (!t || !comp) return;
@@ -7815,12 +7913,12 @@ $('#seq').addEventListener('click', e => {
 });
 $('#seqOn').oninput = renderSeq;
 
-/* ---------- hover highlight: chain rows / sequence labels / sequence letters → glow in the molecule window ---------- */
-let hl = null;                                   // {comp, reps, key, dimmed: [[repr, opacity], ...]}
+/* ---------- linked hover in the structure list, sequence strip and molecule window ---------- */
+let hl = null;
 function clearHL() {
   if (!hl) return;
   try { hl.reps.forEach(r => hl.comp.removeRepresentation(r)); } catch (e) {}
-  hl.dimmed.forEach(([r, op]) => { try { r.setParameters({opacity: op}); } catch (e) {} });
+  hl.elements.forEach(el => el.classList.remove('link-hover'));
   hl = null;
 }
 /* chain: red outline around that chain (NGL has no outlines, so a slightly larger copy is drawn back-faces-only:
@@ -7863,40 +7961,72 @@ function outlineSpecs(ch, sele) {
   if (ch.surf || ch.type === 'none') out.push(['surface', {...p, sele: poly, surfaceType: 'sas', probeRadius: 1.4, opacity: 1}]);
   return out;
 }
-function highlight(st, sele, key, residue, chainName) {
+function highlight(st, sele, key, elements, chainName) {
   if (hl && hl.key === key) return;
   clearHL();
-  if (!st || !st.comp || st.visible === false) return;
   const c = st.comp, reps = [];
-  const list = st === structs[active] ? chains : st.chains;
-  if (residue) {
-    const p = {color: '#ffe14d', disablePicking: true};       // residue: yellow glow (the original look)
-    reps.push(c.addRepresentation('spacefill', {...p, sele: `(${sele}) and not hydrogen`, opacity: 0.5, radiusScale: 1.0, depthWrite: false}));
-    reps.push(c.addRepresentation('licorice', {...p, sele: `(${sele}) and not hydrogen`, radiusScale: 1.3}));
-  } else {
-    const ch = list.find(x => x.name === chainName);
-    if (ch && ch.visible) outlineSpecs(ch, sele).forEach(([t, prm]) => reps.push(c.addRepresentation(t, prm)));
+  elements = elements.filter(Boolean);
+  elements.forEach(el => el.classList.add('link-hover'));
+  hl = {comp: c, reps, key, elements};
+  if (!sele || st.visible === false) return;
+  if (chainName !== undefined) {
+    const ch = st.chains.find(x => x.name === chainName);
+    if (ch?.visible) outlineSpecs(ch, sele).forEach(([t, prm]) => reps.push(addSpec(c, t, prm)));
+    return;
   }
-  hl = {comp: c, reps, key, dimmed: []};
+  const p = {color: '#ffe14d', disablePicking: true, sele: `(${sele}) and not hydrogen`};
+  reps.push(addSpec(c, 'spacefill', {...p, opacity: 0.5, radiusScale: 1.0, depthWrite: false}));
+  reps.push(addSpec(c, 'licorice', {...p, radiusScale: 1.3}));
 }
 const resSele = (ch, rs, ic) => `${rs}${ic ? '^' + ic : ''}:${ch} and /0`;
+function hoverSeqChain(S, name) {
+  const ci = seqData.findIndex(row => row.sid === S.sid && row.ch === name);
+  const seqRow = $('#seq').querySelector(`.sqc[data-c="${ci}"]`)?.closest('.sqr');
+  highlight(S, `:${name} and /0`, `c|${S.sid}|${name}`, [structureChainRow(S, name), seqRow], name);
+}
+function hoverLigands(S, g, copy) {
+  const key = `l|${S.sid}|${g.rn}|${copy?.ri ?? ''}`;
+  if (hl?.key === key) return;
+  const copies = copy ? [copy] : g.copies;
+  const ids = new Set(copies.map(r => r.ri));
+  const seqItems = [...$('#seq').querySelectorAll(`.lgc[data-sid="${S.sid}"][data-rn="${CSS.escape(g.rn)}"]`)].filter(el => ids.has(+el.dataset.ri));
+  const groupRow = S === structs[active] && $('#hetList').querySelector(`.hetrow[data-rn="${CSS.escape(g.rn)}"]`);
+  const sideRow = groupRow && (copy && $('#hetList').querySelector(`.hetCopy[data-ri="${copy.ri}"]`) || groupRow);
+  const cfg = S.het?.[g.rn] || {};
+  const imported = hetShown(g, cfg) ? null : importedHetCopies(S);
+  const visible = copies.filter(r => !S.hetHidden?.has(r.ri) && (!imported || imported.has(r.ri)));
+  const sele = visible.length ? hetCopiesSelection(S.comp.structure, visible) : '';
+  highlight(S, sele, key, [sideRow, ...seqItems]);
+}
 $('#chains').addEventListener('mouseover', e => {
   const row = e.target.closest('.chain[data-i]');
   if (!row) return clearHL();
   const ch = chains[+row.dataset.i]; if (!ch) return;
-  highlight(structs[active], `:${ch.name} and /0`, `c|${structs[active] && structs[active].sid}|${ch.name}`, false, ch.name);
+  hoverSeqChain(structs[active], ch.name);
 });
 $('#chains').addEventListener('mouseleave', clearHL);
+$('#hetList').addEventListener('mouseover', e => {
+  const row = e.target.closest('.hetCopy, .hetrow');
+  if (!row) return clearHL();
+  const S = structs[active], g = hetGroups(S).find(g => g.rn === row.closest('[data-rn]').dataset.rn);
+  if (!g?.copies.length) return clearHL();
+  hoverLigands(S, g, g.copies.find(r => r.ri === +row.dataset.ri));
+});
+$('#hetList').addEventListener('mouseleave', clearHL);
 $('#seq').addEventListener('mouseover', e => {
   const lg = e.target.closest('.lgc[data-l]');
-  if (lg) { const l = ligData[+lg.dataset.l], st = l && structs.find(x => x.sid === l.sid); if (st) highlight(st, resSele(l.ch, l.rs, l.ic), `r|${l.sid}|${l.ch}|${l.rs}|${l.ic}`, true, l.ch); return; }
+  if (lg) {
+    const l = ligData[+lg.dataset.l], S = l && structs.find(x => x.sid === l.sid);
+    const g = hetGroups(S).find(x => x.rn === l?.rn), copy = g?.copies.find(r => r.ri === l.ri);
+    return copy ? hoverLigands(S, g, copy) : clearHL();
+  }
   const t = e.target.closest('i[data-c], .sqc[data-c]');
   if (!t) return clearHL();
   const row = seqData[+t.dataset.c]; if (!row) return;
-  const st = structs.find(x => x.sid === row.sid);
-  if (t.classList.contains('sqc')) return highlight(st, `:${row.ch} and /0`, `c|${row.sid}|${row.ch}`, false, row.ch);
+  const st = structs.find(x => x.sid === row.sid); if (!st) return;
+  if (t.classList.contains('sqc')) return hoverSeqChain(st, row.ch);
   const r = row.res[+t.dataset.r]; if (!r) return;
-  highlight(st, resSele(row.ch, r.rs, r.ic), `r|${row.sid}|${row.ch}|${r.rs}|${r.ic}`, true, row.ch);
+  highlight(st, resSele(row.ch, r.rs, r.ic), `r|${row.sid}|${row.ch}|${r.rs}|${r.ic}`, [structureChainRow(st, row.ch), t]);
 });
 $('#seq').addEventListener('mouseleave', clearHL);
 /* drag the bar between the panel and the viewer to resize the panel */
@@ -10535,9 +10665,18 @@ function openCtxMenu(cx, cy, anchor) {
   const shown = has && (S.groups || []).some(g => g.on && ctxOverlap(g.res, T.list));
   const lab = has && ctxLabelOn(T.list);
   const ligand = T.het = ctxHetTarget(S, T), singleLigand = ligand && n === 1;
-  const ligandItems = ligand ? `<button data-a="hetcolor">このリガンド・イオンの色を変える…</button>
-    <button data-a="hetsurface">${hetCopySurfaceOn(S.het?.[ligand.g.rn] || {}, ligand.ri)
-      ? 'このリガンド・イオンの表面を隠す' : 'このリガンド・イオンの表面を表示'}</button><div class="msep"></div>` : '';
+  let ligandItems = '';
+  if (ligand) {
+    const {g, ri} = ligand, cfg = S.het?.[g.rn] || {};
+    const selected = hetStyle(g, cfg), surface = hetCopySurfaceOn(cfg, ri);
+    const color = hetColorChoice(g, cfg, ri, importedHetCopies(S).has(ri));
+    ligandItems = `<div class="ms">種類ごとの表示形式</div>
+      <div class="mrow">${HET_STYLES[g.kind].map(([v, label]) =>
+        `<button data-a="hetstyle" data-s="${v}" aria-pressed="${v === selected}"${v === selected ? ' class="on"' : ''}>${label}</button>`).join('')}</div>
+      <button data-a="hetcolor"><span class="ctxSwatch" aria-hidden="true" style="background:${color || HET_SWATCH}"></span>このリガンド・イオンの色を変える…</button>
+      <button data-a="hetsurface" aria-pressed="${surface}"${surface ? ' class="on"' : ''}>${surface
+        ? 'このリガンド・イオンの表面を隠す' : 'このリガンド・イオンの表面を表示'}</button><div class="msep"></div>`;
+  }
   m.innerHTML = `<div class="mh">${head}</div>` + (chainMode ? chainHtml.replace('<div class="msep"></div>', '') + `
     <div class="msep"></div>
     <button data-a="zoom">ここにズーム</button>
@@ -10585,11 +10724,12 @@ function ctxLabelDraw(S) {
 function ctxAct(e) {
   const b = e.target.closest('button[data-a]'); if (!b || !ctxT) return;
   const a = b.dataset.a, T = ctxT, S = structs[active], list = T.list;
-  if (a === 'hetcolor' || a === 'hetsurface') {
+  if (a === 'hetcolor' || a === 'hetsurface' || a === 'hetstyle') {
     const target = T.het;
     if (target?.S === S) {
       if (a === 'hetcolor') openHetCopyColor(b, S, target.g, target.ri);
-      else toggleHetCopySurface(target.g, target.ri);
+      else if (a === 'hetsurface') toggleHetCopySurface(target.g, target.ri);
+      else hetSet(target.g.rn, {style: b.dataset.s});
     }
     return ctxClose();
   }
@@ -10650,7 +10790,11 @@ function ctxAct(e) {
     });
     return applySelection([...out.values()]);
   }
-  if (a === 'select') return applySelection(list);
+  if (a === 'select') {
+    applySelection(list);
+    if (list.length === 1) revealStructureSelection(list[0], T.ri);
+    return;
+  }
   if (a === 'save') { const g = saveGroup(list); btab = 'grp'; bottomUpdate(); return status(`選択を「${g.name}」として保存しました。画面下の「保存した選択」で名前を変えたり、あとで呼び出したりできます`); }
   if (a === 'clear') return unfocus();
   if (a === 'chhide') { if (!cs.length) return; cs.forEach(ch => ch.visible = false); return chDone(`Chain ${cName} を隠しました（Chain の表の ☑ で戻せます）`); }
