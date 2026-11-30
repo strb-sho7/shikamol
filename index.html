@@ -138,7 +138,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 #seq .lgh{color:var(--mute);margin:0 2px 0 8px;font-weight:700}
 #seq .lgc{cursor:pointer;padding:0 5px;border:1px solid #3a414e;border-radius:4px;font-family:ui-monospace,monospace;color:#cfd3da;line-height:1.5}
 #seq .lgc:hover{background:#ffffff14}
-#seq .lgc.on{background:#2f6fd6;color:#fff}
+#seq .lgc.on{background:#2f6fd6}
 #seq .lgc.off{opacity:.4}
 #seq .lgc small{font-size:10px;opacity:.75;margin-left:2px}
 #hoverTip{position:fixed;display:none;z-index:9999;pointer-events:none;background:rgba(16,19,24,.9);color:#e8eaee;border:1px solid #3a414e;border-radius:6px;padding:3px 8px;font-size:12px;white-space:nowrap;box-shadow:0 2px 8px #0006}
@@ -430,14 +430,15 @@ details.sec{margin-bottom:12px}
 .sqw{width:max-content;min-width:100%}
 .sqr{white-space:nowrap;padding:12px 0 3px}
 .sqr.off{opacity:.35}
-.sqc{cursor:pointer;display:inline-block;width:3.2em;font-weight:700;font-family:system-ui,sans-serif;font-size:12px}
-.sqc{display:inline-flex;vertical-align:bottom;overflow:hidden;white-space:nowrap;padding-right:.4em;box-sizing:border-box}.sqc .sqn{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.sqc .sqk{flex:none}
-.sqr i{font-style:normal;display:inline-block;width:1.05ch;text-align:center;cursor:pointer;position:relative;padding:2px 0;border-radius:2px}
+.sqc{cursor:pointer;width:3.2em;font-weight:700;font-family:system-ui,sans-serif;font-size:12px}
+.sqc{display:inline-flex;align-items:center;overflow:hidden;white-space:nowrap;padding-right:.4em;box-sizing:border-box}.sqc .sqn{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.sqc .sqk{flex:none}
+.sqc,.sqr i,.sqr b{vertical-align:top;line-height:13px;padding-block:2px}
+.sqr i{font-style:normal;display:inline-block;width:1.05ch;text-align:center;cursor:pointer;position:relative;border-radius:2px}
 .sqr i:hover{background:#ffffff33}
-.sqr i.on{background:#fff;color:#000!important}
 .sqr i.dr{background:#ffe14d;color:#000!important}
-#seq .sqr.link-hover{background:#ffe14d24}
-#seq .sqr.link-hover .sqc,#seq .lgc.link-hover,#seq i.link-hover{color:#ffe14d!important;box-shadow:inset 0 -2px #ffe14d}
+#seq .sqr:is(.link-hover,.chain-selected) :is(.sqc,b,i:not(.dr)){background:#58461c!important;border-radius:0}
+#seq .lgc.link-hover:not(.on),#seq i.link-hover:not(.on,.dr){background:#58461c}
+#seq .sqr:not(.chain-selected) i.on:not(.dr){background:#fff!important;color:#000!important}
 #seq{user-select:none;-webkit-user-select:none}
 #info button{font-size:11px;padding:1px 6px;margin-left:8px}
 #info button#ixOpen.on{background:#2f6fd6;border-color:#5aa9ff;color:#fff}
@@ -3651,7 +3652,6 @@ function applyChainColor(targets, color) {
   targets.forEach(ch => { ch.color = color; });
   (wasPlddt ? chains : targets).forEach(chainReps);
   refreshChainColored(); drawSym(); renderSeq(); renderChains();
-  if (lastFocus?.chainSel) focusOn(lastFocus, false);
 }
 function renderChains() {
   clearHL();
@@ -3688,6 +3688,7 @@ function renderChains() {
   tri('allvis', c => c.visible);
   tri('allsurf', c => c.surf);
   markStructureSelection();
+  if (structs[active]) syncChainHighlight(structs[active]);
   renderActiveBar();
 }
 $('#chains').addEventListener('input', e => {
@@ -3919,7 +3920,7 @@ function openHetCopyColor(anchor, S, g, ri, restoreFocus) {
 }
 function renderHet(restoreFocus) {
   const el = $('#hetList'); if (!el) return;
-  clearHL();
+  if (hl?.key.startsWith('l|')) clearHL();
   const S = structs[active], H = hetGroups(S);
   if (!H.length) { el.innerHTML = ''; return; }
   const cfg = S.het || {}, imported = importedHetCopies(S), partial = new Set();
@@ -6672,8 +6673,9 @@ $('#symBack').onclick = () => symBackToOrig(true);
 $('#symShowOrig').onclick = () => symBackToOrig(false);
 
 /* ---------- click: centre + neighbourhood ---------- */
-function clearFocusDraw() {
+function clearFocusDraw(selectedChains = []) {
   clearLink();
+  selectChainHighlight(structs.find(S => S.comp === comp), selectedChains);
   focusReps.forEach(r => comp.removeRepresentation(r)); focusReps = []; focusShownIdx = [];
   setLabelSet('focus', keepOn ? comp : null, []);
   if (focusShape) { stage.removeComponent(focusShape); focusShape = null; }
@@ -7137,6 +7139,7 @@ function clearOtherFocus() {
     if (j === active || !S.comp) return;
     (S.focusReps || []).forEach(r => { try { S.comp.removeRepresentation(r); } catch (e) {} });
     if (S.focusShape) try { stage.removeComponent(S.focusShape); } catch (e) {}
+    selectChainHighlight(S, []);
     S.focusReps = []; S.focusShape = null; S.lastFocus = null;
     setLabelSet('focus', S.comp, []);
   });
@@ -7146,22 +7149,12 @@ var focusStay = false;
 function focusOn(list, move) {
   if (list && !Array.isArray(list)) list = [list];      // sessions from earlier versions stored one residue
   list = list || [];
-  clearFocusDraw();
+  clearFocusDraw(list.chainSel ? list.map(f => f.chainname) : []);
   seqMark(list);
   if (!list.length) return;
   const last = list[list.length - 1];
   move = move && $('#focusZoom').checked;
-  if (list.chainSel) {
-    // whole chains picked from their names: a lasting outline around each (as while pointing at the name),
-    // no sticks, labels or interactions; a click on the background clears it
-    try {
-      [...new Set(list.map(f => f.chainname))].forEach(n => {
-        const ch = chains.find(x => x.name === n);
-        if (ch && ch.visible) outlineSpecs(ch, `:${n} and /0`).forEach(([t, prm]) => focusReps.push(comp.addRepresentation(t, prm)));
-      });
-    } catch (e) {}
-    return;
-  }
+  if (list.chainSel) return;
   try {
     const st = comp.structure, ap = st.getAtomProxy();
     // surroundings on: every residue within focusR Å (3–6, set in ③); off: just the selected residues
@@ -7733,6 +7726,7 @@ function ligRowHtml(multi, sid) {
 }
 function renderSeq() {
   const el = $('#seq');
+  const chainHover = hl?.chainName !== undefined && hl;
   clearHL();
   el.className = '';          // always dark like the side panel (the letter colours are made for it)
   if (!$('#seqOn').checked || !(seqData.length || ligData.length)) { el.innerHTML = ''; bottomUpdate(); return; }
@@ -7744,6 +7738,7 @@ function renderSeq() {
   seqData.forEach((s, ci) => rows.set(s.sid, (rows.get(s.sid) || '') + seqRowHtml(s, ci, multi)));
   el.innerHTML = '<div class="sqw">' + structs.map(S => (rows.get(S.sid) || '') + ligRowHtml(multi, S.sid)).join('') + '</div>';
   if (lastFocus) seqMark(lastFocus);
+  if (chainHover && structs.includes(chainHover.st)) hoverSeqChain(chainHover.st, chainHover.chainName);
 }
 function seqRowHtml(s, ci, multi) {
   return [s].map(s => {
@@ -7816,9 +7811,25 @@ function revealStructureSelection(focus, ri) {
 function seqMark(list) {
   const box = $('#seq');
   box.querySelectorAll('i.on, .lgc.on').forEach(x => x.classList.remove('on'));
+  box.querySelectorAll('.chain-selected').forEach(row => row.classList.remove('chain-selected'));
   markStructureSelection(list);
   const S = structs[active]; if (!S || !list) return;
   if (!Array.isArray(list)) list = [list];
+  if (list.chainSel) {
+    const names = new Set(list.map(f => f.chainname));
+    const lastName = list[list.length - 1]?.chainname;
+    let lastRow;
+    for (const label of box.querySelectorAll('.sqc[data-c]')) {
+      const row = seqData[+label.dataset.c];
+      if (!row || row.sid !== S.sid || !names.has(row.ch)) continue;
+      const line = label.closest('.sqr');
+      line.classList.add('chain-selected');
+      line.querySelectorAll('i').forEach(letter => letter.classList.add('on'));
+      if (row.ch === lastName) lastRow = line;
+    }
+    revealSequenceRow(lastRow);
+    return;
+  }
   list.forEach((a, k) => {
     const lg = box.querySelector(`.lgc[data-k="${CSS.escape(S.sid + '|' + ligandFocusKey(a))}"]`);
     const e = lg || box.querySelector(`i[data-k="${CSS.escape(S.sid + '|' + focusKey(a))}"]`);
@@ -7933,72 +7944,96 @@ $('#seqOn').oninput = renderSeq;
 let hl = null;
 function clearHL() {
   if (!hl) return;
-  try { hl.reps.forEach(r => hl.comp.removeRepresentation(r)); } catch (e) {}
-  hl.elements.forEach(el => el.classList.remove('link-hover'));
+  const {st, chainName, reps, elements} = hl;
   hl = null;
+  try { reps.forEach(r => st.comp.removeRepresentation(r)); } catch (e) {}
+  elements.forEach(el => el.classList.remove('link-hover'));
+  if (chainName !== undefined) syncChainHighlight(st);
 }
-/* chain: red outline around that chain (NGL has no outlines, so a slightly larger copy is drawn back-faces-only:
-   only its rim shows around the real model — the "inverted hull" trick); other chains stay as they are.
-   residue: its cartoon segment, its atoms and a translucent glow in the highlight colour */
-/* highlight colour that stands out against the chain's own colour and the background:
-   among a few vivid candidates, pick the one farthest from both in CIELAB (ΔE*76) */
-const HL_CANDIDATES = ['#ff2d3c', '#ff00e6', '#00e5ff', '#ff8a00', '#7cff00', '#ffffff', '#3d5afe'];
-function hexLab(h) {
-  const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
-  const [r, g, b] = [1, 3, 5].map(i => lin(parseInt(h.slice(i, i + 2), 16)));
-  const X = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047, Y = 0.2126 * r + 0.7152 * g + 0.0722 * b, Z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
-  const f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
-  return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))];
-}
-const dE = (a, b) => { const p = hexLab(a), q = hexLab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
-function contrastColor(base, prefer) {
-  const bg = bgNorm($('#bg').value);
-  const score = c => Math.min(dE(c, base), dE(c, bg) * 1.2);
-  if (prefer && score(prefer) >= 60) return prefer;          // keep the preferred colour when it is clearly visible
-  return HL_CANDIDATES.reduce((best, c) => score(c) > score(best) ? c : best, HL_CANDIDATES[0]);
-}
-function outlineSpecs(ch, sele) {
-  // disableImpostor: spheres/cylinders are normally drawn as flat impostor quads, which have no back faces
-  const p = {color: contrastColor(ch.color, '#ff2d3c'), side: 'back', disablePicking: true, disableImpostor: true};
-  const poly = `(${sele}) and polymer`, out = [];
-  switch (ch.type) {
-    case 'licorice': out.push(['licorice', {...p, sele: poly + ' and not hydrogen', radiusScale: 1.9 * stickK}]); break;
-    case 'line': out.push(['licorice', {...p, sele: poly + ' and not hydrogen', radiusScale: 1.6}]); break;
-    case 'spacefill': out.push(['spacefill', {...p, sele: poly + ' and not hydrogen', radiusScale: 1.28}]); break;
-    case 'trace': out.push(['backbone', {...p, sele: poly, radiusScale: 1.9}]); break;
-    case 'none': break;
-    default:
-      out.push(['cartoon', {...p, sele: poly, radiusScale: 1.15}]);
-      if (ch.nucleic) out.push(['base', {...p, sele: `(${sele}) and nucleic`, radiusScale: 2.2}]);
-      if (ch.type === 'cartoon+sc') out.push(['licorice', {...p, sele: `(${sele}) and protein and sidechainAttached and not hydrogen`, radiusScale: 1.9 * stickK}]);
+const chainHighlightState = new WeakMap();
+function syncChainHighlight(S) {
+  const state = chainHighlightState.get(S.comp.structure);
+  if (!state) return;
+  const names = new Set(state.selected);
+  if (hl?.st === S && hl.chainName !== undefined) names.add(hl.chainName);
+  for (const ch of S.chains) if (!ch.visible) names.delete(ch.name);
+  if (names.size === state.names.size && [...names].every(name => state.names.has(name))) return;
+  state.names = names;
+  // PyMOL representations may combine several chains with ligands in one layer.
+  for (const layer of state.importedMasks || []) S.comp.removeRepresentation(layer);
+  state.importedMasks = [];
+  if (names.size) {
+    const chainSele = [...names].map(name => ':' + name).join(' or ');
+    for (const extra of S.extras || []) {
+      if (!extra.atomColors || !extra.rep?.visible) continue;
+      const sele = `(${extra.s}) and (${chainSele}) and polymer`;
+      if (!S.comp.structure.getAtomIndices(new NGL.Selection(sele))?.length) continue;
+      state.importedMasks.push(addSpec(S.comp, extra.rep.repr.type, {
+        ...extra.rep.getParameters(), sele, opacity: 0, depthWrite: false, disablePicking: true
+      }));
+    }
   }
-  // overlaid molecular surface: a solvent-accessible surface with a small probe is slightly larger than the
-  // molecular surface, so its back faces show as a rim around it
-  if (ch.surf || ch.type === 'none') out.push(['surface', {...p, sele: poly, surfaceType: 'sas', probeRadius: 1.4, opacity: 1}]);
-  return out;
+  stage.viewer.requestRender();
 }
-function highlight(st, sele, key, elements, chainName) {
+function selectChainHighlight(S, selected) {
+  if (!S) return;
+  let state = chainHighlightState.get(S.comp.structure);
+  if (!state) {
+    if (!selected.length) return;
+    state = {selected: new Set(), names: new Set()};
+    chainHighlightState.set(S.comp.structure, state);
+  }
+  state.selected = new Set(selected);
+  syncChainHighlight(S);
+}
+function addLocalHover(c, reps, sele, probeRadius) {
+  const atoms = `(${sele}) and not hydrogen`;
+  const selection = new NGL.Selection(atoms);
+  const indices = c.structure.getAtomIndices(selection);
+  if (!indices?.length) return;
+  const p = {sele: atoms, opacity: 0, depthWrite: false, disablePicking: true};
+  let layer;
+  // Keep hover immediate. Large ligand groups and single ions use a sphere mask.
+  if (indices.length > 1 && indices.length <= 120) {
+    const box = c.structure.getBoundingBox(selection), span = box.getSize(new NGL.Vector3());
+    if ((span.x + 8) * (span.y + 8) * (span.z + 8) <= 60000) {
+      layer = addSpec(c, 'surface', {...p, surfaceType: 'sas', probeRadius, scaleFactor: 3, smooth: 4, side: 'front', useWorker: false});
+    }
+  }
+  layer ||= addSpec(c, 'spacefill', {...p, radiusScale: indices.length === 1 ? 0.55 : 1});
+  reps.push(layer);
+}
+function highlight(st, sele, key, elements, chainName, ligandSelections) {
   if (hl && hl.key === key) return;
   clearHL();
   const c = st.comp, reps = [];
   elements = elements.filter(Boolean);
   elements.forEach(el => el.classList.add('link-hover'));
-  hl = {comp: c, reps, key, elements};
+  hl = {st, reps, key, elements};
   if (!sele || st.visible === false) return;
   if (chainName !== undefined) {
-    const ch = st.chains.find(x => x.name === chainName);
-    if (ch?.visible) outlineSpecs(ch, sele).forEach(([t, prm]) => reps.push(addSpec(c, t, prm)));
+    hl.chainName = chainName;
+    if (!chainHighlightState.has(c.structure)) chainHighlightState.set(c.structure, {selected: new Set(), names: new Set()});
+    syncChainHighlight(st);
     return;
   }
-  const p = {color: '#ffe14d', disablePicking: true, sele: `(${sele}) and not hydrogen`};
-  reps.push(addSpec(c, 'spacefill', {...p, opacity: 0.5, radiusScale: 1.0, depthWrite: false}));
-  reps.push(addSpec(c, 'licorice', {...p, radiusScale: 1.3}));
+  if (ligandSelections) {
+    for (const {sele, probe} of ligandSelections) addLocalHover(c, reps, sele, probe);
+  } else addLocalHover(c, reps, sele, 0.2);
 }
 const resSele = (ch, rs, ic) => `${rs}${ic ? '^' + ic : ''}:${ch} and /0`;
-function hoverSeqChain(S, name) {
+function revealSequenceRow(row) {
+  const box = $('#seq');
+  if (!row || !box.clientHeight) return;
+  const rect = row.getBoundingClientRect(), bounds = box.getBoundingClientRect();
+  if (rect.top < bounds.top) box.scrollTop += rect.top - bounds.top;
+  else if (rect.bottom > bounds.bottom) box.scrollTop += rect.bottom - bounds.bottom;
+}
+function hoverSeqChain(S, name, reveal = false) {
   const ci = seqData.findIndex(row => row.sid === S.sid && row.ch === name);
   const seqRow = $('#seq').querySelector(`.sqc[data-c="${ci}"]`)?.closest('.sqr');
   highlight(S, `:${name} and /0`, `c|${S.sid}|${name}`, [structureChainRow(S, name), seqRow], name);
+  if (reveal) revealSequenceRow(seqRow);
 }
 function hoverLigands(S, g, copy) {
   const key = `l|${S.sid}|${g.rn}|${copy?.ri ?? ''}`;
@@ -8012,13 +8047,18 @@ function hoverLigands(S, g, copy) {
   const imported = hetShown(g, cfg) ? null : importedHetCopies(S);
   const visible = copies.filter(r => !S.hetHidden?.has(r.ri) && (!imported || imported.has(r.ri)));
   const sele = visible.length ? hetCopiesSelection(S.comp.structure, visible) : '';
-  highlight(S, sele, key, [sideRow, ...seqItems]);
+  // Build small envelopes per copy so distant ligands do not share a large surface grid.
+  const surfaces = visible.length <= 12 ? visible.map(r => ({
+    sele: hetCopiesSelection(S.comp.structure, [r]),
+    probe: hetCopySurfaceOn(cfg, r.ri) && (S === structs[active] ? $('#surfType').value : S.ui?.surfType) === 'sas' ? 1.55 : 0.2
+  })) : [{sele, probe: 0.2}];
+  highlight(S, sele, key, [sideRow, ...seqItems], undefined, surfaces);
 }
 $('#chains').addEventListener('mouseover', e => {
   const row = e.target.closest('.chain[data-i]');
   if (!row) return clearHL();
   const ch = chains[+row.dataset.i]; if (!ch) return;
-  hoverSeqChain(structs[active], ch.name);
+  hoverSeqChain(structs[active], ch.name, true);
 });
 $('#chains').addEventListener('mouseleave', clearHL);
 $('#hetList').addEventListener('mouseover', e => {
@@ -8543,6 +8583,109 @@ function silPass() {
   }
 }
 if (stage.viewer && stage.viewer.signals && stage.viewer.signals.rendered) stage.viewer.signals.rendered.add(silPass);
+// Draw highlights from depth so the outline stays the same width on screen.
+const chainRim = {depth: null, mask: null, material: null, scene: null, failed: false};
+function chainRimPass() {
+  const V = stage.viewer;
+  if (!V || V.lastRenderedPicking || chainRim.failed) return;
+  const layers = new Set();
+  for (const S of structs) {
+    const state = chainHighlightState.get(S.comp.structure);
+    if (!S.visible || !state?.names.size) continue;
+    const {names, importedMasks} = state;
+    for (const layer of importedMasks || []) layers.add(layer);
+    for (const ch of S.chains) if (names.has(ch.name)) {
+      for (const layer of ch.reps) if (layer.visible) layers.add(layer);
+    }
+  }
+  const hasChain = layers.size > 0;
+  const hasCartoon = [...layers].some(layer => layer.repr.type === 'cartoon' || layer.__arrow);
+  for (const layer of hl?.reps || []) layers.add(layer);
+  if (!layers.size || !silSetup(V)) return;
+  const R = V.renderer, {width, height} = R.domElement;
+  const changedGroups = [], changedMaterials = new Set(), target = R.getRenderTarget();
+  try {
+    if (!chainRim.material) {
+      chainRim.material = sil.mat.clone();
+      chainRim.material.uniforms = {
+        tDepth: {value: null}, tMask: {value: null}, uStep: {value: [1, 1]}, uFill: {value: 0.36}, uWidth: {value: 1.8}, uBand: {value: 0}
+      };
+      chainRim.material.fragmentShader = `
+uniform sampler2D tDepth, tMask;
+uniform vec2 uStep;
+uniform float uFill, uWidth, uBand;
+varying vec2 vUv;
+bool selectedAt(vec2 uv){
+  float d = texture2D(tMask, uv).r;
+  return d < 1.0 && d <= texture2D(tDepth, uv).r + 0.000002;
+}
+void main(){
+  if (selectedAt(vUv)) {
+    gl_FragColor = vec4(1.0, 0.89, 0.38, uFill);
+    return;
+  }
+  float inner = 0.0, outer = 0.0, band = 0.0;
+  for (int i = 0; i < 12; i++) {
+    float angle = 6.2831853 * float(i) / 12.0;
+    vec2 step = vec2(cos(angle), sin(angle)) * uStep;
+    if (uBand > 0.0) {
+      band += (selectedAt(vUv + step * (uBand * 0.55)) || selectedAt(vUv + step * uBand)) ? 1.0 : 0.0;
+    }
+    inner += selectedAt(vUv + step * (uBand + uWidth)) ? 1.0 : 0.0;
+    outer += selectedAt(vUv + step * (uBand + uWidth + 0.7)) ? 1.0 : 0.0;
+  }
+  if (band > 0.0) gl_FragColor = vec4(1.0, 0.89, 0.38, min(0.47, 0.26 + band * 0.045));
+  else if (inner > 0.0) gl_FragColor = vec4(1.0, 0.89, 0.38, min(0.84, 0.38 + inner * 0.12));
+  else if (outer > 0.0) gl_FragColor = vec4(0.15, 0.10, 0.03, min(0.9, 0.3 + outer * 0.18));
+  else discard;
+}`;
+      chainRim.scene = new sil.scene.constructor();
+      const quad = sil.scene.children[0];
+      chainRim.scene.add(new quad.constructor(quad.geometry, chainRim.material));
+    }
+    if (chainRim.depth?.width !== width || chainRim.depth?.height !== height) {
+      chainRim.depth?.dispose();
+      chainRim.mask?.dispose();
+      chainRim.depth = sil.mkRT(width, height);
+      chainRim.mask = sil.mkRT(width, height);
+    }
+    const hide = group => { if (group?.visible) { changedGroups.push(group); group.visible = false; } };
+    [V.backgroundGroup, V.pickingGroup, V.helperGroup].forEach(hide);
+    R.setRenderTarget(chainRim.depth); R.clear(); R.render(V.scene, V.camera);
+    stage.eachRepresentation(layer => {
+      for (const buffer of layer.repr.bufferList || []) {
+        for (const group of [buffer.group, buffer.wireframeGroup]) {
+          if (!layers.has(layer)) { hide(group); continue; }
+          group?.traverse(mesh => {
+            if (mesh.material?.depthWrite === false) {
+              changedMaterials.add(mesh.material);
+              mesh.material.depthWrite = true;
+            }
+          });
+        }
+      }
+    });
+    R.setRenderTarget(chainRim.mask); R.clear(); R.render(V.scene, V.camera);
+    R.setRenderTarget(target);
+    const uniforms = chainRim.material.uniforms;
+    uniforms.tDepth.value = chainRim.depth.depthTexture;
+    uniforms.tMask.value = chainRim.mask.depthTexture;
+    uniforms.uWidth.value = hasChain ? 2.1 : 1.8;
+    uniforms.uBand.value = hasCartoon ? 5 : 0;
+    const dpr = window.devicePixelRatio || 1;
+    uniforms.uStep.value = [dpr * silScale / width, dpr * silScale / height];
+    R.render(chainRim.scene, sil.cam);
+  } catch (e) {
+    chainRim.failed = true;
+    log('Chain highlight rim: ' + (e.message || e));
+  } finally {
+    changedGroups.forEach(group => { group.visible = true; });
+    changedMaterials.forEach(material => { material.depthWrite = false; });
+    R.setRenderTarget(target);
+  }
+}
+if (stage.viewer && stage.viewer.signals && stage.viewer.signals.rendered) stage.viewer.signals.rendered.add(chainRimPass);
+
 /* outlineLevel is the line width in CSS pixels (0 = none). The values 1–3 of older sessions, links and settings were
    steps (thin / standard / thick) and are read as such */
 function setOutline(level) {
@@ -10753,7 +10896,7 @@ function ctxAct(e) {
   }
   const STY = {licorice: 'スティック', 'ball+stick': 'ボール＆スティック', spacefill: 'CPK', surface: '表面'};
   const cs = T.chs || [], cName = cs.map(c => c.name).join(', ');
-  const chDone = msg => { cs.forEach(chainReps); drawSym(); renderSeq(); renderChains(); if (Array.isArray(lastFocus) && lastFocus.chainSel) focusOn(lastFocus, false); status(msg); };
+  const chDone = msg => { cs.forEach(chainReps); drawSym(); renderSeq(); renderChains(); status(msg); };
   if (a === 'color' || a === 'colorc' || a === 'chcolor') {
     const cur = a === 'chcolor' ? chainColorChoice(cs) : '#ffd54a';
     setTimeout(() => {      // put the palette beside the menu instead of over it
