@@ -3633,6 +3633,26 @@ $('#colorBy').onchange = e => {
     : byStruct ? '構造ごとに単色で表示しています（Chainの色パネルで個別に変えることもできます）' : 'Chainごとの色に戻しました');
 };
 
+function chainColorChoice(targets) {
+  const color = targets[0]?.color;
+  return !comp?.structure.__plddt && targets.every(ch => ch.color === color) ? color : null;
+}
+function chainColorSwatch(targets) {
+  if (comp?.structure.__plddt) return PLDDT_GRAD;
+  const solid = chainColorChoice(targets);
+  if (solid) return solid;
+  const colors = [...new Set(targets.map(ch => ch.color))];
+  return `conic-gradient(${colors.map((color, i) =>
+    `${color} ${i / colors.length * 100}% ${(i + 1) / colors.length * 100}%`).join(',')})`;
+}
+function applyChainColor(targets, color) {
+  const wasPlddt = comp.structure.__plddt;
+  comp.structure.__plddt = false;
+  targets.forEach(ch => { ch.color = color; });
+  (wasPlddt ? chains : targets).forEach(chainReps);
+  refreshChainColored(); drawSym(); renderSeq(); renderChains();
+  if (lastFocus?.chainSel) focusOn(lastFocus, false);
+}
 function renderChains() {
   clearHL();
   legSoon();
@@ -3643,14 +3663,13 @@ function renderChains() {
   if (!chains.length) { box.innerHTML = '<span class="small">構造を読み込むとChainが表示されます</span>'; return; }
   const typeOpts = sel => TYPES.map(([v,t]) => `<option value="${v}" ${v === sel ? 'selected' : ''}>${t}</option>`).join('');
   const same = chains.every(c => c.type === chains[0].type) ? chains[0].type : '';
-  const sameCol = chains.every(c => c.color === chains[0].color) ? chains[0].color : '';
   const head = `
     <div class="chain colhead"><span>表示</span><span>Chain</span><span class="colsw">色</span><span>表示形式</span><span class="surfc">表面</span><span></span></div>
     <div class="chain bulk" title="この行の操作は全Chainにまとめて効きます">
       <input type="checkbox" data-k="allvis" title="全Chainの表示/非表示">
       <span class="cname">一括</span>
       <span class="desc">全Chainにまとめて適用</span>
-      <button class="sw" data-k="allcol" style="background:${comp && comp.structure.__plddt ? PLDDT_GRAD : sameCol || 'conic-gradient(#e06666 0 25%, #6fa8dc 0 50%, #93c47d 0 75%, #ffd966 0)'}" title="全Chainを同じ色にする（構造全体を1色で塗ります）"></button>
+      <button class="sw" data-k="allcol" style="background:${chainColorSwatch(chains)}" title="全Chainを同じ色にする（構造全体を1色で塗ります）"></button>
       <select data-k="alltype"><option value="" ${same ? '' : 'selected'}>（混在）</option>${typeOpts(same)}</select>
       <span class="surfc"><input type="checkbox" data-k="allsurf" title="全Chainの表面を表示/非表示"></span>
       <button class="x" data-k="allzoom" title="構造全体にズーム">◎</button>
@@ -3660,7 +3679,7 @@ function renderChains() {
       <input type="checkbox" data-k="vis" ${c.visible ? 'checked' : ''} title="表示/非表示">
       <button class="cname" type="button" title="このChainの残基をすべて選択">${esc(c.name)}</button>
       <span class="desc" data-k="desc" title="${esc(c.desc)}">${esc(c.desc) || '（分子名なし）'} <span class="small">(${c.nres}${c.nucleic ? ' nt' : ' aa'})</span></span>
-      <button class="sw" data-k="col" style="background:${comp && comp.structure.__plddt ? PLDDT_GRAD : c.color}" title="色を選ぶ"></button>
+      <button class="sw" data-k="col" style="background:${chainColorSwatch([c])}" title="色を選ぶ"></button>
       <select data-k="type">${typeOpts(c.type)}</select>
       <span class="surfc"><input type="checkbox" data-k="surf" ${c.surf ? 'checked' : ''} title="このChainに表面を重ねて表示"></span>
       <button class="x" data-k="zoom" title="このChainにズーム">◎</button>
@@ -3710,20 +3729,17 @@ $('#chains').addEventListener('click', e => {
   if (e.target.dataset.k === 'allcol') {
     const S = structs[active];
     const pl = comp && !comp.structure.__exp ? {label: comp.structure.__plddt ? 'pLDDT をやめて Chain の色に戻す' : 'pLDDT（予測の信頼度）の4段階の色で塗る', onClick: () => setPlddt(!comp.structure.__plddt)} : null;
-    return openPicker(e.target, chains[0] ? chains[0].color : '#cccccc', c => {
-      if (comp) comp.structure.__plddt = false;
-      chains.forEach(ch => { ch.color = c; chainReps(ch); });
+    return openPicker(e.target, chainColorChoice(chains), c => {
+      if (!comp || S !== structs[active]) return;
       if (S) S.prevColors = null;              // this colour is now the structure's own colour
-      refreshChainColored(); drawSym(); renderSeq(); renderChains();
+      applyChainColor(chains, c);
       status(`${S ? S.name : '構造'} の全Chainを同じ色にしました（Chainごとの色は各行の色ボタンで変えられます）`);
     }, pl);
   }
   if (e.target.dataset.k === 'col') {
-    const ch = chains[+e.target.closest('.chain').dataset.i];
-    return openPicker(e.target, ch.color, c => {
-      if (comp && comp.structure.__plddt) { comp.structure.__plddt = false; ch.color = c; chains.forEach(chainReps); renderChains(); }
-      else { ch.color = c; chainReps(ch); }
-      refreshChainColored(); drawSym(); renderSeq();
+    const S = structs[active], targets = [chains[+row.dataset.i]];
+    return openPicker(e.target, chainColorChoice(targets), c => {
+      if (S === structs[active]) applyChainColor(targets, c);
     });
   }
   if (e.target.dataset.k === 'allzoom') { if (comp) comp.autoView(600); return; }
@@ -10643,6 +10659,7 @@ function ctxHetTarget(S, T) {
   return matches.length === 1 ? {S, g, ri: matches[0].ri} : null;
 }
 var ctxOpenT = 0;
+const ctxColorSwatch = color => `<span class="ctxSwatch" aria-hidden="true" style="background:${color}"></span>`;
 function openCtxMenu(cx, cy, anchor) {
   hoverTipHide();
   ctxOpenT = performance.now();
@@ -10657,10 +10674,11 @@ function openCtxMenu(cx, cy, anchor) {
   T.chs = (T.sel && T.list.chainSel ? [...new Set(T.list.map(f => f.chainname))] : T.ch ? [T.ch] : []).map(n => chains.find(c => c.name === n)).filter(Boolean);
   const cs = T.chs, cName = cs.map(c => c.name).join(', '), chainMode = !!(T.sel && T.list.chainSel);
   const curType = cs.length && cs.every(c => c.type === cs[0].type) ? cs[0].type : '';
+  const chainSurface = cs.every(c => c.surf);
   const chainHtml = cs.length ? `<div class="msep"></div><div class="ms">Chain ${esc(cName)} の表示形式</div>
     <div class="mrow">${TYPES.filter(t => t[0] !== 'none').map(([v, l]) => `<button data-a="chtype" data-s="${v}"${v === curType ? ' class="on"' : ''}>${l}</button>`).join('')}</div>
-    <button data-a="chsurf">${cs.every(c => c.surf) ? '分子表面を消す' : '分子表面を付ける'}</button>
-    <button data-a="chcolor">Chain ${esc(cName)} の色を変える…</button>
+    <button data-a="chsurf" aria-pressed="${chainSurface}"${chainSurface ? ' class="on"' : ''}>${chainSurface ? '分子表面を消す' : '分子表面を付ける'}</button>
+    <button data-a="chcolor">${ctxColorSwatch(chainColorSwatch(cs))}Chain ${esc(cName)} の色を変える…</button>
     ${cs.some(c => !c.visible) ? `<button data-a="chshow">Chain ${esc(cName)} を表示する</button>` : `<button data-a="chhide">Chain ${esc(cName)} を隠す</button>`}` : '';
   const shown = has && (S.groups || []).some(g => g.on && ctxOverlap(g.res, T.list));
   const lab = has && ctxLabelOn(T.list);
@@ -10673,7 +10691,7 @@ function openCtxMenu(cx, cy, anchor) {
     ligandItems = `<div class="ms">種類ごとの表示形式</div>
       <div class="mrow">${HET_STYLES[g.kind].map(([v, label]) =>
         `<button data-a="hetstyle" data-s="${v}" aria-pressed="${v === selected}"${v === selected ? ' class="on"' : ''}>${label}</button>`).join('')}</div>
-      <button data-a="hetcolor"><span class="ctxSwatch" aria-hidden="true" style="background:${color || HET_SWATCH}"></span>このリガンド・イオンの色を変える…</button>
+      <button data-a="hetcolor">${ctxColorSwatch(color || HET_SWATCH)}このリガンド・イオンの色を変える…</button>
       <button data-a="hetsurface" aria-pressed="${surface}"${surface ? ' class="on"' : ''}>${surface
         ? 'このリガンド・イオンの表面を隠す' : 'このリガンド・イオンの表面を表示'}</button><div class="msep"></div>`;
   }
@@ -10737,7 +10755,7 @@ function ctxAct(e) {
   const cs = T.chs || [], cName = cs.map(c => c.name).join(', ');
   const chDone = msg => { cs.forEach(chainReps); drawSym(); renderSeq(); renderChains(); if (Array.isArray(lastFocus) && lastFocus.chainSel) focusOn(lastFocus, false); status(msg); };
   if (a === 'color' || a === 'colorc' || a === 'chcolor') {
-    const cur = a === 'chcolor' ? (cs[0] ? cs[0].color : '#cccccc') : '#ffd54a';
+    const cur = a === 'chcolor' ? chainColorChoice(cs) : '#ffd54a';
     setTimeout(() => {      // put the palette beside the menu instead of over it
       const m = $('#ctxMenu').getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
       const x = m.right + 6 + pw < innerWidth ? m.right + 6 : Math.max(8, m.left - pw - 6);
@@ -10745,7 +10763,11 @@ function ctxAct(e) {
     }, 0);
     return openPicker(b, cur, c => {
       ctxClose();
-      if (a === 'chcolor') { if (!cs.length) return; if (comp) comp.structure.__plddt = false; cs.forEach(ch => ch.color = c); refreshChainColored(); return chDone(`Chain ${cName} の色を変えました`); }
+      if (a === 'chcolor') {
+        if (!cs.length || S !== structs[active]) return;
+        applyChainColor(cs, c);
+        return status(`Chain ${cName} の色を変えました`);
+      }
       let g = (S.groups || []).find(x => x.res.length === list.length && x.res.every(f => list.some(y => focusKey(y) === focusKey(f))));
       if (!g) { g = saveGroup(list); g.style = 'licorice'; }
       g.color = c; g.on = true; if (a === 'colorc') g.cart = true; drawGroups(S); renderGroups();
