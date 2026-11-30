@@ -334,6 +334,9 @@ details.sec{margin-bottom:12px}
 .hetrow:last-child{border-bottom:0}
 .hetrow > input[type=checkbox]{justify-self:center}
 .hetrow .cname{white-space:nowrap}
+.hetrow button.cname{border:0;background:transparent;padding:2px 0;text-align:left;color:var(--ink);font:inherit}
+.hetCopies{display:grid;gap:4px;max-height:200px;overflow:auto;margin:0 0 4px 28px;padding:4px 8px;border-left:1px solid #353e50}
+.hetCopies label{display:flex;align-items:center;gap:7px;padding:2px 0;font-size:12px}
 .hetrow select{font-size:12px;padding:3px 4px;width:100%}
 .hetrow > .hetwarn,.hetrow > .hetinfo{grid-column:2 / -1;font-size:11px;line-height:1.3;white-space:normal}
 .hetrow > .hetwarn{color:#ffb454}
@@ -1118,6 +1121,7 @@ const EXACT = new Map(Object.entries({
   "＋ 回転を追加": "+ Add rotation", "その場で回転するだけのシーンを追加します（角度・秒数・向きは行の中で変えられます）": "Adds a scene that just turns the view in place (angle, seconds and direction can be changed in its row)", "🎥 動画": "🎥 Video", "チェックしたシーンを上から順に": "checked scenes, top to bottom", "移動": "Move", "停止": "Hold", "秒": "s", "サイズ": "Size", "画面のまま": "As on screen", "1920×1080（16:9）": "1920×1080 (16:9)", "1280×720（16:9）": "1280×720 (16:9)", "次のシーンへ移るのにかける時間": "Time to move to the next scene", "各シーンで止まっている時間": "Time to stay on each scene", "動画の大きさ。16:9 は分子ウィンドウの中に横長の枠をとって録画します": "Video size. For 16:9 a wide frame is taken inside the viewer", "ラベルも入れる": "Include labels", "図用ラベル・測定値・スケールバーを動画に入れます": "Puts figure labels, measurement values and the scale bar in the video", "▶ 通して再生": "▶ Play through", "録画せずに、動画と同じ流れで再生します": "Plays the same sequence as the video, without recording", "● 動画に書き出す": "● Export video", "チェックしたシーンを順に再生しながら録画し、動画ファイルとして保存します（Esc で中止）": "Plays the checked scenes in order while recording, and saves a video file (Esc to stop)", "■ 止める": "■ Stop", "■ 録画を止める": "■ Stop recording", "動画に使う": "Use in the video", "その場で回転させます": "Turn the view in place", "回す角度": "Angle to turn", "回す向き": "Direction", "回すのにかける時間": "Time for the turn", "横回転": "turn sideways", "縦回転": "turn vertically", "回転": "Rotation", "動画に使うシーンにチェックを入れてください": "Check the scenes to use in the video", "回転だけでは始められません。最初に表示のシーンを1つ入れてください": "A video cannot be only rotations; include at least one view scene", "回転のシーンを追加しました（角度・秒数・向きは行の中で変えられます）": "Added a rotation scene (change its angle, seconds and direction in its row)", "録画を中止しました": "Recording stopped", "再生を止めました": "Playback stopped", "最後まで再生しました": "Played to the end", "このブラウザは動画の録画に対応していません": "This browser cannot record video", "この端末では大きすぎます": "Too large for this device",
   "🎬 シーンを追加": "🎬 Add scene", "今の表示（視点・色・表示形式・選択・ラベル）に名前を付けてシーンとして残します。画面下の「シーン」タブから切り替えられます": "Keeps the current view (camera, colours, styles, selection, labels) as a named scene. Switch between scenes in the \"Scenes\" tab below", "シーン": "Scenes", "保存したシーンの一覧（押すとその表示に移ります）": "Saved scenes (press one to go to it)", "＋ 今の表示を追加": "+ Add current view", "名前を押すとその表示に移ります（PgUp／PgDn で前後のシーン）": "Press a name to go to that scene (PgUp/PgDn for the previous/next one)", "このシーンの表示に移ります": "Go to this scene", "名前を変えます": "Rename", "上書き保存": "Overwrite", "このシーンを今の表示で上書きします": "Replace this scene with the current view", "1つ上へ": "Move up", "1つ下へ": "Move down", "このシーンを消します": "Delete this scene", "構造を読み込んでからシーンを追加してください": "Load a structure before adding a scene", "シーンをすべて消しました": "All scenes deleted",
   'リガンド・イオン・水': 'Ligands, ions and water',
+  '個別の表示を切り替える': 'Show or hide individual copies',
   "この種類を表示する": "Show this kind", "炭素の色（N・O などは元素の色）": "Carbon colour (N, O and others keep element colours)", "色（元に戻すときは「元素の色」）": "Colour (use \"element colours\" to go back)", "半透明の表面": "See-through surface", "小さい球": "Small spheres", "この種類の場所にズームします": "Zoom to this kind", "元素の色に戻す": "Back to element colours",
   "灰色（外形を見る）": "Grey (to see the shape)", "表面の描き方": "Surface style", "塗り": "Filled", "網目": "Mesh", "塗りつぶすか、網目（メッシュ）で描くか": "Filled or as a mesh", "表面の種類": "Surface type", "溶媒露出面": "Solvent-accessible", "ファンデルワールス": "van der Waals", "vdW": "vdW", "表面の細かさ": "Surface detail", "大きくするほど細かくなめらかになりますが、計算に時間がかかります（大きな構造では注意）": "Higher values are finer and smoother but take longer to compute (careful with large structures)", "分子表面：溶媒（半径 1.4 Å の球）が触れる境界（もっとも一般的）。溶媒露出面：溶媒の球の中心が通る面（一回り大きい）。ファンデルワールス面：原子の球をそのまま重ねた面": "Molecular surface: the boundary touched by a solvent sphere of radius 1.4 Å (the usual one). Solvent-accessible: the surface traced by the centre of that sphere (larger). van der Waals: the union of the atom spheres",
   "マット": "Matte", "フラット": "Flat", "淡い": "Soft", "濃く": "Darker", "淡く": "Lighter", "解析用": "Analysis", "図用": "Figure", "界面のみ": "Interfaces only", "白・黒": "White/black", "骨格のみ": "Backbone only", "表示中すべて": "All shown", "背景色に近づける": "Toward background", 
@@ -3690,9 +3694,11 @@ function hetGroups(S) {
       // the name: the entity description of an mmCIF file (e.g. "ZINC ION"), when there is one
       let name = '';
       try { const ap = S.comp.structure.getAtomProxy(r.atomOffset), e = ap.entity; if (e && e.description && !e.isPolymer()) name = e.description; } catch (er) {}
-      m.set(k, {rn: k, kind, n: 0, first: r.index, name});
+      m.set(k, {rn: k, kind, n: 0, first: r.index, name, copies: []});
     }
-    m.get(k).n++;
+    const group = m.get(k);
+    group.n++;
+    if (kind !== 'wat') group.copies.push({ri: r.index, chain: r.chainname, resno: r.resno, ins: r.inscode || ''});
   }, new NGL.Selection('/0 and (ligand or ion or water)'));
   S.__hetG = [...m.values()].sort((a, b) => ({lig: 0, ion: 1, wat: 2}[a.kind] - {lig: 0, ion: 1, wat: 2}[b.kind]) || b.n - a.n || a.rn.localeCompare(b.rn));
   return S.__hetG;
@@ -3739,21 +3745,69 @@ function hetNoteHtml(S, g) {
       : '座標から距離で決めた結合が化合物辞書と違っていたため（古いエントリーなどで座標がゆがんでいる）、結合は辞書の定義で描いています')}">ⓘ ${en ? 'bonds drawn from the dictionary (distorted coordinates)' : '座標がゆがんでいるため、結合は化合物辞書の定義で描画'}</span>`);
   return out.join('');
 }
-function renderHet() {
+// PyMOL imports can draw ligands in imported layers instead of the default ligand layer.
+function importedHetCopies(S) {
+  const shown = new Set();
+  const structure = S.comp.structure;
+  for (const x of S.extras || []) {
+    if (x.atomColors && x.rep?.visible) {
+      structure.eachResidue(r => { if (!r.isPolymer() && !r.isWater()) shown.add(r.index); },
+        new NGL.Selection(`(${x.s}) and /0 and (ligand or ion)`));
+    }
+  }
+  return shown;
+}
+function setHetHidden(S, indices) {
+  const hidden = new Set(Array.isArray(indices) ? indices : []);
+  const structure = S.comp.structure, residue = structure.getResidueProxy(), atoms = [];
+  S.hetHidden = new Set();
+  for (const g of hetGroups(S)) {
+    for (const r of g.copies) {
+      if (!hidden.has(r.ri)) continue;
+      S.hetHidden.add(r.ri);
+      residue.index = r.ri;
+      residue.eachAtom(a => atoms.push(a.index));
+    }
+  }
+  // Filter the view used by representations. Keep the full Structure for analyses and saving.
+  // Keep a residue predicate alongside the atom indices so NGL evaluates
+  // the exclusion at atom level, including chains that contain other copies.
+  S.comp.setSelection(atoms.length ? `not ((ligand or ion) and @${atoms.sort((a, b) => a - b).join(',')})` : '');
+}
+function renderHet(restoreFocus) {
   const el = $('#hetList'); if (!el) return;
   const S = structs[active], H = hetGroups(S);
   if (!H.length) { el.innerHTML = ''; return; }
-  const cfg = (S && S.het) || {};
+  const cfg = S.het || {}, imported = importedHetCopies(S), partial = new Set();
+  const scroll = new Map([...el.querySelectorAll('.hetCopies')].map(box => [box.dataset.rn, box.scrollTop]));
+  const copyShown = (g, r) => !S.hetHidden?.has(r.ri) && (hetShown(g, cfg[g.rn] || {}) || imported.has(r.ri));
   el.innerHTML = `<div class="hett">${H.map(g => {
     const c = cfg[g.rn] || {}, col = c.color || (g.kind === 'lig' ? $('#ligColor').dataset.v : g.kind === 'wat' ? '#ff5050' : '');
     const st = HET_STYLES[g.kind].some(([v]) => v === c.style) ? c.style : (g.kind === 'lig' ? 'ball+stick' : 'sphere'), nm = hetName(g);
-    return `<div class="hetrow" data-rn="${esc(g.rn)}"><input type="checkbox" data-k="show" ${hetShown(g, c) ? 'checked' : ''} title="この種類を表示する">
-      <span class="cname">${esc(g.rn)} <span class="small">×${g.n}</span></span>
+    const open = !!S.hetOpen?.has(g.rn), expandable = g.copies.length > 1;
+    const label = `${esc(g.rn)} <span class="small">×${g.n}</span>`;
+    const count = g.copies.filter(r => copyShown(g, r)).length;
+    if (count && count < g.copies.length) partial.add(g.rn);
+    const shown = g.copies.length ? count === g.copies.length : hetShown(g, c);
+    const rows = open ? `<div class="hetCopies" data-rn="${esc(g.rn)}">${g.copies.map(r => `
+      <label><input type="checkbox" data-k="copy" data-ri="${r.ri}" ${copyShown(g, r) ? 'checked' : ''}>
+        <span>${esc(r.chain || '–')}:${esc(g.rn)} ${r.resno}${esc(r.ins)}</span></label>`).join('')}</div>` : '';
+    return `<div class="hetrow" data-rn="${esc(g.rn)}"><input type="checkbox" data-k="show" ${shown ? 'checked' : ''} title="この種類を表示する">
+      ${expandable ? `<button class="cname" type="button" data-k="expand" aria-expanded="${open}" title="個別の表示を切り替える">${open ? '▾' : '▸'} ${label}</button>` : `<span class="cname">${label}</span>`}
       <button class="sw" data-k="col" style="background:${col || 'linear-gradient(135deg,#9aa 0 50%,#c8c 50% 100%)'}" title="${g.kind === 'lig' ? '炭素の色（N・O などは元素の色）' : '色（元に戻すときは「元素の色」）'}"></button>
       <select data-k="style">${HET_STYLES[g.kind].map(([v, t]) => `<option value="${v}"${v === st ? ' selected' : ''}>${t}</option>`).join('')}</select>
       <button class="x" data-k="zoom" title="この種類の場所にズーム">◎</button>
-      ${nm ? `<span class="desc" title="${esc(nm)}">${esc(nm)}</span>` : ''}${hetNoteHtml(S, g)}</div>`;
+      ${nm ? `<span class="desc" title="${esc(nm)}">${esc(nm)}</span>` : ''}${hetNoteHtml(S, g)}</div>${rows}`;
   }).join('')}</div>`;
+  el.querySelectorAll('.hetrow [data-k="show"]').forEach(input => {
+    input.indeterminate = partial.has(input.parentElement.dataset.rn);
+  });
+  el.querySelectorAll('.hetCopies').forEach(box => { box.scrollTop = scroll.get(box.dataset.rn) || 0; });
+  if (restoreFocus) {
+    const {rn, k, ri} = restoreFocus;
+    const target = [...el.querySelectorAll(`[data-k="${k}"]`)].find(x => x.closest('[data-rn]').dataset.rn === rn && x.dataset.ri === ri);
+    target?.focus({preventScroll: true});
+  }
 }
 function hetSet(rn, patch) {
   const S = structs[active]; if (!S) return;
@@ -3761,17 +3815,43 @@ function hetSet(rn, patch) {
   applyHet(); renderHet(); drawSym();
 }
 $('#hetList').addEventListener('change', e => {
-  const tr = e.target.closest('.hetrow[data-rn]'); if (!tr) return;
-  if (e.target.dataset.k === 'show') {
-    const g = hetGroups(structs[active]).find(x => x.rn === tr.dataset.rn);
-    if (g && g.kind === 'wat') { $('#showWat').checked = e.target.checked; applyHet(); drawSym(); stash(); return; }
-    hetSet(tr.dataset.rn, {show: e.target.checked});
+  const tr = e.target.closest('[data-rn]'), S = structs[active]; if (!tr || !S) return;
+  const rn = tr.dataset.rn, {k, ri} = e.target.dataset;
+  const g = hetGroups(S).find(x => x.rn === rn); if (!g) return;
+  if (k === 'style') return hetSet(rn, {style: e.target.value});
+  if (k !== 'show' && k !== 'copy') return;
+  const checked = e.target.checked;
+  if (g.kind === 'wat') { $('#showWat').checked = checked; applyHet(); drawSym(); stash(); return; }
+
+  S.het ||= {};
+  const c = S.het[rn] ||= {};
+  const hidden = new Set(S.hetHidden);
+  const imported = importedHetCopies(S);
+  if (k === 'show') {
+    c.show = checked && !g.copies.every(r => imported.has(r.ri));
+    g.copies.forEach(r => checked ? hidden.delete(r.ri) : hidden.add(r.ri));
+  } else {
+    const index = +ri;
+    if (checked && !hetShown(g, c) && !imported.has(index)) {
+      // Reveal a copy from an off group without turning on its neighbours.
+      g.copies.forEach(r => { if (!imported.has(r.ri)) hidden.add(r.ri); });
+      c.show = true;
+    }
+    if (checked) hidden.delete(index);
+    else hidden.add(index);
   }
-  if (e.target.dataset.k === 'style') hetSet(tr.dataset.rn, {style: e.target.value});
+  setHetHidden(S, [...hidden]);
+  applyHet(); drawSym(); stash();
+  renderHet({rn, k, ri});
 });
 $('#hetList').addEventListener('click', e => {
   const tr = e.target.closest('.hetrow[data-rn]'), k = e.target.dataset.k; if (!tr || !k) return;
   const S = structs[active], g = hetGroups(S).find(x => x.rn === tr.dataset.rn); if (!g) return;
+  if (k === 'expand') {
+    S.hetOpen ||= new Set();
+    if (S.hetOpen.has(g.rn)) S.hetOpen.delete(g.rn); else S.hetOpen.add(g.rn);
+    return renderHet({rn: g.rn, k});
+  }
   if (k === 'col') openPicker(e.target, (S.het && S.het[g.rn] && S.het[g.rn].color) || (g.kind === 'lig' ? $('#ligColor').dataset.v : '#cccccc'), c => hetSet(g.rn, {color: c}),
     g.kind === 'lig' ? null : {label: '元素の色に戻す', onClick: () => hetSet(g.rn, {color: null})});
   if (k === 'zoom') { try { S.comp.autoView(`[${g.rn}] and (ligand or ion or water) and /0`, 600); } catch (er) {} }
@@ -3788,7 +3868,7 @@ function ligandLinks(S) {
     const la = !a.isPolymer() && !a.isWater(), lb = !b.isPolymer() && !b.isWater();
     if (!la && !lb) continue;
     const pa = la ? null : a, pb = lb ? null : b, P = pa || pb;
-    list.push({i: a.index, j: b.index, ligs: [la ? a.resname : null, lb ? b.resname : null].filter(Boolean),
+    list.push({i: a.index, j: b.index, ligs: [la ? a : null, lb ? b : null].filter(Boolean).map(r => [r.resname, r.residueIndex]),
       poly: P ? {key: P.chainname + ':' + P.resno + (P.inscode || ''), chain: P.chainname, resno: P.resno, ins: P.inscode || ''} : null});
   }
   S.__links = {bc: bs.count, list};
@@ -3805,7 +3885,7 @@ function hetSpecs(S) {
   const sel = g => `[${g.rn}] and (${g.kind === 'wat' ? 'water' : g.kind === 'ion' ? 'ion' : 'ligand or ion'}) and not hydrogen`;
   H.forEach(g => {
     const c = cfg[g.rn] || {};
-    if (!hetShown(g, c)) return;
+    if (!hetShown(g, c) || (g.copies.length && g.copies.every(r => S.hetHidden?.has(r.ri)))) return;
     const col = c.color || (g.kind === 'lig' ? $('#ligColor').dataset.v : null);
     const st = HET_STYLES[g.kind].some(([v]) => v === c.style) ? c.style : (g.kind === 'lig' ? 'ball+stick' : 'sphere');
     const el = col ? {color: 'element', colorValue: hexNum(col)} : {color: 'element'};
@@ -3823,7 +3903,7 @@ function hetSpecs(S) {
     const L = ligandLinks(S), shown = new Set(H.filter(g => hetShown(g, cfg[g.rn] || {})).map(g => g.rn));
     const ends = [], res = new Map();
     L.forEach(k => {
-      if (!k.ligs.every(rn => shown.has(rn))) return;
+      if (!k.ligs.every(([rn, ri]) => shown.has(rn) && !S.hetHidden?.has(ri))) return;
       ends.push(k.i, k.j);
       if (k.poly) res.set(k.poly.key, k.poly);
     });
@@ -5650,6 +5730,7 @@ async function structToJSON(st) {
     cons: st.cons || null, plddt: !!(st.comp && st.comp.structure.__plddt),
     mutHist: (st.mutHist || []).slice(0, 10),
     hetKinds: st.het || null,
+    ...(st.hetHidden?.size ? {hetHidden: [...st.hetHidden]} : {}),
     mut: st.mut ? {txt: st.mut.txt, ch: st.mut.ch || '', off: st.mut.off || 0, hide: !!st.mut.hide, num: st.mut.num || 'struct', cb: st.mut.cb || 'group', rev: !!st.mut.rev} : null
   };
 }
@@ -5698,6 +5779,18 @@ async function saveSession() {
   } catch (e) { status('セッションの保存に失敗: ' + (e.message || e), true); }
 }
 
+function restoreHetDisplay(S, state) {
+  if (state.hetKinds !== undefined) {
+    const kinds = state.hetKinds && typeof state.hetKinds === 'object' ? state.hetKinds : {};
+    S.het = {};
+    for (const {rn} of hetGroups(S)) {
+      const c = Object.hasOwn(kinds, rn) && kinds[rn];
+      if (!c) continue;
+      S.het[rn] = {...(c.show === false ? {show: false} : {}), ...(/^#[0-9a-f]{6}$/i.test(c.color || '') ? {color: c.color} : {}), ...(['ball+stick', 'licorice', 'spacefill', 'surface', 'sphere'].includes(c.style) ? {style: c.style} : {})};
+    }
+  }
+  if (state.hetHidden !== undefined) setHetHidden(S, state.hetHidden);
+}
 async function restoreStruct(j) {
   const st = j.structure;
   let S;
@@ -5758,12 +5851,7 @@ async function restoreStruct(j) {
   if (Array.isArray(j.groups)) S.groups = j.groups.filter(g => g && Array.isArray(g.res)).map((g, i) => ({id: 'g' + i, name: String(g.name || ''), res: g.res,
     on: !!g.on, color: /^#[0-9a-f]{6}$/i.test(g.color) ? g.color : GROUP_COLS[i % GROUP_COLS.length], style: parseStyle(g.style).t, w: parseStyle(`x|${g.w}`).w, cart: !!g.cart, reps: []}));
   drawGroups(S);
-  if (j.hetKinds && typeof j.hetKinds === 'object') {      // only known keys and plain colours are taken from a file
-    S.het = {};
-    Object.entries(j.hetKinds).forEach(([rn, c]) => { if (!/^[A-Za-z0-9]{1,5}$/.test(rn) || !c) return;
-      S.het[rn] = {...(c.show === false ? {show: false} : {}), ...(/^#[0-9a-f]{6}$/i.test(c.color || '') ? {color: c.color} : {}), ...(['ball+stick', 'licorice', 'spacefill', 'surface', 'sphere'].includes(c.style) ? {style: c.style} : {})}; });
-    applyHet();
-  }
+  if (j.hetKinds || j.hetHidden) { restoreHetDisplay(S, j); applyHet(); }
   if (Array.isArray(j.mutHist)) S.mutHist = j.mutHist.filter(h => h && typeof h.txt === 'string').slice(0, 10).map(h => ({txt: h.txt, ch: String(h.ch || ''), off: +h.off || 0, num: h.num === 'unp' ? 'unp' : 'struct', cb: h.cb === 'value' ? 'value' : 'group', rev: !!h.rev}));
   if (j.mut && j.mut.txt) { S.mut = {txt: String(j.mut.txt), ch: j.mut.ch || '', off: +j.mut.off || 0, hide: !!j.mut.hide, num: j.mut.num === 'unp' ? 'unp' : 'struct', cb: j.mut.cb === 'value' ? 'value' : 'group', rev: !!j.mut.rev}; try { mutRun(true); } catch (e) { log('変異の表示の復元に失敗: ' + (e.message || e)); } }
   stash();
@@ -6157,6 +6245,7 @@ function drawSym(maxChains = 80) {
     const c = stage.addComponentFromObject(comp.structure, {name: 'symmetry'});
     c.dispose = symSafeDispose;   // the structure is shared with the main component: never dispose it
     c.setTransform(s.m);
+    if (comp.selection.string) c.setSelection(comp.selection.string);
     c.symIdx = sym.list.indexOf(s); c.symReps = {};
     for (const n of s.chains) {
       const ch = chains.find(x => x.name === n);
@@ -8431,6 +8520,8 @@ function shareStyle(ok) {
     c: st.chains.map(c => [c.name, c.color, c.type, (c.surf ? 1 : 0) | (c.visible === false ? 2 : 0)]),
     h: st.ui ? [st.ui.lig ? 1 : 0, st.ui.ion ? 1 : 0, st.ui.wat ? 1 : 0, st.ui.ligColor] : null,
     e: st.extras.map(x => [x.s, x.t, x.col, x.elem ? 1 : 0]),
+    ...(st.het ? {hk: st.het} : {}),
+    ...(st.hetHidden?.size ? {hi: [...st.hetHidden]} : {}),
     g: (st.groups || []).map(g => [g.name, g.res.map(f => [f.chainname, f.resno, f.inscode || '', f.modelIndex || 0, f.resname || '']), g.on ? 1 : 0, g.color, g.style, g.w || 1, g.cart ? 1 : 0]),
     ...(st.comp && st.comp.structure.__plddt ? {pl: 1} : st.structSrc && st.structSrc.type === 'af' ? {pl: 0} : {}),
     ...(st.mut && st.mut.txt ? {u: [st.mut.txt, st.mut.ch || '', st.mut.off || 0, st.mut.hide ? 1 : 0, st.mut.num === 'unp' ? 1 : 0, st.mut.cb === 'value' ? 1 : 0, st.mut.rev ? 1 : 0]} : {})
@@ -8506,6 +8597,7 @@ async function openShared(q) {
         undoApplyStruct({
           chains: (t.c || []).map(([name, color, type, f]) => ({name, color, type, surf: !!(f & 1), visible: !(f & 2)})),
           het: t.h ? {lig: !!t.h[0], ion: !!t.h[1], wat: !!t.h[2], ligColor: t.h[3]} : null,
+          hetKinds: t.hk, hetHidden: t.hi,
           extras: (t.e || []).map(([s, tt, col, elem]) => ({s, t: tt, col, elem: !!elem})),
           groups: (t.g || []).map(([name, res, on, color, style, w, cart], k) => ({id: 'g' + k, name, on: !!on, color, style, w, cart: !!cart,
             res: res.map(([chainname, resno, inscode, modelIndex, resname]) => ({chainname, resno, inscode, modelIndex, resname}))}))
@@ -8714,6 +8806,7 @@ function undoSnap() {
     st: structs.map(st => ({sid: st.sid, vis: st.visible !== false,
       chains: st.chains.map(c => ({name: c.name, color: c.color, type: c.type, surf: !!c.surf, visible: c.visible})),
       het: st.ui ? {lig: st.ui.lig, ion: st.ui.ion, wat: st.ui.wat, ligColor: st.ui.ligColor} : null,
+      hetKinds: clone(st.het || null), hetHidden: [...(st.hetHidden || [])],
       extras: st.extras.map(extraToJSON),
       groups: (st.groups || []).map(g => ({id: g.id, name: g.name, res: clone(g.res), on: !!g.on, color: g.color, style: g.style, w: g.w || 1, cart: !!g.cart})),
       focus: st.lastFocus ? clone(st.lastFocus) : null, fch: !!(st.lastFocus && st.lastFocus.chainSel)})),
@@ -8746,17 +8839,18 @@ function undoUI() { $('#undoBtn').disabled = !undoStack.length; $('#redoBtn').di
 function undoApplyStruct(t) {
   // works on the globals of the active structure
   t.chains.forEach(sc => { const c = chains.find(x => x.name === sc.name); if (c) { Object.assign(c, sc); chainReps(c); } });
+  const S = structs[active];
+  restoreHetDisplay(S, t);
   if (t.het) {
     $('#showLig').checked = t.het.lig; $('#showIon').checked = t.het.ion; $('#showWat').checked = t.het.wat;
     $('#ligColor').dataset.v = t.het.ligColor; $('#ligColor').style.background = t.het.ligColor;
-    applyHet();
   }
+  applyHet();
   if (JSON.stringify(extras.map(extraToJSON)) !== JSON.stringify(t.extras)) {
     extras.forEach(x => { try { comp.removeRepresentation(x.rep); } catch (e) {} }); extras = [];
     t.extras.forEach(x => { try { addExtra(x.s, x.t, x.col, x.elem, x.atomColors); } catch (e) {} });
     renderExtras();
   }
-  const S = structs[active];
   (S.groups || []).forEach(g => (g.reps || []).forEach(r => { try { comp.removeRepresentation(r); } catch (e) {} }));
   S.groups = t.groups.map(g => ({...clone(g), reps: []}));
   drawGroups(S); renderGroups();
@@ -8781,7 +8875,7 @@ async function undoApply(snap) {
       const i = structs.findIndex(x => x.sid === t.sid), c = cur.st.find(x => x.sid === t.sid);
       if (i < 0 || !c) continue;
       if (t.vis !== c.vis) setStructVisible(i, t.vis);
-      const diff = ['chains', 'het', 'extras', 'groups'].some(k => JSON.stringify(t[k]) !== JSON.stringify(c[k]));
+      const diff = ['chains', 'het', 'hetKinds', 'hetHidden', 'extras', 'groups'].some(k => JSON.stringify(t[k]) !== JSON.stringify(c[k]));
       if (!diff) continue;
       if (i !== active) activate(i);
       undoApplyStruct(t);

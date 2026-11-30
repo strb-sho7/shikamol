@@ -49,10 +49,11 @@ function pymolModel(st) {
       ? {structure, ...(arrow.c.startsWith('#') ? {scheme: 'uniform', value: parseInt(arrow.c.slice(1), 16)} : {scheme: arrow.c})}
       : rep.getColorParams({structure});
     const maker = NGL.ColormakerRegistry.getScheme(params);
-    const sele = arrow ? new NGL.Selection(`:${arrow.n} and protein and /0`) : rep.structureView.selection;
+    const sele = arrow ? new NGL.Selection(`:${arrow.n} and protein and /0`) : undefined;
+    const view = arrow ? structure : rep.structureView;
     if (!styles.has(type)) styles.set(type, new Map());
     const colors = styles.get(type);
-    structure.eachAtom(a => {
+    view.eachAtom(a => {
       const i = indices.get(a.index);
       if (i !== undefined) colors.set(i, maker.atomColor(a) & 0xffffff);
     }, sele);
