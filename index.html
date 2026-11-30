@@ -436,9 +436,10 @@ details.sec{margin-bottom:12px}
 .sqr i{font-style:normal;display:inline-block;width:1.05ch;text-align:center;cursor:pointer;position:relative;border-radius:2px}
 .sqr i:hover{background:#ffffff33}
 .sqr i.dr{background:#ffe14d;color:#000!important}
-#seq .sqr:is(.link-hover,.chain-selected) :is(.sqc,b,i:not(.dr)){background:#58461c!important;border-radius:0}
+#seq .sqr.link-hover :is(.sqc,b,i:not(.dr)){background:#58461c!important;border-radius:0}
 #seq .lgc.link-hover:not(.on),#seq i.link-hover:not(.on,.dr){background:#58461c}
-#seq .sqr:not(.chain-selected) i.on:not(.dr){background:#fff!important;color:#000!important}
+#seq .sqr i.on:not(.dr){background:#fff!important;color:#000!important}
+#seq .lgc.on.link-hover,#seq i.on.link-hover:not(.dr){outline:1px solid #ffe14d;outline-offset:-1px}
 #seq{user-select:none;-webkit-user-select:none}
 #info button{font-size:11px;padding:1px 6px;margin-left:8px}
 #info button#ixOpen.on{background:#2f6fd6;border-color:#5aa9ff;color:#fff}
@@ -3655,6 +3656,7 @@ function applyChainColor(targets, color) {
 }
 function renderChains() {
   clearHL();
+  refreshPanelHoverSoon();
   legSoon();
   try { renderHet(); } catch (e) {}
   stash();
@@ -3921,6 +3923,7 @@ function openHetCopyColor(anchor, S, g, ri, restoreFocus) {
 function renderHet(restoreFocus) {
   const el = $('#hetList'); if (!el) return;
   if (hl?.key.startsWith('l|')) clearHL();
+  refreshPanelHoverSoon();
   const S = structs[active], H = hetGroups(S);
   if (!H.length) { el.innerHTML = ''; return; }
   const cfg = S.het || {}, imported = importedHetCopies(S), partial = new Set();
@@ -6673,9 +6676,8 @@ $('#symBack').onclick = () => symBackToOrig(true);
 $('#symShowOrig').onclick = () => symBackToOrig(false);
 
 /* ---------- click: centre + neighbourhood ---------- */
-function clearFocusDraw(selectedChains = []) {
+function clearFocusDraw() {
   clearLink();
-  selectChainHighlight(structs.find(S => S.comp === comp), selectedChains);
   focusReps.forEach(r => comp.removeRepresentation(r)); focusReps = []; focusShownIdx = [];
   setLabelSet('focus', keepOn ? comp : null, []);
   if (focusShape) { stage.removeComponent(focusShape); focusShape = null; }
@@ -7139,7 +7141,6 @@ function clearOtherFocus() {
     if (j === active || !S.comp) return;
     (S.focusReps || []).forEach(r => { try { S.comp.removeRepresentation(r); } catch (e) {} });
     if (S.focusShape) try { stage.removeComponent(S.focusShape); } catch (e) {}
-    selectChainHighlight(S, []);
     S.focusReps = []; S.focusShape = null; S.lastFocus = null;
     setLabelSet('focus', S.comp, []);
   });
@@ -7149,7 +7150,7 @@ var focusStay = false;
 function focusOn(list, move) {
   if (list && !Array.isArray(list)) list = [list];      // sessions from earlier versions stored one residue
   list = list || [];
-  clearFocusDraw(list.chainSel ? list.map(f => f.chainname) : []);
+  clearFocusDraw();
   seqMark(list);
   if (!list.length) return;
   const last = list[list.length - 1];
@@ -7200,7 +7201,6 @@ function focusOn(list, move) {
 }
 function unfocus() {
   if (!comp) return;
-  clearHL();
   if (keepOn) clearOtherFocus();
   clearFocusDraw(); seqMark(null);
   if (lastFocus) oplog('選択を解除');
@@ -7218,7 +7218,12 @@ stage.signals.clicked.add(pp => {
     if (sym && sym.comps.length && pp.component === comp) { const sc = symCompAt(a, pp); if (sc) c = sc; }
     measPick(c, a); return;
   }
-  if (!pp) { if (lastFocus || (keepOn && structs.some(S => S.lastFocus))) unfocus(); return; }
+  if (!pp) {
+    canvasClick++;
+    hoverCanvasPick(null);
+    if (lastFocus || (keepOn && structs.some(S => S.lastFocus))) unfocus();
+    return;
+  }
   if (sym && sym.comps.length && pp.component === comp) {
     const a = pickedAtom(pp), c = a && symCompAt(a, pp);
     if (c) { toggleSymPick(c.symIdx, a.chainname); return; }
@@ -7228,8 +7233,10 @@ stage.signals.clicked.add(pp => {
   const i = structs.findIndex(st => st.comp === pp.component);
   const mode = (i < 0 || i === active) ? modeOf(pp) : 'set';
   if (i >= 0 && i !== active) activate(i);
+  const before = new Set(stage.animationControls.animationList);
   selectAtom(atom, mode);
   if (i >= 0) revealStructureSelection(atom, atom.residueIndex);
+  hoverAfterCanvasClick(pp, before);
 });
 /* touch screens: holding a finger still for a moment opens the same menu as a right click (the usual touch gesture for it;
    iPad Safari sends no contextmenu event of its own). Moving, a second finger or lifting early cancels it, so rotation and pinch are unchanged. */
@@ -7501,7 +7508,6 @@ $('#addMode').onclick = () => {
 /* make `list` (residues) the current selection; `a` = the clicked atom, for the one-residue info line */
 function applySelection(list, a, noHist) {
   if (!list.length) return unfocus();
-  clearHL();
   oplog(`選択: ${(structs[active] || {}).name || ''} ${selLabel(list, 6)}（${list.length} 残基）`);
   lastFocus = list;
   setInfo(infoBase = infoFor(list, a));
@@ -7726,8 +7732,8 @@ function ligRowHtml(multi, sid) {
 }
 function renderSeq() {
   const el = $('#seq');
-  const chainHover = hl?.chainName !== undefined && hl;
   clearHL();
+  refreshPanelHoverSoon();
   el.className = '';          // always dark like the side panel (the letter colours are made for it)
   if (!$('#seqOn').checked || !(seqData.length || ligData.length)) { el.innerHTML = ''; bottomUpdate(); return; }
   bottomUpdate();
@@ -7738,7 +7744,6 @@ function renderSeq() {
   seqData.forEach((s, ci) => rows.set(s.sid, (rows.get(s.sid) || '') + seqRowHtml(s, ci, multi)));
   el.innerHTML = '<div class="sqw">' + structs.map(S => (rows.get(S.sid) || '') + ligRowHtml(multi, S.sid)).join('') + '</div>';
   if (lastFocus) seqMark(lastFocus);
-  if (chainHover && structs.includes(chainHover.st)) hoverSeqChain(chainHover.st, chainHover.chainName);
 }
 function seqRowHtml(s, ci, multi) {
   return [s].map(s => {
@@ -7811,23 +7816,14 @@ function revealStructureSelection(focus, ri) {
 function seqMark(list) {
   const box = $('#seq');
   box.querySelectorAll('i.on, .lgc.on').forEach(x => x.classList.remove('on'));
-  box.querySelectorAll('.chain-selected').forEach(row => row.classList.remove('chain-selected'));
+  refreshPanelHoverSoon();
   markStructureSelection(list);
   const S = structs[active]; if (!S || !list) return;
   if (!Array.isArray(list)) list = [list];
   if (list.chainSel) {
-    const names = new Set(list.map(f => f.chainname));
     const lastName = list[list.length - 1]?.chainname;
-    let lastRow;
-    for (const label of box.querySelectorAll('.sqc[data-c]')) {
-      const row = seqData[+label.dataset.c];
-      if (!row || row.sid !== S.sid || !names.has(row.ch)) continue;
-      const line = label.closest('.sqr');
-      line.classList.add('chain-selected');
-      line.querySelectorAll('i').forEach(letter => letter.classList.add('on'));
-      if (row.ch === lastName) lastRow = line;
-    }
-    revealSequenceRow(lastRow);
+    const index = seqData.findIndex(row => row.sid === S.sid && row.ch === lastName);
+    revealSequenceRow(box.querySelector(`.sqc[data-c="${index}"]`)?.closest('.sqr'));
     return;
   }
   list.forEach((a, k) => {
@@ -7914,7 +7910,7 @@ function selectSeqChain(S, name, mode) {
 }
 $('#seq').addEventListener('click', e => {
   if (seqSkipClick) return;
-  // the chain name: select every residue of that chain, outline it and bring it to the centre (no sticks)
+  // The chain name selects every residue and centres the chain.
   const c = e.target.closest('.sqc[data-c]');
   if (c && comp) {
     const row = seqData[+c.dataset.c], S = row && structs.find(x => x.sid === row.sid);
@@ -7954,7 +7950,7 @@ const chainHighlightState = new WeakMap();
 function syncChainHighlight(S) {
   const state = chainHighlightState.get(S.comp.structure);
   if (!state) return;
-  const names = new Set(state.selected);
+  const names = new Set();
   if (hl?.st === S && hl.chainName !== undefined) names.add(hl.chainName);
   for (const ch of S.chains) if (!ch.visible) names.delete(ch.name);
   if (names.size === state.names.size && [...names].every(name => state.names.has(name))) return;
@@ -7974,17 +7970,6 @@ function syncChainHighlight(S) {
     }
   }
   stage.viewer.requestRender();
-}
-function selectChainHighlight(S, selected) {
-  if (!S) return;
-  let state = chainHighlightState.get(S.comp.structure);
-  if (!state) {
-    if (!selected.length) return;
-    state = {selected: new Set(), names: new Set()};
-    chainHighlightState.set(S.comp.structure, state);
-  }
-  state.selected = new Set(selected);
-  syncChainHighlight(S);
 }
 function addLocalHover(c, reps, sele, probeRadius) {
   const atoms = `(${sele}) and not hydrogen`;
@@ -8013,7 +7998,7 @@ function highlight(st, sele, key, elements, chainName, ligandSelections) {
   if (!sele || st.visible === false) return;
   if (chainName !== undefined) {
     hl.chainName = chainName;
-    if (!chainHighlightState.has(c.structure)) chainHighlightState.set(c.structure, {selected: new Set(), names: new Set()});
+    if (!chainHighlightState.has(c.structure)) chainHighlightState.set(c.structure, {names: new Set()});
     syncChainHighlight(st);
     return;
   }
@@ -8021,7 +8006,7 @@ function highlight(st, sele, key, elements, chainName, ligandSelections) {
     for (const {sele, probe} of ligandSelections) addLocalHover(c, reps, sele, probe);
   } else addLocalHover(c, reps, sele, 0.2);
 }
-const resSele = (ch, rs, ic) => `${rs}${ic ? '^' + ic : ''}:${ch} and /0`;
+const resSele = (ch, rs, ic, model = 0) => `${rs}${ic ? '^' + ic : ''}:${ch} and /${model}`;
 function revealSequenceRow(row) {
   const box = $('#seq');
   if (!row || !box.clientHeight) return;
@@ -8054,37 +8039,102 @@ function hoverLigands(S, g, copy) {
   })) : [{sele, probe: 0.2}];
   highlight(S, sele, key, [sideRow, ...seqItems], undefined, surfaces);
 }
-$('#chains').addEventListener('mouseover', e => {
-  const row = e.target.closest('.chain[data-i]');
-  if (!row) return clearHL();
-  const ch = chains[+row.dataset.i]; if (!ch) return;
-  hoverSeqChain(structs[active], ch.name, true);
-});
-$('#chains').addEventListener('mouseleave', clearHL);
-$('#hetList').addEventListener('mouseover', e => {
-  const row = e.target.closest('.hetCopy, .hetrow');
-  if (!row) return clearHL();
-  const S = structs[active], g = hetGroups(S).find(g => g.rn === row.closest('[data-rn]').dataset.rn);
-  if (!g?.copies.length) return clearHL();
-  hoverLigands(S, g, g.copies.find(r => r.ri === +row.dataset.ri));
-});
-$('#hetList').addEventListener('mouseleave', clearHL);
-$('#seq').addEventListener('mouseover', e => {
-  const lg = e.target.closest('.lgc[data-l]');
+const hoverPanels = ['#chains', '#hetList', '#seq'].map(q => $(q));
+let panelPointer = null, panelHoverFrame = 0;
+function refreshPanelHoverSoon() {
+  if (!panelPointer || panelHoverFrame) return;
+  panelHoverFrame = requestAnimationFrame(() => {
+    panelHoverFrame = 0;
+    if (!panelPointer || seqDrag?.moved) return;
+    const {x, y} = panelPointer;
+    const target = document.elementFromPoint(x, y);
+    if (!target || !hoverPanels.some(panel => panel.contains(target))) {
+      panelPointer = null;
+      return clearHL();
+    }
+    updatePanelHover(target);
+  });
+}
+function hoverSeqResidue(S, chain, resno, inscode, model = 0) {
+  const key = `${S.sid}|${chain}|${resno}|${inscode || ''}`;
+  const letter = $('#seq').querySelector(`i[data-k="${CSS.escape(key)}"]`);
+  highlight(S, resSele(chain, resno, inscode, model), `r|${key}|${model}`, [structureChainRow(S, chain), letter]);
+}
+function updatePanelHover(target) {
+  if ($('#chains').contains(target)) {
+    const row = target.closest('.chain[data-i]'), ch = row && chains[+row.dataset.i];
+    return ch ? hoverSeqChain(structs[active], ch.name, true) : clearHL();
+  }
+  if ($('#hetList').contains(target)) {
+    const row = target.closest('.hetCopy, .hetrow'), S = structs[active];
+    const g = row && hetGroups(S).find(g => g.rn === row.closest('[data-rn]').dataset.rn);
+    return g?.copies.length ? hoverLigands(S, g, g.copies.find(r => r.ri === +row.dataset.ri)) : clearHL();
+  }
+  const lg = target.closest('.lgc[data-l]');
   if (lg) {
     const l = ligData[+lg.dataset.l], S = l && structs.find(x => x.sid === l.sid);
     const g = hetGroups(S).find(x => x.rn === l?.rn), copy = g?.copies.find(r => r.ri === l.ri);
     return copy ? hoverLigands(S, g, copy) : clearHL();
   }
-  const t = e.target.closest('i[data-c], .sqc[data-c]');
-  if (!t) return clearHL();
-  const row = seqData[+t.dataset.c]; if (!row) return;
-  const st = structs.find(x => x.sid === row.sid); if (!st) return;
-  if (t.classList.contains('sqc')) return hoverSeqChain(st, row.ch);
-  const r = row.res[+t.dataset.r]; if (!r) return;
-  highlight(st, resSele(row.ch, r.rs, r.ic), `r|${row.sid}|${row.ch}|${r.rs}|${r.ic}`, [structureChainRow(st, row.ch), t]);
+  const t = target.closest('i[data-c], .sqc[data-c]'), row = t && seqData[+t.dataset.c];
+  const S = row && structs.find(x => x.sid === row.sid);
+  if (!S) return clearHL();
+  if (t.classList.contains('sqc')) return hoverSeqChain(S, row.ch);
+  const r = row.res[+t.dataset.r];
+  if (r) hoverSeqResidue(S, row.ch, r.rs, r.ic);
+}
+for (const panel of hoverPanels) {
+  const track = e => {
+    if (e.pointerType === 'touch') return;
+    panelPointer = {x: e.clientX, y: e.clientY};
+    if (e.type === 'pointerover' && !seqDrag?.moved) updatePanelHover(e.target);
+  };
+  panel.addEventListener('pointerover', track);
+  panel.addEventListener('pointermove', track);
+  panel.addEventListener('pointerleave', () => { panelPointer = null; clearHL(); });
+}
+document.addEventListener('scroll', refreshPanelHoverSoon, true);
+
+const hoverCanvas = stage.viewer.renderer.domElement;
+let canvasPointer = null, canvasClick = 0;
+const trackCanvasPointer = e => {
+  if (e.pointerType !== 'touch') canvasPointer = {x: e.clientX, y: e.clientY};
+};
+hoverCanvas.addEventListener('pointerover', trackCanvasPointer);
+hoverCanvas.addEventListener('pointermove', trackCanvasPointer);
+hoverCanvas.addEventListener('pointerleave', () => { canvasPointer = null; canvasClick++; clearHL(); });
+addEventListener('blur', () => { panelPointer = canvasPointer = null; canvasClick++; clearHL(); });
+function hoverCanvasPick(pp) {
+  if (!canvasPointer) return;
+  const S = pp && structs.find(x => x.comp === pp.component);
+  const a = S && pickedAtom(pp);
+  if (!a || a.isWater()) return clearHL();
+  if (!a.isPolymer()) {
+    const g = hetGroups(S).find(x => x.rn === a.resname);
+    const copy = g?.copies.find(r => r.ri === a.residueIndex);
+    if (copy) return hoverLigands(S, g, copy);
+  }
+  hoverSeqResidue(S, a.chainname, a.resno, a.inscode, a.modelIndex);
+}
+stage.signals.hovered.add(pp => {
+  if (stage.mouseObserver.pressed || boxMode || $('#ctxMenu')?.style.display === 'block') return;
+  hoverCanvasPick(pp);
 });
-$('#seq').addEventListener('mouseleave', clearHL);
+function hoverAfterCanvasClick(pp, before) {
+  const click = ++canvasClick;
+  if (!canvasPointer) return;
+  hoverCanvasPick(pp);
+  const zoom = stage.animationControls.animationList.filter(a => !before.has(a));
+  if (!zoom.length) return;
+  // Keep the click's hover through the camera move, then check what is actually under the pointer.
+  Promise.all(zoom).then(() => {
+    const pointer = canvasPointer;
+    if (!pointer || canvasClick !== click || stage.mouseObserver.pressed) return;
+    if (document.elementFromPoint(pointer.x, pointer.y) !== hoverCanvas) return clearHL();
+    const rect = hoverCanvas.getBoundingClientRect();
+    hoverCanvasPick(stage.pickingControls.pick(pointer.x - rect.left, rect.bottom - pointer.y));
+  });
+}
 /* drag the bar between the panel and the viewer to resize the panel */
 {
   const bar = $('#sbar'), app = $('#app'), DEF = 380;
