@@ -336,9 +336,9 @@ details.sec{margin-bottom:12px}
 .hetrow .cname{white-space:nowrap}
 .hetrow button.cname{border:0;background:transparent;padding:2px 0;text-align:left;color:var(--ink);font:inherit}
 .hetCopies{display:grid;gap:4px;max-height:200px;overflow:auto;margin:0 0 4px 28px;padding:4px 8px;border-left:1px solid #353e50}
-.hetCopy{display:grid;grid-template-columns:minmax(0,1fr) 24px auto;gap:6px;align-items:center}
-.hetCopy [data-k=copySurface]{font-size:11px;padding:2px 5px}
-.hetCopy [data-k=copySurface][aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:#5aa9ff22}
+.hetCopy{display:grid;grid-template-columns:minmax(0,1fr) 24px auto 24px;gap:6px;align-items:center}
+.hetCopy label.hetCopySurface{gap:4px;font-size:11px;white-space:nowrap}
+.hetCopySurface input{margin:0}
 .hetCopy label{display:flex;align-items:center;gap:7px;padding:2px 0;font-size:12px}
 .hetCopy .sw{width:24px;height:22px}
 .hetrow select{font-size:12px;padding:3px 4px;width:100%}
@@ -568,7 +568,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="row">
     <span class="small">表面の色</span>
     <select id="surfColor">
-      <option value="chain">Chainの色</option>
+      <option value="chain">Chain・リガンドの色</option>
       <option value="grey">灰色（外形を見る）</option>
       <option value="white">白</option>
       <option value="charge">電荷をもつ残基（Lys/Arg 青・Asp/Glu/リン酸 赤）</option>
@@ -592,7 +592,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="row"><span class="small">表面の不透明度</span><input type="range" id="surfOp" min="0.02" max="1" step="0.02" value="0.6"><span class="lv" id="surfOpV" style="width:40px">0.60</span></div>
   <div class="row" id="elecRow" style="display:none"><span class="small">色の範囲 ±</span><input type="range" id="elecRange" min="10" max="150" step="5" value="50"><span class="lv" id="elecV" style="width:40px">50</span></div>
   <div id="surfLegend" class="small" style="display:none"></div>
-  <div class="small">表面は上の表の「表面」列のチェックで、カートゥーンやスティックに重ねて表示されます（「一括」の行は全Chain、各Chainの行はそのChainだけ）。下が透けて見えるよう不透明度で調整してください。表面だけ見たいときは表示形式を「なし（表面だけ）」に。</div>
+  <div class="small">Chain やリガンド・イオンの「表面」にチェックを入れると、現在の表示に表面を重ねます。上の表面設定は、この構造の Chain とリガンド・イオンに共通です。Chain の表面だけを見るには、表示形式を「なし（表面だけ）」にします。</div>
   </div>
   </div>
 
@@ -1129,6 +1129,9 @@ const EXACT = new Map(Object.entries({
   'このリガンドの炭素の色を変える': 'Change the carbon colour of this ligand',
   'このイオンの色を変える': 'Change the colour of this ion',
   '個別の色を解除': 'Reset individual colour',
+  'Chain・リガンドの色': 'Chain or ligand colour',
+  'スティック＋表面': 'Sticks and surface',
+  'このリガンド・イオンにズーム': 'Zoom to this ligand or ion',
   'このリガンド・イオンの色を変える…': 'Colour this ligand or ion…',
   'このリガンド・イオンの表面を表示': 'Show this ligand or ion surface',
   'このリガンド・イオンの表面を隠す': 'Hide this ligand or ion surface',
@@ -1442,7 +1445,7 @@ const EXACT = new Map(Object.entries({
   'この行の操作は全Chainにまとめて効きます': 'Controls in this row apply to all chains',
   '全Chainの表示/非表示': 'Show/hide all chains', '全Chainの表面を表示/非表示': 'Show/hide surfaces on all chains',
   '構造全体にズーム': 'Zoom to the whole structure', 'このChainに表面を重ねて表示': 'Overlay a surface on this chain',
-  '表面は上の表の「表面」列のチェックで、カートゥーンやスティックに重ねて表示されます（「一括」の行は全Chain、各Chainの行はそのChainだけ）。下が透けて見えるよう不透明度で調整してください。表面だけ見たいときは表示形式を「なし（表面だけ）」に。': 'Use the "Surface" column above to overlay surfaces on the cartoon or sticks (the "All" row affects every chain; each chain row only that chain). Lower the opacity to see what is underneath. For a surface only, set the style to "None (surface only)".',
+  'Chain やリガンド・イオンの「表面」にチェックを入れると、現在の表示に表面を重ねます。上の表面設定は、この構造の Chain とリガンド・イオンに共通です。Chain の表面だけを見るには、表示形式を「なし（表面だけ）」にします。': 'Check Surface on a chain, ligand or ion to overlay a surface. The settings above apply to all of these surfaces in this structure. For a chain surface alone, set its representation to None (surface only).',
   '表面は各Chainの行の「表面」にチェックを入れると、カートゥーンやスティックに重ねて表示されます。下が透けて見えるよう不透明度で調整してください。表面だけ見たいときは表示形式を「なし（表面だけ）」に。': 'Tick "Surface" on a chain row to overlay its surface on the cartoon or sticks. Lower the opacity to see what is underneath. For a surface only, set the style to "None (surface only)".',
 }));
 const P = (re, f) => [re, f];
@@ -1916,10 +1919,24 @@ function uiRead() {
     ifA: $('#ifA').value, ifB: $('#ifB').value, ifCut: $('#ifCut').value, ifLabels: $('#ifLabels').checked, ifDist: $('#ifDist').checked,
     ifShow: $('#ifShow').checked, ifOn: {...ifOn}};
 }
+const surfaceToJSON = u => ({color: u.surfColor, style: u.surfStyle, type: u.surfType, res: u.surfRes, opacity: u.surfOp, elec: u.elec, apbsR: u.apbsR});
+function writeSurfaceUI(surface, defaultOpacity = 0.6) {
+  const color = $('#surfColor');
+  color.value = [...color.options].some(o => o.value === surface.color) ? surface.color : 'chain';
+  $('#surfStyle').value = 'solid';
+  $('#surfType').value = ['ms', 'sas', 'vws'].includes(surface.type) ? surface.type : 'ms';
+  $('#surfRes').value = surface.res ?? 2;
+  $('#surfResV').textContent = (+$('#surfRes').value).toFixed(1);
+  $('#surfOp').value = surface.opacity ?? defaultOpacity;
+  $('#surfOpV').textContent = (+$('#surfOp').value).toFixed(2);
+  $('#elecRange').value = surface.elec ?? 50;
+  $('#elecV').textContent = $('#elecRange').value;
+  $('#apbsRange').value = surface.apbsR ?? 5;
+  $('#apbsV').textContent = `${$('#apbsRange').value} kT/e`;
+  renderSurfLegend();
+}
 function uiWrite(u) {
-  $('#surfColor').value = u.surfColor || 'chain'; $('#surfStyle').value = 'solid'; $('#surfType').value = u.surfType || 'ms'; $('#surfRes').value = u.surfRes || 2; $('#surfResV').textContent = (+(u.surfRes || 2)).toFixed(1); $('#surfOp').value = u.surfOp ?? 0.6; $('#surfOpV').textContent = (+(u.surfOp ?? 0.6)).toFixed(2);
-  $('#elecRange').value = u.elec ?? 50; $('#elecV').textContent = u.elec ?? 50;
-  $('#apbsRange').value = u.apbsR ?? 5; $('#apbsV').textContent = `${u.apbsR ?? 5} kT/e`; renderSurfLegend();
+  writeSurfaceUI(surfaceToJSON(u));
   $('#showLig').checked = u.lig; $('#showIon').checked = u.ion; $('#showWat').checked = u.wat;
   $('#ligColor').dataset.v = u.ligColor; $('#ligColor').style.background = u.ligColor;
   $('#symOn').checked = u.symOn; $('#symCut').value = u.symCut; $('#symOp').value = u.symOp; $('#symOpV').textContent = (+u.symOp).toFixed(2);
@@ -2737,7 +2754,15 @@ function atomPickerClass(c) {
   return atomPickerCls;
 }
 function addSpec(c, t, p, extra) {
-  if (t !== '__arrow') return c.addRepresentation(t, {...p, ...(extra || {})});
+  if (t !== '__arrow') {
+    const layer = c.addRepresentation(t, {...p, ...(extra || {})});
+    if (t === 'surface') {
+      const rep = layer.repr, build = rep.queue.fn;
+      // NGL can run an already scheduled surface build after disposal.
+      rep.queue.fn = (what, done) => rep.disposed ? done() : build(what, done);
+    }
+    return layer;
+  }
   const AP = atomPickerClass(c);
   /* depth-only copy, drawn just before the see-through mesh: the see-through mesh cannot write depth itself (one draw
      call holds every ribbon, so it would hide parts of itself in triangle order), and without depth the outlines and
@@ -3479,7 +3504,7 @@ $('#consCopy').onclick = async () => {
 };
 const surfOpacity = () => +$('#surfOp').value;
 /* how chain surfaces are drawn: filled or mesh, which surface, and how fine (NGL's scaleFactor; its default is 2) */
-const surfSide = () => surfOpacity() < 0.99 ? {side: 'front', opaqueBack: false} : {side: 'double', opaqueBack: true};
+const surfSide = (opacity = surfOpacity()) => opacity < 0.99 ? {side: 'front', opaqueBack: false} : {side: 'double', opaqueBack: true};
 const surfShapeParams = () => ({wireframe: false, ...surfSide(), surfaceType: $('#surfType').value || 'ms', scaleFactor: +$('#surfRes').value || 2, ...($('#surfType').value === 'sas' || $('#surfType').value === 'ms' ? {probeRadius: 1.4} : {})});
 function surfColorParams(chainCol) {
   switch ($('#surfColor').value) {
@@ -3519,7 +3544,7 @@ function renderSurfLegend() {
   L.style.display = legends[v] ? 'block' : 'none';
 }
 /* APBS potential map (.dx) for the active structure: kept per structure, used to colour its surfaces */
-async function loadApbs(file) {
+async function loadApbs(file, {color = 'apbs', reveal = true} = {}) {
   if (!comp) return status('先に構造を読み込んでください', true);
   const {gz} = extOf(file.name);
   status(`APBSのマップを読み込み中: ${file.name} …`);
@@ -3528,9 +3553,9 @@ async function loadApbs(file) {
   catch (e) { return status(`APBSのマップを読めませんでした: ${file.name}（${e.message || e}）`, true); }
   if (!vol || !vol.data || !vol.data.length) return status(`APBSのマップを読めませんでした: ${file.name}`, true);
   structs[active].apbs = {vol, name: file.name, file};
-  $('#surfColor').value = 'apbs';
-  if (!chains.some(c => c.surf)) chains.forEach(c => { c.surf = true; });   // nothing to colour yet: show surfaces
-  chains.forEach(chainReps); renderChains(); drawSym();
+  $('#surfColor').value = color;
+  if (reveal && !chains.some(c => c.surf) && !hetReps.some(isSurf)) chains.forEach(c => { c.surf = true; });
+  refreshSurfaces(); renderChains();
   renderSurfLegend(); stash();
   let lo = Infinity, hi = -Infinity; for (const v of vol.data) { if (v < lo) lo = v; if (v > hi) hi = v; }
   const H = vol.header || {}, dims = H.nx ? [H.nx, H.ny, H.nz] : [vol.nz, vol.ny, vol.nx];   // as written in the .dx file
@@ -3545,13 +3570,13 @@ $('#apbsRange').onchange = () => stash();
 function refreshSurfaces() {
   if (!comp) return;
   chains.forEach(ch => { if (ch.surf) chainReps(ch); });
+  if (hetReps.some(isSurf)) applyHet();
   drawSym();
 }
 
 $('#surfColor').onchange = () => { renderSurfLegend(); refreshSurfaces(); stash(); };
-['#surfType'].forEach(q => $(q).addEventListener('change', () => { chains.forEach(ch => { if (ch.surf) chainReps(ch); }); stash(); }));
+$('#surfType').onchange = $('#surfRes').onchange = () => { refreshSurfaces(); stash(); };
 $('#surfRes').oninput = e => { $('#surfResV').textContent = (+e.target.value).toFixed(1); };
-$('#surfRes').onchange = () => { chains.forEach(ch => { if (ch.surf) chainReps(ch); }); stash(); };
 let elecT = null;
 $('#elecRange').oninput = e => { $('#elecV').textContent = e.target.value; clearTimeout(elecT); elecT = setTimeout(refreshSurfaces, 250); };
 $('#elecRange').onchange = () => stash();
@@ -3559,10 +3584,12 @@ $('#surfOp').oninput = e => {
   $('#surfOpV').textContent = (+e.target.value).toFixed(2);
   // crossing into or out of see-through adds or removes the depth-only copies, so the chains with a surface are rebuilt
   const v = +e.target.value, was = chains.some(ch => ch.reps.some(r => r.name === SURF_DEPTH));
-  if (was !== v < 0.99 && chains.some(ch => ch.surf)) { chains.forEach(ch => { if (ch.surf) chainReps(ch); }); return; }
-  chains.forEach(ch => ch.reps.filter(isSurf).forEach(r => r.setParameters({opacity: v, ...surfSide()})));
+  if (was !== (v < 0.99) && chains.some(ch => ch.surf)) chains.forEach(ch => { if (ch.surf) chainReps(ch); });
+  else chains.forEach(ch => ch.reps.filter(isSurf).forEach(r => r.setParameters({opacity: v, ...surfSide()})));
+  hetReps.filter(isSurf).forEach(r => r.setParameters(hetSurfaceOpacity(r.__hetFade ? v * 0.15 : v)));
+  spotRefresh();
 };
-$('#surfOp').onchange = () => { stash(); spotRefresh(); };
+$('#surfOp').onchange = () => { drawSym(); stash(); };
 
 /* ---------- colour by structure (one colour per structure) ---------- */
 $('#colorBy').onchange = e => {
@@ -3718,7 +3745,7 @@ function hetGroups(S) {
   S.__hetG = [...m.values()].sort((a, b) => ({lig: 0, ion: 1, wat: 2}[a.kind] - {lig: 0, ion: 1, wat: 2}[b.kind]) || b.n - a.n || a.rn.localeCompare(b.rn));
   return S.__hetG;
 }
-const HET_STYLES = {lig: [['ball+stick', 'ボール＆スティック'], ['licorice', 'スティック'], ['spacefill', 'CPK'], ['surface', '半透明の表面']],
+const HET_STYLES = {lig: [['ball+stick', 'ボール＆スティック'], ['licorice', 'スティック'], ['spacefill', 'CPK'], ['surface', 'スティック＋表面']],
   ion: [['sphere', '小さい球'], ['spacefill', 'CPK']], wat: [['sphere', '小さい球'], ['spacefill', 'CPK']]};
 /* names of chemical components: from the file, a few common ones built in, otherwise the wwPDB Chemical Component
    Dictionary through the RCSB PDB API (kept in the browser) */
@@ -3874,8 +3901,11 @@ function renderHet(restoreFocus) {
         <button class="sw" type="button" data-k="copyColor" data-ri="${r.ri}"
           style="background:${c.copyColors?.[r.ri] || col || 'linear-gradient(135deg,#9aa 0 50%,#c8c 50% 100%)'}"
           title="${g.kind === 'lig' ? 'このリガンドの炭素の色を変える' : 'このイオンの色を変える'}"></button>
-        <button type="button" data-k="copySurface" data-ri="${r.ri}" aria-pressed="${hetCopySurfaceOn(c, r.ri)}"
-          title="このリガンド・イオンの表面表示を切り替える">表面</button>
+        <label class="hetCopySurface" title="このリガンド・イオンの表面表示を切り替える">
+          <input type="checkbox" data-k="copySurface" data-ri="${r.ri}" ${hetCopySurfaceOn(c, r.ri) ? 'checked' : ''}>
+          <span>表面</span>
+        </label>
+        <button class="x" type="button" data-k="copyZoom" data-ri="${r.ri}" title="このリガンド・イオンにズーム">◎</button>
       </div>`).join('')}</div>` : '';
     return `<div class="hetrow" data-rn="${esc(g.rn)}"><input type="checkbox" data-k="show" ${shown ? 'checked' : ''} title="この種類を表示する">
       ${expandable ? `<button class="cname" type="button" data-k="expand" aria-expanded="${open}" title="個別の表示を切り替える">${open ? '▾' : '▸'} ${label}</button>` : `<span class="cname">${label}</span>`}
@@ -3906,6 +3936,7 @@ $('#hetList').addEventListener('change', e => {
   const rn = tr.dataset.rn, {k, ri} = e.target.dataset;
   const g = hetGroups(S).find(x => x.rn === rn); if (!g) return;
   if (k === 'style') return hetSet(rn, {style: e.target.value});
+  if (k === 'copySurface') return toggleHetCopySurface(g, ri, {rn, k, ri});
   if (k !== 'show' && k !== 'copy') return;
   const checked = e.target.checked;
   if (g.kind === 'wat') { $('#showWat').checked = checked; applyHet(); drawSym(); stash(); return; }
@@ -3935,7 +3966,14 @@ $('#hetList').addEventListener('click', e => {
   const tr = e.target.closest('[data-rn]'), {k, ri} = e.target.dataset; if (!tr || !k) return;
   const S = structs[active], g = hetGroups(S).find(x => x.rn === tr.dataset.rn); if (!g) return;
   if (k === 'copyColor') return openHetCopyColor(e.target, S, g, ri, {rn: g.rn, k, ri});
-  if (k === 'copySurface') return toggleHetCopySurface(g, ri, {rn: g.rn, k, ri});
+  if (k === 'copyZoom') {
+    const copy = g.copies.find(r => r.ri === +ri); if (!copy) return;
+    const structure = S.comp.structure;
+    const selection = new NGL.Selection(hetCopiesSelection(structure, [copy]));
+    // Use the full coordinates so zoom also locates a hidden copy. Leave room around small ions.
+    const box = structure.getBoundingBox(selection).applyMatrix4(S.comp.matrix).expandByScalar(2);
+    return stage.animationControls.zoomMove(box.getCenter(new NGL.Vector3()), stage.getZoomForBox(box), 600);
+  }
   if (k === 'expand') {
     S.hetOpen ||= new Set();
     if (S.hetOpen.has(g.rn)) S.hetOpen.delete(g.rn); else S.hetOpen.add(g.rn);
@@ -3963,6 +4001,15 @@ function ligandLinks(S) {
   S.__links = {bc: bs.count, list};
   return list;
 }
+function hetCopiesSelection(structure, copies) {
+  const residue = structure.getResidueProxy(), indices = [];
+  for (const {ri} of copies) {
+    residue.index = ri;
+    residue.eachAtom(a => indices.push(a.index));
+  }
+  return '@' + indices.join(',');
+}
+const hetSurfaceOpacity = (opacity = surfOpacity()) => ({opacity, ...surfSide(opacity), depthWrite: opacity >= 0.99});
 /* what to draw for the ligands, ions and water of a structure: [type, selection, parameters]; used for the structure
    itself and for its symmetry mates, so both look the same */
 function hetSpecs(S) {
@@ -3971,7 +4018,6 @@ function hetSpecs(S) {
   // without settings use the defaults: ligands ball & stick in the ligand colour, ions as small spheres, water red dots
   const H = hetGroups(S), cfg = (S && S.het) || {}, out = [], add = (t, sele, p) => out.push([t, sele, p]);
   const chs = S === structs[active] ? chains : (S.chains || []);
-  const residue = S.comp.structure.getResidueProxy();
   let imported;
   const sel = g => `[${g.rn}] and (${g.kind === 'wat' ? 'water' : g.kind === 'ion' ? 'ion' : 'ligand or ion'}) and not hydrogen`;
   H.forEach(g => {
@@ -3993,17 +4039,10 @@ function hetSpecs(S) {
     const surfaceCopies = g.copies.filter(r => !S.hetHidden?.has(r.ri) && hetCopySurfaceOn(c, r.ri)
       && (drawNative || (imported ||= importedHetCopies(S)).has(r.ri)));
     if (!surfaceCopies.length) return;
-    let surfaceSele = sel(g);
-    if (surfaceCopies.length !== g.copies.length) {
-      const atoms = [];
-      for (const {ri} of surfaceCopies) {
-        residue.index = ri;
-        residue.eachAtom(a => atoms.push(a.index));
-      }
-      surfaceSele = '@' + atoms.join(',') + ' and not hydrogen';
-    }
-    add('surface', surfaceSele, {...withCopies({color: col || '#c8c8c8'}, true), opacity: SURF_OP,
-      surfaceType: 'av', probeRadius: 1.4, side: 'front', depthWrite: false, disablePicking: true});
+    const surfaceSele = surfaceCopies.length === g.copies.length ? sel(g) : hetCopiesSelection(S.comp.structure, surfaceCopies) + ' and not hydrogen';
+    const color = surfColorParams(col || '#c8c8c8');
+    const appearance = $('#surfColor').value === 'chain' ? withCopies(color, true) : color;
+    add('surface', surfaceSele, {...appearance, ...surfShapeParams(), ...hetSurfaceOpacity(), disablePicking: true});
   });
   // covalent links: each kind above is its own drawing, so a bond between two kinds (NAG–BMA in a glycan) or to the
   // protein (NAG–Asn, retinal–Lys, palmitate–Cys, a covalent inhibitor) belonged to neither and was not drawn
@@ -4027,16 +4066,6 @@ function hetSpecs(S) {
   } catch (e) {}
   return out;
 }
-function addHetRepresentation(component, type, params) {
-  const layer = component.addRepresentation(type, params);
-  if (type === 'surface') {
-    const rep = layer.repr, build = rep.queue.fn;
-    // NGL can leave an already scheduled build in flight after disposal.
-    // A quick toggle must not build a surface from a disposed atom view.
-    rep.queue.fn = (what, done) => rep.disposed ? done() : build(what, done);
-  }
-  return layer;
-}
 function applyHet() {
   if (!comp) return;
   hetReps.forEach(r => comp.removeRepresentation(r)); hetReps = [];
@@ -4046,9 +4075,15 @@ function applyHet() {
   let keep = null, mode = '';
   try { if (ifc && ifc.chB !== '*' && ifcEmph.other !== 'show' && $('#ifShow').checked) { keep = `(:${ifc.chA} or :${ifc.chB})`; mode = ifcEmph.other; } } catch (e) {}
   const add = (type, sele, p) => {
-    if (!keep) return hetReps.push(addHetRepresentation(comp, type, {sele, ...p}));
-    hetReps.push(addHetRepresentation(comp, type, {sele: `(${sele}) and ${keep}`, ...p}));
-    if (mode === 'fade') hetReps.push(addHetRepresentation(comp, type, {sele: `(${sele}) and not ${keep}`, ...p, opacity: 0.15, depthWrite: false}));
+    if (!keep) return hetReps.push(addSpec(comp, type, {sele, ...p}));
+    hetReps.push(addSpec(comp, type, {sele: `(${sele}) and ${keep}`, ...p}));
+    if (mode === 'fade') {
+      const opacity = (p.opacity ?? 1) * 0.15;
+      const faded = addSpec(comp, type, {sele: `(${sele}) and not ${keep}`, ...p,
+        ...(type === 'surface' ? hetSurfaceOpacity(opacity) : {opacity, depthWrite: false})});
+      faded.__hetFade = true;
+      hetReps.push(faded);
+    }
   };
   hetSpecs(structs[active]).forEach(([t, sele, p]) => add(t, sele, p));
   spotRefresh();
@@ -5842,7 +5877,7 @@ async function structToJSON(st) {
     name: st.name, pdbId: st.pdbId, visible: st.visible, structure, xf: st.xf, symBuilt: st.symBuilt || null, symFromName: st.symFromName || null,
     chains: st.chains.map(c => ({name: c.name, color: c.color, type: c.type, surf: !!c.surf, visible: c.visible})),
     het: {lig: u.lig, ion: u.ion, wat: u.wat, ligColor: u.ligColor},
-    surface: {color: u.surfColor, style: u.surfStyle, type: u.surfType, res: u.surfRes, opacity: u.surfOp, elec: u.elec, apbsR: u.apbsR}, prevColors: st.prevColors || null,
+    surface: surfaceToJSON(u), prevColors: st.prevColors || null,
     apbs: st.apbs ? {name: st.apbs.name, data: st.apbs.file.size <= MAX_EMBED ? await fileToDataURL(st.apbs.file) : null} : null,
     extras: st.extras.map(extraToJSON),
     ifc: st.ifc ? {A: st.ifc.chA, B: st.ifc.chB, cut: st.ifc.cut, on: {...u.ifOn}, labels: u.ifLabels, dist: u.ifDist, show: u.ifShow} : null,
@@ -5931,12 +5966,7 @@ async function restoreStruct(j) {
   if (!S) return null;
   if (j.name) S.name = j.name;
   if (j.symBuilt) { S.symBuilt = j.symBuilt; S.symFromName = j.symFromName || ''; }
-  if (j.surface) {
-    $('#surfColor').value = j.surface.color || 'chain'; $('#surfStyle').value = 'solid'; $('#surfType').value = ['ms', 'sas', 'vws'].includes(j.surface.type) ? j.surface.type : 'ms';
-    $('#surfRes').value = j.surface.res || 2; $('#surfResV').textContent = (+$('#surfRes').value).toFixed(1); $('#surfOp').value = j.surface.opacity ?? 1; $('#surfOpV').textContent = (+$('#surfOp').value).toFixed(2);
-    $('#elecRange').value = j.surface.elec ?? 50; $('#elecV').textContent = $('#elecRange').value;
-    $('#apbsRange').value = j.surface.apbsR ?? 5; $('#apbsV').textContent = `${$('#apbsRange').value} kT/e`; renderSurfLegend();
-  }
+  if (j.surface) writeSurfaceUI(j.surface, 1);
   if (j.prevColors) S.prevColors = j.prevColors;
   if (j.cons) { S.cons = j.cons; consRebuild(S); renderCons(); }
   if (j.plddt !== undefined && !!j.plddt !== !!S.comp.structure.__plddt) setPlddt(!!j.plddt, true);
@@ -5959,7 +5989,7 @@ async function restoreStruct(j) {
   }
   (j.extras || []).forEach(x => { try { addExtra(x.s, x.t, x.col, x.elem, x.atomColors); } catch (e) { log('選択範囲の復元に失敗: ' + x.s); } });
   if (j.apbs) {
-    if (j.apbs.data) { const keep = $('#surfColor').value; await loadApbs(dataURLToFile(j.apbs.data, j.apbs.name)); $('#surfColor').value = keep; renderSurfLegend(); }
+    if (j.apbs.data) await loadApbs(dataURLToFile(j.apbs.data, j.apbs.name), {color: $('#surfColor').value, reveal: false});
     else log(`APBSのマップ ${j.apbs.name} はセッションに埋め込まれていません。.dx を読み込み直してください`);
   }
   if (j.xf) applyXf(S, j.xf);
@@ -5979,7 +6009,7 @@ async function restoreStruct(j) {
   if (Array.isArray(j.groups)) S.groups = j.groups.filter(g => g && Array.isArray(g.res)).map((g, i) => ({id: 'g' + i, name: String(g.name || ''), res: g.res,
     on: !!g.on, color: /^#[0-9a-f]{6}$/i.test(g.color) ? g.color : GROUP_COLS[i % GROUP_COLS.length], style: parseStyle(g.style).t, w: parseStyle(`x|${g.w}`).w, cart: !!g.cart, reps: []}));
   drawGroups(S);
-  if (j.hetKinds || j.hetHidden) { restoreHetDisplay(S, j); applyHet(); }
+  if (j.hetKinds || j.hetHidden) { restoreHetDisplay(S, j); applyHet(); drawSym(); }
   if (Array.isArray(j.mutHist)) S.mutHist = j.mutHist.filter(h => h && typeof h.txt === 'string').slice(0, 10).map(h => ({txt: h.txt, ch: String(h.ch || ''), off: +h.off || 0, num: h.num === 'unp' ? 'unp' : 'struct', cb: h.cb === 'value' ? 'value' : 'group', rev: !!h.rev}));
   if (j.mut && j.mut.txt) { S.mut = {txt: String(j.mut.txt), ch: j.mut.ch || '', off: +j.mut.off || 0, hide: !!j.mut.hide, num: j.mut.num === 'unp' ? 'unp' : 'struct', cb: j.mut.cb === 'value' ? 'value' : 'group', rev: !!j.mut.rev}; try { mutRun(true); } catch (e) { log('変異の表示の復元に失敗: ' + (e.message || e)); } }
   stash();
@@ -6364,7 +6394,7 @@ function drawSym(maxChains = 80) {
   if (!sym || !comp) return;
   clearSymComps();
   if (!$('#symOn').checked) return;
-  const cen = comp.structure.center;
+  const cen = comp.structure.center, ligandLayers = hetSpecs(structs[active]);
   const dist = s => { const e = s.m.elements; return Math.hypot(e[12] + (e[0]-1)*cen.x + e[4]*cen.y + e[8]*cen.z, e[13] + e[1]*cen.x + (e[5]-1)*cen.y + e[9]*cen.z, e[14] + e[2]*cen.x + e[6]*cen.y + (e[10]-1)*cen.z); };
   let budget = maxChains;
   for (const s of [...sym.list].sort((x, y) => dist(x) - dist(y))) {
@@ -6380,7 +6410,13 @@ function drawSym(maxChains = 80) {
       if (!ch || !ch.visible) continue;
       const o = symOpacity(c.symIdx, n), rs = c.symReps[n] = [];
       repSpecs(ch).forEach(([t, p]) => rs.push(addSpec(c, t, p, {opacity: o})));
-      hetSpecs(structs[active]).forEach(([t, sele, p]) => { const r = addHetRepresentation(c, t, {...p, sele: `(${sele}) and :${n}`, opacity: (p.opacity ?? 1) * o}); r.__baseOp = p.opacity ?? 1; rs.push(r); });
+      ligandLayers.forEach(([t, sele, p]) => {
+        const opacity = (p.opacity ?? 1) * o;
+        const r = addSpec(c, t, {...p, sele: `(${sele}) and :${n}`,
+          ...(t === 'surface' ? hetSurfaceOpacity(opacity) : {opacity})});
+        r.__baseOp = p.opacity ?? 1;
+        rs.push(r);
+      });
     }
     sym.comps.push(c);
   }
@@ -8649,6 +8685,7 @@ function shareStyle(ok) {
     h: st.ui ? [st.ui.lig ? 1 : 0, st.ui.ion ? 1 : 0, st.ui.wat ? 1 : 0, st.ui.ligColor] : null,
     e: st.extras.map(x => [x.s, x.t, x.col, x.elem ? 1 : 0]),
     ...(st.het ? {hk: st.het} : {}),
+    ...(st.ui ? {sf: surfaceToJSON(st.ui)} : {}),
     ...(st.hetHidden?.size ? {hi: [...st.hetHidden]} : {}),
     g: (st.groups || []).map(g => [g.name, g.res.map(f => [f.chainname, f.resno, f.inscode || '', f.modelIndex || 0, f.resname || '']), g.on ? 1 : 0, g.color, g.style, g.w || 1, g.cart ? 1 : 0]),
     ...(st.comp && st.comp.structure.__plddt ? {pl: 1} : st.structSrc && st.structSrc.type === 'af' ? {pl: 0} : {}),
@@ -8725,7 +8762,7 @@ async function openShared(q) {
         undoApplyStruct({
           chains: (t.c || []).map(([name, color, type, f]) => ({name, color, type, surf: !!(f & 1), visible: !(f & 2)})),
           het: t.h ? {lig: !!t.h[0], ion: !!t.h[1], wat: !!t.h[2], ligColor: t.h[3]} : null,
-          hetKinds: t.hk, hetHidden: t.hi,
+          hetKinds: t.hk, hetHidden: t.hi, surface: t.sf,
           extras: (t.e || []).map(([s, tt, col, elem]) => ({s, t: tt, col, elem: !!elem})),
           groups: (t.g || []).map(([name, res, on, color, style, w, cart], k) => ({id: 'g' + k, name, on: !!on, color, style, w, cart: !!cart,
             res: res.map(([chainname, resno, inscode, modelIndex, resname]) => ({chainname, resno, inscode, modelIndex, resname}))}))
@@ -8935,6 +8972,7 @@ function undoSnap() {
       chains: st.chains.map(c => ({name: c.name, color: c.color, type: c.type, surf: !!c.surf, visible: c.visible})),
       het: st.ui ? {lig: st.ui.lig, ion: st.ui.ion, wat: st.ui.wat, ligColor: st.ui.ligColor} : null,
       hetKinds: clone(st.het || null), hetHidden: [...(st.hetHidden || [])],
+      surface: surfaceToJSON(st.ui),
       extras: st.extras.map(extraToJSON),
       groups: (st.groups || []).map(g => ({id: g.id, name: g.name, res: clone(g.res), on: !!g.on, color: g.color, style: g.style, w: g.w || 1, cart: !!g.cart})),
       focus: st.lastFocus ? clone(st.lastFocus) : null, fch: !!(st.lastFocus && st.lastFocus.chainSel)})),
@@ -8966,6 +9004,7 @@ function undoUI() { $('#undoBtn').disabled = !undoStack.length; $('#redoBtn').di
 
 function undoApplyStruct(t) {
   // works on the globals of the active structure
+  if (t.surface) writeSurfaceUI(t.surface);
   t.chains.forEach(sc => { const c = chains.find(x => x.name === sc.name); if (c) { Object.assign(c, sc); chainReps(c); } });
   const S = structs[active];
   restoreHetDisplay(S, t);
@@ -9003,7 +9042,7 @@ async function undoApply(snap) {
       const i = structs.findIndex(x => x.sid === t.sid), c = cur.st.find(x => x.sid === t.sid);
       if (i < 0 || !c) continue;
       if (t.vis !== c.vis) setStructVisible(i, t.vis);
-      const diff = ['chains', 'het', 'hetKinds', 'hetHidden', 'extras', 'groups'].some(k => JSON.stringify(t[k]) !== JSON.stringify(c[k]));
+      const diff = ['chains', 'het', 'hetKinds', 'hetHidden', 'surface', 'extras', 'groups'].some(k => JSON.stringify(t[k]) !== JSON.stringify(c[k]));
       if (!diff) continue;
       if (i !== active) activate(i);
       undoApplyStruct(t);
