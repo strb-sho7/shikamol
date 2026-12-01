@@ -946,6 +946,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <button id="openSes">セッションを開く…</button>
     <input type="file" id="sesFile" accept=".json,.pse,.gz" hidden>
   </div>
+  <div id="sessionResult" role="status" class="small" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:6px" hidden></div>
   <div class="small">構造・Chainの色と表示形式・選択範囲・マップの設定・相互作用解析・視点をまとめて .json に保存します。手元の構造ファイルや40 MB以下のマップファイルは中に埋め込みます。.jsonは画面のどこにドロップしても開けます。</div>
   <div class="small">PyMOL の .pse も開けます。読み込んだ表示は ShikaMol の .json に保存できます。</div>
   <div class="row" style="margin-top:10px"><button id="savePymol">PyMOL で開ける .pml を書き出す</button></div>
@@ -1132,6 +1133,16 @@ const JPRE = /[　-ヿ㐀-鿿＀-￯]/;
 let LANG = 'ja';
 try { LANG = localStorage.getItem('pdv_lang') || 'ja'; } catch (e) {}
 const EXACT = new Map(Object.entries({
+  '新しいタブを開けませんでした。下のボタンからもう一度開いてください': 'Could not open a new tab. Use the button below to try again.',
+  '別タブでセッションを開く': 'Open session in a new tab',
+  '別タブにセッションを渡せませんでした': 'Could not send the session to the new tab',
+  'セッションを別タブで開きました': 'Session sent to a new tab',
+  'セッションの保存をキャンセルしました': 'Session save cancelled',
+  'セッションに構造の記録がありません': 'The session has no saved structures',
+  '構造を復元できませんでした。開いていた作業は保持しました': 'No structures could be restored. Your open work was kept.',
+  'セッションの復元に失敗しました': 'The session could not be restored',
+  '構造の保存データがありません': 'The structure has no saved data',
+  '自動保存に失敗しました。セッションを手動で保存してください': 'Auto-save failed. Save a session manually to keep your work.',
   '構造を複製': 'Duplicate structure', '構造の名前を変更': 'Rename structure',
   '操作メニュー': 'Actions', '構造を削除…': 'Delete structure…',
   'Chain の表示名を変更': 'Rename chain display label', 'Chain を構造から削除…': 'Delete chain from structure…',
@@ -1707,8 +1718,14 @@ const PATTERNS = [
   P(/^対称分子を表示しました（(\d+) 個）$/, (m, n) => `Showing ${n} symmetry mates`),
   P(/^対称分子を計算中… (\d+)%$/, (m, n) => `Computing symmetry mates… ${n}%`),
   P(/^対称分子の表示に失敗: (.*)$/, (m, e) => `Could not show symmetry mates: ${tr(e)}`),
-  P(/^セッションを保存しました（構造 (\d+) 個、(.+?) MB）(。大きいマップ (.+) は埋め込まず名前だけ記録しました)?$/, (m, n, mb, big, names) =>
-    `Session saved (${n} structure(s), ${mb} MB)` + (big ? `. Large maps ${names} were not embedded (name only)` : '')),
+  P(/^セッションを保存しました（構造 (\d+) 個、(.+?)）$/, (m, n, size) => `Session saved (${n} structure(s), ${size})`),
+  P(/^セッションのダウンロードを開始しました（構造 (\d+) 個、(.+?)）$/, (m, n, size) => `Session download started (${n} structure(s), ${size})`),
+  P(/^埋め込めなかったファイル（40 MiB 超）: (.*)$/, (m, names) => `Files too large to embed (over 40 MiB): ${names}`),
+  P(/^復元時に再取得する項目: (.*)$/, (m, names) => `Items downloaded again when restoring: ${names}`),
+  P(/^復元できなかった項目: (.*)$/, (m, names) => `Could not restore: ${names}`),
+  P(/^元ファイルの再読み込みが必要: (.*)$/, (m, names) => `Reload the original file: ${names}`),
+  P(/^一部のみ復元しました（構造 (\d+)\/(\d+) 個）$/, (m, n, total) => `Session partially restored (${n}/${total} structures)`),
+  P(/^セッションの復元に失敗: (.*)$/, (m, e) => `Could not restore the session: ${tr(e)}`),
   P(/^セッションを復元しました（構造 (\d+) 個、保存日時 (.+)）$/, (m, n, d) => `Session restored (${n} structure(s), saved ${d})`),
   P(/^マップ (.+) は埋め込まれていません。ファイルを画面にドロップしてください$/, (m, a) => `Map ${a} was not embedded. Drop the file on the viewer`),
   P(/^マップを読み込み中: (.+) …$/, (m, a) => `Loading map: ${tr(a)} …`),
@@ -2222,10 +2239,10 @@ async function fixLigandBonds(S) {
     Object.entries(gaps).forEach(([rn, g]) => { if (g.some) oplog(`${S.name}: ${rn} は化合物辞書の ${g.tpl} 原子のうち ${g.missing.length ? g.missing.join('・') + ' ' : ''}${g.max} 原子の座標がファイルにありません（${g.some}/${g.n} 個）。ない原子は描いていません`); });
   } catch (e) { log('ligand bonds: ' + (e.message || e)); }
 }
-async function loadStructure(src, o, srcInfo, pid) {
+async function loadStructure(src, o, srcInfo, pid, prepared) {
   status('構造を読み込み中…');
   let c;
-  try { c = await stage.loadFile(src, o); }
+  try { c = prepared ? stage.addComponentFromObject(prepared) : await stage.loadFile(src, o); }
   catch (e) { status('構造の読み込みに失敗: ' + (e.message || e), true); return null; }
   let ssAdded = [];
   const copied = restoreCopiedTopology(c.structure, srcInfo?.copy);
@@ -5064,6 +5081,7 @@ async function loadMap(src, o, name, kind, source, settings = {}) {
   mapReps(m); maps.push(m); renderMaps();
   status(`マップ読込完了: ${name}`);
   if (sd) await mapSmooth(m, sd, true);      // a session keeps the level of the smoothed map as it was
+  return m;
 }
 /* Colour a map by the nearest chain (like ChimeraX's "color zone"): every point of the map surface takes the colour
    of the chain of the nearest atom within m.zoneD Å (4 by default) of the visible structures; points with no atom that
@@ -5531,6 +5549,7 @@ async function srvFetch(srv, force) {
   if (srv.src === 'mtz') return mtzShow(srv, a, b, c);          // computed locally from an MTZ: no download
   if (srv.ctrl) srv.ctrl.abort();
   const ctrl = srv.ctrl = new AbortController();
+  const timeout = srv.restoring ? setTimeout(() => ctrl.abort(), 30000) : null;
   const url = `${SRV}/${srv.src}/${srv.id}/box/${a.map(v => v.toFixed(2)).join(',')}/${b.map(v => v.toFixed(2)).join(',')}?space=cartesian&detail=${srv.box ? 4 : 2}&encoding=cif`;
   status(`密度を取得中: ${srv.label} …`);
   let txt;
@@ -5545,7 +5564,7 @@ async function srvFetch(srv, force) {
     if (first && srv.src === 'x-ray') densSet(srv.id, densKind(srv.id).nonX ? -1 : 1);
     if (first || !srv.warned) status(`密度の取得に失敗: ${srv.label}（${e.message || e}）`, true); else log(`密度の取得に失敗: ${srv.label}（${e.message || e}）`);
     srv.warned = true; return;
-  }
+  } finally { clearTimeout(timeout); }
   if (ctrl !== srv.ctrl) return;
   try {
     const blocks = parseCif(txt);
@@ -5987,13 +6006,16 @@ async function routeFiles(files, asMap) {
   rest.forEach(f => handleFile(f, asMap));
   if (coef.length) loadCoefFiles(coef);
 }
-function addServer(src, id, label, channels, box = 12) {
+function addServer(src, id, label, channels, box = 12, restoring = false) {
   const srv = {src, id, label, box, center: null, all: false, ctrl: null, maps: []};
   channels.forEach(([nm, kind, ch, set]) => { const m = newMap(nm, kind, {srv, channel: ch, box, ...(set || {})}); srv.maps.push(m); maps.push(m); });
-  servers.push(srv); renderMaps(); srvFetch(srv, true);
+  srv.restoring = restoring;
+  servers.push(srv); renderMaps();
+  srv.initialLoad = srvFetch(srv, true).finally(() => { srv.restoring = false; });
+  return srv;
 }
 let vt = null;
-stage.viewerControls.signals.changed.add(() => { clearTimeout(vt); vt = setTimeout(() => servers.forEach(s => s.box && srvFetch(s)), 450); });
+stage.viewerControls.signals.changed.add(() => { clearTimeout(vt); vt = setTimeout(() => servers.forEach(s => s.box && !s.restoring && srvFetch(s)), 450); });
 
 const srcUrl = 'url';  // tells loadMap to remember the URL as the map's source
 const needId = () => { if (!pdbId) { status('先にPDB IDで構造を読み込んでください', true); return false; } return true; };
@@ -6205,8 +6227,8 @@ async function structToJSON(st) {
     mut: st.mut ? {txt: st.mut.txt, ch: st.mut.ch || '', off: st.mut.off || 0, hide: !!st.mut.hide, num: st.mut.num || 'struct', cb: st.mut.cb || 'group', rev: !!st.mut.rev} : null
   };
 }
-async function buildSession() {
-    const s = {app: 'pdb-density-viewer', version: 2, saved: new Date().toISOString(), active, palette: $('#palette').value, colorBy: $('#colorBy').value};
+async function buildSession(saved = new Date().toISOString()) {
+    const s = {app: 'pdb-density-viewer', version: 2, saved, active, palette: $('#palette').value, colorBy: $('#colorBy').value};
     s.structs = [];
     for (const st of structs) s.structs.push(await structToJSON(st));
     s.maps = [];
@@ -6226,6 +6248,7 @@ async function buildSession() {
         s.maps.push({...base, source: {type: 'file', name: m.source.name, ext: m.source.ext, gz: m.source.gz, data: big ? null : await fileToDataURL(m.source.file)}});
       }
     }
+    for (const st of s.structs) if (st.apbs && !st.apbs.data) skipped.push(st.apbs.name);
     s.view = {meas: measToJSON(), scale: scaleOn, leg: clone(legend), orientation: stage.viewerControls.getOrientation().toArray(), bg: $('#bg').value, cam: $('#cam').value, look: $('#look').value, shade, outline: outlineLevel, fog: +String(fogV), cartOp, sheetArrow, stickK, stickC, lbl: {...lblPref}, lblOff: [...lblOff],
               focusSc: $('#focusSc').checked, focusR, focusSurf: $('#focusSurf').checked, focusZoom: $('#focusZoom').checked, spin: $('#spin').checked, spinSpeed: +$('#spinV').value,
               focusIx: $('#focusIx').checked, focusScope, focusDist: $('#focusDist').checked, seq: $('#seqOn').checked,
@@ -6236,18 +6259,86 @@ async function buildSession() {
     if (nScenes()) s.scenes = scenesToJSON();
     return {s, skipped};
 }
-async function saveSession() {
-  stash();
-  if (!structs.length) return status('保存する構造がありません', true);
-  status('セッションを書き出し中…');
+let savingSession = false, restoringSession = false;
+function sessionResult(message, details = [], error = false) {
+  const panel = $('#sessionResult');
+  panel.replaceChildren(...[message, ...details].map(text => {
+    const line = document.createElement('div');
+    line.textContent = text;
+    return line;
+  }));
+  panel.hidden = false;
+  status(message, error);
+  for (const detail of details) oplog(detail, error);
+}
+function downloadSession(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
   try {
-    const {s, skipped} = await buildSession();
+    link.href = url;
+    link.download = name;
+    link.hidden = true;
+    document.body.append(link);
+    link.click();
+  } finally {
+    link.remove();
+    // The browser may resolve the blob after the click handler returns.
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+}
+function sessionFileSize(bytes) {
+  if (bytes < 1000) return bytes + ' B';
+  const mb = bytes >= 1000000;
+  const size = bytes / (mb ? 1000000 : 1000);
+  return size.toFixed(1).replace(/\.0$/, '') + (mb ? ' MB' : ' KB');
+}
+async function saveSession() {
+  if (savingSession || restoringSession) return;
+  stash();
+  if (!structs.length) return sessionResult('保存する構造がありません', [], true);
+  savingSession = true;
+  $('#saveSes').disabled = true;
+  try {
+    const saved = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const date = [saved.getFullYear(), pad(saved.getMonth() + 1), pad(saved.getDate())].join('');
+    const time = [saved.getHours(), saved.getMinutes(), saved.getSeconds()].map(pad).join('');
+    const name = `shikamol_session_${date}_${time}.json`;
+    let handle;
+    if (typeof window.showSaveFilePicker === 'function') {
+      try {
+        handle = await window.showSaveFilePicker({
+          suggestedName: name,
+          types: [{description: 'ShikaMol session', accept: {'application/json': ['.json']}}]
+        });
+      } catch (e) {
+        if (e.name === 'AbortError') return sessionResult('セッションの保存をキャンセルしました');
+        if (e.name !== 'SecurityError' && e.name !== 'NotSupportedError') throw e;
+      }
+    }
+    status('セッションを書き出し中…');
+    stash();
+    const {s, skipped} = await buildSession(saved.toISOString());
     const blob = new Blob([JSON.stringify(s)], {type: 'application/json'});
-    const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
-    const base = structs.map(x => x.name).slice(0, 3).join('_') + (structs.length > 3 ? '_etc' : '');
-    NGL.download(blob, `${base || 'structure'}_session_${stamp}.json`);
-    status(`セッションを保存しました（構造 ${structs.length} 個、${(blob.size / 1048576).toFixed(1)} MB）` + (skipped.length ? `。大きいマップ ${skipped.join(', ')} は埋め込まず名前だけ記録しました` : ''));
-  } catch (e) { status('セッションの保存に失敗: ' + (e.message || e), true); }
+    if (handle) {
+      const writer = await handle.createWritable();
+      try {
+        await writer.write(blob);
+        await writer.close();
+      } catch (e) {
+        await writer.abort().catch(() => {});
+        throw e;
+      }
+    } else downloadSession(blob, name);
+    const details = [];
+    if (skipped.length) details.push(`埋め込めなかったファイル（40 MiB 超）: ${[...new Set(skipped)].join(', ')}`);
+    const remote = [...s.structs.filter(st => st.structure.type !== 'file').map(st => st.name),
+      ...s.maps.filter(m => ['server', 'url'].includes(m.source.type)).map(m => m.name)];
+    if (remote.length) details.push(`復元時に再取得する項目: ${remote.join(', ')}`);
+    const summary = `（構造 ${s.structs.length} 個、${sessionFileSize(blob.size)}）`;
+    sessionResult(handle ? 'セッションを保存しました' + summary : 'セッションのダウンロードを開始しました' + summary, details);
+  } catch (e) { sessionResult('セッションの保存に失敗: ' + (e.message || e), [], true); }
+  finally { savingSession = false; $('#saveSes').disabled = false; }
 }
 
 function restoreHetDisplay(S, state) {
@@ -6268,15 +6359,46 @@ function restoreHetDisplay(S, state) {
   }
   if (state.hetHidden !== undefined) setHetHidden(S, state.hetHidden);
 }
-async function restoreStruct(j) {
-  const st = j.structure;
-  let S;
-  if (st.type === 'pdb') S = await loadPdbEntry(st.id, st.asm || 0);
-  else if (st.type === 'af') S = await loadAfEntry(st.id, true);
-  else {
-    const f = dataURLToFile(st.data, st.name);
-    S = await loadStructure(f, {ext: st.ext, compressed: st.gz ? 'gz' : false, name: st.name}, {type: 'file', file: f, name: st.name, ext: st.ext, gz: st.gz, copy: st.copy}, j.pdbId || '');
+function sessionStructureName(j) {
+  return j?.name || j?.structure?.name || j?.structure?.id || '?';
+}
+async function prepareSessionStructure(j) {
+  const st = j?.structure;
+  let sources, options, file, afInfo;
+  if (st?.type === 'pdb' && typeof st.id === 'string' && normPdbId(st.id)) {
+    sources = [pdbUrl(st.id, st.asm || 0)];
+    options = {ext: 'cif', name: st.id};
+  } else if (st?.type === 'af' && typeof st.id === 'string' && st.id) {
+    ({urls: sources, info: afInfo} = await alphaFoldSource(st.id));
+    options = {name: `AF-${st.id}`};
+  } else if (typeof st?.data === 'string' && st.name && STRUCT_EXT.includes(st.ext)) {
+    file = dataURLToFile(st.data, st.name);
+    sources = [file];
+    options = {ext: st.ext, compressed: st.gz ? 'gz' : false, name: st.name};
+  } else throw Error('構造の保存データがありません');
+  let failure;
+  for (const src of sources) {
+    try {
+      let input = src;
+      if (typeof src === 'string') {
+        const response = await fetch(src, {signal: AbortSignal.timeout(30000)});
+        if (!response.ok) throw Error('HTTP ' + response.status);
+        input = await response.blob();
+      }
+      const object = await NGL.autoLoad(input, options.ext ? options : {...options, ext: /\.pdb$/i.test(src) ? 'pdb' : 'cif'});
+      if (!object?.atomCount) throw Error('原子がありません');
+      return {object, file, options, afInfo};
+    } catch (e) { failure = e; }
   }
+  throw failure || Error('構造の保存データがありません');
+}
+async function restoreStruct(j, prepared) {
+  const st = j.structure;
+  const {object, file, options, afInfo} = prepared;
+  let S;
+  if (st.type === 'pdb') S = await loadPdbEntry(st.id, st.asm || 0, object);
+  else if (st.type === 'af') S = await loadAfEntry(st.id, true, {object, afInfo});
+  else S = await loadStructure(file, options, {type: 'file', file, name: st.name, ext: st.ext, gz: st.gz, copy: st.copy}, j.pdbId || '', object);
   if (!S) return null;
   if (j.name) S.name = j.name;
   S.defaultName = j.defaultName || (st.copy ? j.name : S.defaultName) || S.name;
@@ -6358,11 +6480,11 @@ async function openPymolSession(file) {
       status('');
       return;
     }
-    await openSessionObj({
+    const restored = await openSessionObj({
       app: 'pdb-density-viewer', version: 2, saved: new Date().toISOString(),
       active: Math.max(0, entries.findIndex(s => s.visible)), structs: entries, view: imported.view,
     });
-    if (!structs.length) throw Error('No molecular structures could be rendered');
+    if (!restored) return;
     status(imported.partial || structs.length !== entries.length
       ? 'PyMOL セッションを読み込みました。一部のモデル・表示形式・状態は省略されました。'
       : 'PyMOL セッションを読み込みました');
@@ -6373,20 +6495,72 @@ async function openPymolSession(file) {
     importingPymol = false;
   }
 }
+const sessionTabHash = '#shikamol-open-session';
+const sessionTabOpener = location.hash === sessionTabHash ? window.opener : null;
+function openSessionTab(file) {
+  const url = new URL(location.href);
+  url.search = '';
+  url.hash = sessionTabHash;
+  const child = window.open(url.href, '_blank');
+  const retry = message => {
+    sessionResult(message, [], true);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = '別タブでセッションを開く';
+    button.onclick = () => { button.remove(); openSessionTab(file); };
+    $('#sessionResult').append(button);
+  };
+  if (!child) return retry('新しいタブを開けませんでした。下のボタンからもう一度開いてください');
+  const timeout = setTimeout(() => {
+    window.removeEventListener('message', onReady);
+    retry('別タブにセッションを渡せませんでした');
+  }, 30000);
+  function onReady(event) {
+    if (event.origin !== location.origin || event.source !== child || event.data !== 'shikamol-session-ready') return;
+    clearTimeout(timeout);
+    window.removeEventListener('message', onReady);
+    child.postMessage({type: 'shikamol-session-file', file}, location.origin);
+    sessionResult('セッションを別タブで開きました');
+  }
+  window.addEventListener('message', onReady);
+}
 async function openSession(file) {
+  if (structs.length || maps.length) return openSessionTab(file);
+  return readSessionFile(file);
+}
+async function readSessionFile(file) {
   if (extOf(file.name).ext === 'pse') return openPymolSession(file);
   let s;
-  try { s = JSON.parse(await readText(file)); } catch (e) { return status('セッションファイルを読めませんでした: ' + e.message, true); }
+  try { s = JSON.parse(await readText(file)); } catch (e) { return sessionResult('セッションファイルを読めませんでした: ' + e.message, [], true); }
   return openSessionObj(s);
 }
 async function openSessionObj(s, auto) {
-  if (!s || s.app !== 'pdb-density-viewer') return status('このビューアのセッションファイルではありません', true);
-  if (s.version === 1 || !s.structs) {   // single-structure sessions from the earlier version
+  if (savingSession || restoringSession) return false;
+  restoringSession = true;
+  $('#saveSes').disabled = $('#openSes').disabled = true;
+  try { return await restoreSession(s, auto); }
+  catch (e) { sessionResult('セッションの復元に失敗: ' + (e.message || e), [], true); return false; }
+  finally {
+    restoringSession = false;
+    $('#saveSes').disabled = $('#openSes').disabled = false;
+  }
+}
+async function restoreSession(s, auto) {
+  if (!s || s.app !== 'pdb-density-viewer') return sessionResult('このビューアのセッションファイルではありません', [], true);
+  if (s.version === 1 || (!s.structs && s.structure)) {   // single-structure sessions from the earlier version
     s.structs = [{structure: s.structure, pdbId: s.pdbId, chains: s.chains, het: s.het, extras: s.extras, ifc: s.ifc, sym: s.sym, focus: s.view && s.view.focus}];
     s.active = 0;
   }
-  clearAll();
+  if (!Array.isArray(s.structs) || !s.structs.length) return sessionResult('セッションに構造の記録がありません', [], true);
   status('セッションを復元中…');
+  const prepared = [], issues = [], restored = new Map();
+  const failed = (name, e) => issues.push(`復元できなかった項目: ${name}${e ? '（' + (e.message || e) + '）' : ''}`);
+  for (const [index, entry] of s.structs.entries()) {
+    try { prepared.push({index, entry, data: await prepareSessionStructure(entry)}); }
+    catch (e) { failed(sessionStructureName(entry), e); }
+  }
+  if (!prepared.length) return sessionResult('構造を復元できませんでした。開いていた作業は保持しました', issues, true);
+  clearAll();
   if (Array.isArray(s.colors)) recent = s.colors.slice(0, 8);
   if (s.palette) $('#palette').value = s.palette;
   if (s.colorBy) { const cb = /^rainbow/.test(s.colorBy) ? 'rainbowcb' : s.colorBy; if ([...$('#colorBy').options].some(o => o.value === cb)) { $('#colorBy').value = cb; rainbowMode = cb === 'rainbowcb' || cb === 'plddt' || cb === 'ss' || RES_MODES.has(cb) ? cb : ''; } }
@@ -6425,45 +6599,70 @@ async function openSessionObj(s, auto) {
   }
   if (v.focusList !== undefined) $('#focusListOn').checked = v.focusList;
   if (v.focusTypes) Object.assign(focusTypeOn, v.focusTypes);
-  for (const j of s.structs) await restoreStruct(j);
+  for (const item of prepared) {
+    try {
+      const st = await restoreStruct(item.entry, item.data);
+      if (st) restored.set(item.index, st);
+      else failed(sessionStructureName(item.entry));
+      if (item.entry.apbs && !st?.apbs) failed(item.entry.apbs.name);
+    } catch (e) { failed(sessionStructureName(item.entry), e); }
+    finally { item.data = null; }
+  }
   if (Array.isArray(v.meas)) measFromJSON(v.meas);
-  if (!structs.length) return;
-  activate(Math.min(Math.max(0, s.active | 0), structs.length - 1));
+  if (!structs.length) return sessionResult('セッションの復元に失敗しました', issues, true);
+  activate(Math.max(0, structs.indexOf(restored.get(s.active | 0))));
   renderAllPanels(); buildSeq();
   if (v.orientation) stage.viewerControls.orient(v.orientation);
   // maps (after the view so density boxes are fetched around the saved centre)
   const groups = new Map(), mtzs = new Map();
-  for (const m of s.maps || []) {
-    if (m.rv !== 1 && m.box) m.box = Math.round(m.box / 2);     // older sessions stored the cube edge
-    const src = m.source || {}, set = {...mapSettings(m), ...(m.group ? {group: m.group} : {})};
-    if (src.type === 'mtz') {
-      if (!mtzs.has(src.name)) mtzs.set(src.name, {group: src.group, box: src.box, data: null, sets: {}});
-      const t = mtzs.get(src.name); if (src.data) t.data = src.data; t.sets[src.channel] = set;
-    } else if (src.type === 'server') {
-      const k = src.src + '|' + src.id;
-      if (!groups.has(k)) groups.set(k, {src: src.src, id: src.id, label: src.label, box: m.box, ch: []});
-      groups.get(k).ch.push([m.name, m.kind, src.channel, set]);
-    } else if (src.type === 'url') {
-      await loadMap(src.url, {ext: src.ext, name: m.name, ...(src.gz ? {compressed: 'gz'} : {})}, m.name, m.kind, src, set);
-    } else if (src.type === 'file') {
-      if (!src.data) { status(`マップ ${src.name} は埋め込まれていません。ファイルを画面にドロップしてください`, true); continue; }
-      const f = dataURLToFile(src.data, src.name);
-      await loadMap(f, {ext: src.ext, compressed: src.gz ? 'gz' : false, name: src.name}, m.name, m.kind, {type: 'file', file: f, name: src.name, ext: src.ext, gz: src.gz}, set);
-    }
+  for (const m of Array.isArray(s.maps) ? s.maps : []) {
+    if (!m) continue;
+    try {
+      if (m.rv !== 1 && m.box) m.box = Math.round(m.box / 2);     // older sessions stored the cube edge
+      const src = m.source || {}, set = {...mapSettings(m), ...(m.group ? {group: m.group} : {})};
+      if (src.type === 'mtz') {
+        if (!mtzs.has(src.name)) mtzs.set(src.name, {group: src.group, box: src.box, data: null, sets: {}});
+        const t = mtzs.get(src.name); if (src.data) t.data = src.data; t.sets[src.channel] = set;
+      } else if (src.type === 'server') {
+        const k = src.src + '|' + src.id;
+        if (!groups.has(k)) groups.set(k, {src: src.src, id: src.id, label: src.label, box: Number.isFinite(m.box) ? m.box : 12, ch: []});
+        groups.get(k).ch.push([m.name, m.kind, src.channel, set]);
+      } else if (src.type === 'url') {
+        if (!await loadMap(src.url, {ext: src.ext, name: m.name, ...(src.gz ? {compressed: 'gz'} : {})}, m.name, m.kind, src, set)) failed(m.name);
+      } else if (src.type === 'file') {
+        if (!src.data) { issues.push(`元ファイルの再読み込みが必要: ${src.name}`); continue; }
+        const f = dataURLToFile(src.data, src.name);
+        if (!await loadMap(f, {ext: src.ext, compressed: src.gz ? 'gz' : false, name: src.name}, m.name, m.kind, {type: 'file', file: f, name: src.name, ext: src.ext, gz: src.gz}, set)) failed(m.name);
+      } else failed(m.name || '?');
+    } catch (e) { failed(m.name || '?', e); }
   }
-  for (const g of groups.values()) addServer(g.src, g.id, g.label, g.ch, g.box);
   for (const [nm, t] of mtzs) {
-    if (!t.data) { status(`MTZ ${nm} は埋め込まれていません。ファイルを画面にドロップしてください`, true); continue; }
-    await loadMtz(dataURLToFile(t.data, nm), t);
+    if (!t.data) { issues.push(`元ファイルの再読み込みが必要: ${nm}`); continue; }
+    const start = maps.length;
+    try {
+      await loadMtz(dataURLToFile(t.data, nm), t);
+      for (const ch of Object.keys(t.sets)) if (!maps.slice(start).some(m => m.channel === ch)) failed(`${nm} (${ch})`);
+    } catch (e) { failed(nm, e); }
   }
   maps.forEach(m => { if (m.mc && !m.visible) m.reps.forEach(r => r.setVisibility(false)); });
   const S = structs[active];
   if (S && S._focus) { lastFocus = Array.isArray(S._focus) ? S._focus : [S._focus]; setInfo(infoBase = infoFor(lastFocus)); focusOn(lastFocus, false); }
   if (v.spin) setSpinSpeed(v.spinSpeed || 3);
   if (v.orientation) stage.viewerControls.orient(v.orientation);
+  for (const g of groups.values()) {
+    try {
+      const srv = addServer(g.src, g.id, g.label, g.ch, g.box, true);
+      const requested = [...srv.maps];
+      await srv.initialLoad;
+      for (const m of requested) if (m.visible && !m.mc) failed(m.name);
+    } catch (e) { for (const [name] of g.ch) failed(name, e); }
+  }
   scenesFromJSON(s.scenes);
-  status(auto ? `前回の作業を復元しました（構造 ${structs.length} 個、${new Date(s.saved).toLocaleString()} の状態）`
-              : `セッションを復元しました（構造 ${structs.length} 個、保存日時 ${new Date(s.saved).toLocaleString()}）`);
+  const message = issues.length ? `一部のみ復元しました（構造 ${restored.size}/${s.structs.length} 個）`
+    : auto ? `前回の作業を復元しました（構造 ${structs.length} 個、${new Date(s.saved).toLocaleString()} の状態）`
+    : `セッションを復元しました（構造 ${structs.length} 個、保存日時 ${new Date(s.saved).toLocaleString()}）`;
+  sessionResult(message, issues, !!issues.length);
+  return restored.size > 0;
 }
 $('#saveSes').onclick = saveSession;
 $('#savePymol').onclick = async () => {
@@ -6490,8 +6689,8 @@ $('#sesFile').addEventListener('change', e => { if (e.target.files[0]) openSessi
 /* asm = 0: asymmetric unit; 1, 2, …: biological assembly n from RCSB (copies get chain names like A-2) */
 const pdbUrl = (id, asm) => asm ? `https://files.rcsb.org/download/${id}-assembly${asm}.cif` : `https://files.rcsb.org/download/${id}.cif`;
 const asmName = (id, asm) => asm ? `${id} 集合体${asm}` : id;
-async function loadPdbEntry(id, asm) {
-  const S = await loadStructure(pdbUrl(id, asm), {ext: 'cif', name: id}, asm ? {type: 'pdb', id, asm} : {type: 'pdb', id}, id);
+async function loadPdbEntry(id, asm, prepared) {
+  const S = await loadStructure(pdbUrl(id, asm), {ext: 'cif', name: id}, asm ? {type: 'pdb', id, asm} : {type: 'pdb', id}, id, prepared);
   if (S) S.comp.structure.__exp = true;
   if (S && asm) { S.name = S.defaultName = asmName(id, asm); renderAllPanels(); status(`${S.name}（${S.comp.structure.atomCount.toLocaleString()} 原子、Chain ${S.chains.length} 本）を読み込みました。複製されたChainは A-2 のような名前です`); }
   else if (!S && asm) status(`${id} の生物学的集合体 ${asm} を読み込めませんでした（この番号の集合体が登録されていない可能性があります）`, true);
@@ -6524,18 +6723,23 @@ const PLDDT_GRAD = 'linear-gradient(to right,#FF7D45 0 25%,#FFDB13 0 50%,#65CBF3
 const plddtColor = b => PLDDT_BANDS.find(x => b >= x[0])[1];
 /* AlphaFold DB: the API gives the current file names (the model version changes over time); if the API cannot be
    reached, the usual file names are tried directly */
-async function loadAfEntry(acc, quiet) {
+async function alphaFoldSource(acc) {
   status(`AlphaFold の予測構造 ${acc} を探しています…`);
   let info = null;
   try {
-    const r = await fetch(`https://alphafold.ebi.ac.uk/api/prediction/${acc}`);
-    if (r.status === 404) { status(`${acc} の予測構造は AlphaFold Database にありません（UniProt ID を確かめてください）`, true); return null; }
+    const r = await fetch(`https://alphafold.ebi.ac.uk/api/prediction/${acc}`, {signal: AbortSignal.timeout(15000)});
+    if (r.status === 404) { status(`${acc} の予測構造は AlphaFold Database にありません（UniProt ID を確かめてください）`, true); return {urls: [], info}; }
     if (r.ok) { const j = await r.json(); const list = Array.isArray(j) ? j : [j]; info = list.find(e => e && e.entryId === `AF-${acc}-F1`) || list[0] || null; }
   } catch (e) { log('AlphaFold Database の API に接続できませんでした: ' + (e.message || e)); }
   const urls = [];
   if (info) { const u = info.cifUrl || info.modelUrl || info.model_url || info.pdbUrl; if (u) urls.push(u); }
   if (!urls.length) [6, 5, 4].forEach(v => urls.push(`https://alphafold.ebi.ac.uk/files/AF-${acc}-F1-model_v${v}.cif`));
-  let S = null;
+  return {urls, info};
+}
+async function loadAfEntry(acc, quiet, prepared) {
+  const {urls, info} = prepared ? {urls: [], info: prepared.afInfo} : await alphaFoldSource(acc);
+  if (!prepared && !urls.length) return null;
+  let S = prepared ? await loadStructure(null, {name: `AF-${acc}`}, {type: 'af', id: acc}, '', prepared.object) : null;
   for (const u of urls) {
     S = await loadStructure(u, {ext: /\.pdb$/i.test(u) ? 'pdb' : 'cif', name: `AF-${acc}`}, {type: 'af', id: acc}, '');
     if (S) break;
@@ -10453,9 +10657,9 @@ async function asDo(mode, fn) {
     tx.oncomplete = () => { db.close(); res(r && r.result); }; tx.onerror = () => { db.close(); rej(tx.error); };
   });
 }
-let asLast = '', asBusy = false, asHad = false;
+let asLast = '', asBusy = false, asHad = false, asWarned = false;
 async function autoSave(force) {
-  if (asBusy || window.__noAutosave) return;
+  if (asBusy || savingSession || restoringSession || window.__noAutosave) return;
   asBusy = true;
   try {
     if (!structs.length) {
@@ -10468,10 +10672,15 @@ async function autoSave(force) {
     const {s} = await buildSession();
     // compare without the embedded files, so an unchanged state is not written again
     const sig = JSON.stringify(s, (k, v) => (k === 'data' && typeof v === 'string') ? v.length : (k === 'saved' ? 0 : v));
-    if (!force && sig === asLast) return;
+    if (restoringSession || (!force && sig === asLast)) return;
     await asDo('readwrite', st => st.put(s, 'cur'));
     asLast = sig;
-  } catch (e) { log('自動保存に失敗: ' + (e.message || e)); }
+    asWarned = false;
+  } catch (e) {
+    log('自動保存に失敗: ' + (e.message || e));
+    if (!asWarned) status('自動保存に失敗しました。セッションを手動で保存してください', true);
+    asWarned = true;
+  }
   finally { asBusy = false; }
 }
 if (typeof indexedDB !== 'undefined') setInterval(() => { if (!document.hidden) autoSave(); }, 5000);
@@ -10493,7 +10702,7 @@ function asBanner(s) {
   document.body.appendChild(b);
 }
 (async function asStartup() {
-  if (window.__noAutosave) return;
+  if (window.__noAutosave || sessionTabOpener) return;
   try {
     const s = await asDo('readonly', st => st.get('cur'));
     if (s && Array.isArray(s.structs) && s.structs.length) { asBanner(s); }
@@ -12098,6 +12307,20 @@ segSync();
 document.addEventListener('change', e => { if (e.target && e.target.tagName === 'SELECT') segSync(); }, true);
 window.MV = {status, get focusShownIdx() { return focusShownIdx; }, mutAnalyse, mutResIndex, get structs() { return structs; }, get maps() { return maps; }, get chains() { return chains; }, get stage() { return stage; },
   chainReps, drawGroups, symCompAt: (a, pp) => symCompAt(a, pp), selectAtom: (a, m) => selectAtom(a, m || 'set'), measPick: (c, a) => measPick(c, a), get measures() { return measures; }, pxPerA: () => pxPerA(), activate: i => activate(i), fetchEntryInfo, applyPendingAbs, renderImgInfo, exportImage};
+if (sessionTabOpener) {
+  window.addEventListener('DOMContentLoaded', () => {
+    function receiveSession(event) {
+      if (event.origin !== location.origin || event.source !== sessionTabOpener ||
+          event.data?.type !== 'shikamol-session-file' || !(event.data.file instanceof File)) return;
+      window.removeEventListener('message', receiveSession);
+      history.replaceState(history.state, '', location.pathname + location.search);
+      window.opener = null;
+      readSessionFile(event.data.file);
+    }
+    window.addEventListener('message', receiveSession);
+    sessionTabOpener.postMessage('shikamol-session-ready', location.origin);
+  }, {once: true});
+}
 }
 </script>
 </body>
