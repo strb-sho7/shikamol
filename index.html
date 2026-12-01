@@ -560,7 +560,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </div>
   <div class="row" id="globalTools" style="display:none" title="この行の操作は、開いているすべての構造に効きます">
     <span class="small">全構造：</span>
-    <select id="colorBy" style="flex:1;min-width:0"><option value="chain">色: Chainごと</option><option value="struct">色: 構造ごとに単色</option><option value="rainbowcb" title="色覚の多様性に配慮した配色（viridis）">色: N末→C末（紫→緑→黄）</option><option value="aatype" title="アミノ酸を性質の種類ごとに塗ります（疎水性・芳香族・正電荷・負電荷・極性・Cys・Gly・Pro）">色: アミノ酸の種類</option><option value="charge" title="正電荷（Lys・Arg）を青、負電荷（Asp・Glu）を赤、His を水色（側鎖の pKa が約 6 で、環境によって正電荷をもつため）、それ以外を灰色で塗ります">色: 電荷（＋青・−赤）</option><option value="chargex" title="電荷の色分けに加えて、Cys を黄色で塗ります（Zn フィンガー・Fe-S クラスター・ジスルフィド結合を見つけやすくするため）">色: 電荷＋His・Cys</option><option value="hydro" title="非極性（疎水性）を橙、極性（親水性）を青緑で塗ります">色: 極性（疎水性・親水性）</option><option value="ss" title="ヘリックス（αヘリックス・3₁₀ヘリックス）を赤、βストランドを水色、それ以外を薄い灰色で塗ります。二次構造はファイルの記載、なければ NGL が割り当てたものです">色: 二次構造（ヘリックス赤・β水色）</option><option value="plddt" title="AlphaFold などの予測構造の信頼度。B 因子の欄に入っている値で、AlphaFold Database と同じ4段階の色で塗ります（ColabFold などで予測した手元のファイルにも使えます）">色: pLDDT（予測の信頼度）</option></select>
+    <select id="colorBy" style="flex:1;min-width:0"><option value="chain">色: Chainごと</option><option value="struct">色: 構造ごとに単色</option><option value="rainbowcb" title="色覚の多様性に配慮した配色（viridis）">色: N末→C末（紫→緑→黄）</option><option value="aatype" title="アミノ酸を性質の種類ごとに塗ります（疎水性・芳香族・正電荷・負電荷・極性・Cys・Gly・Pro）">色: アミノ酸の種類</option><option value="charge" title="正電荷（Lys・Arg）を青、負電荷（Asp・Glu）を赤、His を水色（側鎖の pKa が約 6 で、環境によって正電荷をもつため）、それ以外を灰色で塗ります">色: 電荷（＋青・−赤）</option><option value="chargex" title="電荷の色分けに加えて、Cys を黄色で塗ります（Zn フィンガー・Fe-S クラスター・ジスルフィド結合を見つけやすくするため）">色: 電荷＋His・Cys</option><option value="hydro" title="非極性（疎水性）を橙、極性（親水性）を青緑で塗ります">色: 極性（疎水性・親水性）</option><option value="ss" title="ヘリックス（αヘリックス・3₁₀ヘリックス）を赤、βストランドを水色、それ以外を薄い灰色で塗ります。二次構造の判定方法は構造パネルで切り替えられます">色: 二次構造（ヘリックス赤・β水色）</option><option value="plddt" title="AlphaFold などの予測構造の信頼度。B 因子の欄に入っている値で、AlphaFold Database と同じ4段階の色で塗ります（ColabFold などで予測した手元のファイルにも使えます）">色: pLDDT（予測の信頼度）</option></select>
     <button id="closeAll" style="flex:none" title="開いている構造とマップをすべて閉じます（確認が出ます）">すべて閉じる</button>
   </div>
   <div id="structs"></div>
@@ -591,6 +591,9 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
       <option value="gray">配色: 全部グレー</option>
     </select>
   </div>
+  <div class="row"><label>二次構造の判定
+    <select id="ssAssignment"><option value="dssp">複合体全体を DSSP で再判定</option><option value="input">元の割り当て（ファイル優先）</option></select>
+  </label></div>
   <div id="chains" class="card"><span class="small">構造を読み込むとChainが表示されます</span></div>
 
   <!-- the old all-at-once switches stay (hidden) for sessions and links; the table below replaces them -->
@@ -772,7 +775,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
       <div><b>UniProt の番号</b>：<span>PDB ID で開いた構造では、PDBe の SIFTS（PDB と UniProt の残基の対応表）で構造の番号に変換します。AlphaFold の予測構造は、構造の番号がそのまま UniProt の番号です。手元のファイルでは使えないので、「番号のずれ」で合わせてください。</span></div>
       <div><b>照合</b>：<span>元の残基（R51A の R）が構造の残基と合うかを確かめます。合わないものが多いときは、元の残基が最も多く一致する番号のずれを提案します。</span></div>
       <div><b>埋もれ具合</b>：<span>残基の溶媒露出表面積（Shrake–Rupley 法。界面解析と同じ計算）を、Gly-X-Gly での最大値（Tien et al. 2013 の理論値）で割った相対値です。露出 20% 未満を「埋もれている」、50% 未満を「一部露出」、それ以上を「表面」としています（ShikaMol での目安）。ほかのChain・核酸・リガンドも含めた構造全体で計算し、Chain 単独のときより 5% 以上小さければ、単独の値も併記します。</span></div>
-      <div><b>二次構造・保存度</b>：<span>二次構造はファイルの記載、なければ NGL が割り当てたものです。保存度は「保存度（ConSurf風）」でデータを読み込んだときだけ表示します。</span></div>
+      <div><b>二次構造・保存度</b>：<span>二次構造は既定で複合体全体を DSSP で再判定します。構造パネルで元の割り当てに戻せます。保存度は「保存度（ConSurf風）」でデータを読み込んだときだけ表示します。</span></div>
       <div><b>相互作用</b>：<span>残基をクリックしたときと同じ判定（「判定条件」の設定）で、隣の残基以外との相互作用を載せます。「（主鎖）」は主鎖の原子による相互作用です。疎水性相互作用は数が多いので載せていません。</span></div>
       <div><b>注意点</b>：<span>Missense3D（Ittisoponpisan et al. 2019）が使っている構造の特徴を参考にしています。⚠ は不安定化や機能の喪失につながりやすいもの、• は知っておくとよいものです。対象は、埋もれた位置での側鎖の大きさの変化（±30 Å³ 以上。残基の体積は Zamyatnin 1972）、電荷の持ち込み・逆転・消失、疎水性の位置への親水性残基、ヘリックスやストランドの途中の Pro、φ &gt; 0 の Gly の置換、ジスルフィド結合の切断、側鎖による水素結合・塩橋などの喪失、塩橋の相手との反発、高い保存度（グレード 8–9）、ほかの分子との接触面です。</span></div>
       <div><span>これは構造から分かる手がかりで、安定性の変化（ΔΔG）の予測ではありません。変異後の構造は作らず、元の構造だけから判定しています。</span></div>
@@ -1133,6 +1136,10 @@ const JPRE = /[　-ヿ㐀-鿿＀-￯]/;
 let LANG = 'ja';
 try { LANG = localStorage.getItem('pdv_lang') || 'ja'; } catch (e) {}
 const EXACT = new Map(Object.entries({
+  '二次構造の判定': 'Secondary structure assignment',
+  '複合体全体を DSSP で再判定': 'Reassign whole complex with DSSP',
+  '元の割り当て（ファイル優先）': 'Original assignment (prefer file annotations)',
+  '二次構造の再判定に失敗しました': 'Could not reassign secondary structure',
   '新しいタブを開けませんでした。下のボタンからもう一度開いてください': 'Could not open a new tab. Use the button below to try again.',
   '別タブでセッションを開く': 'Open session in a new tab',
   '別タブにセッションを渡せませんでした': 'Could not send the session to the new tab',
@@ -1232,7 +1239,7 @@ const EXACT = new Map(Object.entries({
   "ここにドロップ（構造・マップ・MTZ・マップ係数・セッション）": "Drop here (structure, map, MTZ, map coefficients, session)",
   "「二次構造をはっきり」は PyMOL の Flat Sheets ＋ Fancy Sheets に近い描き方です。ヘリックスは端で切り、βストランドは平たい矢印、ループ・ターンは細い筒にします": "\"Clear secondary structure\" is close to PyMOL's Flat Sheets + Fancy Sheets: helices cut at their ends, β strands as flat arrows, loops and turns as thin tubes", "ヘリックスとβストランドをはっきり描き、ループ・ターンを細い筒にしています（βストランドの矢印の先が C 末側）": "Helices and β strands drawn clearly, loops and turns as thin tubes (strand arrows point to the C-terminus)",
   "描き方": 'Style', "βストランドを矢印に": "β strands as arrows", "二次構造をはっきり": "Clear secondary structure", "「二次構造をはっきり」は PyMOL の Flat Sheets ＋ Fancy Sheets に近い描き方です": "\"Clear secondary structure\" is close to PyMOL's Flat Sheets + Fancy Sheets", "ヘリックスとβストランドをはっきり描き、ループ・ターンを細くしています（βストランドの矢印の先が C 末側）": "Helices and β strands drawn clearly with thin loops and turns (strand arrows point to the C-terminus)", "カートゥーンを標準の描き方に戻しました": "Cartoon back to the standard style",
-  "βストランド": "β strands", "帯（今までの描き方）": "Ribbons (as before)", "矢印": "Arrows", "矢印にすると、ストランドの向き（平行・逆平行）がひと目で分かります": "With arrows, the direction of each strand (parallel or antiparallel) is clear at a glance", "βストランドを矢印で描いています（矢印の先が C 末側）": "β strands drawn as arrows (pointing to the C-terminus)", "βストランドを帯で描いています": "β strands drawn as ribbons", "選んだ残基の周囲もスティック表示": "Also show the surrounding residues as sticks", "周囲の範囲": "Surroundings", "スティック表示": "shown as sticks", "選んだ残基から、どこまでの距離にある残基をスティックで表示するか（原子どうしの距離）": "How far from the selected residues other residues are shown as sticks (atom–atom distance)", "選んだ残基の周囲もスティック表示するかどうか（「表示・出力」タブの「③ クリックしたときの表示」と同じ設定）": "Whether the surrounding residues are also shown as sticks (the same setting as \"③ On click\" in the Display & export tab)", "色: 二次構造（ヘリックス赤・β水色）": "Colour: secondary structure (helix red, β sky blue)", "ヘリックス（αヘリックス・3₁₀ヘリックス）を赤、βストランドを水色、それ以外を薄い灰色で塗ります。二次構造はファイルの記載、なければ NGL が割り当てたものです": "Helices (α and 3₁₀) red, β strands sky blue, everything else light grey. Secondary structure from the file, or as assigned by NGL", "二次構造で色分けしています：ヘリックス＝赤、βストランド＝水色、それ以外＝薄い灰色（二次構造はファイルの記載、なければ NGL が割り当てたもの）": "Coloured by secondary structure: helix red, β strand sky blue, others light grey (from the file, or as assigned by NGL)",
+  "βストランド": "β strands", "帯（今までの描き方）": "Ribbons (as before)", "矢印": "Arrows", "矢印にすると、ストランドの向き（平行・逆平行）がひと目で分かります": "With arrows, the direction of each strand (parallel or antiparallel) is clear at a glance", "βストランドを矢印で描いています（矢印の先が C 末側）": "β strands drawn as arrows (pointing to the C-terminus)", "βストランドを帯で描いています": "β strands drawn as ribbons", "選んだ残基の周囲もスティック表示": "Also show the surrounding residues as sticks", "周囲の範囲": "Surroundings", "スティック表示": "shown as sticks", "選んだ残基から、どこまでの距離にある残基をスティックで表示するか（原子どうしの距離）": "How far from the selected residues other residues are shown as sticks (atom–atom distance)", "選んだ残基の周囲もスティック表示するかどうか（「表示・出力」タブの「③ クリックしたときの表示」と同じ設定）": "Whether the surrounding residues are also shown as sticks (the same setting as \"③ On click\" in the Display & export tab)", "色: 二次構造（ヘリックス赤・β水色）": "Colour: secondary structure (helix red, β sky blue)", "ヘリックス（αヘリックス・3₁₀ヘリックス）を赤、βストランドを水色、それ以外を薄い灰色で塗ります。二次構造の判定方法は構造パネルで切り替えられます": "Helices (α and 3₁₀) red, β strands sky blue, everything else light grey. Change the secondary structure assignment in the Structure panel", "二次構造で色分けしています：ヘリックス＝赤、βストランド＝水色、それ以外＝薄い灰色": "Coloured by secondary structure: helix red, β strand sky blue, others light grey",
   "精密化の MTZ（Phenix の 2FOFCWT / FOFCWT、Refmac の FWT / DELFWT など）から、ブラウザの中で密度を計算します。PDB ID のない構造でも使えます。RCSB PDB のエントリーのページの「Download Files」から取った wwPDB のマップ係数（2fo-fc と fo-fc の map coefficients の CIF。2つ同時に選べます。.gz のままで可）も読み込めます。ボタンを使わず、ファイルを画面のどこにでもドラッグ＆ドロップしても読み込めます。ファイルはどこにも送信されません。": "Computes density in your browser from a refinement MTZ (Phenix 2FOFCWT / FOFCWT, Refmac FWT / DELFWT, etc.). Works for structures without a PDB ID. wwPDB map coefficients from \"Download Files\" on an RCSB PDB entry page (the 2fo-fc and fo-fc map-coefficient CIFs; both can be chosen at once, .gz is fine) can be read too. Files can also be dragged and dropped anywhere on the page instead of using the button. The files are not sent anywhere.",
   "このブラウザは .gz を展開できません。展開してから読み込んでください": "This browser cannot unpack .gz; unpack it first",
   "空間群が分かりません。先に構造を読み込んでください": "Unknown space group. Open the structure first",
@@ -1258,7 +1265,7 @@ const EXACT = new Map(Object.entries({
   "閉じる構造はありません": "Nothing to close", "すべて閉じました": "All closed", "開いている構造とマップをすべて閉じます（確認が出ます）": "Close every open structure and map (asks first)",
   "この構造を予測の信頼度（pLDDT、B 因子の欄の値）で、AlphaFold Database と同じ4段階の色に塗ります。もう一度押すと Chain の色に戻ります": "Colour this structure by prediction confidence (pLDDT, from the B-factor column) in the four bands of the AlphaFold Database. Press again to return to chain colours",
   "PDB ID は 4 文字（例 7DA1）か、pdb_ で始まる 12 文字（例 pdb_00007da1）で入力してください。AlphaFold の予測構造は UniProt ID（例 P04637）か AlphaFold の ID（例 AF-P04637-F1）で読み込めます。複数のときはスペースかカンマで区切ります": "Enter a PDB ID of 4 characters (e.g. 7DA1) or 12 characters starting with pdb_ (e.g. pdb_00007da1). AlphaFold predicted models open with a UniProt ID (e.g. P04637) or an AlphaFold ID (e.g. AF-P04637-F1). Separate several IDs with spaces or commas", "PDB ID（例 7DA1）か UniProt ID（例 P04637）": "PDB ID (e.g. 7DA1) or UniProt ID (e.g. P04637)", "例 7DA1": "e.g. 7DA1", "入力できるもの": "You can enter", "→ AlphaFold の予測構造": "→ AlphaFold predicted structure", "複数の ID": "Several IDs", "スペースかカンマで区切る": "separate with spaces or commas", "例": "e.g.", "UniProt ID を入れると、AlphaFold Database の予測構造を読み込みます。スペースかカンマで区切ると、複数の ID を順に読み込みます": "A UniProt ID opens the AlphaFold Database prediction. Separate several IDs with spaces or commas to load them one after another", "色: pLDDT（予測の信頼度）": "Colour: pLDDT (prediction confidence)", "AlphaFold などの予測構造の信頼度。B 因子の欄に入っている値で、AlphaFold Database と同じ4段階の色で塗ります（ColabFold などで予測した手元のファイルにも使えます）": "Confidence of predicted models, read from the B-factor column and coloured in the four bands of the AlphaFold Database (also works for local files from ColabFold and the like)", "AlphaFold Database のエントリーページを開く": "Open the AlphaFold Database entry", "UniProt のエントリーページを開く": "Open the UniProt entry", "番号": "Numbering", "構造の番号": "Structure numbering", "UniProt の番号": "UniProt numbering", "色分け": "Colour by", "グループごと": "Group", "数値（ΔΔG など）": "Value (ΔΔG etc.)", "小さいほど赤": "Lower is red", "入力の番号が、構造ファイルの番号か UniProt の番号か。UniProt の番号は、PDB ID で開いた構造では SIFTS の対応表で変換し、AlphaFold の予測構造ではそのまま使います": "Whether the input numbers follow the structure file or UniProt. UniProt numbers are converted with the SIFTS mapping for entries opened by PDB ID, and used as they are for AlphaFold models", "変異の位置の色。「数値」は、各行に書いた数値（FoldX などの ΔΔG、活性の値など）で青–白–赤に塗ります": "Colour of the positions. \"Value\" colours blue–white–red by the number written on each line (ΔΔG from FoldX and the like, activities, …)", "ΔΔG の符号の約束がツールによって逆のときに使います": "For tools whose ΔΔG sign convention is the other way round", "数値": "Values", "各行の後ろに数値を書くと（「R51A 1.8」「R51A 活性低下 1.8」、表計算ソフトからコピーした2列、CSV の「R51A,1.8」、FoldX の「RA51A」形式も可）、「色分け」を「数値」にしたときにその値で塗ります。0 をはさむときは 0 を白にして青（負）–赤（正）、正の値だけなら白–赤、負の値だけなら青–白です。同じ位置に複数の変異があるときは平均で塗ります。FoldX などの ΔΔG は正が不安定化ですが、ツールによって符号が逆なので、「小さいほど赤」で入れ替えられます。数字を含まない行（表の見出し）は読み飛ばします。": "Write a number after each mutation (\"R51A 1.8\", \"R51A reduced 1.8\", two columns pasted from a spreadsheet, CSV \"R51A,1.8\", or FoldX \"RA51A\") and set \"Colour by\" to \"Value\". Ranges spanning 0 use white at 0, blue for negative and red for positive; only positive values go white–red, only negative blue–white. Several mutations at one position are averaged. ΔΔG from FoldX and similar is positive for destabilising, but some tools use the opposite sign: \"Lower is red\" swaps it. Lines without digits (table headers) are skipped.", "PDB ID で開いた構造では、PDBe の SIFTS（PDB と UniProt の残基の対応表）で構造の番号に変換します。AlphaFold の予測構造は、構造の番号がそのまま UniProt の番号です。手元のファイルでは使えないので、「番号のずれ」で合わせてください。": "For entries opened by PDB ID, numbers are converted with PDBe SIFTS (the residue mapping between PDB and UniProt). AlphaFold models are numbered like UniProt already. Not available for local files; use the numbering offset instead.", "UniProt の番号との対応（SIFTS）を PDBe から取得しています…": "Fetching the UniProt mapping (SIFTS) from PDBe…", "UniProt の番号：AlphaFold の予測構造なので、構造の番号がそのまま UniProt の番号です": "UniProt numbering: an AlphaFold model, so the structure numbers are UniProt numbers", "UniProt の番号への変換は、PDB ID か UniProt ID で開いた構造だけで使えます。構造の番号で表示しています": "UniProt numbering is available only for structures opened by PDB ID or UniProt ID; structure numbers are used", "数値の付いた変異がないので、グループで色分けしています": "No mutations have values, so they are coloured by group", "SIFTS の対応表を取得できませんでした": "Could not fetch the SIFTS mapping",
-  "相互作用": "Interactions", "変異の位置": "Mutation positions", "変異のリストを貼り付けて「位置を調べる」を押すと、構造の上に変異の位置を出し、それぞれの位置について構造から分かること（埋もれ具合・二次構造・保存度・相互作用）と注意点を並べます。": "Paste a list of mutations and press \"Look up positions\": the positions are shown on the structure, and for each one the panel lists what the structure tells about it (burial, secondary structure, conservation, interactions) with points to note.", "R51A 活性低下\nK102E 変化なし\np.Asp150Asn\nA:77": "R51A reduced\nK102E unchanged\np.Asp150Asn\nA:77", "自動（その番号があるChainすべて）": "Auto (every chain with that number)", "変異を入れるChain。「自動」は、その番号の残基があるタンパク質のChainすべて（ホモ多量体ではすべてのコピー）": "Chain to mutate. \"Auto\" uses every protein chain that has a residue with that number (all copies in a homo-oligomer)", "番号のずれ": "Numbering offset", "入力の番号に足す数": "added to the input numbers", "論文や UniProt の番号と構造の番号がずれているとき。例：入力の 51 番が構造では 54 番なら +3": "For when the numbering in papers or UniProt differs from the structure. E.g. if input 51 is 54 in the structure, use +3", "まとめて選択": "Select all", "変異の位置をまとめて選択し、それぞれの相互作用を分子ウィンドウに出します": "Select all mutation positions and show their interactions in the viewer", "書き方と判定基準": "Input format and criteria", "書き方": "Format", "照合": "Check", "埋もれ具合": "Burial", "二次構造・保存度": "Secondary structure and conservation", "注意点": "Points to note", "「R51A」（1文字表記）、「Arg51Ala」「p.Arg51Ala」（3文字表記・HGVS）、「51」（番号だけ）、「A:R51A」（Chain を指定）。「R51*」は終止。1行に1つ書き、後ろに空白をあけてグループ名を書くと、グループごとに色を分けます（例「R51A 活性低下」）。数値を書いた場合は、表にその値を載せます。カンマで区切って1行に並べることもできます。「#」から後ろは無視します。": "\"R51A\" (one-letter), \"Arg51Ala\" or \"p.Arg51Ala\" (three-letter, HGVS), \"51\" (number only), \"A:R51A\" (with a chain). \"R51*\" is a stop. One per line; a group name after a space colours the groups differently (e.g. \"R51A reduced\"). A number there is listed in the table. Several can share a line separated by commas. Text after \"#\" is ignored.", "元の残基（R51A の R）が構造の残基と合うかを確かめます。合わないものが多いときは、元の残基が最も多く一致する番号のずれを提案します。": "Whether the original residue (the R of R51A) matches the structure. When many do not, the numbering offset that matches the most is suggested.", "残基の溶媒露出表面積（Shrake–Rupley 法。界面解析と同じ計算）を、Gly-X-Gly での最大値（Tien et al. 2013 の理論値）で割った相対値です。露出 20% 未満を「埋もれている」、50% 未満を「一部露出」、それ以上を「表面」としています（ShikaMol での目安）。ほかのChain・核酸・リガンドも含めた構造全体で計算し、Chain 単独のときより 5% 以上小さければ、単独の値も併記します。": "Solvent-accessible surface area of the residue (Shrake–Rupley, as in the interface analysis) divided by its maximum in Gly-X-Gly (theoretical values of Tien et al. 2013). Below 20% is \"buried\", below 50% \"partly exposed\", otherwise \"surface\" (ShikaMol’s rule of thumb). It is calculated in the whole model, other chains, nucleic acids and ligands included; when this is at least 5% lower than for the chain alone, both values are given.", "二次構造はファイルの記載、なければ NGL が割り当てたものです。保存度は「保存度（ConSurf風）」でデータを読み込んだときだけ表示します。": "Secondary structure from the file, or as assigned by NGL. Conservation is shown only when data are loaded under \"Conservation (ConSurf-like)\".", "残基をクリックしたときと同じ判定（「判定条件」の設定）で、隣の残基以外との相互作用を載せます。「（主鎖）」は主鎖の原子による相互作用です。疎水性相互作用は数が多いので載せていません。": "Interactions with anything but the neighbouring residues, judged as for a clicked residue (the \"Criteria\" settings). \"(main chain)\" marks interactions made by main-chain atoms. Hydrophobic contacts are too many to list and are left out.", "Missense3D（Ittisoponpisan et al. 2019）が使っている構造の特徴を参考にしています。⚠ は不安定化や機能の喪失につながりやすいもの、• は知っておくとよいものです。対象は、埋もれた位置での側鎖の大きさの変化（±30 Å³ 以上。残基の体積は Zamyatnin 1972）、電荷の持ち込み・逆転・消失、疎水性の位置への親水性残基、ヘリックスやストランドの途中の Pro、φ > 0 の Gly の置換、ジスルフィド結合の切断、側鎖による水素結合・塩橋などの喪失、塩橋の相手との反発、高い保存度（グレード 8–9）、ほかの分子との接触面です。": "Based on the structural features used by Missense3D (Ittisoponpisan et al. 2019). ⚠ marks changes that tend to destabilise or disrupt function; • marks things worth knowing. Checked: change in side-chain size at a buried site (±30 Å³ or more; residue volumes from Zamyatnin 1972), a buried charge introduced, reversed or lost, a hydrophilic residue at a hydrophobic site, Pro inside a helix or strand, replacing a Gly with φ > 0, a broken disulfide, loss of side-chain H-bonds, salt bridges and similar, repulsion with a salt-bridge partner, high conservation (grade 8–9), and contact surfaces with other molecules.", "これは構造から分かる手がかりで、安定性の変化（ΔΔG）の予測ではありません。変異後の構造は作らず、元の構造だけから判定しています。": "These are clues from the structure, not a prediction of the stability change (ΔΔG). No mutant model is built; everything is judged from the original structure.", "このずれを使う": "Use this offset", "ここで翻訳が止まり、これより C 末側が失われます": "Translation stops here; everything C-terminal of it is lost", "埋もれた位置に電荷を持ち込みます": "Introduces a charge at a buried site", "埋もれた位置で電荷が逆になります": "Reverses a buried charge", "埋もれた位置の電荷がなくなります": "Removes a buried charge", "埋もれた疎水性の位置に親水性の残基を持ち込みます": "Puts a hydrophilic residue at a buried hydrophobic site", "埋もれた位置に Pro が入ります": "Introduces Pro at a buried site", "Pro がなくなり、この位置の主鎖が動きやすくなります": "Removes a Pro; the main chain here becomes more flexible", "変異の表示を消しました": "Mutation display cleared", "変異の表をコピーしました（表計算ソフトに貼り付けられます）": "Mutation table copied (paste into a spreadsheet)", "コピーできませんでした": "Could not copy", "先に構造を開いてください": "Open a structure first", "変異": "Mutation", "グループ": "Group", "値": "Value", "構造の残基": "Residue in structure", "露出(%)": "Exposure (%)", "Chain単独の露出(%)": "Exposure, chain alone (%)", "二次構造": "Secondary structure", "φ(°)": "φ (°)", "保存度": "Conservation", "一致": "match", "不一致": "mismatch", "構造にない": "not in structure",
+  "相互作用": "Interactions", "変異の位置": "Mutation positions", "変異のリストを貼り付けて「位置を調べる」を押すと、構造の上に変異の位置を出し、それぞれの位置について構造から分かること（埋もれ具合・二次構造・保存度・相互作用）と注意点を並べます。": "Paste a list of mutations and press \"Look up positions\": the positions are shown on the structure, and for each one the panel lists what the structure tells about it (burial, secondary structure, conservation, interactions) with points to note.", "R51A 活性低下\nK102E 変化なし\np.Asp150Asn\nA:77": "R51A reduced\nK102E unchanged\np.Asp150Asn\nA:77", "自動（その番号があるChainすべて）": "Auto (every chain with that number)", "変異を入れるChain。「自動」は、その番号の残基があるタンパク質のChainすべて（ホモ多量体ではすべてのコピー）": "Chain to mutate. \"Auto\" uses every protein chain that has a residue with that number (all copies in a homo-oligomer)", "番号のずれ": "Numbering offset", "入力の番号に足す数": "added to the input numbers", "論文や UniProt の番号と構造の番号がずれているとき。例：入力の 51 番が構造では 54 番なら +3": "For when the numbering in papers or UniProt differs from the structure. E.g. if input 51 is 54 in the structure, use +3", "まとめて選択": "Select all", "変異の位置をまとめて選択し、それぞれの相互作用を分子ウィンドウに出します": "Select all mutation positions and show their interactions in the viewer", "書き方と判定基準": "Input format and criteria", "書き方": "Format", "照合": "Check", "埋もれ具合": "Burial", "二次構造・保存度": "Secondary structure and conservation", "注意点": "Points to note", "「R51A」（1文字表記）、「Arg51Ala」「p.Arg51Ala」（3文字表記・HGVS）、「51」（番号だけ）、「A:R51A」（Chain を指定）。「R51*」は終止。1行に1つ書き、後ろに空白をあけてグループ名を書くと、グループごとに色を分けます（例「R51A 活性低下」）。数値を書いた場合は、表にその値を載せます。カンマで区切って1行に並べることもできます。「#」から後ろは無視します。": "\"R51A\" (one-letter), \"Arg51Ala\" or \"p.Arg51Ala\" (three-letter, HGVS), \"51\" (number only), \"A:R51A\" (with a chain). \"R51*\" is a stop. One per line; a group name after a space colours the groups differently (e.g. \"R51A reduced\"). A number there is listed in the table. Several can share a line separated by commas. Text after \"#\" is ignored.", "元の残基（R51A の R）が構造の残基と合うかを確かめます。合わないものが多いときは、元の残基が最も多く一致する番号のずれを提案します。": "Whether the original residue (the R of R51A) matches the structure. When many do not, the numbering offset that matches the most is suggested.", "残基の溶媒露出表面積（Shrake–Rupley 法。界面解析と同じ計算）を、Gly-X-Gly での最大値（Tien et al. 2013 の理論値）で割った相対値です。露出 20% 未満を「埋もれている」、50% 未満を「一部露出」、それ以上を「表面」としています（ShikaMol での目安）。ほかのChain・核酸・リガンドも含めた構造全体で計算し、Chain 単独のときより 5% 以上小さければ、単独の値も併記します。": "Solvent-accessible surface area of the residue (Shrake–Rupley, as in the interface analysis) divided by its maximum in Gly-X-Gly (theoretical values of Tien et al. 2013). Below 20% is \"buried\", below 50% \"partly exposed\", otherwise \"surface\" (ShikaMol’s rule of thumb). It is calculated in the whole model, other chains, nucleic acids and ligands included; when this is at least 5% lower than for the chain alone, both values are given.", "二次構造は既定で複合体全体を DSSP で再判定します。構造パネルで元の割り当てに戻せます。保存度は「保存度（ConSurf風）」でデータを読み込んだときだけ表示します。": "DSSP reassigns the whole complex by default. Switch to the original assignment in the Structure panel. Conservation is shown only when data are loaded under \"Conservation (ConSurf-like)\".", "残基をクリックしたときと同じ判定（「判定条件」の設定）で、隣の残基以外との相互作用を載せます。「（主鎖）」は主鎖の原子による相互作用です。疎水性相互作用は数が多いので載せていません。": "Interactions with anything but the neighbouring residues, judged as for a clicked residue (the \"Criteria\" settings). \"(main chain)\" marks interactions made by main-chain atoms. Hydrophobic contacts are too many to list and are left out.", "Missense3D（Ittisoponpisan et al. 2019）が使っている構造の特徴を参考にしています。⚠ は不安定化や機能の喪失につながりやすいもの、• は知っておくとよいものです。対象は、埋もれた位置での側鎖の大きさの変化（±30 Å³ 以上。残基の体積は Zamyatnin 1972）、電荷の持ち込み・逆転・消失、疎水性の位置への親水性残基、ヘリックスやストランドの途中の Pro、φ > 0 の Gly の置換、ジスルフィド結合の切断、側鎖による水素結合・塩橋などの喪失、塩橋の相手との反発、高い保存度（グレード 8–9）、ほかの分子との接触面です。": "Based on the structural features used by Missense3D (Ittisoponpisan et al. 2019). ⚠ marks changes that tend to destabilise or disrupt function; • marks things worth knowing. Checked: change in side-chain size at a buried site (±30 Å³ or more; residue volumes from Zamyatnin 1972), a buried charge introduced, reversed or lost, a hydrophilic residue at a hydrophobic site, Pro inside a helix or strand, replacing a Gly with φ > 0, a broken disulfide, loss of side-chain H-bonds, salt bridges and similar, repulsion with a salt-bridge partner, high conservation (grade 8–9), and contact surfaces with other molecules.", "これは構造から分かる手がかりで、安定性の変化（ΔΔG）の予測ではありません。変異後の構造は作らず、元の構造だけから判定しています。": "These are clues from the structure, not a prediction of the stability change (ΔΔG). No mutant model is built; everything is judged from the original structure.", "このずれを使う": "Use this offset", "ここで翻訳が止まり、これより C 末側が失われます": "Translation stops here; everything C-terminal of it is lost", "埋もれた位置に電荷を持ち込みます": "Introduces a charge at a buried site", "埋もれた位置で電荷が逆になります": "Reverses a buried charge", "埋もれた位置の電荷がなくなります": "Removes a buried charge", "埋もれた疎水性の位置に親水性の残基を持ち込みます": "Puts a hydrophilic residue at a buried hydrophobic site", "埋もれた位置に Pro が入ります": "Introduces Pro at a buried site", "Pro がなくなり、この位置の主鎖が動きやすくなります": "Removes a Pro; the main chain here becomes more flexible", "変異の表示を消しました": "Mutation display cleared", "変異の表をコピーしました（表計算ソフトに貼り付けられます）": "Mutation table copied (paste into a spreadsheet)", "コピーできませんでした": "Could not copy", "先に構造を開いてください": "Open a structure first", "変異": "Mutation", "グループ": "Group", "値": "Value", "構造の残基": "Residue in structure", "露出(%)": "Exposure (%)", "Chain単独の露出(%)": "Exposure, chain alone (%)", "二次構造": "Secondary structure", "φ(°)": "φ (°)", "保存度": "Conservation", "一致": "match", "不一致": "mismatch", "構造にない": "not in structure",
   'PDB ID（例 7DA1）': 'PDB ID (e.g. 7DA1)',
   '読込': 'Load', 'カートゥーンの透明度': 'Cartoon transparency', '相互作用も表示': 'Show interactions', '範囲: 表示中の残基すべて': 'Scope: all residues shown', '範囲: クリックした残基のみ': 'Scope: clicked residues only',
   '表示中の残基すべて': 'All residues shown', 'クリックした残基のみ': 'Clicked residues only', '範囲': 'Scope',
@@ -2239,13 +2246,78 @@ async function fixLigandBonds(S) {
     Object.entries(gaps).forEach(([rn, g]) => { if (g.some) oplog(`${S.name}: ${rn} は化合物辞書の ${g.tpl} 原子のうち ${g.missing.length ? g.missing.join('・') + ' ' : ''}${g.max} 原子の座標がファイルにありません（${g.some}/${g.n} 個）。ない原子は描いていません`); });
   } catch (e) { log('ligand bonds: ' + (e.message || e)); }
 }
-async function loadStructure(src, o, srcInfo, pid, prepared) {
+async function calculateSecondaryStructure(structure) {
+  const result = structure.residueStore.sstruc.slice(0, structure.residueCount);
+  const models = new Map(), atoms = structure.atomStore;
+  let segment = 0;
+  structure.eachPolymer(polymer => {
+    if (!polymer.isProtein()) return;
+    let previousC;
+    polymer.eachResidue(r => {
+      const backbone = ['N', 'C', 'O', 'CA'].map(name => r.getAtomIndexByName(name));
+      if (backbone.some(i => i === undefined || i < 0)) { previousC = undefined; return; }
+      const [n, c] = backbone;
+      if (previousC === undefined || Math.hypot(atoms.x[n] - atoms.x[previousC],
+          atoms.y[n] - atoms.y[previousC], atoms.z[n] - atoms.z[previousC]) > 2.5) segment++;
+      previousC = c;
+      if (!models.has(r.modelIndex)) models.set(r.modelIndex, {coords: [], nco: [], ca: [], proline: [], segments: [], residues: []});
+      const model = models.get(r.modelIndex);
+      const offset = model.coords.length / 3;
+      for (const i of backbone) model.coords.push(atoms.x[i], atoms.y[i], atoms.z[i]);
+      model.nco.push(offset, offset + 1, offset + 2);
+      model.ca.push(offset + 3);
+      model.proline.push(r.resname === 'PRO' ? 1 : 0);
+      model.segments.push(segment);
+      model.residues.push(r.index);
+    });
+  });
+  const entries = [...models.values()].filter(m => m.residues.length >= 4);
+  if (!entries.length) return result;
+  const data = entries.map(({coords, nco, ca, proline, segments}) => ({
+    coords: new Float32Array(coords), nco: new Int32Array(nco),
+    ca: new Int32Array(ca), proline: new Int32Array(proline), segments: new Int32Array(segments)
+  }));
+  const worker = new Worker('dssp-worker.js');
+  let timeout;
+  try {
+    const assignments = await new Promise((resolve, reject) => {
+      timeout = setTimeout(() => reject(Error('DSSP timed out')), 60000);
+      worker.onmessage = ({data}) => data.error ? reject(Error(data.error)) : resolve(data.assignments);
+      worker.onerror = event => reject(Error(event.message || 'DSSP worker failed'));
+      worker.postMessage(data, data.flatMap(m => Object.values(m).map(a => a.buffer)));
+    });
+    entries.forEach(({residues}, m) => {
+      // NGL uses a lower-case structure code, with c for unassigned residues.
+      residues.forEach((ri, i) => {
+        const code = assignments[m][i];
+        result[ri] = code === 32 ? 99 : code + 32;
+      });
+    });
+    return result;
+  } finally {
+    clearTimeout(timeout);
+    worker.terminate();
+  }
+}
+async function loadStructure(src, o, srcInfo, pid, prepared, ssMode) {
   status('構造を読み込み中…');
   let c;
   try { c = prepared ? stage.addComponentFromObject(prepared) : await stage.loadFile(src, o); }
   catch (e) { status('構造の読み込みに失敗: ' + (e.message || e), true); return null; }
   let ssAdded = [];
   const copied = restoreCopiedTopology(c.structure, srcInfo?.copy);
+  const ssOriginal = c.structure.residueStore.sstruc.slice(0, c.structure.residueCount);
+  let ssDssp;
+  ssMode = ssMode || (copied ? 'input' : 'dssp');
+  if (ssMode === 'dssp') {
+    try {
+      ssDssp = await calculateSecondaryStructure(c.structure);
+      c.structure.residueStore.sstruc.set(ssDssp);
+    } catch (e) {
+      ssMode = 'input';
+      log('DSSP: ' + (e.message || e));
+    }
+  }
   let mDrop = 0;
   if (!copied) {
     try { ssAdded = addMissingSS(c.structure); } catch (e) {}
@@ -2255,6 +2327,7 @@ async function loadStructure(src, o, srcInfo, pid, prepared) {
   const name = pid || (o.name || c.structure.name || 'structure').replace(/\.(cif|mmcif|pdb|ent|bcif)(\.gz)?$/i, '');
   const st = {sid: nextSid++, name, visible: true, orig: null, xf: null, ...emptyState(), comp: c, structSrc: srcInfo || null, pdbId: pid || '', ui: defaultUI()};
   st.defaultName = name;
+  Object.assign(st, {ssMode, ssOriginal, ssDssp});
   structs.push(st);
   active = structs.length - 1;
   loadGlobals(st); uiWrite(st.ui);
@@ -2457,6 +2530,7 @@ function renderStructs() {
   try { idHelpSync(); } catch (e) {}
   stash();
   const panel = $('#chainPanel');
+  $('#ssAssignment').value = structs[active]?.ssMode || 'input';
   $('#chainHolder').appendChild(panel);          // park the panel before the list is rebuilt
   $('#structs').innerHTML = structs.map((st, i) => {
     const desc = esc(st.comp.structure.title || '');
@@ -2494,6 +2568,30 @@ function renderActiveBar() {
   $('#activeDot').style.background = st && st.chains[0] ? st.chains[0].color : 'transparent';
   sel.title = st ? `${st.name}${st.comp.structure.title ? ' — ' + st.comp.structure.title : ''}` : '';
 }
+$('#ssAssignment').onchange = async e => {
+  const S = structs[active], field = e.target, mode = field.value;
+  if (!S?.ssOriginal || mode === S.ssMode) return;
+  field.disabled = true;
+  try {
+    if (mode === 'dssp') S.ssDssp ||= await calculateSecondaryStructure(S.comp.structure);
+    if (structs[active] !== S) return;
+    S.comp.structure.residueStore.sstruc.set(mode === 'dssp' ? S.ssDssp : S.ssOriginal);
+    S.ssMode = mode;
+    S.comp.rebuildRepresentations();
+    chains.forEach(chainReps);
+    drawGroups(S);
+    drawSym();
+    refreshChainColored();
+    buildSeq();
+    stash();
+  } catch (error) {
+    log('DSSP: ' + (error.message || error));
+    status('二次構造の再判定に失敗しました', true);
+  } finally {
+    field.value = structs[active]?.ssMode || 'input';
+    field.disabled = false;
+  }
+};
 $('#activeSel').onchange = e => { const i = +e.target.value; if (i !== active) { stOpen = false; activate(i); } };
 $('#structs').addEventListener('click', e => {
   if (e.target.closest('a')) return;               // external links open normally
@@ -3066,7 +3164,7 @@ function addSpec(c, t, p, extra) {
 function strandArrows(n, c, ex = 0, cp = comp) {   // ex > 0: a uniformly thicker copy for the outline (inverted hull)
   /* PyMOL-like "flat + fancy" sheets: each strand (≥ 2 residues of 'e') is left out of NGL's cartoon and drawn here as a
      flat slab that follows the strand smoothly (the pleat zig-zag averaged out) and ends in a wider arrowhead pointing to
-     the C-terminus. Short tubes join it to the coil on both sides (same radius as NGL's coil, 0.4 × 0.7 Å). */
+     the C-terminus. An isolated E or B residue gets a short arrow. Short tubes join the shapes to the coil on both sides (same radius as NGL's coil, 0.4 × 0.7 Å). */
   const st = cp.structure, out = {excl: [], mesh: null, strandRes: new Set(), helixRes: new Set()};
   const res = [];
   st.eachResidue(r => {
@@ -3117,21 +3215,44 @@ function strandArrows(n, c, ex = 0, cp = comp) {   // ex > 0: a uniformly thicke
   };
   const ends = new Map();   // residue index of the first/last residue of each helix or arrow -> where loops join it
   const exT = ex * 0.3;          // ex: extra size (0 now that outlines are drawn on the picture)
-  const BODY = 0.95 + ex, HEAD = 1.75 + ex * 1.6, THICK = 0.22 + exT, SUB = 4;
+  const singleStarts = new Map();
+  const BODY = 0.95 + ex, HEAD = 1.75 + ex * 1.6, HEAD_LENGTH = 1.8 + ex * 1.6, THICK = 0.22 + exT, SUB = 4;
   let k = 0;
   while (k < res.length) {
-    if (res[k].ss !== 'e') { k++; continue; }
+    const r = res[k];
+    if (r.ss !== 'e' && r.ss !== 'b') { k++; continue; }
     let e = k;
-    while (linked(res[e], res[e + 1]) && res[e + 1].ss === 'e') e++;
+    if (r.ss === 'e') while (linked(res[e], res[e + 1]) && res[e + 1].ss === 'e') e++;
     const L = e - k + 1;
-    if (L >= 2) {
+    if (L === 1) {
+      const center = ca(r);
+      const before = linked(res[k - 1], r) ? ca(res[k - 1]) : center;
+      const after = linked(r, res[k + 1]) ? ca(res[k + 1]) : center;
+      let direction = sub(after, before);
+      if (len(direction) < 1e-5 && r.a.C) direction = sub(r.a.C, center);
+      if (len(direction) < 1e-5) { k++; continue; }
+      const t = nrm(direction);
+      const transverse = w => sub(w, t.map(v => v * dot(w, t)));
+      let w = r.a.C && r.a.O ? transverse(sub(r.a.O, r.a.C)) : [0, 0, 0];
+      if (len(w) < 1e-5) w = transverse(Math.abs(t[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]);
+      const style = {t, w: nrm(w), rgb: rgbOf(col(r.a.CA[3])), ai: r.a.CA[3]};
+      const start = add(center, t, -1.5 - ex), tip = add(center, t, HEAD_LENGTH);
+      slab([
+        {...style, p: start, hw: BODY}, {...style, p: center, hw: BODY},
+        {...style, p: center, hw: HEAD}, {...style, p: tip, hw: 0.02 + ex}
+      ], THICK);
+      out.excl.push(...r.idx);
+      out.strandRes.add(r.ri);
+      singleStarts.set(r.ri, {p: start, t});
+      ends.set(r.ri, {p: tip, t});
+    } else {
       const sr = res.slice(k, e + 1), before = linked(res[k - 1], res[k]) ? res[k - 1] : null, after = linked(res[e], res[e + 1]) ? res[e + 1] : null;
       sr.forEach(r => { out.excl.push(...r.idx); out.strandRes.add(r.ri); });
       // smoothed axis: (CA[k-1] + 2 CA[k] + CA[k+1]) / 4 cancels the pleat
       const all = [before, ...sr, after];
       const axis = sr.map((r, q) => { const p0 = all[q] || r, p2 = all[q + 2] || r; const A = ca(p0), B = ca(r), Cc = ca(p2); return [(A[0] + 2 * B[0] + Cc[0]) / 4, (A[1] + 2 * B[1] + Cc[1]) / 4, (A[2] + 2 * B[2] + Cc[2]) / 4]; });
       const dEnd = nrm(sub(axis[L - 1], axis[Math.max(0, L - 2)]));
-      const tip = add(axis[L - 1], dEnd, 1.8 + ex * 1.6);
+      const tip = add(axis[L - 1], dEnd, HEAD_LENGTH);
       const pts = [...axis, tip];
       // width direction from the C=O of each residue, signs kept consistent, then smoothed and made perpendicular to the axis
       let ws = sr.map(r => r.a.C && r.a.O ? nrm(sub(r.a.O.slice(0, 3), r.a.C.slice(0, 3))) : null);
@@ -3245,7 +3366,7 @@ function strandArrows(n, c, ex = 0, cp = comp) {   // ex > 0: a uniformly thicke
     const prev = a - 1 >= 0 && linked(res[a - 1], res[a]) && cls(res[a - 1]) !== 'C' ? res[a - 1] : null;
     const next = b + 1 < res.length && linked(res[b], res[b + 1]) && cls(res[b + 1]) !== 'C' ? res[b + 1] : null;
     const run = b >= a ? res.slice(a, b + 1) : [];
-    const pe = prev && ends.get(prev.ri), ne = next && ends.get(next.ri);
+    const pe = prev && ends.get(prev.ri), ne = next && (singleStarts.get(next.ri) || ends.get(next.ri));
     const pts = [], own = [];
     if (pe) { pts.push(pe.p); own.push(prev); }
     run.forEach(r => { pts.push(ca(r)); own.push(r); });
@@ -3267,7 +3388,8 @@ function strandArrows(n, c, ex = 0, cp = comp) {   // ex > 0: a uniformly thicke
       emit(k, b); k = b + 1; continue;
     }
     const nx = res[k + 1];
-    if (linked(res[k], nx) && cls(nx) !== 'C' && cls(nx) !== cls(res[k])) emit(k + 1, k);
+    if (linked(res[k], nx) && cls(nx) !== 'C' &&
+        (cls(nx) !== cls(res[k]) || singleStarts.has(res[k].ri) || singleStarts.has(nx.ri))) emit(k + 1, k);
     k++;
   }
   if (P.length) out.mesh = {position: new Float32Array(P), color: new Float32Array(C), normal: new Float32Array(N), index: new Uint32Array(I), primitiveId: new Float32Array(ID)};
@@ -3534,7 +3656,7 @@ function resModeColor(mode, rn) {
   if (mode === 'hydro') return !AA_CLASS[rn] ? 0xc8c8c8 : NONPOLAR.has(rn) ? HYDRO_COL.np : HYDRO_COL.p;
   return 0xc8c8c8;
 }
-/* secondary structure (from the file, or assigned by NGL): helix red, strand sky blue, the rest light grey */
+/* Secondary structure: helix red, strand sky blue, the rest light grey. */
 const SS_COL = {helix: 0xe8484f, strand: 0x41b6f0, coil: 0xc4c4c4};
 function ssColor(a) { const s = a.sstruc; return s === 'h' || s === 'g' || s === 'i' ? SS_COL.helix : s === 'e' || s === 'b' ? SS_COL.strand : SS_COL.coil; }
 const EL_COL = {N: 0x3050f8, O: 0xff0d0d, S: 0xffff30, P: 0xff8000, SE: 0xffa100, H: 0xffffff};
@@ -3890,7 +4012,7 @@ $('#colorBy').onchange = e => {
     : rainbowMode === 'charge' ? '電荷で色分けしています：正（Lys・Arg）＝青、負（Asp・Glu）＝赤、His＝水色（環境によって正電荷）、それ以外＝灰色。画面下の配列の文字も同じ色です'
     : rainbowMode === 'chargex' ? '電荷と His・Cys で色分けしています：正（Lys・Arg）＝青、負（Asp・Glu）＝赤、His＝水色（環境によって正電荷）、Cys＝黄、それ以外＝灰色。画面下の配列の文字も同じ色です'
     : rainbowMode === 'hydro' ? '極性で色分けしています：非極性・疎水性（Ala・Val・Leu・Ile・Met・Phe・Trp・Pro・Gly）＝橙、極性・親水性（それ以外のアミノ酸）＝青緑。画面下の配列の文字も同じ色です'
-    : rainbowMode === 'ss' ? '二次構造で色分けしています：ヘリックス＝赤、βストランド＝水色、それ以外＝薄い灰色（二次構造はファイルの記載、なければ NGL が割り当てたもの）'
+    : rainbowMode === 'ss' ? '二次構造で色分けしています：ヘリックス＝赤、βストランド＝水色、それ以外＝薄い灰色'
     : rainbowMode ? `N末から C末（核酸は 5'から 3'）に向かって、Chainごとに紫→緑→黄で塗っています。クリックした残基のスティックの炭素も同じ色です`
     : byStruct ? '構造ごとに単色で表示しています（Chainの色パネルで個別に変えることもできます）' : 'Chainごとの色に戻しました');
 };
@@ -6209,7 +6331,7 @@ async function structToJSON(st) {
     : {type: 'file', name: src.name, ext: src.ext, gz: src.gz, data: await fileToDataURL(src.file), ...(src.copy ? {copy: src.copy} : {})};
   const u = st.ui;
   return {
-    name: st.name, defaultName: st.defaultName || st.name, aliases: st.aliases, pdbId: st.pdbId, visible: st.visible, structure, xf: st.xf, symBuilt: st.symBuilt || null, symFromName: st.symFromName || null,
+    name: st.name, defaultName: st.defaultName || st.name, aliases: st.aliases, pdbId: st.pdbId, visible: st.visible, structure, ssMode: st.ssMode, xf: st.xf, symBuilt: st.symBuilt || null, symFromName: st.symFromName || null,
     chains: st.chains.map(c => ({name: c.name, color: c.color, type: c.type, surf: !!c.surf, visible: c.visible, desc: c.desc})),
     het: {lig: u.lig, ion: u.ion, wat: u.wat, ligColor: u.ligColor},
     surface: surfaceToJSON(u), prevColors: st.prevColors || null,
@@ -6395,10 +6517,11 @@ async function prepareSessionStructure(j) {
 async function restoreStruct(j, prepared) {
   const st = j.structure;
   const {object, file, options, afInfo} = prepared;
+  const ssMode = j.ssMode === 'dssp' ? 'dssp' : 'input';
   let S;
-  if (st.type === 'pdb') S = await loadPdbEntry(st.id, st.asm || 0, object);
-  else if (st.type === 'af') S = await loadAfEntry(st.id, true, {object, afInfo});
-  else S = await loadStructure(file, options, {type: 'file', file, name: st.name, ext: st.ext, gz: st.gz, copy: st.copy}, j.pdbId || '', object);
+  if (st.type === 'pdb') S = await loadPdbEntry(st.id, st.asm || 0, object, ssMode);
+  else if (st.type === 'af') S = await loadAfEntry(st.id, true, {object, afInfo}, ssMode);
+  else S = await loadStructure(file, options, {type: 'file', file, name: st.name, ext: st.ext, gz: st.gz, copy: st.copy}, j.pdbId || '', object, ssMode);
   if (!S) return null;
   if (j.name) S.name = j.name;
   S.defaultName = j.defaultName || (st.copy ? j.name : S.defaultName) || S.name;
@@ -6689,8 +6812,8 @@ $('#sesFile').addEventListener('change', e => { if (e.target.files[0]) openSessi
 /* asm = 0: asymmetric unit; 1, 2, …: biological assembly n from RCSB (copies get chain names like A-2) */
 const pdbUrl = (id, asm) => asm ? `https://files.rcsb.org/download/${id}-assembly${asm}.cif` : `https://files.rcsb.org/download/${id}.cif`;
 const asmName = (id, asm) => asm ? `${id} 集合体${asm}` : id;
-async function loadPdbEntry(id, asm, prepared) {
-  const S = await loadStructure(pdbUrl(id, asm), {ext: 'cif', name: id}, asm ? {type: 'pdb', id, asm} : {type: 'pdb', id}, id, prepared);
+async function loadPdbEntry(id, asm, prepared, ssMode) {
+  const S = await loadStructure(pdbUrl(id, asm), {ext: 'cif', name: id}, asm ? {type: 'pdb', id, asm} : {type: 'pdb', id}, id, prepared, ssMode);
   if (S) S.comp.structure.__exp = true;
   if (S && asm) { S.name = S.defaultName = asmName(id, asm); renderAllPanels(); status(`${S.name}（${S.comp.structure.atomCount.toLocaleString()} 原子、Chain ${S.chains.length} 本）を読み込みました。複製されたChainは A-2 のような名前です`); }
   else if (!S && asm) status(`${id} の生物学的集合体 ${asm} を読み込めませんでした（この番号の集合体が登録されていない可能性があります）`, true);
@@ -6736,10 +6859,10 @@ async function alphaFoldSource(acc) {
   if (!urls.length) [6, 5, 4].forEach(v => urls.push(`https://alphafold.ebi.ac.uk/files/AF-${acc}-F1-model_v${v}.cif`));
   return {urls, info};
 }
-async function loadAfEntry(acc, quiet, prepared) {
+async function loadAfEntry(acc, quiet, prepared, ssMode) {
   const {urls, info} = prepared ? {urls: [], info: prepared.afInfo} : await alphaFoldSource(acc);
   if (!prepared && !urls.length) return null;
-  let S = prepared ? await loadStructure(null, {name: `AF-${acc}`}, {type: 'af', id: acc}, '', prepared.object) : null;
+  let S = prepared ? await loadStructure(null, {name: `AF-${acc}`}, {type: 'af', id: acc}, '', prepared.object, ssMode) : null;
   for (const u of urls) {
     S = await loadStructure(u, {ext: /\.pdb$/i.test(u) ? 'pdb' : 'cif', name: `AF-${acc}`}, {type: 'af', id: acc}, '');
     if (S) break;
