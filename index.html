@@ -65,6 +65,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 #legList .lgrow{display:flex;align-items:center;gap:6px;padding:2px 0}
 #legList .lgrow .lgs{width:14px;height:14px;border-radius:2px;flex:none;box-shadow:0 0 0 1px #0006}
 #legList .lgrow input[type=text]{flex:1;min-width:0}
+#legList .lgrow button{flex:none;font-size:11px;padding:3px 5px;white-space:nowrap}
 #legList .lgrow small{flex:none;opacity:.7;max-width:6em;overflow:hidden;text-overflow:ellipsis}
 .mlbl{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;font:700 13px Arial,Helvetica,sans-serif;line-height:1.15;padding:0 2px}
 #measList .mrow{display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid #22262e;font-size:12px}
@@ -240,6 +241,17 @@ button.x:hover{color:var(--warn)}
 .st > input{grid-area:vis}
 .st .head{grid-area:head;display:flex;align-items:baseline;gap:10px;min-width:0}
 .st .btns{grid-area:btns;display:flex;gap:0}
+.rowActions{display:flex;gap:2px;justify-content:flex-end}
+.rowActions .x{width:22px;min-width:22px;padding-inline:0}
+#structureActions{position:fixed;z-index:51;margin:0;min-width:158px;max-width:calc(100vw - 12px);padding:4px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 24px #0009}
+#structureActions button{display:block;width:100%;text-align:left;border:0;background:transparent;color:inherit;padding:7px 9px}
+#structureActions button:hover,#structureActions button:focus-visible{background:#5aa9ff26}
+#structureActions [data-action="delete"],#ctxMenu [data-a="deletePart"]{color:#ff9b9b}
+#structureRenameDialog{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);max-width:calc(100vw - 32px)}
+#structureRenameDialog::backdrop{background:#0007}
+#structureRenameDialog form{display:grid;gap:10px}
+#structureRenameDialog input{box-sizing:border-box;width:min(340px,70vw)}
+#structureRenameDialog .row{justify-content:flex-end}
 .st .sub{grid-area:sub;white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}
 .st .lnk{font-size:12px;color:var(--acc);text-decoration:none;white-space:nowrap}
 .st .lnk:hover{text-decoration:underline}
@@ -259,7 +271,7 @@ label{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
 .idHelp b{color:var(--ink);font-weight:600}
 .idHelp code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;background:#ffffff12;padding:0 3px;border-radius:3px}
 .card{background:#0f1115;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:6px 0}
-.chain{display:grid;grid-template-columns:28px 34px 30px minmax(0,1fr) 40px 24px;column-gap:6px;row-gap:1px;align-items:center;padding:5px 0;border-bottom:1px solid #22262e}
+.chain{display:grid;grid-template-columns:28px 34px 30px minmax(0,1fr) 40px 46px;column-gap:6px;row-gap:1px;align-items:center;padding:5px 0;border-bottom:1px solid #22262e}
 /* molecule name on its own line under the controls, so it stays readable in a narrow panel (two lines at most) */
 .chain > .desc{grid-row:2;grid-column:2 / -1;white-space:normal;font-size:11.5px;line-height:1.35;color:#b4bcc9;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
@@ -271,7 +283,7 @@ label{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
 .chain.bulk{background:#1b1f26;border:1px solid var(--line);border-radius:6px;padding:4px 0;margin:0 -4px 4px;padding-inline:4px}
 .chain.bulk .cname{font-size:12px;color:var(--mute)}
 .chain[data-i]{cursor:pointer}
-.chain[data-i] button.cname{border:0;background:transparent;padding:2px 0;text-align:left;color:var(--ink)}
+.chain[data-i] button.cname{border:0;background:transparent;padding:2px 0;text-align:left;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .colsw{width:30px}
 .chain .surfc{display:flex;justify-content:center}
 .chain.colhead > span:first-child{text-align:center}
@@ -333,13 +345,13 @@ details.sec{margin-bottom:12px}
 #upane .uph{font-size:12px;font-weight:700;margin:4px 0 4px;color:#cfd3da}
 #upMut{margin-top:6px}
 .hett{margin:2px 0 6px}
-.hetrow{display:grid;grid-template-columns:28px minmax(56px,auto) 30px minmax(0,1fr) 24px;column-gap:6px;row-gap:1px;align-items:center;padding:5px 0;border-bottom:1px solid #22262e}
+.hetrow{display:grid;grid-template-columns:28px minmax(56px,0.9fr) 30px minmax(0,1fr) 46px;column-gap:6px;row-gap:1px;align-items:center;padding:5px 0;border-bottom:1px solid #22262e}
 .hetrow:last-child{border-bottom:0}
 .hetrow > input[type=checkbox]{justify-self:center}
-.hetrow .cname{white-space:nowrap}
+.hetrow .cname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hetrow button.cname{border:0;background:transparent;padding:2px 0;text-align:left;color:var(--ink);font:inherit}
 .hetCopies{display:grid;gap:4px;max-height:200px;overflow:auto;margin:0 0 4px 28px;padding:4px 8px;border-left:1px solid #353e50}
-.hetCopy{display:grid;grid-template-columns:minmax(0,1fr) 24px auto 24px;gap:6px;align-items:center}
+.hetCopy{display:grid;grid-template-columns:minmax(0,1fr) 24px auto 46px;gap:1px 6px;align-items:center}
 .hetCopyName{display:flex;align-items:center;gap:7px;min-width:0}
 .hetCopyName button{border:0;background:transparent;padding:2px 0;text-align:left;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hetCopy label.hetCopySurface{gap:4px;font-size:11px;white-space:nowrap}
@@ -350,7 +362,9 @@ details.sec{margin-bottom:12px}
 .hetrow > .hetwarn,.hetrow > .hetinfo{grid-column:2 / -1;font-size:11px;line-height:1.3;white-space:normal}
 .hetrow > .hetwarn{color:#ffb454}
 .hetrow > .hetinfo{color:#8fb8e8}
-.hetrow > .desc{grid-row:2;grid-column:2 / -1;font-size:11.5px;color:#b4bcc9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hetrow > .desc,.hetCopy > .desc{grid-row:2;font-size:11.5px;color:#b4bcc9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hetrow > .desc{grid-column:2 / -1}
+.hetCopy > .desc{grid-column:1 / -1;margin-left:24px}
 .chain.picked,.hetrow.picked,.hetCopy.picked{background:#214979;box-shadow:inset 3px 0 #6ab0ff;border-radius:4px}
 #chainPanel .link-hover{outline:1px solid #ffe14d;outline-offset:-1px;border-radius:4px}
 .mmt.mms td{padding:2px 8px;cursor:pointer}
@@ -431,7 +445,10 @@ details.sec{margin-bottom:12px}
 .sqr{white-space:nowrap;padding:12px 0 3px}
 .sqr.off{opacity:.35}
 .sqc{cursor:pointer;width:3.2em;font-weight:700;font-family:system-ui,sans-serif;font-size:12px}
-.sqc{display:inline-flex;align-items:center;overflow:hidden;white-space:nowrap;padding-right:.4em;box-sizing:border-box}.sqc .sqn{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.sqc .sqk{flex:none}
+.sqc{display:inline-flex;align-items:center;overflow:hidden;white-space:nowrap;padding-right:.4em;box-sizing:border-box}.sqc .sqn{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.sqc .sqs{max-width:55%;overflow:hidden;text-overflow:ellipsis}.sqc .sqk{flex:none}.sqc .sqn{font-size:11px;font-weight:500;padding-left:.4em}
+.seqNameResize{position:absolute;right:0;top:0;bottom:0;width:11px;cursor:col-resize;touch-action:none}
+.seqNameResize::after{content:"";position:absolute;right:2px;top:1px;bottom:1px;border-right:2px solid #8493a8}
+.seqNameResize:hover::after,.seqNameResize:focus-visible::after,#seq.seqNameResizing .seqNameResize::after{border-color:var(--acc)}
 .sqc,.sqr i,.sqr b{vertical-align:top;line-height:13px;padding-block:2px}
 .sqr i{font-style:normal;display:inline-block;width:1.05ch;text-align:center;cursor:pointer;position:relative;border-radius:2px}
 .sqr i:hover{background:#ffffff33}
@@ -472,7 +489,7 @@ details.sec{margin-bottom:12px}
 .sqr i.t::before{content:attr(data-n);position:absolute;left:0;top:-11px;font-size:9px;color:#8a92a1}
 .sqr b{display:inline-block;width:1.4ch;color:#555;font-weight:400}
 /* the chain name stays at the left edge while the sequence scrolls sideways (the shadows also hide the residue numbers above) */
-.sqc{position:sticky;left:-8px;z-index:2;margin-left:-8px;padding-left:8px;background:var(--panel);box-shadow:0 -16px 0 var(--panel),0 -8px 0 var(--panel),0 4px 0 var(--panel)}
+.sqc{position:sticky;left:-8px;z-index:2;margin-left:-8px;padding-left:8px;padding-right:13px;background:var(--panel);box-shadow:0 -16px 0 var(--panel),0 -8px 0 var(--panel),0 4px 0 var(--panel)}
 
 #btabs .pb{display:none}
 body.mob #app{display:block;height:100vh;height:100dvh;overflow:hidden}
@@ -491,6 +508,15 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
 </style>
 </head>
 <body>
+<div id="structureActions" hidden aria-label="操作メニュー"></div>
+<dialog id="structureRenameDialog" aria-labelledby="structureRenameLabel">
+  <form>
+    <label id="structureRenameLabel" for="structureName">構造の名前を変更</label>
+    <input id="structureName" type="text" autofocus>
+    <div class="row"><button id="structureRenameReset" type="button">リセット</button><button id="structureRenameCancel" type="button">キャンセル</button><button class="pri" type="submit" value="save">保存</button></div>
+  </form>
+</dialog>
+
 <div id="app">
 <aside id="side">
   <div class="row" style="justify-content:space-between;margin:0 0 6px">
@@ -857,7 +883,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </div>
   <div class="frow"><span class="fl">文字の大きさ</span><div class="fc nowrap"><select id="legSize"><option value="12">小</option><option value="14">中</option><option value="18" selected>大</option><option value="24">特大</option><option value="32">最大</option></select><button id="legReset" title="動かした凡例を、元の場所（左下）に戻します">元の場所に戻す</button></div></div>
   <div id="legList"></div>
-  <div class="small">名前は欄を書き換えると変わります（空にすると元の名前）。チェックを外した Chain は凡例に出しません。表示していない Chain は自動で外れます。位置・名前はシーンとセッションにも保存されます。</div>
+  <div class="small">凡例名は構造パネルの Chain 名に追従します。欄を編集すると凡例だけに反映され、「リセット」で追従に戻ります。チェックを外した Chain や非表示の Chain は凡例に出ません。位置・名前はシーンとセッションに保存されます。</div>
   </div>
   </details>
   <details class="sec" data-sec="focus" id="focusOpts" open><summary><b>③ クリックしたときの表示</b><span class="sechint">残基の周りのスティック・相互作用・周りを薄くする</span></summary>
@@ -1106,6 +1132,15 @@ const JPRE = /[　-ヿ㐀-鿿＀-￯]/;
 let LANG = 'ja';
 try { LANG = localStorage.getItem('pdv_lang') || 'ja'; } catch (e) {}
 const EXACT = new Map(Object.entries({
+  '構造を複製': 'Duplicate structure', '構造の名前を変更': 'Rename structure',
+  '操作メニュー': 'Actions', '構造を削除…': 'Delete structure…',
+  'Chain の表示名を変更': 'Rename chain display label', 'Chain を構造から削除…': 'Delete chain from structure…',
+  'リガンド・イオンの表示名を変更': 'Rename ligand or ion display label', 'リガンド・イオンを構造から削除…': 'Delete ligand or ion from structure…',
+  'この種類の表示名を変更': 'Rename this group display label', 'この種類をすべて構造から削除…': 'Delete all of this group from structure…',
+  '構造から削除できませんでした': 'Could not delete from the structure',
+  'Chain 名の列幅を調整': 'Resize the chain name column',
+  '選択部分を新しい構造にコピー': 'Copy selection to a new structure',
+  'コピーする原子がありません': 'No atoms to copy', '構造のコピーに失敗しました': 'Could not copy the structure',
   "読み込んだマップ": "Loaded maps",
   "マップを表示（速い）": "Show the map (fast)", "マップファイルを丸ごと（細かい・PC 向け）": "Whole map file (fine, for a PC)", "密度サーバーから画面の中心のまわりを取ってきます。EMDB の推奨レベル（著者が指定した等高線）で表示し、iPad でも軽く動きます。": "Fetches the region around the centre of the view from the density server, at the contour level recommended in EMDB; light enough for an iPad.", "EMDB からファイルごと取ってきて、元の細かさで全体を表示します。大きいので PC で使ってください。": "Fetches the whole file from EMDB and shows all of it at its own sampling; large, so use it on a PC.", "構造を開くと、その構造のマップの ID が自動で入ります。ほかのマップを見るときは書き換えてください": "Filled in with the map of the structure you open; change it to see another map",
   "X 線結晶構造": "X-ray structures", "クライオ電顕構造": "Cryo-EM structures", "手元のマップ・表示": "Your own maps and display", "PDBe のマップファイル（2Fo-Fc・Fo-Fc）": "PDBe map files (2Fo-Fc, Fo-Fc)",
@@ -1123,7 +1158,8 @@ const EXACT = new Map(Object.entries({
   "分子ウィンドウに、Chain の色とその名前の一覧を出します（はじめは左下）。書き出す画像・動画にも入ります": "Shows a list of chain colours and their names in the molecule window (bottom left at first); it goes into exported images and videos too",
   "オンのあいだ、凡例をドラッグ（タブレットでは指でなぞる）して好きな場所に動かせます。オフにすると、分子の操作のじゃまになりません": "While on, drag the legend (on a tablet, slide a finger) to put it anywhere; turn it off so it does not get in the way of moving the molecule",
   "動かした凡例を、元の場所（左下）に戻します": "Puts the legend back in its place (bottom left)", "凡例に出す": "Show in the legend", "構造を開くと、ここに Chain が並びます": "The chains are listed here once a structure is open",
-  "名前は欄を書き換えると変わります（空にすると元の名前）。チェックを外した Chain は凡例に出しません。表示していない Chain は自動で外れます。位置・名前はシーンとセッションにも保存されます。": "Edit a box to rename (empty: the original name). Unticked chains are left out; hidden chains are left out by themselves. The place and names are kept in scenes and sessions too.",
+  "凡例名は構造パネルの Chain 名に追従します。欄を編集すると凡例だけに反映され、「リセット」で追従に戻ります。チェックを外した Chain や非表示の Chain は凡例に出ません。位置・名前はシーンとセッションに保存されます。": "Legend names follow the Structure panel. Edit a field to name the chain in the legend, or Reset to follow the Structure panel again. Unticked and hidden chains are omitted. Position and names are saved in scenes and sessions.",
+  "構造パネルの Chain 名に戻す": "Use the chain name from the Structure panel",
   "凡例を元の場所（左下）に戻しました": "Put the legend back in its place (bottom left)",
   "凡例に出す Chain がありません（構造を開くか、表示する Chain にチェックを入れてください）": "No chains to show in the legend (open a structure, or tick the chains to show)",
   "凡例をドラッグして好きな場所に動かせます（終わったら「ドラッグで動かす」をオフにすると、分子の操作のじゃまになりません）": "Drag the legend to put it anywhere (then turn \"Move by dragging\" off so it does not get in the way of moving the molecule)", "自動で取れないとき（手でダウンロードする）": "If it cannot be fetched automatically (download by hand)",
@@ -1423,6 +1459,7 @@ const EXACT = new Map(Object.entries({
   'Kyte–Doolittle の残基単位の値。核酸・リガンドは白。': 'Per-residue Kyte–Doolittle values. Nucleic acids and ligands are white.',
   '構造ごとに単色で表示しています（Chainの色パネルで個別に変えることもできます）': 'One colour per structure (you can still change individual chains in the Chain panel)',
   'Chainごとの色に戻しました': 'Back to colours by chain',
+  '5 Å 以内で対応したペアなし': 'No matched pairs within 5 Å',
   '※動かした構造は電子密度マップとは位置が合わなくなります。': 'Note: moved structures no longer match the electron-density maps.',
   'を基準に一括重ね合わせ:': '= reference. Batch superposition:',
   '表面': 'Surface', '表面を重ねて表示': 'Overlay a surface', '全Chainに表示': 'Show on all chains', 'すべて消す': 'Remove all',
@@ -1608,9 +1645,17 @@ const PATTERNS = [
   P(/^(.+?) を読み込み中…（(\d+) \/ (\d+)）$/, (m, id, k, n) => `Loading ${id}… (${k} / ${n})`),
   P(/^(?:(\d+) 個を読み込みました（(.+?)）)?。?(?:読み込めなかった ID: (.+?)（登録されていない ID か、通信の失敗の可能性があります）)?。?(?:ID の形式ではないため飛ばしたもの: (.+))?$/, (m, n, ok, f, b) =>
     [n ? `Loaded ${n} structure(s) (${ok.replace(/、/g, ', ')})` : '', f ? `Could not load: ${f.replace(/、/g, ', ')} (not a released ID, or a network problem)` : '', b ? `Skipped (not an ID): ${b.replace(/、/g, ', ')}` : ''].filter(Boolean).join('. ')),
+  P(/^選択中　([\s\S]+)$/, (m, detail) => `Selected: ${detail.replace(/（(\d+) 残基）/g, ' ($1 residues)')}`),
+  P(/^「(.+?)」を新しい構造として追加しました$/, (m, name) => `Added “${name}” as a new structure`),
   P(/^(.+?) を (.+?) に重ね合わせました（(.+?)）: RMSD (.+?) Å（(\d+) Cα）、TM-score (.+)$/, (m, a, b, me, r, n, tm) => `Superposed ${a} onto ${b} (${SUP_EN[me] || me}): RMSD ${r} Å (${n} Cα), TM-score ${tm}`),
   P(/^(.+?)で対応付け。RMSD (.+?) Å（(\d+) \/ (\d+) Cα、外れ値除外後）。(?:構造的に対応した Cα (\d+) 組（5 Å 以内）全体では (.+?) Å。|全ペアでは (.+?) Å。)TM-score (.+?)（短い方の長さで規格化）。対応ペアの配列一致 (\d+)%。(.*)$/,
     (m, me, r, n, N, ne, re, ra, tm, id, w) => `Paired by ${SUP_EN[me] || me}. RMSD ${r} Å (${n} / ${N} Cα after outlier rejection). ` + (ne ? `${re} Å over all ${ne} structurally equivalent Cα pairs (within 5 Å). ` : `${ra} Å over all pairs. `) + `TM-score ${tm} (normalised by the shorter length). Sequence identity of the pairs ${id}%.` + (w ? ' Note: the moved structure no longer matches the electron-density maps.' : '')),
+  P(/^5 Å 以内の対応 Cα\s+移動側 (.+?)／基準側 (.+)$/, (m, a, b) => `Cα pairs within 5 Å · Moving ${a} / Reference ${b}`),
+  P(/^対応した Chain\s+移動側 (.+?)／基準側 (.+)$/, (m, a, b) => `Chains with matches · Moving ${a} / Reference ${b}`),
+  P(/^Chain の対応\s+(.+)$/, (m, pairs) => `Chain pairs · ${pairs.replace(/、/g, ', ')}`),
+  P(/^一括重ね合わせ（基準 (.+)）$/, (m, ref) => `Batch superposition (reference ${ref})`),
+  P(/^一括重ね合わせ\s+成功 (\d+) 件／失敗 (\d+) 件$/, (m, ok, fail) => `Batch superposition · ${ok} succeeded / ${fail} failed`),
+  P(/^・(.+?): 失敗（(.+)）$/, (m, name, reason) => `· ${name}: Failed (${tr(reason)})`),
   P(/^・(.+?): (配列アライメント|構造ベース|残基番号)、RMSD (.+?) Å（(\d+)\/(\d+) Cα）、TM-score (.+?)、一致 (\d+)%$/, (m, a, me, r, n, N, tm, id) => `· ${a}: ${SUP_EN[me]}, RMSD ${r} Å (${n}/${N} Cα), TM-score ${tm}, identity ${id}%`),
   P(/^(.+) の全Chainを同じ色にしました（Chainごとの色は各行の色ボタンで変えられます）$/, (m, n) => `All chains of ${n} now have the same colour (change single chains with the colour button on each row)`),
   P(/^🔗 (.+)$/, (m, r) => '🔗 ' + r.replace(/同じ番号の残基なし/g, 'no residues with the same numbers').replace(/特定の相互作用なし/g, 'no specific interactions').replace(/表示中/g, 'shown').replace(/（選んだ (\d+) 残基のうち (\d+) 残基）/g, ' ($2 of $1 selected residues)').replace(/　／ /g, ' / ')),
@@ -1738,7 +1783,7 @@ function trNode(n) {
     if (en !== n.data && !tooMany(n)) { TORIG.set(n, {ja: n.data, en}); n.data = en; }
   } else if (n.nodeType === 1) {
     if (n.tagName === 'SCRIPT' || n.tagName === 'STYLE' || n.hasAttribute('data-notr')) return;
-    if (LANG === 'en') for (const a of ['title', 'placeholder']) {
+    if (LANG === 'en') for (const a of ['title', 'placeholder', 'aria-label']) {
       const v = n.getAttribute(a);
       if (!v || !JPRE.test(v)) continue;
       const en = tr(v);
@@ -1764,7 +1809,7 @@ new MutationObserver(list => {
     else if (m.type === 'characterData') trNode(m.target);
     else if (m.type === 'attributes') trNode(m.target);
   }
-}).observe(document.body, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['title', 'placeholder']});
+}).observe(document.body, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['title', 'placeholder', 'aria-label']});
 function setLang(l) {
   LANG = l;
   if (l === 'en') document.querySelectorAll('*').forEach(el => TRCOUNT.delete(el));
@@ -2183,12 +2228,16 @@ async function loadStructure(src, o, srcInfo, pid) {
   try { c = await stage.loadFile(src, o); }
   catch (e) { status('構造の読み込みに失敗: ' + (e.message || e), true); return null; }
   let ssAdded = [];
-  try { ssAdded = addMissingSS(c.structure); } catch (e) {}
+  const copied = restoreCopiedTopology(c.structure, srcInfo?.copy);
   let mDrop = 0;
-  try { mDrop = dropMetalBonds(c.structure); } catch (e) {}
+  if (!copied) {
+    try { ssAdded = addMissingSS(c.structure); } catch (e) {}
+    try { mDrop = dropMetalBonds(c.structure); } catch (e) {}
+  }
   dropFocus(); stash(); symJob++;
   const name = pid || (o.name || c.structure.name || 'structure').replace(/\.(cif|mmcif|pdb|ent|bcif)(\.gz)?$/i, '');
   const st = {sid: nextSid++, name, visible: true, orig: null, xf: null, ...emptyState(), comp: c, structSrc: srcInfo || null, pdbId: pid || '', ui: defaultUI()};
+  st.defaultName = name;
   structs.push(st);
   active = structs.length - 1;
   loadGlobals(st); uiWrite(st.ui);
@@ -2201,7 +2250,7 @@ async function loadStructure(src, o, srcInfo, pid) {
   if (ssAdded.length) log(`${name}: 距離から追加した S–S 結合 ${ssAdded.length} 本: ${ssAdded.join('、')}`);
   if (mDrop) oplog(`${name}: 金属の配位 ${mDrop} 本は共有結合として描かず、相互作用（配位）の点線で示します`);
   if (st.pdbId) fetchEntryInfo(st);
-  fixLigandBonds(st);
+  if (!copied) fixLigandBonds(st);
   return st;
 }
 function disposeStructDrawings(st) {
@@ -2267,7 +2316,126 @@ function idHelpSync() {
   if (has !== idHelpHad) d.open = !has;
   idHelpHad = has;
 }
+const moreActionsButton = '<button class="x" type="button" data-k="more" title="操作メニュー" aria-label="操作メニュー" aria-expanded="false">⋯</button>';
+let rowActions = null, renameTarget = null;
+function hideRowActions(restoreFocus = false) {
+  if (!rowActions) return;
+  const {anchor} = rowActions;
+  rowActions = null;
+  $('#structureActions').hidden = true;
+  anchor.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) anchor.focus({preventScroll: true});
+}
+function showRowActions(anchor, S, actions) {
+  const wasOpen = rowActions?.anchor === anchor;
+  hideRowActions();
+  if (wasOpen) return;
+  ctxClose();
+  const menu = $('#structureActions');
+  menu.replaceChildren();
+  for (const [action, label, run] of actions) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.action = action;
+    button.textContent = label;
+    button.onclick = () => {
+      hideRowActions(true);
+      if (structs.includes(S)) run();
+    };
+    menu.append(button);
+  }
+  rowActions = {anchor};
+  anchor.setAttribute('aria-expanded', 'true');
+  menu.hidden = false;
+  placeRowActions();
+  menu.firstElementChild.focus({preventScroll: true});
+}
+function placeRowActions() {
+  if (!rowActions) return;
+  const anchor = rowActions.anchor, r = anchor.getBoundingClientRect();
+  if (!anchor.isConnected || !r.width || !r.height) return hideRowActions();
+  const menu = $('#structureActions'), {offsetWidth: w, offsetHeight: h} = menu;
+  menu.style.left = Math.max(6, Math.min(r.right - w, innerWidth - w - 6)) + 'px';
+  menu.style.top = Math.max(6, r.bottom + h + 4 <= innerHeight ? r.bottom + 4 : r.top - h - 4) + 'px';
+}
+
+const displayAlias = (S, part, key) => Object.hasOwn(S?.aliases?.[part] || {}, key) ? S.aliases[part][key] : '';
+const chainMoleculeName = (S, ch) => displayAlias(S, 'chain', ch.name) || ch.desc || '';
+function defaultDisplayName(S, part, key) {
+  if (part === 'chain') return S.chains.find(c => c.name === key)?.desc || 'Chain ' + (key || '–');
+  if (part === 'kind') {
+    const group = hetGroups(S).find(g => g.rn === key);
+    return (group && hetName(group)) || key;
+  }
+  if (part === 'ligand') {
+    const r = S.comp.structure.getResidueProxy(key);
+    const group = hetGroups(S).find(g => g.rn === r.resname);
+    return (group && hetName(group)) || `${r.chainname || '–'}:${r.resname} ${r.resno}${r.inscode || ''}`;
+  }
+  return S.defaultName || S.name;
+}
+function setStructureName(S, name) {
+  S.name = name;
+  for (const a of [...measures.flatMap(m => m.atoms), ...measPend]) if (a.comp === S.comp) a.sname = name;
+}
+function openStructureRename(S, part, key) {
+  const original = defaultDisplayName(S, part, key);
+  renameTarget = {S, part, key, original};
+  $('#structureRenameLabel').textContent = part === 'chain' ? 'Chain の表示名を変更'
+    : part === 'kind' ? 'この種類の表示名を変更' : part === 'ligand' ? 'リガンド・イオンの表示名を変更' : '構造の名前を変更';
+  $('#structureName').required = !part;
+  $('#structureName').value = part ? displayAlias(S, part, key) || original : S.name;
+  $('#structureRenameDialog').showModal();
+  $('#structureName').select();
+}
+$('#structureRenameReset').onclick = () => {
+  if (!renameTarget) return;
+  const field = $('#structureName');
+  field.value = renameTarget.original;
+  field.focus();
+  field.select();
+};
+$('#structureRenameDialog form').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!renameTarget) return;
+  const {S, part, key, original} = renameTarget, name = $('#structureName').value.trim();
+  $('#structureRenameDialog').close();
+  if (!structs.includes(S)) return;
+  const next = part && name !== original ? name : '';
+  if (part ? next === displayAlias(S, part, key) : !name || name === S.name) return;
+  clearTimeout(undoT);
+  undoRecord();
+  if (part) {
+    S.aliases ||= {};
+    const names = S.aliases[part] ||= Object.create(null);
+    if (next) Object.defineProperty(names, key, {value: next, enumerable: true, writable: true, configurable: true});
+    else {
+      delete names[key];
+      if (!Object.keys(names).length) delete S.aliases[part];
+      if (!Object.keys(S.aliases).length) delete S.aliases;
+    }
+    if (S === structs[active]) renderChains();
+  } else {
+    setStructureName(S, name);
+    renderStructs();
+  }
+  renderSeq();
+  undoRecord();
+});
+$('#structureRenameCancel').onclick = () => $('#structureRenameDialog').close();
+$('#structureRenameDialog').addEventListener('close', () => { renameTarget = null; });
+document.addEventListener('pointerdown', e => {
+  if (rowActions && !rowActions.anchor.contains(e.target) && !$('#structureActions').contains(e.target)) hideRowActions();
+}, true);
+document.addEventListener('focusin', e => {
+  if (rowActions && !rowActions.anchor.contains(e.target) && !$('#structureActions').contains(e.target)) hideRowActions();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && rowActions) hideRowActions(true); });
+document.addEventListener('scroll', placeRowActions, true);
+addEventListener('resize', placeRowActions);
+
 function renderStructs() {
+  hideRowActions();
   legSoon();
   try { idHelpSync(); } catch (e) {}
   stash();
@@ -2280,10 +2448,10 @@ function renderStructs() {
     const afId = st.structSrc && st.structSrc.type === 'af' ? st.structSrc.id : '';
     return `<div class="st${isA ? ' on' : ''}${open ? ' open' : ''}" data-i="${i}">
       <input type="checkbox" data-k="vis" ${st.visible ? 'checked' : ''} title="表示/非表示">
-      <div class="head"><span class="nm">${esc(st.name)}</span>${st.xf ? '<span class="small">（重ね合わせ済み）</span>' : ''}${id ? entryLinks(id) : ''}${afId ? afLinks(afId) : ''}</div>
+      <div class="head"><span class="nm" title="${esc(st.name)}">${esc(st.name)}</span>${st.xf ? '<span class="small">（重ね合わせ済み）</span>' : ''}${id ? entryLinks(id) : ''}${afId ? afLinks(afId) : ''}</div>
       <div class="btns">
         <button class="x" data-k="zoom" title="この構造にズーム">◎</button>
-        <button class="x" data-k="del" title="閉じる">✕</button>
+        ${moreActionsButton}
       </div>
       <div class="sub"${desc ? ` title="${desc}"` : ''}>${st.chains.length} Chain${st.method ? ' ・ ' + methodLabel(st) : ''}${desc ? ' ・ ' + desc : ''}</div>
       <button class="expbar" data-k="exp" aria-expanded="${open}"><span class="car">${open ? '▾' : '▸'}</span>${open ? '色・表示形式を閉じる' : '色・表示形式を開く'}</button>
@@ -2315,7 +2483,14 @@ $('#structs').addEventListener('click', e => {
   const row = e.target.closest('.st'); if (!row) return;
   const i = +row.dataset.i, k = e.target.dataset.k;
   if (k === 'vis') return;
-  if (k === 'del') return removeStruct(i);
+  if (k === 'more') {
+    const S = structs[i];
+    return showRowActions(e.target, S, [
+      ['copy', '構造を複製', () => copyStructure(S)],
+      ['rename', '構造の名前を変更', () => openStructureRename(S)],
+      ['delete', '構造を削除…', () => deleteStructurePart(S)],
+    ]);
+  }
   if (k === 'zoom') { structs[i].comp.autoView(600); return activate(i); }
   if (k === 'exp' || e.target.closest('.expbar')) {         // only the wide toggle button opens / closes the colour panel
     if (i === active) stOpen = !stOpen; else { stOpen = true; activate(i); }
@@ -2493,7 +2668,7 @@ function caList(st, ch) {
   st.eachResidue(r => {
     const ca = r.getAtomIndexByName('CA'); if (ca === undefined) return;
     const a = st.getAtomProxy(ca);
-    out.push({key: `${r.chainname}|${r.resno}|${r.inscode || ''}`, rkey: `${r.resno}|${r.inscode || ''}`, one: ONE[r.resname] || 'X', p: [a.x, a.y, a.z]});
+    out.push({chain: r.chainname, key: `${r.chainname}|${r.resno}|${r.inscode || ''}`, rkey: `${r.resno}|${r.inscode || ''}`, one: ONE[r.resname] || 'X', p: [a.x, a.y, a.z]});
   }, new NGL.Selection((ch === '*' ? 'protein' : `:${ch} and protein`) + ' and /0'));
   return out;
 }
@@ -2520,7 +2695,26 @@ let supRefSid = null;          // the reference the user picked (structure id); 
 $('#supRef').onchange = () => { supRefSid = +$('#supRef').value; renderSup(); };
 const supRefIdx = () => structs.findIndex(st => st.sid === +$('#supRef').value);
 function positionsOf(st) { const arr = new Float32Array(st.atomCount * 3); let i = 0; st.eachAtom(a => { arr[i++] = a.x; arr[i++] = a.y; arr[i++] = a.z; }); return arr; }
-function setPositions(st, arr) { st.updatePosition(arr); }
+function setPositions(S, arr) {
+  const c = S.comp;
+  c.structure.updatePosition(arr);
+  // Buffer representations do not rebuild from NGL's updated atom positions.
+  for (const ch of S.chains) {
+    ch.reps = ch.reps.map(r => {
+      let updated;
+      if (r.__arrow) {
+        const args = r.__arrowArgs;
+        const {mesh} = strandArrows(args.n, args.c, 0, c);
+        if (mesh) updated = addSpec(c, '__arrow', {...mesh, args});
+      } else if (r.__gap) updated = gapRep(c, ch);
+      if (!updated) return r;
+      updated.setParameters(r.getParameters());
+      updated.setVisibility(r.visible);
+      c.removeRepresentation(r);
+      return updated;
+    });
+  }
+}
 function afterMove(msg) {
   dropFocus();
   if (sym) { clearSymComps(); sym = null; $('#symOn').checked = false; $('#symInfo').textContent = '構造を動かしたため、対称分子の表示を解除しました（元の位置に戻すと再び使えます）。'; }
@@ -2568,12 +2762,41 @@ function superposeActive(refIdx, mode, chM, chR) {
   if (!structs[active].orig) structs[active].orig = cur.slice();
   const out = new Float32Array(cur.length);
   for (let i = 0; i < cur.length; i += 3) { const q = applyRT(res.rt, [cur[i], cur[i + 1], cur[i + 2]]); out[i] = q[0]; out[i + 1] = q[1]; out[i + 2] = q[2]; }
-  setPositions(st, out);
+  setPositions(structs[active], out);
   // cumulative transform relative to the original coordinates, kept for sessions
   const prev = structs[active].xf || {R: [[1,0,0],[0,1,0],[0,0,1]], t: [0, 0, 0]};
   const Rm = [0, 1, 2].map(r => [0, 1, 2].map(c => res.rt.R[r][0]*prev.R[0][c] + res.rt.R[r][1]*prev.R[1][c] + res.rt.R[r][2]*prev.R[2][c]));
   structs[active].xf = {R: Rm, t: applyRT(res.rt, prev.t)};
-  return {...res, ident: 100 * ident / aln.length, method, tm, nPairs: aln.length};
+  return {...res, ident: 100 * ident / aln.length, method, tm, coverage: supCoverage(A, B, aln, res.rt)};
+}
+// Count geometrically close pairs under the transform that actually appears in the viewer.
+function supCoverage(A, B, pairs, rt) {
+  const moving = new Set(), reference = new Set(), matches = new Map();
+  for (const [i, j] of pairs) {
+    const a = A[i], b = B[j], p = applyRT(rt, a.p);
+    if (Math.hypot(p[0] - b.p[0], p[1] - b.p[1], p[2] - b.p[2]) > 5) continue;
+    moving.add(i); reference.add(j);
+    const label = `${a.chain || '–'} → ${b.chain || '–'}`;
+    matches.set(label, (matches.get(label) || 0) + 1);
+  }
+  const side = (atoms, used) => {
+    const allChains = new Set(atoms.map(a => a.chain));
+    const matchedChains = new Set([...used].map(i => atoms[i].chain));
+    const ca = `${used.size}/${atoms.length}（${(100 * used.size / atoms.length).toFixed(1)}%）`;
+    return {ca, chains: `${matchedChains.size}/${allChains.size}`};
+  };
+  return {moving: side(A, moving), reference: side(B, reference),
+    matches: [...matches].map(([label, n]) => `${label}（${n} Cα）`).join('、')};
+}
+function appendSupLine(parent, content, bold = false) {
+  const line = document.createElement(bold ? 'strong' : 'div');
+  line.textContent = content;
+  parent.append(line);
+}
+function showSupCoverage(parent, {moving, reference, matches}) {
+  appendSupLine(parent, `5 Å 以内の対応 Cα　移動側 ${moving.ca}／基準側 ${reference.ca}`);
+  appendSupLine(parent, `対応した Chain　移動側 ${moving.chains}／基準側 ${reference.chains}`);
+  appendSupLine(parent, matches ? `Chain の対応　${matches}` : '5 Å 以内で対応したペアなし');
 }
 const SUP_NAME = {seq: '配列アライメント', struct: '構造ベース', num: '残基番号', auto: '自動'};
 const mapWarn = () => maps.length ? '　※動かした構造は電子密度マップとは位置が合わなくなります。' : '';
@@ -2584,31 +2807,49 @@ $('#supRun').onclick = () => {
   if (typeof r === 'string') return status(r, true);
   afterMove(`${SUP_NAME[r.method]}で対応付け。RMSD ${r.rmsd.toFixed(3)} Å（${r.n} / ${r.nAll} Cα、外れ値除外後）。` +
     (r.eqOnly ? `構造的に対応した Cα ${r.nAll} 組（5 Å 以内）全体では ${r.rmsdAll.toFixed(3)} Å。` : `全ペアでは ${r.rmsdAll.toFixed(3)} Å。`) +
-    `TM-score ${r.tm.toFixed(2)}（短い方の長さで規格化）。対応ペアの配列一致 ${r.ident.toFixed(0)}%。` + mapWarn());
+    `TM-score ${r.tm.toFixed(2)}（短い方の長さで規格化）。対応ペアの配列一致 ${r.ident.toFixed(0)}%。`);
+  showSupCoverage($('#supInfo'), r.coverage);
+  if (maps.length) appendSupLine($('#supInfo'), mapWarn().trim());
   status(`${structs[active].name} を ${ref.name} に重ね合わせました（${SUP_NAME[r.method]}）: RMSD ${r.rmsd.toFixed(2)} Å（${r.n} Cα）、TM-score ${r.tm.toFixed(2)}`);
 };
 $('#supAll').onclick = () => {
   if (structs.length < 2) return;
   const refIdx = supRefIdx(), ref = structs[refIdx]; if (!ref) return;
   const mode = $('#supMode').value, chR = $('#supRefCh').value, chMsel = $('#supMovCh').value;
-  const rows = [];
+  const results = [];
+  let succeeded = 0;
   for (let i = 0; i < structs.length; i++) {
     if (i === refIdx) continue;
     activate(i);
-    // same chain name as chosen for the moving side if this structure has it, otherwise all protein chains
+    // Same moving chain where available, otherwise use all protein chains.
     const chM = chMsel !== '*' && chains.some(c => c.name === chMsel) ? chMsel : '*';
     const r = superposeActive(refIdx, mode, chM, chR);
-    if (typeof r === 'string') rows.push(`${structs[i].name}: 失敗（${r}）`);
-    else { afterMove(); rows.push(`${structs[i].name}: ${SUP_NAME[r.method]}、RMSD ${r.rmsd.toFixed(2)} Å（${r.n}/${r.nAll} Cα）、TM-score ${r.tm.toFixed(2)}、一致 ${r.ident.toFixed(0)}%`); }
+    results.push({name: structs[i].name, r});
+    if (typeof r === 'string') continue;
+    succeeded++;
+    afterMove();
   }
   activate(refIdx);
   renderStructs();
-  $('#supInfo').innerHTML = `<b>${ref.name}</b> を基準に一括重ね合わせ:<br>` + rows.map(x => '・' + x).join('<br>') + (maps.length ? '<br>' + mapWarn().trim() : '');
-  status(`${rows.length} 個の構造を ${ref.name} に重ね合わせました`);
+  const failed = results.length - succeeded, info = $('#supInfo');
+  info.replaceChildren();
+  appendSupLine(info, `一括重ね合わせ（基準 ${ref.name}）`, true);
+  const summary = `一括重ね合わせ　成功 ${succeeded} 件／失敗 ${failed} 件`;
+  appendSupLine(info, summary);
+  for (const {name, r} of results) {
+    if (typeof r === 'string') {
+      appendSupLine(info, `・${name}: 失敗（${r}）`);
+      continue;
+    }
+    appendSupLine(info, `・${name}: ${SUP_NAME[r.method]}、RMSD ${r.rmsd.toFixed(2)} Å（${r.n}/${r.nAll} Cα）、TM-score ${r.tm.toFixed(2)}、一致 ${r.ident.toFixed(0)}%`);
+    showSupCoverage(info, r.coverage);
+  }
+  if (succeeded && maps.length) appendSupLine(info, mapWarn().trim());
+  status(summary, succeeded === 0);
 };
 $('#supUndo').onclick = () => {
   const st = structs[active]; if (!st || !st.orig) return status('この構造は動かしていません');
-  setPositions(comp.structure, st.orig); st.xf = null;
+  setPositions(st, st.orig); st.xf = null;
   afterMove('元の位置に戻しました。');
   status(`${st.name} を元の位置に戻しました`);
 };
@@ -2617,7 +2858,7 @@ function applyXf(st, xf) {
   if (!st.orig) st.orig = cur.slice();
   const out = new Float32Array(cur.length);
   for (let i = 0; i < cur.length; i += 3) { const q = applyRT(xf, [cur[i], cur[i + 1], cur[i + 2]]); out[i] = q[0]; out[i + 1] = q[1]; out[i + 2] = q[2]; }
-  setPositions(s, out); st.xf = xf;
+  setPositions(st, out); st.xf = xf;
 }
 
 function setupChains() {
@@ -3226,7 +3467,9 @@ function rampColor(ramp, t) {
 }
 const rbRange = new WeakMap();                // structure → chainIndex → [first, last] polymer residue index
 function rbT(a) {
-  const st = a.structure; let m = rbRange.get(st);
+  const st = a.structure, copied = st.__copyRamp ?? st.structure?.__copyRamp;
+  if (copied) return copied[a.residueIndex] ?? -1;
+  let m = rbRange.get(st);
   if (!m) {
     m = new Map();
     st.eachChain(c => { let lo = Infinity, hi = -1; c.eachResidue(r => { if (r.isPolymer()) { lo = Math.min(lo, r.index); hi = Math.max(hi, r.index); } }); if (hi >= 0) m.set(c.index, [lo, hi]); });
@@ -3655,6 +3898,7 @@ function applyChainColor(targets, color) {
   refreshChainColored(); drawSym(); renderSeq(); renderChains();
 }
 function renderChains() {
+  hideRowActions();
   clearHL();
   refreshPanelHoverSoon();
   legSoon();
@@ -3674,17 +3918,18 @@ function renderChains() {
       <button class="sw" data-k="allcol" style="background:${chainColorSwatch(chains)}" title="全Chainを同じ色にする（構造全体を1色で塗ります）"></button>
       <select data-k="alltype"><option value="" ${same ? '' : 'selected'}>（混在）</option>${typeOpts(same)}</select>
       <span class="surfc"><input type="checkbox" data-k="allsurf" title="全Chainの表面を表示/非表示"></span>
-      <button class="x" data-k="allzoom" title="構造全体にズーム">◎</button>
+      <div class="rowActions"><button class="x" data-k="allzoom" title="構造全体にズーム">◎</button>${moreActionsButton}</div>
     </div>`;
+  const S = structs[active];
   box.innerHTML = head + chains.map((c, i) => `
     <div class="chain" data-i="${i}">
       <input type="checkbox" data-k="vis" ${c.visible ? 'checked' : ''} title="表示/非表示">
-      <button class="cname" type="button" title="このChainの残基をすべて選択">${esc(c.name)}</button>
-      <span class="desc" data-k="desc" title="${esc(c.desc)}">${esc(c.desc) || '（分子名なし）'} <span class="small">(${c.nres}${c.nucleic ? ' nt' : ' aa'})</span></span>
+      <button class="cname" type="button" title="${esc(chainDisplayName(S, c.name))} — このChainの残基をすべて選択">${esc(c.name)}</button>
+      <span class="desc" data-k="desc" title="${esc(chainMoleculeName(S, c))}">${esc(chainMoleculeName(S, c)) || '（分子名なし）'} <span class="small">(${c.nres}${c.nucleic ? ' nt' : ' aa'})</span></span>
       <button class="sw" data-k="col" style="background:${chainColorSwatch([c])}" title="色を選ぶ"></button>
       <select data-k="type">${typeOpts(c.type)}</select>
       <span class="surfc"><input type="checkbox" data-k="surf" ${c.surf ? 'checked' : ''} title="このChainに表面を重ねて表示"></span>
-      <button class="x" data-k="zoom" title="このChainにズーム">◎</button>
+      <div class="rowActions"><button class="x" data-k="zoom" title="このChainにズーム">◎</button>${moreActionsButton}</div>
     </div>`).join('');
   const tri = (k, f) => { const el = box.querySelector(`[data-k=${k}]`), n = chains.filter(f).length; el.checked = n === chains.length; el.indeterminate = n > 0 && n < chains.length; };
   tri('allvis', c => c.visible);
@@ -3727,6 +3972,11 @@ $('#chains').addEventListener('click', e => {
   if (row && !e.target.closest('input, select, button:not(.cname), .surfc')) {
     e.target.closest('.desc[data-k=desc]')?.classList.toggle('full');
     return selectSeqChain(structs[active], chains[+row.dataset.i].name, modeOf(e));
+  }
+  if (e.target.dataset.k === 'more') {
+    const S = structs[active], ch = row && chains[+row.dataset.i];
+    const target = chainPart(S, ch ? [ch.name] : []);
+    return showRowActions(e.target, S, partActions(S, target, !!ch));
   }
   if (e.target.dataset.k === 'plddt') return setPlddt(!(comp && comp.structure.__plddt));
   if (e.target.dataset.k === 'allcol') {
@@ -3922,6 +4172,7 @@ function openHetCopyColor(anchor, S, g, ri, restoreFocus) {
 }
 function renderHet(restoreFocus) {
   const el = $('#hetList'); if (!el) return;
+  hideRowActions();
   if (hl?.key.startsWith('l|')) clearHL();
   refreshPanelHoverSoon();
   const S = structs[active], H = hetGroups(S);
@@ -3932,18 +4183,20 @@ function renderHet(restoreFocus) {
   el.innerHTML = `<div class="hett">${H.map(g => {
     const c = cfg[g.rn] || {}, col = hetKindColor(g, c);
     const st = hetStyle(g, c), nm = hetName(g);
+    const groupName = displayAlias(S, 'kind', g.rn) || nm;
     const open = !!S.hetOpen?.has(g.rn), expandable = g.copies.length > 0;
     const label = `${esc(g.rn)} <span class="small">×${g.n}</span>`;
     const count = g.copies.filter(r => copyShown(g, r)).length;
     if (count && count < g.copies.length) partial.add(g.rn);
     const shown = g.copies.length ? count === g.copies.length : hetShown(g, c);
     const rows = open ? `<div class="hetCopies" data-rn="${esc(g.rn)}">${g.copies.map(r => {
-      const name = `${r.chain || '–'}:${g.rn} ${r.resno}${r.ins}`;
+      const residueId = `${r.chain || '–'}:${g.rn} ${r.resno}${r.ins}`;
+      const name = displayAlias(S, 'ligand', r.ri) || nm;
       return `
       <div class="hetCopy" data-ri="${r.ri}">
         <div class="hetCopyName"><input type="checkbox" data-k="copy" data-ri="${r.ri}" ${copyShown(g, r) ? 'checked' : ''}
-          aria-label="${esc(name + ' — ' + tr2('表示/非表示'))}" title="表示/非表示">
-          <button type="button" data-k="copySelect" data-ri="${r.ri}" title="このリガンド・イオンを選択">${esc(name)}</button></div>
+          aria-label="${esc(residueId + ' — ' + tr2('表示/非表示'))}" title="表示/非表示">
+          <button type="button" data-k="copySelect" data-ri="${r.ri}" title="${esc(residueId)} — このリガンド・イオンを選択">${esc(residueId)}</button></div>
         <button class="sw" type="button" data-k="copyColor" data-ri="${r.ri}"
           style="background:${hetColorChoice(g, c, r.ri, imported.has(r.ri)) || HET_SWATCH}"
           title="${g.kind === 'lig' ? 'このリガンドの炭素の色を変える' : 'このイオンの色を変える'}"></button>
@@ -3951,15 +4204,16 @@ function renderHet(restoreFocus) {
           <input type="checkbox" data-k="copySurface" data-ri="${r.ri}" ${hetCopySurfaceOn(c, r.ri) ? 'checked' : ''}>
           <span>表面</span>
         </label>
-        <button class="x" type="button" data-k="copyZoom" data-ri="${r.ri}" title="このリガンド・イオンにズーム">◎</button>
+        <div class="rowActions"><button class="x" type="button" data-k="copyZoom" data-ri="${r.ri}" title="このリガンド・イオンにズーム">◎</button>${moreActionsButton}</div>
+        ${name ? `<span class="desc" title="${esc(name)}">${esc(name)}</span>` : ''}
       </div>`;
     }).join('')}</div>` : '';
     return `<div class="hetrow" data-rn="${esc(g.rn)}"><input type="checkbox" data-k="show" ${shown ? 'checked' : ''} title="この種類を表示する">
       ${expandable ? `<button class="cname" type="button" data-k="expand" aria-expanded="${open}" title="個別の表示を切り替える">${open ? '▾' : '▸'} ${label}</button>` : `<span class="cname">${label}</span>`}
       <button class="sw" data-k="col" style="background:${col || HET_SWATCH}" title="${g.kind === 'lig' ? '炭素の色（N・O などは元素の色）' : '色（元に戻すときは「元素の色」）'}"></button>
       <select data-k="style">${HET_STYLES[g.kind].map(([v, t]) => `<option value="${v}"${v === st ? ' selected' : ''}>${t}</option>`).join('')}</select>
-      <button class="x" data-k="zoom" title="この種類の場所にズーム">◎</button>
-      ${nm ? `<span class="desc" title="${esc(nm)}">${esc(nm)}</span>` : ''}${hetNoteHtml(S, g)}</div>${rows}`;
+      <div class="rowActions"><button class="x" data-k="zoom" title="この種類の場所にズーム">◎</button>${moreActionsButton}</div>
+      ${groupName ? `<span class="desc" title="${esc(groupName)}">${esc(groupName)}</span>` : ''}${hetNoteHtml(S, g)}</div>${rows}`;
   }).join('')}</div>`;
   el.querySelectorAll('.hetrow [data-k="show"]').forEach(input => {
     input.indeterminate = partial.has(input.parentElement.dataset.rn);
@@ -4014,6 +4268,10 @@ $('#hetList').addEventListener('click', e => {
   const button = e.target.closest('button[data-k]'), tr = button?.closest('[data-rn]'); if (!tr) return;
   const {k, ri} = button.dataset;
   const S = structs[active], g = hetGroups(S).find(x => x.rn === tr.dataset.rn); if (!g) return;
+  if (k === 'more') {
+    const index = button.closest('.hetCopy')?.dataset.ri;
+    return showRowActions(button, S, partActions(S, ligandPart(S, g, index === undefined ? undefined : +index)));
+  }
   if (k === 'copySelect') {
     const structure = S.comp.structure;
     const atom = structure.getAtomProxy(structure.getResidueProxy(+ri).atomOffset);
@@ -5926,11 +6184,11 @@ const mapSettings = m => ({level: m.level, color: m.color, neg: m.neg, style: m.
 async function structToJSON(st) {
   const src = st.structSrc;
   const structure = src.type === 'pdb' ? {type: 'pdb', id: src.id, asm: src.asm || 0} : src.type === 'af' ? {type: 'af', id: src.id}
-    : {type: 'file', name: src.name, ext: src.ext, gz: src.gz, data: await fileToDataURL(src.file)};
+    : {type: 'file', name: src.name, ext: src.ext, gz: src.gz, data: await fileToDataURL(src.file), ...(src.copy ? {copy: src.copy} : {})};
   const u = st.ui;
   return {
-    name: st.name, pdbId: st.pdbId, visible: st.visible, structure, xf: st.xf, symBuilt: st.symBuilt || null, symFromName: st.symFromName || null,
-    chains: st.chains.map(c => ({name: c.name, color: c.color, type: c.type, surf: !!c.surf, visible: c.visible})),
+    name: st.name, defaultName: st.defaultName || st.name, aliases: st.aliases, pdbId: st.pdbId, visible: st.visible, structure, xf: st.xf, symBuilt: st.symBuilt || null, symFromName: st.symFromName || null,
+    chains: st.chains.map(c => ({name: c.name, color: c.color, type: c.type, surf: !!c.surf, visible: c.visible, desc: c.desc})),
     het: {lig: u.lig, ion: u.ion, wat: u.wat, ligColor: u.ligColor},
     surface: surfaceToJSON(u), prevColors: st.prevColors || null,
     apbs: st.apbs ? {name: st.apbs.name, data: st.apbs.file.size <= MAX_EMBED ? await fileToDataURL(st.apbs.file) : null} : null,
@@ -6017,10 +6275,12 @@ async function restoreStruct(j) {
   else if (st.type === 'af') S = await loadAfEntry(st.id, true);
   else {
     const f = dataURLToFile(st.data, st.name);
-    S = await loadStructure(f, {ext: st.ext, compressed: st.gz ? 'gz' : false, name: st.name}, {type: 'file', file: f, name: st.name, ext: st.ext, gz: st.gz}, j.pdbId || '');
+    S = await loadStructure(f, {ext: st.ext, compressed: st.gz ? 'gz' : false, name: st.name}, {type: 'file', file: f, name: st.name, ext: st.ext, gz: st.gz, copy: st.copy}, j.pdbId || '');
   }
   if (!S) return null;
   if (j.name) S.name = j.name;
+  S.defaultName = j.defaultName || (st.copy ? j.name : S.defaultName) || S.name;
+  if (j.aliases && typeof j.aliases === 'object') S.aliases = j.aliases;
   if (j.symBuilt) { S.symBuilt = j.symBuilt; S.symFromName = j.symFromName || ''; }
   if (j.surface) writeSurfaceUI(j.surface, 1);
   if (j.prevColors) S.prevColors = j.prevColors;
@@ -6036,10 +6296,11 @@ async function restoreStruct(j) {
     const c = chains.find(x => x.name === sc.name); if (!c) return;
     const old = sc.type === 'surface';             // earlier versions had "surface" as a display style
     Object.assign(c, {color: sc.color, type: old ? 'none' : sc.type, surf: old || !!sc.surf, visible: sc.visible});
+    if (typeof sc.desc === 'string') c.desc = sc.desc;
     chainReps(c);
   });
   if (j.het) {
-    $('#showLig').checked = true; $('#showIon').checked = true; $('#showWat').checked = !!j.het.wat;
+    $('#showLig').checked = j.het.lig !== false; $('#showIon').checked = j.het.ion !== false; $('#showWat').checked = !!j.het.wat;
     if (j.het.ligColor) { $('#ligColor').dataset.v = j.het.ligColor; $('#ligColor').style.background = j.het.ligColor; }
     applyHet();
   }
@@ -6140,7 +6401,6 @@ async function openSessionObj(s, auto) {
   if (v.stickC !== undefined && v.stickC !== stickC) setStickC(v.stickC);
   if (v.sheetArrow !== undefined && (v.sheetArrow ? 2 : 0) !== sheetArrow) setSheetArrow(v.sheetArrow);
   if (v.lbl) { Object.assign(lblPref, v.lbl); lblWriteUI(); lblSavePref(); lblRetext(); lblStyle(); lblFrame(); }
-  if (Array.isArray(v.meas)) measFromJSON(v.meas);
   if (typeof v.scale === 'boolean') { scaleOn = v.scale; $('#scaleOn').checked = scaleOn; ovlFrame(); }
   if (v.leg && typeof v.leg === 'object') { Object.assign(legend, legSanitize(v.leg)); legSyncUI(); legRender(); }
   if (Array.isArray(v.lblOff)) { lblOff.clear(); v.lblOff.forEach(([k, o]) => lblOff.set(k, o)); }
@@ -6166,6 +6426,7 @@ async function openSessionObj(s, auto) {
   if (v.focusList !== undefined) $('#focusListOn').checked = v.focusList;
   if (v.focusTypes) Object.assign(focusTypeOn, v.focusTypes);
   for (const j of s.structs) await restoreStruct(j);
+  if (Array.isArray(v.meas)) measFromJSON(v.meas);
   if (!structs.length) return;
   activate(Math.min(Math.max(0, s.active | 0), structs.length - 1));
   renderAllPanels(); buildSeq();
@@ -6232,7 +6493,7 @@ const asmName = (id, asm) => asm ? `${id} 集合体${asm}` : id;
 async function loadPdbEntry(id, asm) {
   const S = await loadStructure(pdbUrl(id, asm), {ext: 'cif', name: id}, asm ? {type: 'pdb', id, asm} : {type: 'pdb', id}, id);
   if (S) S.comp.structure.__exp = true;
-  if (S && asm) { S.name = asmName(id, asm); renderAllPanels(); status(`${S.name}（${S.comp.structure.atomCount.toLocaleString()} 原子、Chain ${S.chains.length} 本）を読み込みました。複製されたChainは A-2 のような名前です`); }
+  if (S && asm) { S.name = S.defaultName = asmName(id, asm); renderAllPanels(); status(`${S.name}（${S.comp.structure.atomCount.toLocaleString()} 原子、Chain ${S.chains.length} 本）を読み込みました。複製されたChainは A-2 のような名前です`); }
   else if (!S && asm) status(`${id} の生物学的集合体 ${asm} を読み込めませんでした（この番号の集合体が登録されていない可能性があります）`, true);
   return S;
 }
@@ -6281,7 +6542,7 @@ async function loadAfEntry(acc, quiet) {
   }
   if (!S) { status(`${acc} の予測構造を読み込めませんでした（UniProt ID が正しいか、通信できるかを確かめてください）`, true); return null; }
   S.af = {acc, gene: info && info.gene || '', desc: info && (info.uniprotDescription || info.description) || '', ver: info && (info.latestVersion || '') || ''};
-  S.name = `AF ${acc}${S.af.gene ? ' ' + S.af.gene : ''}`;
+  S.name = S.defaultName = `AF ${acc}${S.af.gene ? ' ' + S.af.gene : ''}`;
   S.comp.structure.__af = true;
   setPlddt(true, true);
   renderAllPanels();
@@ -6607,6 +6868,271 @@ function cifQ(v) {
   if (v === '') return '.';
   return /[\s'"#]|^[_$;\[\]]/.test(v) ? (v.includes('"') ? `'${v}'` : `"${v}"`) : v;
 }
+// A copy is backed by its own mmCIF so the current coordinates survive session save and reopen.
+const CIF_ATOM_FIELDS = ['group_PDB', 'id', 'type_symbol', 'label_atom_id', 'label_alt_id', 'label_comp_id',
+  'label_asym_id', 'label_entity_id', 'label_seq_id', 'pdbx_PDB_ins_code', 'Cartn_x', 'Cartn_y', 'Cartn_z',
+  'occupancy', 'B_iso_or_equiv', 'auth_seq_id', 'auth_comp_id', 'auth_asym_id', 'auth_atom_id', 'pdbx_PDB_model_num'];
+const copyResidueKey = r => JSON.stringify([r.modelIndex, r.chainname, r.resno, r.inscode || '', r.resname]);
+function copyResidues(S, match) {
+  const list = [], st = S.comp.structure, a = st.getAtomProxy();
+  st.eachResidue(r => {
+    if (!match(r)) return;
+    a.index = r.atomOffset;
+    list.push(focusOf(a));
+  });
+  return list;
+}
+function copiedStructureData(S, list, hitIndex, excluded) {
+  const st = S.comp.structure, keys = list && new Set(list.map(copyResidueKey));
+  const rows = [], secondary = [], ramp = [], bonds = [], indices = new Map(), residueIndices = new Map();
+  const chains = new Map(), entities = new Map(), chemicals = new Map(), models = new Map();
+  const p = new NGL.Vector3(), probe = st.getAtomProxy();
+  st.eachResidue(r => {
+    if (excluded?.has(r.index) || (keys && (hitIndex === undefined ? !keys.has(copyResidueKey(r)) : r.index !== hitIndex))) return;
+    const type = r.isProtein() ? 'L-peptide linking' : r.isDna() ? 'DNA linking' : r.isRna() ? 'RNA linking' : 'non-polymer';
+    const entity = r.isPolymer() ? 'polymer' : r.isWater() ? 'water' : 'non-polymer';
+    if (!chemicals.has(r.resname) || r.isPolymer()) chemicals.set(r.resname, type);
+    if (!entities.has(entity)) entities.set(entity, entities.size + 1);
+    if (!models.has(r.modelIndex)) models.set(r.modelIndex, models.size + 1);
+    const key = `${r.chainIndex}|${entity}`;
+    if (!chains.has(key)) chains.set(key, 'C' + (chains.size + 1));
+    residueIndices.set(r.index, secondary.length);
+    secondary.push(st.residueStore.sstruc[r.index]);
+    probe.index = r.atomOffset;
+    ramp.push(rbT(probe));
+    r.eachAtom(a => {
+      indices.set(a.index, rows.length);
+      if (excluded && S.xf && S.orig) p.fromArray(S.orig, a.index * 3);
+      else p.set(a.x, a.y, a.z).applyMatrix4(S.comp.matrix);
+      rows.push([a.isHetero() ? 'HETATM' : 'ATOM', rows.length + 1, cifQ(a.element || 'X'), cifQ(a.atomname), cifQ(a.altloc),
+        cifQ(a.resname), chains.get(key), entities.get(entity), r.isPolymer() ? a.resno : '.', cifQ(a.inscode || '?'),
+        ...p.toArray().map(n => n.toFixed(6)), Number.isFinite(a.occupancy) ? a.occupancy : 1,
+        Number.isFinite(a.bfactor) ? a.bfactor : 0, a.resno, cifQ(a.resname), cifQ(a.chainname), cifQ(a.atomname), models.get(r.modelIndex)].join(' '));
+    });
+  });
+  if (!rows.length) return null;
+  st.eachBond(b => {
+    const i = indices.get(b.atomIndex1), j = indices.get(b.atomIndex2);
+    if (i !== undefined && j !== undefined) bonds.push(i, j, b.bondOrder);
+  });
+  const crystal = [], cell = st.unitcell;
+  if (excluded && cell?.spacegroup) {
+    const fields = ['length_a', 'length_b', 'length_c', 'angle_alpha', 'angle_beta', 'angle_gamma'];
+    const values = [cell.a, cell.b, cell.c, cell.alpha, cell.beta, cell.gamma];
+    if (values.every(Number.isFinite)) crystal.push(...fields.map((f, i) => `_cell.${f} ${values[i]}`),
+      `_symmetry.space_group_name_H-M ${cifQ(cell.spacegroup)}`, '#');
+  }
+  const text = ['data_shikamol_copy', '#', ...crystal, 'loop_', '_chem_comp.id', '_chem_comp.type',
+    ...[...chemicals].map(([name, type]) => `${cifQ(name)} ${cifQ(type)}`), '#',
+    'loop_', '_entity.id', '_entity.type',
+    ...[...entities].map(([type, id]) => `${id} ${type}`), '#',
+    'loop_', ...CIF_ATOM_FIELDS.map(f => '_atom_site.' + f), ...rows, '#', ''].join('\n');
+  return {text, indices, residueIndices, models, copy: {atomCount: rows.length, secondary, bonds, ramp, experimental: !!st.__exp}};
+}
+function restoreCopiedTopology(st, copy) {
+  if (!copy || copy.atomCount !== st.atomCount || !Array.isArray(copy.secondary) || copy.secondary.length !== st.residueStore.count ||
+      !Array.isArray(copy.bonds) || copy.bonds.length % 3 !== 0) return false;
+  const {bonds, secondary} = copy;
+  for (let k = 0; k < bonds.length; k += 3) {
+    const i = bonds[k], j = bonds[k + 1], order = bonds[k + 2];
+    if (!Number.isInteger(i) || !Number.isInteger(j) || i < 0 || j < 0 || i >= st.atomCount || j >= st.atomCount ||
+        !Number.isInteger(order) || order < 0 || order > 4) return false;
+  }
+  st.bondStore.count = 0;
+  for (let k = 0; k < bonds.length; k += 3) st.bondStore.addBond({index: bonds[k]}, {index: bonds[k + 1]}, bonds[k + 2]);
+  st.finalizeBonds();
+  st.residueStore.sstruc.set(secondary);
+  if (Array.isArray(copy.ramp) && copy.ramp.length === secondary.length && copy.ramp.every(Number.isFinite)) st.__copyRamp = copy.ramp;
+  if (copy.experimental === true) st.__exp = true;
+  return true;
+}
+function mappedAppearance(source, copy, data) {
+  const st = source.comp.structure, atomCount = copy.comp.structure.atomCount;
+  const available = new Map(copyResidues(copy, () => true).map(f => [copyResidueKey(f), f]));
+  const residues = list => (list || []).map(f => available.get(copyResidueKey({...f, modelIndex: data.models.get(f.modelIndex) - 1}))).filter(Boolean);
+  const residueSettings = settings => Object.fromEntries(Object.entries(settings || {})
+    .filter(([i]) => data.residueIndices.has(+i)).map(([i, value]) => [data.residueIndices.get(+i), value]));
+  const hetKinds = settings => Object.fromEntries(Object.entries(settings || {}).map(([rn, cfg]) => [rn, {
+    ...cfg, copyColors: residueSettings(cfg.copyColors), copySurface: residueSettings(cfg.copySurface),
+  }]));
+  const hetHidden = hidden => [...(hidden || [])].map(i => data.residueIndices.get(i)).filter(i => i !== undefined);
+  const groups = entries => (entries || []).flatMap(g => {
+    const res = residues(g.res);
+    return res.length ? [{...g, res, reps: []}] : [];
+  });
+  const extras = layers => (layers || []).flatMap(layer => {
+    const old = st.getAtomIndices(new NGL.Selection(layer.s)) || [];
+    const ids = [...old].map(i => data.indices.get(i)).filter(i => i !== undefined);
+    if (!ids.length) return [];
+    const atomColors = layer.atomColors && [...data.indices.keys()].map(i => layer.atomColors.slice(i * 6, i * 6 + 6)).join('');
+    return [{...extraToJSON(layer), s: ids.length === atomCount ? 'all' : '@' + ids.join(','), atomColors}];
+  });
+  return {residueSettings, residues, hetKinds, hetHidden, groups, extras};
+}
+function applyCopiedAppearance(copy, source, mapped) {
+  const st = source.comp.structure, target = copy.comp.structure;
+  const u = source.ui;
+  uiWrite({...defaultUI(), surfColor: u.surfColor, surfStyle: u.surfStyle, surfType: u.surfType,
+    surfRes: u.surfRes, surfOp: u.surfOp, elec: u.elec, apbsR: u.apbsR,
+    lig: u.lig, ion: u.ion, wat: u.wat, ligColor: u.ligColor});
+  if (source.apbs) copy.apbs = {...source.apbs};
+  target.__plddt = !!st.__plddt;
+  if (source.cons) {
+    copy.cons = structuredClone(source.cons);
+    consRebuild(copy);
+  }
+  const byChain = new Map(source.chains.map(c => [c.name, c]));
+  chains.forEach(ch => {
+    const c = byChain.get(ch.name);
+    if (c) Object.assign(ch, {color: c.color, type: c.type, surf: c.surf, visible: c.visible, desc: c.desc});
+  });
+  if (source.aliases) copy.aliases = {...structuredClone(source.aliases), ligand: mapped.residueSettings(source.aliases.ligand)};
+  if (source.hetOpen) copy.hetOpen = new Set(source.hetOpen);
+  restoreHetDisplay(copy, {hetKinds: mapped.hetKinds(source.het), hetHidden: mapped.hetHidden(source.hetHidden)});
+  for (const {s, t, col, elem, atomColors} of mapped.extras(source.extras)) addExtra(s, t, col, elem, atomColors);
+  copy.groups = mapped.groups(source.groups);
+  if (source.prevColors) {
+    const colors = new Map(source.chains.map((ch, i) => [ch.name, source.prevColors[i]]));
+    copy.prevColors = chains.map(ch => colors.get(ch.name) || ch.color);
+  }
+  chains.forEach(chainReps);
+  drawGroups(copy);
+  applyHet();
+  stash();
+  if (!source.visible) setStructVisible(structs.indexOf(copy), false);
+  renderAllPanels();
+}
+const chainDisplayName = (S, name) => {
+  const id = 'Chain ' + (name || '–'), alias = displayAlias(S, 'chain', name);
+  return alias ? `${alias} (${id})` : id;
+};
+function chainPart(S, names) {
+  const selected = new Set(names);
+  const match = r => r.isPolymer() && (!selected.size || selected.has(r.chainname));
+  return {part: 'chain', key: names.length === 1 ? names[0] : undefined, match,
+    label: names.map(name => chainDisplayName(S, name)).join(', '),
+    copy: () => {
+      const list = copyResidues(S, r => r.modelIndex === 0 && match(r));
+      list.chainSel = true;
+      return copyStructure(S, list);
+    }};
+}
+function ligandPart(S, g, index) {
+  const instance = g.copies.find(r => r.ri === index);
+  const part = instance ? 'ligand' : 'kind', key = instance ? instance.ri : g.rn;
+  const id = instance ? `${instance.chain || '–'}:${g.rn} ${instance.resno}${instance.ins}` : `${g.rn} ×${g.n}`;
+  const alias = displayAlias(S, part, key);
+  const match = r => instance ? r.index === index : r.resname === g.rn && !r.isPolymer();
+  return {part, key, match, label: alias ? `${alias} (${id})` : id,
+    copy: () => copyStructure(S, copyResidues(S, r => r.modelIndex === 0 && match(r)), instance?.ri)};
+}
+function partActions(S, target, editable = true) {
+  const actions = [['copy', '選択部分を新しい構造にコピー', target.copy]];
+  if (!editable) return actions;
+  const rename = target.part === 'chain' ? 'Chain の表示名を変更'
+    : target.part === 'kind' ? 'この種類の表示名を変更' : 'リガンド・イオンの表示名を変更';
+  const remove = target.part === 'chain' ? 'Chain を構造から削除…'
+    : target.part === 'kind' ? 'この種類をすべて構造から削除…' : 'リガンド・イオンを構造から削除…';
+  if (target.key !== undefined) actions.push(['rename', rename, () => openStructureRename(S, target.part, target.key)]);
+  actions.push(['delete', remove, () => deleteStructurePart(S, target)]);
+  return actions;
+}
+let copyingStructure = false;
+async function deleteStructurePart(S, target) {
+  if (!structs.includes(S) || copyingStructure) return;
+  const en = LANG === 'en';
+  if (!target) {
+    if (confirm(en ? `Delete “${S.name}” from this session?\nThis cannot be reversed with Undo.`
+      : `このセッションから「${S.name}」を削除しますか？\n削除した構造は「戻す」では復元できません。`)) removeStruct(structs.indexOf(S));
+    return;
+  }
+  const st = S.comp.structure, excluded = new Set();
+  let atoms = 0;
+  st.eachResidue(r => { if (target.match(r)) { excluded.add(r.index); atoms += r.atomCount; } });
+  if (!atoms) return;
+  const all = atoms === st.atomCount;
+  const detail = target.part === 'kind' ? (en ? ` · ${excluded.size} residues in all models` : `・全モデルで ${excluded.size} 残基`) : '';
+  const message = en ? `Delete ${target.label}${detail} from “${S.name}” (${atoms} atoms)?`
+    : `「${S.name}」から ${target.label}${detail}（${atoms} 原子）を削除しますか？`;
+  const consequence = all ? (en ? '\nThis removes the entire structure from the session.' : '\n構造全体が一覧から削除されます。')
+    : (en ? '\nDeleted atoms cannot be recovered with Undo.' : '\n削除した原子は「戻す」では復元できません。');
+  if (!confirm(message + consequence)) return;
+  if (all) return removeStruct(structs.indexOf(S));
+  copyingStructure = true;
+  let edited;
+  try {
+    if (S === structs[active]) stash();
+    const data = copiedStructureData(S, null, undefined, excluded);
+    const file = new File([data.text], 'shikamol-edited.cif', {type: 'text/plain'});
+    edited = await loadStructure(file, {ext: 'cif', name: S.name}, {type: 'file', file, name: file.name, ext: 'cif', gz: false, copy: data.copy}, '');
+    if (!edited) return;
+    const index = structs.indexOf(S);
+    if (index < 0) return removeStruct(structs.indexOf(edited));
+    edited.name = S.name;
+    edited.defaultName = S.defaultName;
+    edited.pdbId = pdbId = S.pdbId;
+    edited.method = S.method;
+    if (S.xf && S.orig) applyXf(edited, S.xf);
+    const mapped = mappedAppearance(S, edited, data);
+    applyCopiedAppearance(edited, S, mapped);
+    for (const sc of scenes) {
+      const snap = sc.snap, entry = snap?.st.find(t => t.sid === S.sid);
+      if (!entry) continue;
+      Object.assign(entry, {sid: edited.sid, focus: mapped.residues(entry.focus), groups: mapped.groups(entry.groups),
+        hetKinds: mapped.hetKinds(entry.hetKinds), hetHidden: mapped.hetHidden(entry.hetHidden), extras: mapped.extras(entry.extras)});
+      if (snap.active === S.sid) snap.active = edited.sid;
+      if (sc.lbl?.[S.sid]) { sc.lbl[edited.sid] = sc.lbl[S.sid]; delete sc.lbl[S.sid]; }
+    }
+    const transferAtom = a => {
+      if (a.comp !== S.comp) return true;
+      const i = data.indices.get(a.i);
+      if (i === undefined) return false;
+      a.comp = edited.comp; a.i = i;
+      return true;
+    };
+    measures = measures.filter(m => m.atoms.every(transferAtom));
+    measPend = measPend.filter(transferAtom);
+    if (S.menuLbl) { edited.menuLbl = new Set(S.menuLbl); ctxLabelDraw(edited); }
+    if (supRefSid === S.sid) supRefSid = edited.sid;
+    removeStruct(index);
+    structs.splice(active, 1);
+    structs.splice(index, 0, edited);
+    active = index;
+    renderAllPanels(); buildSeq(); measRefresh();
+    status(en ? `Deleted ${target.label} from “${S.name}”` : `「${S.name}」から ${target.label} を削除しました`);
+  } catch (e) {
+    if (edited && structs.includes(S) && structs.includes(edited)) removeStruct(structs.indexOf(edited));
+    log(e.message || e);
+    status('構造から削除できませんでした', true);
+  } finally {
+    copyingStructure = false;
+  }
+}
+async function copyStructure(S, list, hitIndex) {
+  if (!S || copyingStructure) return;
+  copyingStructure = true;
+  try {
+    if (S === structs[active]) stash();
+    const data = copiedStructureData(S, list, hitIndex);
+    if (!data) return status('コピーする原子がありません', true);
+    const label = !list ? tr2('コピー') : list.chainSel
+      ? 'Chain ' + [...new Set(list.map(r => r.chainname || '–'))].join(', ') : selLabel(list);
+    const base = `${S.name} — ${label}`;
+    let name = base, suffix = 2;
+    while (structs.some(s => s.name === name)) name = `${base} (${suffix++})`;
+    const file = new File([data.text], 'shikamol-copy.cif', {type: 'text/plain'});
+    const result = await loadStructure(file, {ext: 'cif', name}, {type: 'file', file, name: file.name, ext: 'cif', gz: false, copy: data.copy}, '');
+    if (result) {
+      applyCopiedAppearance(result, S, mappedAppearance(S, result, data));
+      status(`「${name}」を新しい構造として追加しました`);
+    }
+  } catch (e) {
+    log(e.message || e);
+    status('構造のコピーに失敗しました', true);
+  } finally {
+    copyingStructure = false;
+  }
+}
 function buildSymCif(picks, title) {
   const st = comp.structure, names = new Set(chains.map(c => c.name)), map = [];
   for (const {i, ch} of picks) {
@@ -6616,9 +7142,7 @@ function buildSymCif(picks, title) {
   }
   const L = ['data_' + (title.replace(/[^\w]+/g, '_') || 'sym'), '#', `_struct.entry_id ${cifQ(title)}`,
     `_struct.title ${cifQ(title + '：' + map.map(x => `${x.nn} = ${x.ch} (${x.text})`).join(', '))}`, '#', 'loop_'];
-  ['group_PDB', 'id', 'type_symbol', 'label_atom_id', 'label_alt_id', 'label_comp_id', 'label_asym_id', 'label_entity_id', 'label_seq_id',
-    'pdbx_PDB_ins_code', 'Cartn_x', 'Cartn_y', 'Cartn_z', 'occupancy', 'B_iso_or_equiv', 'auth_seq_id', 'auth_comp_id', 'auth_asym_id', 'auth_atom_id', 'pdbx_PDB_model_num']
-    .forEach(f => L.push('_atom_site.' + f));
+  CIF_ATOM_FIELDS.forEach(f => L.push('_atom_site.' + f));
   let id = 0;
   const v = new NGL.Vector3();
   const add = (a, chain, m) => {
@@ -6648,7 +7172,7 @@ async function buildSymStruct() {
   const f = new File([text], name.replace(/[^\w+-]+/g, '_') + '.cif');
   const S = await loadStructure(f, {ext: 'cif', name}, {type: 'file', file: f, name: f.name, ext: 'cif', gz: false}, '');
   if (!S) return;
-  S.name = name; S.pdbId = orig.pdbId || ''; S.symBuilt = map.map(x => ({chain: x.nn, from: x.ch, op: x.text}));
+  S.name = S.defaultName = name; S.pdbId = orig.pdbId || ''; S.symBuilt = map.map(x => ({chain: x.nn, from: x.ch, op: x.text}));
   S.symFrom = orig.sid; S.symFromName = orig.name;
   const oi = structs.indexOf(orig);
   if (oi >= 0 && orig.visible) setStructVisible(oi, false);     // the copy contains the same atoms: hide the original so they do not overlap
@@ -7528,11 +8052,16 @@ function infoFor(list, a) {
   return infoFor1(list, a);
 }
 function infoFor1(list, a) {
-  if (list.chainSel) { const ns = [...new Set(list.map(f => f.chainname))]; return LANG === 'en' ? `Chain ${ns.join(', ')} selected (${list.length} residues)` : `Chain ${ns.join('・')} を選択（${list.length} 残基）`; }
-  return list.length === 1
-    ? (a ? `${a.chainname} ・ ${a.resname} ${a.resno}${a.inscode || ''} ・ ${a.atomname} ・ B = ${a.bfactor.toFixed(1)}${a.occupancy < 1 ? ' ・ occ ' + a.occupancy.toFixed(2) : ''}`
-         : `${list[0].chainname} ・ ${list[0].resname || ''} ${list[0].resno}${list[0].inscode || ''}`)
-    : `選択中 ${list.length} 残基: ${selLabel(list, 4)}`;
+  const count = `（${list.length} 残基）`;
+  if (list.chainSel) {
+    const names = [...new Set(list.map(f => f.chainname || '–'))];
+    return `選択中　Chain ${names.join(', ')} ${count}`;
+  }
+  if (list.length > 1) return `選択中　${selLabel(list, 4)} ${count}`;
+  const f = list[0];
+  const name = `${f.chainname || '–'} ・ ${f.resname || ''} ${f.resno}${f.inscode || ''}`;
+  const atom = a ? ` ・ ${a.atomname} ・ B = ${a.bfactor.toFixed(1)}${a.occupancy < 1 ? ' ・ occ ' + a.occupancy.toFixed(2) : ''}` : '';
+  return `選択中　${name}${atom}`;
 }
 /* short description of a residue list: runs along a chain as ranges, e.g. "A:20–35, B:57" */
 function selLabel(list, maxParts = 3) {
@@ -7741,11 +8270,12 @@ function renderSeq() {
   const multi = structs.length > 1;
   if (el.clientWidth) el.style.setProperty('--sqvw', el.clientWidth + 'px');
   const rows = new Map();
-  seqData.forEach((s, ci) => rows.set(s.sid, (rows.get(s.sid) || '') + seqRowHtml(s, ci, multi)));
+  const width = structs.some(S => S.chains.some(ch => chainMoleculeName(S, ch))) ? 220 : 115;
+  seqData.forEach((s, ci) => rows.set(s.sid, (rows.get(s.sid) || '') + seqRowHtml(s, ci, width)));
   el.innerHTML = '<div class="sqw">' + structs.map(S => (rows.get(S.sid) || '') + ligRowHtml(multi, S.sid)).join('') + '</div>';
   if (lastFocus) seqMark(lastFocus);
 }
-function seqRowHtml(s, ci, multi) {
+function seqRowHtml(s, ci, width) {
   return [s].map(s => {
     const S = structs.find(x => x.sid === s.sid);
     if (!S) return '';
@@ -7763,9 +8293,12 @@ function seqRowHtml(s, ci, multi) {
       const gs = CD ? ` style="background:${g === undefined ? '#d0d0d0' : CONS_HEX[g]};color:${g >= 8 ? '#fff' : '#222'}"` : mode ? ` style="color:${seqCol(mode, r, ap)}"` : '';
       html += `<i data-c="${ci}" data-r="${ri}" data-k="${s.sid}|${s.ch}|${r.rs}|${r.ic}"${tick ? ` class="t" data-n="${r.rs}"` : ''}${gs} title="${s.ch}:${r.rn}${r.rs}${r.ic}${g !== undefined ? ' ・ 保存度 ' + (g || 'データ不足') : ''}">${ONE[r.rn] || 'X'}</i>`;
     });
-    // long structure names are cut with "…" so the chain name stays visible; the full name is in the tooltip
-    const lab = multi ? `<span class="sqn">${esc(S.name)}</span><span class="sqk">:${esc(s.ch)}</span>` : esc(s.ch);
-    return `<div class="sqr${shown ? '' : ' off'}" style="color:${ch.color}"><span class="sqc" data-c="${ci}" style="width:calc(${multi ? 7 : 3.2}em + 8px)${mode && !CD ? ';color:' + ($('#seq').classList.contains('light') ? '#222' : '#e8eaee') : ''}" title="${esc(multi ? S.name + ':' + s.ch : s.ch)}（クリックでこの Chain の残基をすべて選択。Ctrl／⌘＋クリックで選択に追加）">${lab}</span>${html}</div>`;
+    const molecule = chainMoleculeName(S, ch);
+    const id = s.ch || '–';
+    const lab = `<span class="sqs">${esc(S.name)}</span><span class="sqk">:${esc(id)}</span>` +
+      (molecule ? `<span class="sqn">· ${esc(molecule)}</span>` : '');
+    const label = `${S.name}:${id}${molecule ? ' · ' + molecule : ''}`;
+    return `<div class="sqr${shown ? '' : ' off'}" style="color:${ch.color}"><span class="sqc" data-c="${ci}" style="width:min(var(--seq-name-width,${width}px),max(44px,calc(var(--sqvw,400px) - 45px)))${mode && !CD ? ';color:' + ($('#seq').classList.contains('light') ? '#222' : '#e8eaee') : ''}" title="${esc(label)}（クリックでこの Chain の残基をすべて選択。Ctrl／⌘＋クリックで選択に追加）">${lab}<span class="seqNameResize" role="separator" aria-orientation="vertical" tabindex="0" title="Chain 名の列幅を調整" aria-label="Chain 名の列幅を調整"></span></span>${html}</div>`;
   }).join('');
 }
 function markStructureSelection(list = lastFocus) {
@@ -7845,6 +8378,47 @@ const seqDragMark = () => {
   const lo = Math.min(seqDrag.r0, seqDrag.r1), hi = Math.max(seqDrag.r0, seqDrag.r1);
   document.querySelectorAll(`#seq i[data-c="${seqDrag.c}"]`).forEach(x => { const r = +x.dataset.r; if (r >= lo && r <= hi) x.classList.add('dr'); });
 };
+const seqBox = $('#seq');
+const SEQ_WIDTH_KEY = 'pdv_seq_name_width';
+try {
+  const width = +localStorage.getItem(SEQ_WIDTH_KEY);
+  if (width >= 44 && width <= 420) seqBox.style.setProperty('--seq-name-width', width + 'px');
+} catch (e) {}
+function setSeqNameWidth(width) {
+  const next = Math.round(Math.max(44, Math.min(420, seqBox.clientWidth - 45, width)));
+  seqBox.style.setProperty('--seq-name-width', next + 'px');
+  return next;
+}
+function saveSeqNameWidth(width) {
+  try { localStorage.setItem(SEQ_WIDTH_KEY, width); } catch (e) {}
+}
+let seqNameDrag = null;
+seqBox.addEventListener('pointerdown', e => {
+  const grip = e.target.closest('.seqNameResize');
+  if (!grip || !e.isPrimary || e.button !== 0) return;
+  e.preventDefault();
+  const width = grip.parentElement.offsetWidth;
+  seqNameDrag = {id: e.pointerId, x: e.clientX, width, next: width};
+  seqBox.setPointerCapture(e.pointerId);
+  seqBox.classList.add('seqNameResizing');
+  clearHL();
+});
+seqBox.addEventListener('pointermove', e => {
+  const drag = seqNameDrag;
+  if (drag?.id === e.pointerId) drag.next = setSeqNameWidth(drag.width + e.clientX - drag.x);
+});
+seqBox.addEventListener('lostpointercapture', e => {
+  if (seqNameDrag?.id !== e.pointerId) return;
+  if (seqNameDrag.width !== seqNameDrag.next) saveSeqNameWidth(seqNameDrag.next);
+  seqNameDrag = null;
+  seqBox.classList.remove('seqNameResizing');
+});
+seqBox.addEventListener('keydown', e => {
+  const grip = e.target.closest('.seqNameResize');
+  if (!grip || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  e.preventDefault(); e.stopPropagation();
+  saveSeqNameWidth(setSeqNameWidth(grip.parentElement.offsetWidth + (e.key === 'ArrowRight' ? 10 : -10)));
+});
 $('#seq').addEventListener('pointerdown', () => { seqTouch = performance.now(); }, true);
 // selecting from the panes under the viewer (saved selections, mutations …), the side panel or the right-click menu keeps
 // the tab that is open; the interaction list follows only clicks in the molecule window
@@ -7909,7 +8483,7 @@ function selectSeqChain(S, name, mode) {
   } catch (er) {}
 }
 $('#seq').addEventListener('click', e => {
-  if (seqSkipClick) return;
+  if (seqSkipClick || e.target.closest('.seqNameResize')) return;
   // The chain name selects every residue and centres the chain.
   const c = e.target.closest('.sqc[data-c]');
   if (c && comp) {
@@ -8087,7 +8661,7 @@ for (const panel of hoverPanels) {
   const track = e => {
     if (e.pointerType === 'touch') return;
     panelPointer = {x: e.clientX, y: e.clientY};
-    if (e.type === 'pointerover' && !seqDrag?.moved) updatePanelHover(e.target);
+    if (e.type === 'pointerover' && !seqDrag?.moved && !seqNameDrag) updatePanelHover(e.target.closest('.seqNameResize') ? panel : e.target);
   };
   panel.addEventListener('pointerover', track);
   panel.addEventListener('pointermove', track);
@@ -9186,7 +9760,7 @@ function legItems(all) {
     if (S.visible === false) return;
     (i === active ? chains : S.chains || []).forEach(c => {
       if (c.visible === false || (c.type === 'none' && !c.surf)) return;
-      const k = `${S.name}:${c.name}`, desc = legDesc(c);
+      const k = `${S.name}:${c.name}`, desc = displayAlias(S, 'chain', c.name) || legDesc(c);
       const def = (multi ? S.name + ' ' : '') + (desc ? `${desc} (${c.name})` : `Chain ${c.name}`);
       const it = {k, def, name: legend.names[k] || def, color: c.color || '#c8c8c8', hide: !!legend.hide[k], chain: c.name, sname: S.name};
       if (all || !it.hide) out.push(it);
@@ -9243,12 +9817,21 @@ function legList() {
   box.innerHTML = items.length ? '' : '<div class="small">構造を開くと、ここに Chain が並びます</div>';
   items.forEach(it => {
     const r = document.createElement('div'); r.className = 'lgrow';
-    r.innerHTML = `<input type="checkbox" ${it.hide ? '' : 'checked'} title="凡例に出す"><span class="lgs" style="background:${esc(it.color)}"></span><input type="text"><small title="${esc(it.sname)} の Chain ${esc(it.chain)}">${esc(it.chain)}</small>`;
-    const [cb, , tx] = r.children;
-    tx.value = legend.names[it.k] || ''; tx.placeholder = it.def; tx.title = '凡例に出す名前（空にすると元の名前: ' + it.def + '）';
+    r.innerHTML = `<input type="checkbox" ${it.hide ? '' : 'checked'} title="凡例に出す"><span class="lgs" style="background:${esc(it.color)}"></span><input type="text"><small title="${esc(it.sname)} の Chain ${esc(it.chain)}">${esc(it.chain)}</small><button type="button" title="構造パネルの Chain 名に戻す">リセット</button>`;
+    const [cb, , tx, , reset] = r.children;
+    tx.value = it.name; tx.title = '凡例に出す名前（空にすると元の名前: ' + it.def + '）';
     cb.onchange = () => { if (cb.checked) delete legend.hide[it.k]; else legend.hide[it.k] = true; legRender(); };
     tx.oninput = () => { const v = tx.value.trim(); if (v && v !== it.def) legend.names[it.k] = tx.value; else delete legend.names[it.k]; legRender(); };
-    tx.onblur = () => legSoon();
+    tx.onblur = () => {
+      if (!tx.value.trim()) tx.value = it.def;
+      legSoon();
+    };
+    reset.onclick = () => {
+      delete legend.names[it.k];
+      tx.value = legItems(true).find(item => item.k === it.k)?.def ?? it.def;
+      legRender();
+    };
+    reset.onblur = legSoon;
     box.appendChild(r);
   });
 }
@@ -9302,12 +9885,13 @@ function legDraw(ctx, W, H, L) {
   });
   ctx.restore();
 }
-function undoSnap() {
+function undoSnap(includeNames = true) {
   stash();
   return {
     active: structs[active] ? structs[active].sid : null,
     g: {look: $('#look').value, shade, outline: outlineLevel, fog: String(fogV), cartOp, bg: $('#bg').value, leg: clone(legend)},
     st: structs.map(st => ({sid: st.sid, vis: st.visible !== false,
+      ...(includeNames ? {name: st.name, aliases: clone(st.aliases || null)} : {}),
       chains: st.chains.map(c => ({name: c.name, color: c.color, type: c.type, surf: !!c.surf, visible: c.visible})),
       het: st.ui ? {lig: st.ui.lig, ion: st.ui.ion, wat: st.ui.wat, ligColor: st.ui.ligColor} : null,
       hetKinds: clone(st.het || null), hetHidden: [...(st.hetHidden || [])],
@@ -9380,6 +9964,11 @@ async function undoApply(snap) {
     for (const t of snap.st) {
       const i = structs.findIndex(x => x.sid === t.sid), c = cur.st.find(x => x.sid === t.sid);
       if (i < 0 || !c) continue;
+      if (t.name !== undefined) {
+        const S = structs[i];
+        if (t.name !== c.name) setStructureName(S, t.name);
+        if (JSON.stringify(t.aliases) !== JSON.stringify(c.aliases)) S.aliases = t.aliases ? clone(t.aliases) : undefined;
+      }
       if (t.vis !== c.vis) setStructVisible(i, t.vis);
       const diff = ['chains', 'het', 'hetKinds', 'hetHidden', 'surface', 'extras', 'groups'].some(k => JSON.stringify(t[k]) !== JSON.stringify(c[k]));
       if (!diff) continue;
@@ -9441,7 +10030,7 @@ function sceneSum(sc) {
 }
 function sceneTake(sc) {
   clearTimeout(undoT);
-  sc.snap = undoSnap(); sc.orient = stage.viewerControls.getOrientation().toArray(); sc.lbl = sceneLbl();
+  sc.snap = undoSnap(false); sc.orient = stage.viewerControls.getOrientation().toArray(); sc.lbl = sceneLbl();
   return sc;
 }
 function sceneAdd() {
@@ -10837,7 +11426,7 @@ function ctxTargetAt(cx, cy, noPick) {
   if (atom) {
     const f = focusOf(atom);
     const hit = {ch: atom.chainname, ri: atom.residueIndex, rn: atom.resname};
-    if (sel && sel.some(x => focusKey(x) === focusKey(f))) return {list: sel, sel: true, ...hit};
+    if (sel && sel.some(x => x.modelIndex === f.modelIndex && x.resname === f.resname && focusKey(x) === focusKey(f))) return {list: sel, sel: true, ...hit};
     return {list: [f], sel: false, ...hit};
   }
   if (sel) return {list: sel, sel: true, ch: sel[0].chainname};
@@ -10862,7 +11451,7 @@ function openCtxMenu(cx, cy, anchor) {
   if (!m) { m = document.createElement('div'); m.id = 'ctxMenu'; document.body.appendChild(m); m.addEventListener('click', ctxAct); }
   const n = T.list.length, has = n > 0;
   const head = has ? `${T.sel ? '選択' : 'この残基'}: ${esc(selLabel(T.list, 3))}${n > 1 ? `（${n} 残基）` : ''}` : '何も選んでいません';
-  const S = structs[active];
+  const S = T.source = structs[active];
   // the chains the chain items act on: every chain of a chain selection (picked from the chain names), else the chain under the pointer
   T.chs = (T.sel && T.list.chainSel ? [...new Set(T.list.map(f => f.chainname))] : T.ch ? [T.ch] : []).map(n => chains.find(c => c.name === n)).filter(Boolean);
   const cs = T.chs, cName = cs.map(c => c.name).join(', '), chainMode = !!(T.sel && T.list.chainSel);
@@ -10876,6 +11465,12 @@ function openCtxMenu(cx, cy, anchor) {
   const shown = has && (S.groups || []).some(g => g.on && ctxOverlap(g.res, T.list));
   const lab = has && ctxLabelOn(T.list);
   const ligand = T.het = ctxHetTarget(S, T), singleLigand = ligand && n === 1;
+  const part = singleLigand ? ligandPart(S, ligand.g, ligand.ri)
+    : cs.length && (chainMode || !ligand) ? chainPart(S, cs.map(c => c.name)) : null;
+  T.partActions = part ? partActions(S, part).slice(1) : has ? [] : [
+    ['rename', '構造の名前を変更', () => openStructureRename(S)],
+    ['delete', '構造を削除…', () => deleteStructurePart(S)],
+  ];
   let ligandItems = '';
   if (ligand) {
     const {g, ri} = ligand, cfg = S.het?.[g.rn] || {};
@@ -10908,6 +11503,8 @@ function openCtxMenu(cx, cy, anchor) {
     <button data-a="around">周囲 ${focusR} Å も選択に加える</button>
     ${n === 1 ? '<button data-a="mutate">この残基を置き換えてみる…</button>' : ''}
     ${T.sel ? '<button data-a="save">選択を保存</button><button data-a="clear">選択を解除</button>' : '<button data-a="select">この残基を選択</button>'}` : '') + chainHtml) + `
+    ${has ? '<div class="msep"></div><button data-a="copyStructure">選択部分を新しい構造にコピー</button>' : ''}
+    ${T.partActions.map(([id, label]) => `<button data-a="${id}Part">${label}</button>`).join('')}
     <div class="msep"></div><button data-a="fit">全体表示に戻す</button>`;
   m.style.display = 'block';
   const w = m.offsetWidth, h = m.offsetHeight;
@@ -10968,6 +11565,14 @@ function ctxAct(e) {
     });
   }
   ctxClose();
+  if (a === 'renamePart' || a === 'deletePart') {
+    if (T.source === S) return T.partActions.find(([id]) => id + 'Part' === a)?.[2]();
+    return;
+  }
+  if (a === 'copyStructure') {
+    if (T.source === S && list.length) return copyStructure(S, list, T.sel ? undefined : T.ri);
+    return;
+  }
   if (a === 'show') {
     const g = saveGroup(list); g.on = true; g.style = b.dataset.s; drawGroups(S); renderGroups();
     return status(`「${g.name}」を${STY[b.dataset.s]}で常に表示しました（画面下の「保存した選択」で変更・解除できます）`);
