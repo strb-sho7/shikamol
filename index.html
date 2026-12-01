@@ -554,9 +554,9 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     </ul>
   </details>
   <div class="row small">
-    <input type="file" id="structFile" accept=".pdb,.cif,.mmcif,.ent,.bcif,.gz" hidden>
-    <button id="structBtn">手元の構造ファイル…</button>
-    <span>.pdb / .cif（画面のどこにでもドラッグ＆ドロップ可）</span>
+    <input type="file" id="structFile" accept=".pdb,.cif,.mmcif,.ent,.bcif,.json,.pse,.gz" hidden>
+    <button id="structBtn">構造・セッションを開く…</button>
+    <span>構造（.pdb / .cif）、ShikaMol（.json）、PyMOL（.pse / .pse.gz）。画面のどこでもドラッグ＆ドロップできます。</span>
   </div>
   <div class="row" id="globalTools" style="display:none" title="この行の操作は、開いているすべての構造に効きます">
     <span class="small">全構造：</span>
@@ -1286,8 +1286,8 @@ const EXACT = new Map(Object.entries({
   '対称分子を加えた構造を削除しました': 'Deleted the structure built with symmetry copies', '元の構造が見つかりません': 'The original structure was not found',
   '生物学的集合体には対称分子を使えません（非対称単位で読み込んでください）': 'Symmetry copies are not available for a biological assembly (load the asymmetric unit)',
   '対称分子を加えた構造には使えません（元の構造で表示してください）': 'Not available for a structure built with symmetry copies (use the original structure)',
-  '手元の構造ファイル…': 'Local structure file…',
-  '.pdb / .cif（画面のどこにでもドラッグ＆ドロップ可）': '.pdb / .cif (or drag & drop anywhere on the page)',
+  '構造・セッションを開く…': 'Open structure or session…',
+  '構造（.pdb / .cif）、ShikaMol（.json）、PyMOL（.pse / .pse.gz）。画面のどこでもドラッグ＆ドロップできます。': 'Structures (.pdb / .cif), ShikaMol (.json), and PyMOL (.pse / .pse.gz). Drop files anywhere on the page.',
   'クリックした構造が編集対象（下のChain・相互作用・対称分子の設定はその構造に効きます）': 'Click a structure to edit it (the Chain, interaction and symmetry panels below act on it)',
   'すべて閉じる': 'Close all',
   '重ね合わせ（Cα）': 'Superpose (Cα)',
