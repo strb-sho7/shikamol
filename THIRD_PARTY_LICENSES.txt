@@ -245,3 +245,12 @@ and embedded in index.html, used by "Try a substitution")
 
  All other endorsements employing the PyMOL trademark require specific,
  written prior permission.
+
+------------------------------------------------------------------------
+DSSP WebAssembly (dssp.wasm)
+------------------------------------------------------------------------
+
+Adapted from MDTraj 1.11.2, mdtraj/geometry/src/dssp.cpp.
+Copyright (c) 2014 Stanford University and the Authors.
+Corresponding source, LGPL 2.1 license, and build instructions: dssp-source/.
+Upstream: https://github.com/mdtraj/mdtraj/tree/ffd10889bbcff43abdf7ffd688f10e9d7baa9139
