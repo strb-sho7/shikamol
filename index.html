@@ -140,6 +140,9 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 #infoT{white-space:pre-line}
 #seq .sqlig{position:sticky;left:0;display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px;padding:4px 6px 5px;margin:2px 0 4px;border-top:1px dashed #2c313b;font-size:11px;width:var(--sqvw,100%);max-width:var(--sqvw,100%);box-sizing:border-box}
 #seq .sqlig.per{border-bottom:1px solid #2c313b}
+#seq .sqh{position:sticky;left:-8px;display:inline-block;margin:6px 0 0 -8px;padding:2px 8px 0;font:700 12px system-ui,sans-serif;color:#cfd6e2;cursor:pointer;white-space:nowrap;max-width:var(--sqvw,100%);box-sizing:border-box;overflow:hidden;text-overflow:ellipsis}
+#seq .sqh::before{content:'▾ ';color:#8a92a1}#seq .sqh.fold::before{content:'▸ '}#seq .sqh.off{opacity:.45}#seq .sqh:hover{color:#fff}
+#seq .sqh+.sqr{padding-top:10px}
 #seq .lgt{color:var(--mute);margin-right:4px}
 #seq .lgh{color:var(--mute);margin:0 2px 0 8px;font-weight:700}
 #seq .lgc{cursor:pointer;padding:0 5px;border:1px solid #3a414e;border-radius:4px;font-family:ui-monospace,monospace;color:#cfd3da;line-height:1.5}
@@ -311,12 +314,16 @@ kbd{background:#2b3240;border-radius:3px;padding:0 4px;font-size:11px}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
 #ipane{height:100%;box-sizing:border-box;overflow:auto;background:#0b0d11;color:#e8eaee;font-size:13px;padding:4px 10px 6px;display:none}
 #ipane .row{margin:3px 0}
+#ipane #ifTools{position:sticky;top:-4px;z-index:3;background:#0b0d11;margin:0 -10px;padding:5px 10px;flex-wrap:wrap;align-items:center;gap:4px 10px;border-bottom:1px solid #ffffff14}
+#ipane #ifLblCh{display:inline-flex;gap:3px}#ipane #ifLblCh button{padding:0 7px;font-size:11px;opacity:.45}#ipane #ifLblCh button.on{opacity:1;border-color:var(--acc)}
+#ipane #ifTools select{width:auto;max-width:none;font-size:12px}#ipane #ifTools label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 #ipane .ifsl{display:inline-flex;align-items:center;gap:6px}#ipane .ifsl input{width:120px;flex:none}#ipane .ifsl .lv{width:3em;flex:none;text-align:left}
 #ipane button{font-size:12px;padding:2px 9px}#ipane .chip{font-size:12px}
 .bsa{width:auto;border-collapse:collapse;font-size:12px;margin-top:4px}
 .bsa th{text-align:left;color:var(--mute);font-weight:600;border-bottom:1px solid var(--line);padding:2px 4px}
 .bsa td{padding:2px 4px;border-bottom:1px solid #22262e;cursor:pointer}
 .bsa td:nth-child(n+2),.bsa th:nth-child(n+2){text-align:right}
+.bsa td.iflb,.bsa th:last-child{text-align:center}
 .bsa tr[data-k]:hover td{background:#1a1e26}
 #log{max-height:160px;overflow:auto;font-family:ui-monospace,monospace;font-size:11px;color:var(--warn);white-space:pre-wrap}
 details summary{cursor:pointer;color:var(--mute);font-size:12px}
@@ -456,7 +463,7 @@ details.sec{margin-bottom:12px}
 .sqr{white-space:nowrap;padding:12px 0 3px}
 .sqr.off{opacity:.35}
 .sqc{cursor:pointer;width:3.2em;font-weight:700;font-family:system-ui,sans-serif;font-size:12px}
-.sqc{display:inline-flex;align-items:center;overflow:hidden;white-space:nowrap;padding-right:.4em;box-sizing:border-box}.sqc .sqn{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.sqc .sqs{max-width:55%;overflow:hidden;text-overflow:ellipsis}.sqc .sqk{flex:none}.sqc .sqn{font-size:11px;font-weight:500;padding-left:.4em}
+.sqc{display:inline-flex;align-items:center;overflow:hidden;white-space:nowrap;padding-right:.4em;box-sizing:border-box}.sqc .sqn{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.sqc .sqk{flex:none;min-width:1.6em}.sqc .sqn{font-size:11px;font-weight:500;padding-left:.4em}
 .seqNameResize{position:absolute;right:0;top:0;bottom:0;width:11px;cursor:col-resize;touch-action:none}
 .seqNameResize::after{content:"";position:absolute;right:2px;top:1px;bottom:1px;border-right:2px solid #8493a8}
 .seqNameResize:hover::after,.seqNameResize:focus-visible::after,#seq.seqNameResizing .seqNameResize::after{border-color:var(--acc)}
@@ -1037,7 +1044,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </div>
   <div id="seqbar" title="ドラッグで下の欄の高さを変更（ダブルクリックで元の高さ）"></div>
   <div id="btabs"><button data-b="p-struct" class="pb">構造</button><button data-b="p-ana" class="pb">解析</button><button data-b="p-map" class="pb">電子密度</button><button data-b="p-view" class="pb pl">表示・出力</button><button data-b="seq">配列</button><button data-b="ix">相互作用<span id="btIxN"></span></button><button data-b="ifc" title="チェーン間の相互作用と界面面積の解析結果">チェーン間の相互作用と界面面積</button><button data-b="grp" title="保存した選択と最近の選択の履歴">保存した選択<span id="btGrN"></span></button><button data-b="scn" title="保存したシーンの一覧（押すとその表示に移ります）">シーン<span id="btScN"></span></button><button data-b="mut" title="「解析」タブの「変異の位置」と「構造上で置き換えてみる」の結果">変異</button><button data-b="meas" title="測った距離・角度・二面角の一覧">測定<span id="btMeN"></span></button><button data-b="log" title="これまでの操作とその結果の記録（新しいものが下）">操作の記録</button></div>
-  <div id="bpane"><div id="seq"></div><div id="flist"></div><div id="ipane"><div class="row" id="ifTools" style="display:none">    <label><input type="checkbox" id="ifShow" checked> 3D表示</label><label class="small"><input type="checkbox" id="ifLabels"> 残基名</label><label class="small"><input type="checkbox" id="ifDist"> 距離</label><button id="ifOpts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button>        <button id="ifCopy" title="残した結果を1行ずつ並べた比較表（界面面積・埋没表面積・相互作用の数）をコピー（TSV）">比較表をコピー</button>    <button id="ifClear" title="残した結果をすべて消し、種類のチェックなどを初期値に戻します">すべて消す</button>  </div><div class="row small" id="ifEmph" style="display:none"><span>強調:</span><label>ほかのChain <select data-emph="other"><option value="show">そのまま</option><option value="fade">薄くする</option><option value="hide">隠す</option></select></label><label title="界面の残基から決めた距離の範囲だけをふつうに描き、ほかを薄くするか隠します">表示範囲 <select data-emph="zone"><option value="off">全体</option><option value="fade">界面の周りだけ（ほかは薄く）</option><option value="hide">界面の周りだけ（ほかは隠す）</option></select></label><label id="ifZr">半径 <select data-emph="zr"><option value="6">6 Å</option><option value="8">8 Å</option><option value="10">10 Å</option><option value="12">12 Å</option><option value="15">15 Å</option></select></label><label class="ifsl"><span id="ifSelfL">解析した Chain のカートゥーンの透明度</span> <input type="range" data-emph="selfT" min="0" max="90" step="5" value="0"><span class="lv" id="ifSelfV">0%</span></label></div><div id="ifList"></div></div><div id="gpane"><div class="small" id="gdesc">残基を選んで分子ウィンドウ左上の「★ 選択を保存」を押すと、名前を付けてここに残せます。左のチェックを入れると、その残基を選んだ色で常に表示します。セッションにも入ります。</div><div id="groups"></div></div><div id="upane"><div id="upMm" style="display:none"><div class="uph">構造上で置き換えた結果</div><div id="mmRes"></div></div><div id="upMut" style="display:none"><div class="uph">変異の位置</div><div id="mutHist"></div><div class="row" id="mutTools" style="display:none">
+  <div id="bpane"><div id="seq"></div><div id="flist"></div><div id="ipane"><div class="row" id="ifTools" style="display:none">    <label><input type="checkbox" id="ifShow" checked> 3D表示</label><label class="small" title="界面の残基にラベル（残基名）を付けます。表記・大きさ・Chain名を付けるかは「表示・出力」タブのラベル設定で変えます"><input type="checkbox" id="ifLabels"> ラベル</label><span id="ifLblCh" title="ラベルを付ける Chain（押すと切り替え）"></span><label class="small"><input type="checkbox" id="ifDist"> 距離</label><label class="small" title="界面の残基から決めた距離の範囲だけをふつうに描き、ほかを薄くするか隠します">表示範囲 <select data-emph="zone"><option value="off">全体</option><option value="fade">界面の周りだけ（ほかは薄く）</option><option value="hide">界面の周りだけ（ほかは隠す）</option></select></label><label class="small" id="ifZr">半径 <select data-emph="zr"><option value="6">6 Å</option><option value="8">8 Å</option><option value="10">10 Å</option><option value="12">12 Å</option><option value="15">15 Å</option></select></label><button id="ifOpts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button>        <button id="ifCopy" title="残した結果を1行ずつ並べた比較表（界面面積・埋没表面積・相互作用の数）をコピー（TSV）">比較表をコピー</button>    <button id="ifClear" title="残した結果をすべて消し、種類のチェックなどを初期値に戻します">すべて消す</button>  </div><div id="ifList"></div></div><div id="gpane"><div class="small" id="gdesc">残基を選んで分子ウィンドウ左上の「★ 選択を保存」を押すと、名前を付けてここに残せます。左のチェックを入れると、その残基を選んだ色で常に表示します。セッションにも入ります。</div><div id="groups"></div></div><div id="upane"><div id="upMm" style="display:none"><div class="uph">構造上で置き換えた結果</div><div id="mmRes"></div></div><div id="upMut" style="display:none"><div class="uph">変異の位置</div><div id="mutHist"></div><div class="row" id="mutTools" style="display:none">
     <label><input type="checkbox" id="mutShow" checked> 3D表示</label>
     <button id="mutSelAll" title="変異の位置をまとめて選択し、それぞれの相互作用を分子ウィンドウに出します">まとめて選択</button>
     <button id="mutCopy">表をコピー（TSV）</button>
@@ -1169,7 +1176,7 @@ const EXACT = new Map(Object.entries({
   'リガンド・イオンの表示名を変更': 'Rename ligand or ion display label', 'リガンド・イオンを構造から削除…': 'Delete ligand or ion from structure…',
   'この種類の表示名を変更': 'Rename this group display label', 'この種類をすべて構造から削除…': 'Delete all of this group from structure…',
   '構造から削除できませんでした': 'Could not delete from the structure',
-  'Chain 名の列幅を調整': 'Resize the chain name column',
+  'Chain 名の列幅を調整': 'Resize the chain name column', 'Chain 名の列幅を調整（ダブルクリックで一番長い名前に合わせる／元に戻す）': 'Resize the chain name column (double-click: fit the longest name / back)', 'クリックでこの構造の配列をたたむ／開く': 'Click to fold or unfold this structure’s sequences',
   '選択部分を新しい構造にコピー': 'Copy selection to a new structure',
   'コピーする原子がありません': 'No atoms to copy', '構造のコピーに失敗しました': 'Could not copy the structure',
   "読み込んだマップ": "Loaded maps",
@@ -1522,7 +1529,9 @@ const EXACT = new Map(Object.entries({
   '界面面積を計算': 'Calculate interface area',
   '選んだチェーン全体と、表示中の相互作用の相手チェーンとの界面を計算します': 'Calculate the interface between the selected chains and their displayed interaction partners',
   '埋没表面積': 'Buried surface area', '残基': 'Residue', '埋没 Å²': 'Buried Å²', '埋没率': 'Buried %',
-  '相互作用の詳細': 'Interaction details', '保存…': 'Save…', 'やめる': 'Cancel', 'PNGの保存をやめました': 'PNG not saved', '種類で絞り込む': 'Filter by type', '表示範囲': 'Shown', '全体': 'Whole', '半径': 'Radius',
+  '相互作用の詳細': 'Interaction details', '右端の ☑ で、その残基のラベルを付ける・外す（上の「ラベル」がオンのとき表示）。行を押すとその残基へ移動': 'Tick the box at the right to label that residue or not (shown while "Labels" above is on). Click a row to move to the residue', 'ラベル': 'Labels', 'ラベルを付ける Chain（押すと切り替え）': 'Chains whose residues are labelled (click to switch)',
+  '界面の残基にラベル（残基名）を付けます。表記・大きさ・Chain名を付けるかは「表示・出力」タブのラベル設定で変えます': 'Label the interface residues. Style, size and whether the chain name is added are set under Labels in the Display & export tab',
+  'この残基にラベルを付ける（上の「ラベル」がオンのとき表示されます）': 'Label this residue (shown while "Labels" above is on)', '保存…': 'Save…', 'やめる': 'Cancel', 'PNGの保存をやめました': 'PNG not saved', '種類で絞り込む': 'Filter by type', '表示範囲': 'Shown', '全体': 'Whole', '半径': 'Radius',
   '界面の周りだけ（ほかは薄く）': 'Around the interface only (fade the rest)', '界面の周りだけ（ほかは隠す）': 'Around the interface only (hide the rest)',
   '界面の残基から決めた距離の範囲だけをふつうに描き、ほかを薄くするか隠します': 'Draw only what lies within the chosen distance of the interface residues normally; fade or hide the rest',
   '「表示範囲」が界面の周りだけのときは使いません': 'Not used while "Shown" is set to around the interface only', '比較表をコピー': 'Copy comparison table', 'すべて消す': 'Clear all', '開くと再計算': 'recalculated when opened',
@@ -1800,6 +1809,7 @@ const PATTERNS = [
   P(/^PNGを保存しました: ([\d,]+) × ([\d,]+) px（(\d+) dpi、([\d.]+) × ([\d.]+) mm）$/, (m, w, h, d, a, b) => `PNG saved: ${w} × ${h} px (${d} dpi, ${a} × ${b} mm)`),
   P(/^保存に失敗: (.*)$/, (m, e) => `Saving failed: ${e}`),
   P(/^書き出す範囲（(.+)）$/, (m, a) => `Export range (${a === '画面と同じ' ? 'same as the window' : a})`),
+  P(/^Chain (.+) の残基にラベルを付ける／付けない$/, (m, c) => `Label the residues of chain ${c} or not`),
   P(/^界面 (\d+) Å²$/, (m, x) => `Interface ${x} Å²`),
   P(/^残基の組 (\d+)$/, (m, n) => `Residue pairs ${n}`),
   P(/^残基の組 (\d+)（関与する残基 (\d+)）$/, (m, n, r) => `${n} residue pairs (${r} residues)`),
@@ -1809,6 +1819,7 @@ const PATTERNS = [
   P(/^表示中: (.+?)（残基の組 (\d+)）$/, (m, x, n) => `Showing ${x.replace(/以外すべて$/, ' – everything else')} (${n} residue pairs)`),
   P(/^表示をやめました: (.+)$/, (m, x) => `No longer shown: ${x.replace(/以外すべて$/, ' – everything else')}`),
   P(/^結果を消しました: (.+)$/, (m, x) => `Result removed: ${x.replace(/以外すべて$/, ' – everything else')}`),
+  P(/^残基ごとの埋没表面積とラベル（(\d+) 残基）$/, (m, n) => `Buried area and labels per residue (${n} residues)`),
   P(/^残基ごとの埋没表面積（(\d+) 残基）$/, (m, n) => `Buried area per residue (${n} residues)`),
   P(/^埋没表面積の計算に失敗: (.*)$/, (m, e) => `Buried-area calculation failed: ${e}`),
   P(/^APBSのマップを読み込み中: (.+) …$/, (m, a) => `Loading APBS map: ${a} …`),
@@ -4963,6 +4974,15 @@ const ifCat = (() => { const d = {bb: false, other: true}; try { Object.assign(d
 const visibleItems = p => p.items.filter(it => ifOn[it.t] && (isBBBB(it) ? ifCat.bb : ifCat.other));
 const pairShown = (p, e = ifc) => visibleItems(p).length > 0 || (ifOn.cont && p.min <= e.cut);
 
+function ifcLblOn(e, key, atoms, resKeys) {
+  const o = e.lblRes && e.lblRes.get(key);
+  if (o !== undefined) return o;
+  return resKeys.has(key) && !(e.lblOffCh && atoms && atoms[0] && e.lblOffCh.has(atoms[0].ch));
+}
+// the residue keys of the shown interactions of a result
+const ifcShownKeys = e => new Set(e.pairs.filter(p => pairShown(p, e)).flatMap(p => [p.ra.key, p.rb.key]));
+// the chains of a result, in the order they first appear
+const ifcChains = e => [...new Set(e.resMaps.flatMap(m => [...m.values()].map(a => a[0].ch)))];
 function drawIfc() {
   if (!ifc || !comp) return;
   ifc.reps.forEach(r => comp.removeRepresentation(r)); ifc.reps = [];
@@ -4987,6 +5007,11 @@ function drawIfc() {
       if (!used.has(a.i) && (a.kind === 'prot' || a.kind === 'nuc') && stickHide(ap, a.i)) return;
       idx.push(a.i);
     });
+  }
+  // labels: the residues of the shown interactions on the chains switched on, plus or minus the residues ticked in the
+  // buried-area table (ifcLblOn)
+  for (const m of ifc.resMaps) for (const [key, atoms] of m) {
+    if (!ifcLblOn(ifc, key, atoms, resKeys)) continue;
     const la = atoms.find(a => a.an === 'CA') || atoms.find(a => a.an === "C1'") || atoms.find(a => a.an === 'N1') || atoms[0];
     labelIdx.push(la.i);
   }
@@ -5064,7 +5089,9 @@ function lineShape(items, showD) {
    the chains are simply redrawn when the analysis is cleared or hidden. */
 const IFE_KEY = 'pdv_ifc_emph';
 const ifcEmph = (() => { const d = {other: 'show', selfT: 0, zone: 'off', zr: 8}; try { Object.assign(d, JSON.parse(localStorage.getItem(IFE_KEY) || '{}')); } catch (e) {}
-  if (d.self === 'fade' && !d.selfT) d.selfT = 70; delete d.self; d.selfT = Math.min(90, Math.max(0, +d.selfT || 0)); return d; })();
+  // "other chains" and the cartoon transparency are no longer offered: settings stored by earlier versions are reset,
+  // or chains could stay hidden with no control to bring them back
+  delete d.self; d.other = 'show'; d.selfT = 0; return d; })();
 const ifcEmphOn = () => ifcEmph.other !== 'show' || ifcEmph.selfT > 0 || ifcEmph.zone !== 'off';
 const ifcZoneOn = () => ifcEmph.zone !== 'off' && !!ifc && $('#ifShow').checked;
 const isCartoonRep = r => { const t = r.repr && r.repr.type; return !r.__pickOnly && (!!r.__arrow || t === 'cartoon' || t === 'base' || t === 'backbone'); };
@@ -5182,12 +5209,16 @@ function ifcBody(e, C) {
   // the interaction types of each residue, for the buried-area table
   const types = new Map();
   shown.forEach(p => visibleItems(p).forEach(it => [p.ra.key, p.rb.key].forEach(k => { if (!types.has(k)) types.set(k, new Set()); types.get(k).add(it.t); })));
+  const lblKeys = ifcShownKeys(e);
   const dots = k => IFC_TYPES.filter(t => types.get(k)?.has(t)).map(t => `<span class="dot ifdot" style="background:${IT[t].c}" title="${IT[t].n}"></span>`).join('');
   const bsaHtml = B ? `<details class="ifsub" data-sub="bsa"${e.ui.bsa ? ' open' : ''}><summary><b>埋没表面積</b> <span>${Math.round(B.total)} Å²（${e.chA}側 ${Math.round(B.totA)} ／ ${bName}側 ${Math.round(B.totB)}）</span></summary>
       <div class="small">界面面積（PISAと同じ定義：埋没表面積の合計の1/2） ${Math.round(B.iface)} Å²</div>
-      <details class="ifsub" data-sub="res"${e.ui.res ? ' open' : ''}><summary>残基ごとの埋没表面積（${B.perRes.length} 残基）</summary>
-        <table class="bsa"><tr><th>残基</th><th>埋没 Å²</th><th>埋没率</th><th title="この残基が関わる相互作用（表示中の種類）">相互作用</th></tr>${B.perRes.map(r =>
-          `<tr data-k="${r.key}"><td>${r.ch}:${r.rn}${r.rs}${r.ic}</td><td>${r.bsa.toFixed(1)}</td><td>${r.sasa > 0 ? Math.round(100 * r.bsa / r.sasa) + '%' : '–'}</td><td class="ifdots">${dots(r.key)}</td></tr>`).join('')}</table>
+      <details class="ifsub" data-sub="res"${e.ui.res ? ' open' : ''}><summary>残基ごとの埋没表面積とラベル（${B.perRes.length} 残基）</summary>
+        <div class="small ifhint">右端の ☑ で、その残基のラベルを付ける・外す（上の「ラベル」がオンのとき表示）。行を押すとその残基へ移動</div>
+        <table class="bsa"><tr><th>残基</th><th>埋没 Å²</th><th>埋没率</th><th title="この残基が関わる相互作用（表示中の種類）">相互作用</th><th title="この残基にラベルを付ける（上の「ラベル」がオンのとき表示されます）">ラベル</th></tr>${B.perRes.map(r => {
+          const atoms = e.resMaps.map(m => m.get(r.key)).find(Boolean);
+          return `<tr data-k="${r.key}"><td>${r.ch}:${r.rn}${r.rs}${r.ic}</td><td>${r.bsa.toFixed(1)}</td><td>${r.sasa > 0 ? Math.round(100 * r.bsa / r.sasa) + '%' : '–'}</td><td class="ifdots">${dots(r.key)}</td><td class="iflb"><input type="checkbox" data-lbl="${r.key}"${ifcLblOn(e, r.key, atoms, lblKeys) ? ' checked' : ''}></td></tr>`;
+        }).join('')}</table>
       </details></details>` : '';
   // the same layout as the interaction tab of clicked residues: header, a folding filter row, rows by type then distance
   const rows = [];
@@ -5200,7 +5231,7 @@ function ifcBody(e, C) {
   rows.sort((x, y) => order.indexOf(x.it.t) - order.indexOf(y.it.t) || (x.it.d ?? x.it.d1) - (y.it.d ?? y.it.d1));
   const all = e.pairs.flatMap(p => p.items), nbb = all.filter(isBBBB).length, nOn = rows.filter(x => x.on).length;
   const head = `<div class="fh"><b>相互作用 ${rows.length} 件</b><span>（表示 ${nOn}）</span><span class="sechint">残基の組 ${shown.length}（関与する残基 ${nRes}）</span>
-      <button data-k="ifcopy" title="この結果の表をコピー（TSV）">コピー</button><button data-k="ifopts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button></div>
+<button data-k="ifcopy" title="この結果の表をコピー（TSV）">コピー</button><button data-k="ifopts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button></div>
     <details class="fdet ifsub" data-sub="flt"${e.ui.flt !== false ? ' open' : ''}><summary>種類で絞り込む</summary><div class="ft">${order.map(t => `<label><input type="checkbox" data-t="${t}" ${ifOn[t] ? 'checked' : ''}><span class="sw" style="background:${IT[t].c}"></span>${IT[t].n} ${cnt[t]}</label>`).join('')}<span class="fsep"></span><label title="タンパク質の主鎖原子（N・CA・C・O）どうし"><input type="checkbox" data-c="bb" ${ifCat.bb ? 'checked' : ''}>主鎖どうし ${nbb}</label>
       <label title="側鎖・核酸・リガンド・水・金属が関わるもの（主鎖とDNAリン酸の水素結合なども含む）"><input type="checkbox" data-c="other" ${ifCat.other ? 'checked' : ''}>それ以外 ${all.length - nbb}</label>
       <button data-k="ifall">全表示</button><button data-k="ifnone">全非表示</button></div></details>`;
@@ -5214,13 +5245,10 @@ function renderIfc() {
   try { bottomUpdate(); } catch (e) {}
   const has = ifcHist.length > 0;
   $('#ifTools').style.display = has ? 'flex' : 'none';
-  $('#ifEmph').style.display = has ? 'flex' : 'none';
-  document.querySelectorAll('#ifEmph select').forEach(x => { x.value = String(ifcEmph[x.dataset.emph]); });
+  document.querySelectorAll('#ifTools select[data-emph]').forEach(x => { x.value = String(ifcEmph[x.dataset.emph]); });
   $('#ifZr').style.display = ifcEmph.zone === 'off' ? 'none' : '';
-  $('#ifEmph input[data-emph=selfT]').value = ifcEmph.selfT; $('#ifSelfV').textContent = ifcEmph.selfT + '%';
-  $('#ifSelfL').textContent = ifcEmph.zone !== 'off' ? '表示範囲のカートゥーンの透明度' : '解析した Chain のカートゥーンの透明度';
-  const oth = $('#ifEmph select[data-emph=other]'); oth.disabled = ifcEmph.zone !== 'off' || !!(ifcShown && ifcShown.chB === '*');
-  oth.title = ifcEmph.zone !== 'off' ? '「表示範囲」が界面の周りだけのときは使いません' : oth.disabled ? '「それ以外すべて」と解析したときは、ほかの Chain はありません' : '';
+  const lc = $('#ifLblCh');
+  lc.innerHTML = ifcShown && $('#ifLabels').checked ? ifcChains(ifcShown).map(ch => `<button data-lch="${esc(ch)}" class="${ifcShown.lblOffCh && ifcShown.lblOffCh.has(ch) ? '' : 'on'}" title="Chain ${esc(ch)} の残基にラベルを付ける／付けない">${esc(ch)}</button>`).join('') : '';
   critTypesSync(ifcShown ? ifcCounts(ifcShown).all : null);
   if (!has) { listEl.innerHTML = ''; return; }
   const multi = structs.length > 1;
@@ -5312,6 +5340,14 @@ $('#critBox').addEventListener('input', e => { if (!e.target.classList.contains(
 
 const saveIfCat = () => { try { localStorage.setItem(IFC_KEY, JSON.stringify(ifCat)); } catch (e) {} };
 $('#ifList').addEventListener('input', e => {
+  const lk = e.target.dataset.lbl;
+  if (lk !== undefined) {
+    const card = e.target.closest('details.ifcard'), r = card && ifcHist.find(x => x.id === +card.dataset.id);
+    if (!r || r !== ifcShown) return;
+    r.lblRes = r.lblRes || new Map(); r.lblRes.set(lk, e.target.checked);
+    if (e.target.checked && !$('#ifLabels').checked) $('#ifLabels').checked = true;     // ticking a residue turns labels on
+    drawIfc(); renderIfc(); return;
+  }
   const t = e.target.dataset.t;
   if (t) { ifOn[t] = e.target.checked; drawIfc(); renderIfc(); return; }
   const c = e.target.dataset.c; if (!c) return; ifCat[c] = e.target.checked; saveIfCat(); drawIfc(); renderIfc();
@@ -5336,23 +5372,22 @@ $('#hbS').onchange = e => { HBSET.sExtra = e.target.checked; applyHbSetting(); }
 $('#critMerge').onchange = e => { HBSET.merge = e.target.checked; applyHbSetting(); };
 document.querySelectorAll('[data-crit]').forEach(el => el.onchange = () => { const k = el.dataset.crit; HBSET[k] = k === 'salt' ? el.value : +el.value; applyHbSetting(); });
 $('#critReset').onclick = () => { Object.assign(HBSET, CRIT_DEFAULT); writeCritUI(); applyHbSetting(); status('判定条件を初期値に戻しました'); };
-$('#ifLabels').oninput = drawIfc;
+$('#ifLabels').oninput = () => { drawIfc(); renderIfc(); };
+$('#ifLblCh').addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-lch]'), e = ifcShown; if (!b || !e) return;
+  e.lblOffCh = e.lblOffCh || new Set();
+  const ch = b.dataset.lch;
+  if (e.lblOffCh.has(ch)) e.lblOffCh.delete(ch); else e.lblOffCh.add(ch);
+  // a chain switched as a whole drops the single-residue choices on it
+  if (e.lblRes) [...e.lblRes.keys()].forEach(k => { const a = e.resMaps.map(m => m.get(k)).find(Boolean); if (a && a[0].ch === ch) e.lblRes.delete(k); });
+  drawIfc(); renderIfc();
+});
 $('#ifShow').oninput = e => { setIfcVisible(e.target.checked); if (ifcEmphOn()) ifcEmphRedraw(); };
 $('#ipane').addEventListener('change', e => {
   const k = e.target.dataset.emph; if (!k) return;
-  if (k === 'selfT') { ifcEmph.selfT = +e.target.value; try { localStorage.setItem(IFE_KEY, JSON.stringify(ifcEmph)); } catch (er) {} return; }
   ifcEmph[k] = k === 'zr' ? +e.target.value : e.target.value; try { localStorage.setItem(IFE_KEY, JSON.stringify(ifcEmph)); } catch (er) {}
   if ((k === 'zone' || k === 'zr') && ifc) drawIfc();
   ifcEmphRedraw(); renderIfc();
-});
-// the slider changes the analysed chains' cartoons as it moves
-$('#ipane').addEventListener('input', e => {
-  if (e.target.dataset.emph !== 'selfT' || !ifc) return;
-  ifcEmph.selfT = +e.target.value; $('#ifSelfV').textContent = ifcEmph.selfT + '%';
-  if (!$('#ifShow').checked) return;
-  if (ifcZoneOn()) { ifc.reps.forEach(r => { if (r.__zoneCart) zoneOpacity(r); }); return; }   // only the part around the interface
-  const T = ifc.chB === '*' ? null : new Set(ifc.groups ? ifc.groups.flat() : [ifc.chA, ifc.chB]);
-  chains.forEach(ch => { if (!T || T.has(ch.name)) ifcSelfOpacity(ch); });
 });
 $('#ifDist').oninput = drawIfc;
 $('#ifA').onchange = () => { if ($('#ifB').value === $('#ifA').value) { const o = chains.find(c => c.name !== $('#ifA').value); if (o) $('#ifB').value = o.name; } };
@@ -5378,6 +5413,7 @@ $('#ifList').addEventListener('click', ev => {
   }
   if (sm && sm.parentElement === card) { ev.preventDefault(); if (e === ifcShown) { ifcHide(); status(`表示をやめました: ${ifcTitle(e)}`); } else { showIfc(e, true); status(`表示中: ${ifcTitle(e)}（残基の組 ${ifcCounts(e).shown.length}）`); } return; }
   if (e !== ifcShown) return;
+  if (ev.target.matches('input[data-lbl]')) return;
   const br = ev.target.closest('tr[data-k]');
   if (br) {
     const atoms = e.resMaps.map(m => m.get(br.dataset.k)).find(Boolean);
@@ -6584,7 +6620,8 @@ async function structToJSON(st) {
     apbs: st.apbs ? {name: st.apbs.name, data: st.apbs.file.size <= MAX_EMBED ? await fileToDataURL(st.apbs.file) : null} : null,
     extras: st.extras.map(extraToJSON),
     ifc: {on: {...u.ifOn}, labels: u.ifLabels, dist: u.ifDist, show: u.ifShow},
-    ifcs: ifcHist.filter(e => e.st === st).map(e => ({A: e.chA, B: e.chB, cut: e.cut, groups: e.groups, n: e.n, ui: e.ui, open: e === ifcShown})),
+    ifcs: ifcHist.filter(e => e.st === st).map(e => ({A: e.chA, B: e.chB, cut: e.cut, groups: e.groups, n: e.n, ui: e.ui, open: e === ifcShown,
+      lblOffCh: e.lblOffCh ? [...e.lblOffCh] : undefined, lblRes: e.lblRes && e.lblRes.size ? [...e.lblRes] : undefined})),
     sym: {on: u.symOn && !st.xf, cut: u.symCut, opacity: u.symOp},
     focus: st.lastFocus,
     ...(st.lastFocus?.chainSel ? {focusChain: true} : {}),
@@ -6818,6 +6855,8 @@ async function restoreStruct(j, prepared) {
       try {
         const e = ifcAdd(analyseInterface(x.A, x.B, x.cut, x.groups), S);
         e.n = x.n || 0; if (x.ui) e.ui = {...e.ui, ...x.ui};
+        if (x.lblOffCh) e.lblOffCh = new Set(x.lblOffCh);
+        if (x.lblRes) e.lblRes = new Map(x.lblRes);
         if (x.open) {
           if (ifcShown) undrawIfc(ifcShown);
           ifc = e; S.ifc = e; ifcShown = e; drawIfc();
@@ -8915,9 +8954,14 @@ function renderSeq() {
   const multi = structs.length > 1;
   if (el.clientWidth) el.style.setProperty('--sqvw', el.clientWidth + 'px');
   const rows = new Map();
-  const width = structs.some(S => S.chains.some(ch => chainMoleculeName(S, ch))) ? 220 : 115;
+  const width = structs.some(S => S.chains.some(ch => chainMoleculeName(S, ch))) ? 190 : 56;
   seqData.forEach((s, ci) => rows.set(s.sid, (rows.get(s.sid) || '') + seqRowHtml(s, ci, width)));
-  el.innerHTML = '<div class="sqw">' + structs.map(S => (rows.get(S.sid) || '') + ligRowHtml(multi, S.sid)).join('') + '</div>';
+  // each structure: its name once as a header (folds its rows), then one row per chain
+  el.innerHTML = '<div class="sqw">' + structs.map(S => {
+    const body = (rows.get(S.sid) || '') + ligRowHtml(multi, S.sid);
+    if (!body) return '';
+    return `<div class="sqh${S.seqFold ? ' fold' : ''}${S.visible === false ? ' off' : ''}" data-sid="${S.sid}" title="クリックでこの構造の配列をたたむ／開く">${esc(S.name)}</div>` + (S.seqFold ? '' : body);
+  }).join('') + '</div>';
   if (lastFocus) seqMark(lastFocus);
 }
 function seqRowHtml(s, ci, width) {
@@ -8940,10 +8984,10 @@ function seqRowHtml(s, ci, width) {
     });
     const molecule = chainMoleculeName(S, ch);
     const id = s.ch || '–';
-    const lab = `<span class="sqs">${esc(S.name)}</span><span class="sqk">:${esc(id)}</span>` +
+    const lab = `<span class="sqk">${esc(id)}</span>` +
       (molecule ? `<span class="sqn">· ${esc(molecule)}</span>` : '');
     const label = `${S.name}:${id}${molecule ? ' · ' + molecule : ''}`;
-    return `<div class="sqr${shown ? '' : ' off'}" style="color:${ch.color}"><span class="sqc" data-c="${ci}" style="width:min(var(--seq-name-width,${width}px),max(44px,calc(var(--sqvw,400px) - 45px)))${mode && !CD ? ';color:' + ($('#seq').classList.contains('light') ? '#222' : '#e8eaee') : ''}" title="${esc(label)}（クリックでこの Chain の残基をすべて選択。Ctrl／⌘＋クリックで選択に追加）">${lab}<span class="seqNameResize" role="separator" aria-orientation="vertical" tabindex="0" title="Chain 名の列幅を調整" aria-label="Chain 名の列幅を調整"></span></span>${html}</div>`;
+    return `<div class="sqr${shown ? '' : ' off'}" style="color:${ch.color}"><span class="sqc" data-c="${ci}" style="width:min(var(--seq-name-width,${width}px),max(44px,calc(var(--sqvw,400px) - 45px)))${mode && !CD ? ';color:' + ($('#seq').classList.contains('light') ? '#222' : '#e8eaee') : ''}" title="${esc(label)}（クリックでこの Chain の残基をすべて選択。Ctrl／⌘＋クリックで選択に追加）">${lab}<span class="seqNameResize" role="separator" aria-orientation="vertical" tabindex="0" title="Chain 名の列幅を調整（ダブルクリックで一番長い名前に合わせる／元に戻す）" aria-label="Chain 名の列幅を調整"></span></span>${html}</div>`;
   }).join('');
 }
 function markStructureSelection(list = lastFocus) {
@@ -9027,17 +9071,33 @@ const seqBox = $('#seq');
 const SEQ_WIDTH_KEY = 'pdv_seq_name_width';
 try {
   const width = +localStorage.getItem(SEQ_WIDTH_KEY);
-  if (width >= 44 && width <= 420) seqBox.style.setProperty('--seq-name-width', width + 'px');
+  if (width >= 44 && width <= 600) seqBox.style.setProperty('--seq-name-width', width + 'px');
 } catch (e) {}
 function setSeqNameWidth(width) {
-  const next = Math.round(Math.max(44, Math.min(420, seqBox.clientWidth - 45, width)));
+  const next = Math.round(Math.max(44, Math.min(600, seqBox.clientWidth - 45, width)));
   seqBox.style.setProperty('--seq-name-width', next + 'px');
   return next;
 }
 function saveSeqNameWidth(width) {
   try { localStorage.setItem(SEQ_WIDTH_KEY, width); } catch (e) {}
 }
-let seqNameDrag = null;
+let seqNameDrag = null, seqFitPrev = 0;
+seqBox.addEventListener('dblclick', e => {
+  const grip = e.target.closest('.seqNameResize'); if (!grip) return;
+  e.preventDefault(); e.stopPropagation();
+  const cur = grip.parentElement.offsetWidth;
+  let need = 44;
+  seqBox.querySelectorAll('.sqc').forEach(c => {
+    const k = c.querySelector('.sqk'), n = c.querySelector('.sqn'), cs = getComputedStyle(c);
+    const w = (k ? k.offsetWidth : 0) + (n ? n.scrollWidth + 2 : 0) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) - 8;
+    need = Math.max(need, Math.ceil(w));
+  });
+  need = Math.min(need, Math.floor(seqBox.clientWidth / 2));
+  const fitted = Math.abs(cur - need) <= 2;
+  const next = setSeqNameWidth(fitted && seqFitPrev ? seqFitPrev : need);
+  if (!fitted) seqFitPrev = cur;
+  saveSeqNameWidth(next);
+});
 seqBox.addEventListener('pointerdown', e => {
   const grip = e.target.closest('.seqNameResize');
   if (!grip || !e.isPrimary || e.button !== 0) return;
@@ -9065,6 +9125,11 @@ seqBox.addEventListener('keydown', e => {
   saveSeqNameWidth(setSeqNameWidth(grip.parentElement.offsetWidth + (e.key === 'ArrowRight' ? 10 : -10)));
 });
 $('#seq').addEventListener('pointerdown', () => { seqTouch = performance.now(); }, true);
+$('#seq').addEventListener('click', e => {
+  const h = e.target.closest('.sqh'); if (!h) return;
+  const S = structs.find(x => String(x.sid) === h.dataset.sid); if (!S) return;
+  S.seqFold = !S.seqFold; renderSeq();
+});
 // selecting from the panes under the viewer (saved selections, mutations …), the side panel or the right-click menu keeps
 // the tab that is open; the interaction list follows only clicks in the molecule window
 ['#bpane', '#side'].forEach(q => { const el = $(q); if (el) el.addEventListener('pointerdown', () => { seqTouch = performance.now(); }, true); });
@@ -9585,14 +9650,20 @@ function lblAnchor(S, it, W, H) {
   return [(lblV.x + 1) / 2 * (W || V.width), (1 - lblV.y) / 2 * (H || V.height)];
 }
 function lblShown(S) { return S.on && S.comp.visible && stage.compList.includes(S.comp); }
+/* one residue can be labelled by several sources (the clicked selection, the interface, the right-click menu …): only
+   one label is drawn, or two slightly different texts ("G17" and "G17(M)") were drawn on top of each other. Mutation
+   labels (their own text) come first, then the interface (it carries the chain name), then the rest in order. */
+const LBL_FIRST = {mut: 0, ifc: 1};
+function lblOrdered() { return [...lblSets.values()].sort((a, b) => (LBL_FIRST[a.src] ?? 2) - (LBL_FIRST[b.src] ?? 2)); }
 function lblFrame() {
   const svg = $('#lblLines'); if (!svg) return;
-  const fig = lblFig(), lines = [], {fg} = lblColors(), box = lblBox();
-  lblSets.forEach(S => {
+  const fig = lblFig(), lines = [], {fg} = lblColors(), box = lblBox(), seen = new Set();
+  lblOrdered().forEach(S => {
     const show = lblShown(S);
     S.items.forEach(it => {
-      const a = show && lblAnchor(S, it);
+      const a = show && !seen.has(it.key) && lblAnchor(S, it);
       if (!a) { it.el.style.display = 'none'; return; }
+      seen.add(it.key);
       const o = fig ? (lblOff.get(it.key) || [0, 0]) : [0, 0], w = it.el.offsetWidth || 0, h = it.el.offsetHeight || 0;
       const e = it.el.style;
       e.display = '';
@@ -9757,9 +9828,11 @@ function lblDraw(ctx, W, H, snap) {
 function lblSnapshot() {
   const out = []; out.vw = stage.viewer.width; out.vh = stage.viewer.height; out.col = lblColors(); out.ink = lblInk(); out.box = lblBox();
   if (camMoving()) return out;          // as on screen: no labels while the camera moves
-  const fig = lblFig();
-  lblSets.forEach(S => { if (!lblShown(S)) return; S.items.forEach(it => {
+  const fig = lblFig(), seen = new Set();
+  lblOrdered().forEach(S => { if (!lblShown(S)) return; S.items.forEach(it => {
+    if (seen.has(it.key)) return;
     const a = lblAnchor(S, it); if (!a) return;
+    seen.add(it.key);
     const o = fig ? (lblOff.get(it.key) || [0, 0]) : [0, 0], w = it.el.offsetWidth, h = it.el.offsetHeight;
     out.push({a, c: [a[0] + o[0], a[1] + o[1]], w, h, text: it.text, col: it.col, alpha: !fig && it.occ ? 0.25 : 1, box: !!lblBox(),
       line: fig && lblPref.line && Math.hypot(o[0], o[1]) > Math.max(w, h) * 0.6});
