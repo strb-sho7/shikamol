@@ -127,7 +127,9 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 #cropFrame{position:absolute;border:1.5px dashed #ffd84d;box-shadow:0 0 0 9999px rgba(128,128,128,.38);box-sizing:border-box}
 #cropFrame span{position:absolute;left:50%;transform:translateX(-50%);bottom:4px;font-size:11px;color:#ffd84d;background:#000a;padding:1px 6px;border-radius:4px;white-space:nowrap}
 #saveOffer{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:8;display:none;background:rgba(20,24,30,.94);color:#eef;border:1px solid #5b8cff;border-radius:10px;padding:10px 14px;font-size:13px;box-shadow:0 4px 18px #0008;max-width:90%}
-#saveOffer.on{display:block}#saveOffer .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+#saveOffer.on{display:block}
+#askOffer{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:8;display:none;background:rgba(20,24,30,.94);color:#eef;border:1px solid #5b8cff;border-radius:10px;padding:10px 14px;font-size:13px;box-shadow:0 4px 18px #0008;max-width:90%}
+#askOffer.on{display:block}#askOffer .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:8px}#saveOffer .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 #deerRun svg{width:100%;height:100%;overflow:visible}
 @keyframes dGround{from{stroke-dashoffset:0}to{stroke-dashoffset:16}}
 #deerRun .ground{animation:dGround .26s linear infinite}
@@ -172,6 +174,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 #asBanner{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:50;display:flex;gap:14px;align-items:center;max-width:min(560px,calc(100vw - 24px));
   background:var(--panel,#1f2430);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:13px;line-height:1.45}
 #asBanner .asBtns{display:flex;gap:6px;flex-shrink:0}
+#asBanner{flex-direction:column;align-items:stretch;gap:8px}#asBanner .asRow{display:flex;gap:12px;align-items:center;justify-content:space-between}
 #asBanner button{padding:6px 12px;font-size:13px}
 #info{position:absolute;left:10px;bottom:10px;background:#000a;padding:4px 10px;border-radius:6px;font-size:13px;display:none}
 #flist{height:100%;box-sizing:border-box;overflow:auto;background:#0b0d11;color:#eee;font-size:12px;padding:4px 10px 6px;display:none}
@@ -1006,6 +1009,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div id="info"><span id="infoT"></span><button id="selSave" title="いまの選択に名前を付けて保存します（画面下の「保存した選択」に入ります）">★ 選択を保存</button><button id="scBtn" title="選んだ残基の周囲もスティック表示するかどうか（「表示・出力」タブの「③ クリックしたときの表示」と同じ設定）">周囲 5 Å</button><button id="ifSelection" style="display:none" title="選んだチェーン全体と、表示中の相互作用の相手チェーンとの界面を計算します">界面面積を計算</button><button id="ixOpen" style="display:none" title="画面下の「相互作用」タブを開いて、選んだ残基の相互作用の一覧を表示します"><span>⇄ 相互作用</span> <span id="ixOpenN"></span></button><button id="ctxBtn" title="右クリックと同じメニューを開きます（タブレットでは分子ウィンドウの長押しでも開けます）">⋯ メニュー</button><button id="addMode" title="オンの間は、タップ（クリック）した残基を選択に追加します。キーボードの Ctrl／⌘ と同じ働きです。タブレット向け">＋ 追加選択</button><button id="keepBtn" style="display:none" title="ほかの構造の残基をクリックしても、この構造の選択（スティックと相互作用）を残します">📌 残す</button><button id="linkBtn" style="display:none" title="ほかの構造でも、同じ Chain 名・残基番号の残基をスティック表示します（相互作用も構造ごとに計算）">🔗 連動</button></div>
     <div id="status" class="show">PDB IDを入力して「読込」</div>
     <div id="cropBox"><div id="cropFrame"><span></span></div></div>
+    <div id="askOffer" role="dialog" aria-live="polite"><div class="t"></div><div class="row"><button class="pri" data-k="tab">別タブで開く</button><button data-k="here" title="いま開いている構造・マップを閉じて、この画面にセッションを開きます">この画面で開く（いまの作業を閉じる）</button><button data-k="cancel">やめる</button></div></div>
     <div id="saveOffer" role="dialog" aria-live="polite"><div class="t"></div><div class="row"><button class="pri" data-k="save">保存…</button><button data-k="cancel">やめる</button></div></div>
     <div id="deerRun" title="処理中"><svg viewBox="0 -4 60 44">
  <defs>
@@ -1160,6 +1164,7 @@ const EXACT = new Map(Object.entries({
   '複合体全体を DSSP で再判定': 'Reassign whole complex with DSSP',
   '元の割り当て（ファイル優先）': 'Original assignment (prefer file annotations)',
   '二次構造の再判定に失敗しました': 'Could not reassign secondary structure',
+  '別タブで開く': 'Open in a new tab', 'この画面で開く（いまの作業を閉じる）': 'Open here (closes the current work)', 'いま開いている構造・マップを閉じて、この画面にセッションを開きます': 'Close the open structures and maps and open the session in this window',
   '新しいタブを開けませんでした。下のボタンからもう一度開いてください': 'Could not open a new tab. Use the button below to try again.',
   '別タブでセッションを開く': 'Open session in a new tab',
   '別タブにセッションを渡せませんでした': 'Could not send the session to the new tab',
@@ -1168,7 +1173,7 @@ const EXACT = new Map(Object.entries({
   'セッションに構造の記録がありません': 'The session has no saved structures',
   '構造を復元できませんでした。開いていた作業は保持しました': 'No structures could be restored. Your open work was kept.',
   'セッションの復元に失敗しました': 'The session could not be restored',
-  '構造の保存データがありません': 'The structure has no saved data',
+  '構造の保存データがありません': 'The structure has no saved data', '原子がありません': 'No atoms',
   '自動保存に失敗しました。セッションを手動で保存してください': 'Auto-save failed. Save a session manually to keep your work.',
   '構造を複製': 'Duplicate structure', '構造の名前を変更': 'Rename structure',
   '操作メニュー': 'Actions', '構造を削除…': 'Delete structure…',
@@ -1768,8 +1773,10 @@ const PATTERNS = [
   P(/^セッションのダウンロードを開始しました（構造 (\d+) 個、(.+?)）$/, (m, n, size) => `Session download started (${n} structure(s), ${size})`),
   P(/^埋め込めなかったファイル（40 MiB 超）: (.*)$/, (m, names) => `Files too large to embed (over 40 MiB): ${names}`),
   P(/^復元時に再取得する項目: (.*)$/, (m, names) => `Items downloaded again when restoring: ${names}`),
-  P(/^復元できなかった項目: (.*)$/, (m, names) => `Could not restore: ${names}`),
+  P(/^復元できなかった項目: (.*)$/, (m, names) => `Could not restore: ${names.replace(/（(.+)）$/, (x, r) => ` (${tr(r)})`)}`),
   P(/^元ファイルの再読み込みが必要: (.*)$/, (m, names) => `Reload the original file: ${names}`),
+  P(/^セッションを復元しました（構造 (\d+) 個）。復元できなかった項目があります$/, (m, n) => `Session restored (${n} structure(s)); some items could not be restored`),
+  P(/^「(.+)」を開きます。いまの作業を残すときは別タブで開いてください$/, (m, n) => `Opening “${n}”. Open it in a new tab to keep the current work`),
   P(/^一部のみ復元しました（構造 (\d+)\/(\d+) 個）$/, (m, n, total) => `Session partially restored (${n}/${total} structures)`),
   P(/^セッションの復元に失敗: (.*)$/, (m, e) => `Could not restore the session: ${tr(e)}`),
   P(/^セッションを復元しました（構造 (\d+) 個、保存日時 (.+)）$/, (m, n, d) => `Session restored (${n} structure(s), saved ${d})`),
@@ -2524,7 +2531,17 @@ function defaultDisplayName(S, part, key) {
   return S.defaultName || S.name;
 }
 function setStructureName(S, name) {
+  const old = S.name;
   S.name = name;
+  if (old && old !== name) {
+    // legend entries and label offsets are keyed by the structure name
+    const moveKeys = (obj, from, to) => { if (!obj) return; for (const k of Object.keys(obj)) if (k.startsWith(from)) { obj[to + k.slice(from.length)] = obj[k]; delete obj[k]; } };
+    moveKeys(legend.names, old + ':', name + ':'); moveKeys(legend.hide, old + ':', name + ':');
+    for (const sc of (typeof scenes !== 'undefined' ? scenes : [])) { const lg = sc.snap && sc.snap.g && sc.snap.g.leg; if (lg) { moveKeys(lg.names, old + ':', name + ':'); moveKeys(lg.hide, old + ':', name + ':'); } }
+    for (const [k, v] of [...lblOff]) if (k.startsWith(old + '|')) { lblOff.delete(k); lblOff.set(name + k.slice(old.length), v); }
+    lblSets.forEach(L => { if (L.comp === S.comp) L.items.forEach(it => { if (it.key.startsWith(old + '|')) it.key = name + it.key.slice(old.length); }); });
+    try { legRender(); lblFrame(); } catch (e) {}
+  }
   for (const a of [...measures.flatMap(m => m.atoms), ...measPend]) if (a.comp === S.comp) a.sname = name;
 }
 function openStructureRename(S, part, key) {
@@ -6624,7 +6641,7 @@ async function structToJSON(st) {
       lblOffCh: e.lblOffCh ? [...e.lblOffCh] : undefined, lblRes: e.lblRes && e.lblRes.size ? [...e.lblRes] : undefined})),
     sym: {on: u.symOn && !st.xf, cut: u.symCut, opacity: u.symOp},
     focus: st.lastFocus,
-    ...(st.lastFocus?.chainSel ? {focusChain: true} : {}),
+    ...(st.lastFocus?.chainSel ? {focusChain: true} : {}), ...(st.lastFocus?.chainSur ? {focusSur: true} : {}),
     groups: (st.groups || []).map(g => ({name: g.name, res: g.res, on: !!g.on, color: g.color, style: g.style, w: g.w || 1, ...(g.cart ? {cart: 1} : {})})),
     cons: st.cons || null, plddt: !!(st.comp && st.comp.structure.__plddt),
     mutHist: (st.mutHist || []).slice(0, 10),
@@ -6869,6 +6886,7 @@ async function restoreStruct(j, prepared) {
   lastFocus = null;
   S._focus = j.focus || null;
   if (j.focusChain && Array.isArray(S._focus)) S._focus.chainSel = true;
+  if (j.focusSur && Array.isArray(S._focus)) S._focus.chainSur = true;
   if (Array.isArray(j.groups)) S.groups = j.groups.filter(g => g && Array.isArray(g.res)).map((g, i) => ({id: 'g' + i, name: String(g.name || ''), res: g.res,
     on: !!g.on, color: /^#[0-9a-f]{6}$/i.test(g.color) ? g.color : GROUP_COLS[i % GROUP_COLS.length], style: parseStyle(g.style).t, w: parseStyle(`x|${g.w}`).w, cart: !!g.cart, reps: []}));
   drawGroups(S);
@@ -6948,8 +6966,21 @@ function openSessionTab(file) {
   window.addEventListener('message', onReady);
 }
 async function openSession(file) {
-  if (structs.length || maps.length) return openSessionTab(file);
+  if (structs.length || maps.length) return askSessionOpen(file);
   return readSessionFile(file);
+}
+// A drop or a file dialog does not count as a click for the browser, so window.open from there was blocked: the user
+// chooses here, and the click on "別タブで開く" opens the tab.
+function askSessionOpen(file) {
+  const box = $('#askOffer');
+  box.querySelector('.t').textContent = `「${file.name}」を開きます。いまの作業を残すときは別タブで開いてください`;
+  box.classList.add('on');
+  box.onclick = e => {
+    const k = e.target.dataset.k; if (!k) return;
+    box.classList.remove('on'); box.onclick = null;
+    if (k === 'tab') openSessionTab(file);
+    else if (k === 'here') readSessionFile(file);
+  };
 }
 async function readSessionFile(file) {
   if (extOf(file.name).ext === 'pse') return openPymolSession(file);
@@ -7081,7 +7112,7 @@ async function restoreSession(s, auto) {
     } catch (e) { for (const [name] of g.ch) failed(name, e); }
   }
   scenesFromJSON(s.scenes);
-  const message = issues.length ? `一部のみ復元しました（構造 ${restored.size}/${s.structs.length} 個）`
+  const message = issues.length ? (restored.size === s.structs.length ? `セッションを復元しました（構造 ${restored.size} 個）。復元できなかった項目があります` : `一部のみ復元しました（構造 ${restored.size}/${s.structs.length} 個）`)
     : auto ? `前回の作業を復元しました（構造 ${structs.length} 個、${new Date(s.saved).toLocaleString()} の状態）`
     : `セッションを復元しました（構造 ${structs.length} 個、保存日時 ${new Date(s.saved).toLocaleString()}）`;
   sessionResult(message, issues, !!issues.length);
@@ -7549,7 +7580,7 @@ function copiedStructureData(S, list, hitIndex, excluded) {
     if (values.every(Number.isFinite)) crystal.push(...fields.map((f, i) => `_cell.${f} ${values[i]}`),
       `_symmetry.space_group_name_H-M ${cifQ(cell.spacegroup)}`, '#');
   }
-  const text = ['data_shikamol_copy', '#', ...crystal, 'loop_', '_chem_comp.id', '_chem_comp.type',
+  const text = ['data_shikamol_copy', '#', ...(st.title ? [`_struct.title ${cifQ(st.title)}`, '#'] : []), ...crystal, 'loop_', '_chem_comp.id', '_chem_comp.type',
     ...[...chemicals].map(([name, type]) => `${cifQ(name)} ${cifQ(type)}`), '#',
     'loop_', '_entity.id', '_entity.type',
     ...[...entities].map(([type, id]) => `${id} ${type}`), '#',
@@ -7698,7 +7729,9 @@ async function deleteStructurePart(S, target) {
     edited.name = S.name;
     edited.defaultName = S.defaultName;
     edited.pdbId = pdbId = S.pdbId;
-    edited.method = S.method;
+    for (const k of ['method', 'depDate', 'resolution', 'emdb', 'af', 'cons']) if (S[k] !== undefined) edited[k] = S[k];
+    if (S.comp.structure.title) edited.comp.structure.title = S.comp.structure.title;
+    if (S.comp.structure.__af) edited.comp.structure.__af = true;
     if (S.xf && S.orig) applyXf(edited, S.xf);
     const mapped = mappedAppearance(S, edited, data);
     applyCopiedAppearance(edited, S, mapped);
@@ -8178,7 +8211,12 @@ $('#spotOp').oninput = e => { $('#spotOpV').textContent = (+e.target.value).toFi
 const focusKey = f => `${f.chainname}|${f.resno}|${f.inscode || ''}`;
 const focusSele = f => `(${f.resno}${f.inscode ? '^' + f.inscode : ''}:${f.chainname} and /${f.modelIndex})`;
 // Chain surroundings are opt-in for each selection, independently of the residue preference.
-const chainSurroundings = new WeakSet();
+// kept as a flag on the selection list itself (list.chainSur), so it survives undo, scenes and sessions, which rebuild
+// the list; the old WeakSet lost it whenever the list was copied
+const chainSurroundings = {has: l => !!(l && l.chainSur), add: l => { if (l) l.chainSur = true; }, delete: l => { if (l) l.chainSur = false; }};
+// whole chains: partners are looked for this far, so π-stacking (5.5 Å), cation–π (6.0 Å) and long salt bridges are not
+// lost when the surroundings radius (3–6 Å) is smaller; their residues are then drawn too (focusOn)
+const IX_REACH = 7;
 function chainSide(list) {
   const byModel = new Map();
   for (const f of list) {
@@ -8227,11 +8265,11 @@ function focusInteractions(st, ap, list, idx) {
         srcRes = [...byRes.values()];
       }
       for (const f of srcRes) {
-        const nb = st.getAtomSetWithinGroup(st.getAtomSetWithinSelection(new NGL.Selection(focusSele(f)), cset ? focusR : 5)), partner = [];
+        const nb = st.getAtomSetWithinGroup(st.getAtomSetWithinSelection(new NGL.Selection(focusSele(f)), cset ? Math.max(focusR, IX_REACH) : 5)), partner = [];
         nb.forEach(i => {
           ap.index = i;
           if (ap.isWater() || ap.element === 'H' || ap.modelIndex !== f.modelIndex) return;
-          if ((useAll || cset) && !shownSet.has(i)) return;
+          if (useAll && !shownSet.has(i)) return;
           if (cset && cset.has(ap.modelIndex + '|' + ap.chainname) && ap.isPolymer()) return;
           const self = ap.chainname === f.chainname && ap.resno === f.resno && (ap.inscode || '') === (f.inscode || '');
           const adjacent = ap.chainname === f.chainname && Math.abs(ap.resno - f.resno) === 1 && ap.isPolymer();
@@ -8379,6 +8417,16 @@ function focusOn(list, move) {
     if (!list.chainSel && move && !focusStay) { if (idx.length) comp.autoView('@' + idx.join(','), 500); else stage.animationControls.move([last.x, last.y, last.z], 400); }
     if ($('#focusIx').checked) {
       const items = focusInteractions(st, ap, list, idx);
+      if (list.chainSel) {           // partners beyond the surroundings radius: draw their residues as well
+        const shownS = new Set(idx), far = st.getAtomSet(false);
+        let any = false;
+        items.forEach(it => [it.a, it.b].forEach(a => { if (a && a.i !== undefined && !shownS.has(a.i)) { far.set(a.i); any = true; } }));
+        if (any) {
+          const ex = [];
+          st.getAtomSetWithinGroup(far).forEach(i => { ap.index = i; if (!shownS.has(i) && ap.element !== 'H' && !ap.isWater()) ex.push(i); });
+          if (ex.length) { focusReps.push(...focusDraw(ex)); idx.push(...ex); focusShownIdx.push(...ex); }
+        }
+      }
       if (sideOnly) {
         const extra = trimBack(items, idx, ap);
         if (extra.length) focusReps.push(...focusDraw(extra));
@@ -10813,7 +10861,7 @@ function undoSnap(includeNames = true) {
       surface: surfaceToJSON(st.ui),
       extras: st.extras.map(extraToJSON),
       groups: (st.groups || []).map(g => ({id: g.id, name: g.name, res: clone(g.res), on: !!g.on, color: g.color, style: g.style, w: g.w || 1, cart: !!g.cart})),
-      focus: st.lastFocus ? clone(st.lastFocus) : null, fch: !!(st.lastFocus && st.lastFocus.chainSel)})),
+      focus: st.lastFocus ? clone(st.lastFocus) : null, fch: !!(st.lastFocus && st.lastFocus.chainSel), fsur: !!(st.lastFocus && st.lastFocus.chainSur)})),
     maps: maps.map(m => ({m, level: m.level, color: m.color, neg: m.neg, style: m.style, vis: !!m.visible}))
   };
 }
@@ -10895,8 +10943,8 @@ async function undoApply(snap) {
     if (bi >= 0 && bi !== active) activate(bi);
     // current selection (active structure only)
     const t = snap.st.find(x => x.sid === back), c = cur.st.find(x => x.sid === back);
-    if (t && c && (JSON.stringify(t.focus) !== JSON.stringify(c.focus) || t.fch !== c.fch)) {
-      if (t.focus && t.focus.length) { lastFocus = t.focus; lastFocus.chainSel = t.fch; setInfo(infoBase = infoFor(lastFocus)); focusOn(lastFocus, false); }
+    if (t && c && (JSON.stringify(t.focus) !== JSON.stringify(c.focus) || t.fch !== c.fch || t.fsur !== c.fsur)) {
+      if (t.focus && t.focus.length) { lastFocus = t.focus; lastFocus.chainSel = t.fch; lastFocus.chainSur = !!t.fsur; setInfo(infoBase = infoFor(lastFocus)); focusOn(lastFocus, false); }
       else { clearFocusDraw(); seqMark(null); lastFocus = null; focusRef = null; $('#info').style.display = 'none'; }
     }
     // maps
@@ -11007,7 +11055,7 @@ async function sceneGo(i, opt) {
   const ai = structs.findIndex(x => x.sid === sc.snap.active), t = sc.snap.st.find(x => x.sid === sc.snap.active);
   if (ai >= 0 && t) {
     if (ai !== active) activate(ai);
-    if (t.focus && t.focus.length) { lastFocus = clone(t.focus); lastFocus.chainSel = t.fch; setInfo(infoBase = infoFor(lastFocus)); focusOn(lastFocus, false); }
+    if (t.focus && t.focus.length) { lastFocus = clone(t.focus); lastFocus.chainSel = t.fch; lastFocus.chainSur = !!t.fsur; setInfo(infoBase = infoFor(lastFocus)); focusOn(lastFocus, false); }
     else { clearFocusDraw(); seqMark(null); lastFocus = null; focusRef = null; $('#info').style.display = 'none'; }
     stash(); renderFlist(); bottomUpdate();
     undoCur = undoSnap();
@@ -11371,13 +11419,22 @@ async function asDo(mode, fn) {
   });
 }
 let asLast = '', asBusy = false, asHad = false, asWarned = false;
+/* Each tab autosaves under its own key, or a tab opened for a session overwrote the other tab's record every 5 s.
+   The first tab uses 'cur' (as before); a tab opened for a session gets a new key, kept in sessionStorage so that a
+   reload of that tab keeps writing to it. (window.open copies sessionStorage, so the key is always made anew there.) */
+const AS_KEY = (() => {
+  try {
+    if (sessionTabOpener) { const k = 'tab:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); sessionStorage.setItem('pdv_as_key', k); return k; }
+    return sessionStorage.getItem('pdv_as_key') || 'cur';
+  } catch (e) { return 'cur'; }
+})();
 async function autoSave(force) {
   if (asBusy || savingSession || restoringSession || window.__noAutosave) return;
   asBusy = true;
   try {
     if (!structs.length) {
       // only forget the saved work when structures were opened and then closed in this visit
-      if (asHad && asLast !== 'empty') { await asDo('readwrite', st => st.delete('cur')); asLast = 'empty'; }
+      if (asHad && asLast !== 'empty') { await asDo('readwrite', st => st.delete(AS_KEY)); asLast = 'empty'; }
       return;
     }
     asHad = true;
@@ -11386,7 +11443,7 @@ async function autoSave(force) {
     // compare without the embedded files, so an unchanged state is not written again
     const sig = JSON.stringify(s, (k, v) => (k === 'data' && typeof v === 'string') ? v.length : (k === 'saved' ? 0 : v));
     if (restoringSession || (!force && sig === asLast)) return;
-    await asDo('readwrite', st => st.put(s, 'cur'));
+    await asDo('readwrite', st => st.put(s, AS_KEY));
     asLast = sig;
     asWarned = false;
   } catch (e) {
@@ -11400,25 +11457,47 @@ if (typeof indexedDB !== 'undefined') setInterval(() => { if (!document.hidden) 
 document.addEventListener('visibilitychange', () => { if (document.hidden) autoSave(true); });
 window.addEventListener('pagehide', () => autoSave(true));
 
-function asBanner(s) {
-  const names = (s.structs || []).map(x => x.name || (x.structure && (x.structure.id || x.structure.name))).filter(Boolean);
+// the start-up banner: every autosaved tab, newest first; restoring one moves it to this tab's key
+function asBanner(list) {
   const b = document.createElement('div');
   b.id = 'asBanner';
-  b.innerHTML = `<div><b>前回の作業が残っています</b><br><span></span></div>
-    <div class="asBtns"><button class="pri" data-a="ok">復元する</button><button data-a="no">破棄する</button></div>`;
-  b.querySelector('span').textContent = `${names.slice(0, 3).join('、')}${names.length > 3 ? ` ほか ${names.length - 3} 個` : ''}（${new Date(s.saved).toLocaleString()} の状態）`;
-  b.onclick = async e => {
-    const a = e.target.dataset && e.target.dataset.a; if (!a) return;
-    b.remove();
-    if (a === 'ok') { status('前回の作業を復元中…'); await openSessionObj(s, true); }
+  b.innerHTML = `<div><b>前回の作業が残っています</b></div>`;
+  const rowOf = ({key, s}) => {
+    const names = (s.structs || []).map(x => x.name || (x.structure && (x.structure.id || x.structure.name))).filter(Boolean);
+    const r = document.createElement('div'); r.className = 'asRow';
+    r.innerHTML = `<span></span><div class="asBtns"><button class="pri" data-a="ok">復元する</button><button data-a="no">破棄する</button></div>`;
+    r.querySelector('span').textContent = `${names.slice(0, 3).join('、')}${names.length > 3 ? ` ほか ${names.length - 3} 個` : ''}（${new Date(s.saved).toLocaleString()} の状態）`;
+    r.onclick = async e => {
+      const a = e.target.dataset && e.target.dataset.a; if (!a) return;
+      if (a === 'no') {
+        r.remove(); if (!b.querySelector('.asRow')) b.remove();
+        try { await asDo('readwrite', st => st.delete(key)); } catch (er) {}
+        return;
+      }
+      b.remove();
+      status('前回の作業を復元中…');
+      const ok = await openSessionObj(s, true);
+      if (ok && key !== AS_KEY) { try { await asDo('readwrite', st => st.delete(key)); } catch (er) {} }
+    };
+    return r;
   };
+  list.slice(0, 4).forEach(x => b.appendChild(rowOf(x)));
   document.body.appendChild(b);
 }
 (async function asStartup() {
   if (window.__noAutosave || sessionTabOpener) return;
   try {
-    const s = await asDo('readonly', st => st.get('cur'));
-    if (s && Array.isArray(s.structs) && s.structs.length) { asBanner(s); }
+    const keys = await asDo('readonly', st => st.getAllKeys());
+    const list = [];
+    for (const key of keys || []) {
+      const s = await asDo('readonly', st => st.get(key));
+      if (!s || !Array.isArray(s.structs) || !s.structs.length) continue;
+      // records of tabs that were never cleared: forget them after 30 days
+      if (key !== 'cur' && Date.now() - new Date(s.saved).getTime() > 30 * 864e5) { try { await asDo('readwrite', st => st.delete(key)); } catch (e) {} continue; }
+      list.push({key, s});
+    }
+    list.sort((x, y) => new Date(y.s.saved) - new Date(x.s.saved));
+    if (list.length) asBanner(list);
   } catch (e) {}
 })();
 
