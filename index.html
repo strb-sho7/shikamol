@@ -1731,8 +1731,8 @@ const PATTERNS = [
   P(/^PNGを書き出しました: (.+?) × (.+?) px（(\d+) dpi、(.+?) × (.+?) mm）$/, (m, w, h, d, a, b) => `PNG exported: ${w} × ${h} px (${d} dpi, ${a} × ${b} mm)`),
   P(/^画像を作成中: (.+)（(\d+) \/ (\d+)）…$/, (m, a, i, n) => `Rendering image: ${a} (${i} / ${n})…`),
   P(/^画像を作成中: (.+)$/, (m, a) => `Rendering image: ${a}`),
-  P(/^画像を作るときにエラーがありました（画像はできています）: (.*)$/, (m, e) => `An error occurred while rendering (the image was still made): ${e}`),
-  P(/^画像の書き出しに失敗: 30 秒たっても画像ができませんでした(.*)。幅か dpi を下げてみてください$/, (m, e) => `Image export failed: no image after 30 s${e.replace(/^（(.*)）$/, ' ($1)')}. Try a smaller width or dpi`),
+  P(/^画像を作るときにエラーがありました（(\d+) \/ (\d+) 枚のタイル）: (.*)$/, (m, b, n, e) => `An error occurred while rendering (${b} of ${n} tiles): ${e}`),
+  P(/^画像の書き出しに失敗: 画像を描けませんでした: (.*)$/, (m, e) => `Image export failed: the image could not be drawn: ${e}`),
   P(/^(.+?): EMDB の推奨レベル (.+?)（(.+?)σ）で表示しています$/, (m, a, b, c) => `${a}: shown at the EMDB recommended level ${b} (${c}σ)`),
   P(/^(.+?) は cryo-EM 構造です（(.+?)）。マップは「電子密度」タブから表示できます$/, (m, a, b) => `${a} is a cryo-EM structure (${b}). Show the map from the Density tab`),
   P(/^Chain (\S+) の保存度を表示しました（(.+)）$/, (m, a, b) => `Showing conservation of chain ${a} (${b})`),
@@ -10200,30 +10200,54 @@ function offerSave(files) {
     show();
   });
 }
-/* stage.makeImage renders the image in tiles from timers; if one tile throws (in NGL or in a "rendered" handler of ours:
-   labels, outlines, highlights), NGL never finishes and the promise never settles, so the export hung with no message.
-   Here an error inside a tile is caught and logged (the tile is still drawn), progress is shown, and the export gives
-   up when no tile has been drawn for 30 s. */
-function makeImageSafe(opts, what) {
-  const V = stage.viewer, render0 = V.render;
-  let firstErr = null, last = Date.now(), timer = 0;
-  V.render = function (...a) {
-    try { return render0.apply(this, a); }
-    catch (e) { if (!firstErr) { firstErr = e; log('画像の書き出し中のエラー: ' + (e && e.stack || e)); } }
+/* The image is rendered in tiles here instead of with stage.makeImage. NGL renders its tiles from timers and never
+   settles if one tile throws (in NGL, in a "rendered" handler of ours, or in drawImage), which left "Rendering image"
+   on screen and the camera in the offset of a tile (smeared outlines) with nothing in the log. Here each tile is
+   guarded, the first error is logged and shown, and the camera, sampling and line widths are always put back.
+   What NGL's makeImage does is kept: supersampling off, screen-space line widths and point sizes scaled by the
+   factor, antialiasing by rendering at twice the size and drawing each tile at half size. */
+async function makeImageSafe(opts, what) {
+  const V = stage.viewer, R = V.renderer, cam = V.camera;
+  const f = opts.antialias ? opts.factor * 2 : opts.factor, n = f * f, w = V.width, h = V.height;
+  const out = document.createElement('canvas');
+  out.width = Math.round(opts.antialias ? w * f / 2 : w * f); out.height = Math.round(opts.antialias ? h * f / 2 : h * f);
+  const ctx = out.getContext('2d');
+  if (!ctx) throw new Error(`${out.width} × ${out.height} px のキャンバスを作れませんでした（メモリ不足の可能性）`);
+  const scaleLines = k => {
+    V.scene.traverse(o => { const m = o.material; if (!m) return; if (m.linewidth) m.linewidth *= k;
+      const u = m.uniforms; if (!u) return;
+      if (u.size && u.size.__seen === undefined) { u.size.value *= k; u.size.__seen = true; }
+      if (u.linewidth && u.linewidth.__seen === undefined) { u.linewidth.value *= k; u.linewidth.__seen = true; } });
+    V.scene.traverse(o => { const u = o.material && o.material.uniforms; if (!u) return; if (u.size) delete u.size.__seen; if (u.linewidth) delete u.linewidth.__seen; });
   };
-  const restore = () => { V.render = render0; clearInterval(timer); };
-  return new Promise((resolve, reject) => {
-    timer = setInterval(() => {
-      if (Date.now() - last < 30000) return;
-      restore();
-      reject(new Error('30 秒たっても画像ができませんでした' + (firstErr ? `（${firstErr.message || firstErr}）` : '') + '。幅か dpi を下げてみてください'));
-    }, 1000);
-    stage.makeImage({...opts, onProgress: (i, n, done) => {
-      last = Date.now();
-      if (!done && n > 1) status(`画像を作成中: ${what}（${Math.min(i, n)} / ${n}）…`);
-    }}).then(b => { restore(); if (firstErr) status('画像を作るときにエラーがありました（画像はできています）: ' + (firstErr.message || firstErr), true); resolve(b); },
-      e => { restore(); reject(e instanceof Error ? e : new Error(String(e))); });
-  });
+  const sample = V.sampleLevel, alpha = R.getClearAlpha();
+  let firstErr = null, bad = 0;
+  V.setSampling(-1); R.setClearAlpha(opts.transparent ? 0 : 1); scaleLines(f);
+  try {
+    for (let t = 0; t < n; t++) {
+      const x = t % f * w, y = Math.floor(t / f) * h;
+      try {
+        cam.setViewOffset(w * f, h * f, x, y, w, h);
+        V.render();
+        if (opts.antialias) {
+          const dw = Math.round((x + w) / 2) - Math.round(x / 2), dh = Math.round((y + h) / 2) - Math.round(y / 2);
+          ctx.drawImage(R.domElement, Math.round(x / 2), Math.round(y / 2), dw, dh);
+        } else ctx.drawImage(R.domElement, Math.floor(x), Math.floor(y), Math.ceil(w), Math.ceil(h));
+      } catch (e) {
+        bad++;
+        if (!firstErr) { firstErr = e; log('画像の書き出し中のエラー: ' + (e && e.stack || e)); }
+      }
+      if (n > 1) status(`画像を作成中: ${what}（${t + 1} / ${n}）…`);
+      await new Promise(r => setTimeout(r, 0));          // let the page breathe and show the progress
+    }
+  } finally {
+    cam.view = null; cam.clearViewOffset && cam.clearViewOffset(); cam.updateProjectionMatrix && cam.updateProjectionMatrix();
+    scaleLines(1 / f); R.setClearAlpha(alpha); V.setSampling(sample);
+    V.requestRender();
+  }
+  if (bad === n) throw new Error('画像を描けませんでした: ' + (firstErr && firstErr.message || firstErr));
+  if (firstErr) status(`画像を作るときにエラーがありました（${bad} / ${n} 枚のタイル）: ` + (firstErr.message || firstErr), true);
+  return new Promise((res, rej) => out.toBlob(b => b ? res(b) : rej(new Error('PNGを作れませんでした（メモリ不足の可能性）')), 'image/png'));
 }
 async function exportImage() {
   const {W, H, dpi, asp} = imgTarget();
