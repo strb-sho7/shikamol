@@ -5710,6 +5710,20 @@ function ligMapData(t, cut) {
     }
   }
   mapSS(res, selP);
+  // the heavy atoms and bonds of each amino acid, so ShikaPlot can draw its side chain as a chemical structure
+  for (const x of res.values()) {
+    if (x.kind !== 'prot') continue;
+    const sel = new NGL.Selection(`[${x.rn}] and ${x.rs}${x.ic ? '^' + x.ic : ''}:${x.ch} and /0 and not hydrogen`);
+    const at = [], ix = new Map(), names = new Set();
+    comp.structure.eachAtom(a => { if (names.has(a.atomname)) return; names.add(a.atomname); ix.set(a.index, at.length); at.push({n: a.atomname, el: a.element, x: rnd3([a.x, a.y, a.z])}); }, sel);
+    const bd = [], seenB = new Set();
+    comp.structure.eachAtom(a => {
+      const i = ix.get(a.index); if (i === undefined) return;
+      a.eachBond(b => { const j = ix.get(b.atomIndex1 === a.index ? b.atomIndex2 : b.atomIndex1); if (j === undefined || j === i) return;
+        const k = Math.min(i, j) * 1e4 + Math.max(i, j); if (!seenB.has(k)) { seenB.add(k); bd.push([Math.min(i, j), Math.max(i, j)]); } });
+    }, sel);
+    x.atoms = at; x.bonds = bd;
+  }
   const colors = {};
   chains.forEach(c => { colors[c.name] = c.color; });
   const g = hetGroups(S).find(x => x.rn === t.rn);
