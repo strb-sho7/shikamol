@@ -978,7 +978,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     ホイール: 切り取り面（スラブ）　<kbd>Ctrl</kbd>＋ホイール: ズーム<br>
     <kbd>Shift</kbd>＋左ドラッグ: 四角の中の残基を選択に追加<br></span>
     ホイールの押し込み（クリック）: その原子を中心に<br>
-    右クリック: 選択（または指した残基）のメニュー（表示・色・ラベル・中心・周囲 5 Å など）<br>原子をクリック: その周囲にズーム<br><kbd>Ctrl</kbd>/<kbd>⌘</kbd>＋クリック: 残基を追加（選択済みなら外す）<br><kbd>Shift</kbd>＋クリック: 前回クリックした残基からその残基までを鎖に沿ってまとめて追加<br>同じ残基を再クリック: 解除<br>範囲選択: 右上の「▭ 範囲選択」をオンにしてドラッグ、または <kbd>Alt</kbd>（Mac は <kbd>Option</kbd>）を押しながらドラッグ。四角の中の残基をまとめて選択（<kbd>Esc</kbd> でオフ）<br>タブレット: 1本指で回転、2本指でズームと移動。長押しで右クリックと同じメニュー（残基情報の「⋯ メニュー」からも開けます）。配列は文字を少し長押ししてからなぞると範囲選択。複数選ぶときは残基情報の「＋ 追加選択」をオン<br>画面下の配列をドラッグ: その範囲をまとめて選択（<kbd>Ctrl</kbd>/<kbd>⌘</kbd>/<kbd>Shift</kbd> を押しながらだと追加）<br>背景をクリック: 選択の印（水色）を外す（スティックと視点はそのまま）<br>背景をダブルクリック（タブレットはダブルタップ）: 選択とChain間の界面の表示を消して全体表示に戻し、奥行きクリップも元に戻す（界面の結果は一覧に残ります）
+    右クリック: 選択（または指した残基）のメニュー（表示・色・ラベル・中心・周囲 5 Å など）<br>原子をクリック: その周囲にズーム<br><kbd>Ctrl</kbd>/<kbd>⌘</kbd>＋クリック: 残基を追加（選択済みなら外す）<br><kbd>Shift</kbd>＋クリック: 前回クリックした残基からその残基までを鎖に沿ってまとめて追加<br>同じ残基を再クリック: 解除<br>範囲選択: 右上の「▭ 範囲選択」をオンにしてドラッグ、または <kbd>Alt</kbd>（Mac は <kbd>Option</kbd>）を押しながらドラッグ。四角の中の残基をまとめて選択（<kbd>Esc</kbd> でオフ）<br>タブレット: 1本指で回転、2本指でズームと移動。長押しで右クリックと同じメニュー（残基情報の「⋯ メニュー」からも開けます）。配列は文字を少し長押ししてからなぞると範囲選択。複数選ぶときは残基情報の「＋ 追加選択」をオン<br>画面下の配列をドラッグ: その範囲をまとめて選択（<kbd>Ctrl</kbd>/<kbd>⌘</kbd>/<kbd>Shift</kbd> を押しながらだと追加）<br>背景をクリック: 選択の印（水色）を消す／もう一度クリックで戻す（選択・スティック・視点はそのまま）<br>背景をダブルクリック（タブレットはダブルタップ）: 選択とChain間の界面の表示を消して全体表示に戻し、奥行きクリップも元に戻す（界面の結果は一覧に残ります）
   </div>
   </div>
   </details>
@@ -1033,7 +1033,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </div>
   <div id="seqbar" title="ドラッグで下の欄の高さを変更（ダブルクリックで元の高さ）"></div>
   <div id="btabs"><button data-b="p-struct" class="pb">構造</button><button data-b="p-ana" class="pb">解析</button><button data-b="p-map" class="pb">電子密度</button><button data-b="p-view" class="pb pl">表示・出力</button><button data-b="seq">配列</button><button data-b="ix">相互作用<span id="btIxN"></span></button><button data-b="ifc" title="チェーン間の相互作用と界面面積の解析結果">チェーン間の相互作用と界面面積</button><button data-b="grp" title="保存した選択と最近の選択の履歴">保存した選択<span id="btGrN"></span></button><button data-b="scn" title="保存したシーンの一覧（押すとその表示に移ります）">シーン<span id="btScN"></span></button><button data-b="mut" title="「解析」タブの「変異の位置」と「構造上で置き換えてみる」の結果">変異</button><button data-b="meas" title="測った距離・角度・二面角の一覧">測定<span id="btMeN"></span></button><button data-b="log" title="これまでの操作とその結果の記録（新しいものが下）">操作の記録</button></div>
-  <div id="bpane"><div id="seq"></div><div id="flist"></div><div id="ipane"><div class="row" id="ifTools" style="display:none">    <label><input type="checkbox" id="ifShow" checked> 3D表示</label><label class="small"><input type="checkbox" id="ifLabels"> 残基名</label><label class="small"><input type="checkbox" id="ifDist"> 距離</label><button id="ifOpts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button>        <button id="ifCopy" title="残した結果を1行ずつ並べた比較表（界面面積・埋没表面積・相互作用の数）をコピー（TSV）">比較表をコピー</button>    <button id="ifClear" title="残した結果をすべて消し、種類のチェックなどを初期値に戻します">すべて消す</button>  </div><div class="row small" id="ifEmph" style="display:none"><span>強調:</span><label>ほかのChain <select data-emph="other"><option value="show">そのまま</option><option value="fade">薄くする</option><option value="hide">隠す</option></select></label><label title="界面の残基から決めた距離の範囲だけをふつうに描き、ほかを薄くするか隠します">表示範囲 <select data-emph="zone"><option value="off">全体</option><option value="fade">界面の周りだけ（ほかは薄く）</option><option value="hide">界面の周りだけ（ほかは隠す）</option></select></label><label id="ifZr">半径 <select data-emph="zr"><option value="6">6 Å</option><option value="8">8 Å</option><option value="10">10 Å</option><option value="12">12 Å</option><option value="15">15 Å</option></select></label><label class="ifsl">解析した Chain のカートゥーンの透明度 <input type="range" data-emph="selfT" min="0" max="90" step="5" value="0"><span class="lv" id="ifSelfV">0%</span></label></div><div id="ifList"></div></div><div id="gpane"><div class="small" id="gdesc">残基を選んで分子ウィンドウ左上の「★ 選択を保存」を押すと、名前を付けてここに残せます。左のチェックを入れると、その残基を選んだ色で常に表示します。セッションにも入ります。</div><div id="groups"></div></div><div id="upane"><div id="upMm" style="display:none"><div class="uph">構造上で置き換えた結果</div><div id="mmRes"></div></div><div id="upMut" style="display:none"><div class="uph">変異の位置</div><div id="mutHist"></div><div class="row" id="mutTools" style="display:none">
+  <div id="bpane"><div id="seq"></div><div id="flist"></div><div id="ipane"><div class="row" id="ifTools" style="display:none">    <label><input type="checkbox" id="ifShow" checked> 3D表示</label><label class="small"><input type="checkbox" id="ifLabels"> 残基名</label><label class="small"><input type="checkbox" id="ifDist"> 距離</label><button id="ifOpts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button>        <button id="ifCopy" title="残した結果を1行ずつ並べた比較表（界面面積・埋没表面積・相互作用の数）をコピー（TSV）">比較表をコピー</button>    <button id="ifClear" title="残した結果をすべて消し、種類のチェックなどを初期値に戻します">すべて消す</button>  </div><div class="row small" id="ifEmph" style="display:none"><span>強調:</span><label>ほかのChain <select data-emph="other"><option value="show">そのまま</option><option value="fade">薄くする</option><option value="hide">隠す</option></select></label><label title="界面の残基から決めた距離の範囲だけをふつうに描き、ほかを薄くするか隠します">表示範囲 <select data-emph="zone"><option value="off">全体</option><option value="fade">界面の周りだけ（ほかは薄く）</option><option value="hide">界面の周りだけ（ほかは隠す）</option></select></label><label id="ifZr">半径 <select data-emph="zr"><option value="6">6 Å</option><option value="8">8 Å</option><option value="10">10 Å</option><option value="12">12 Å</option><option value="15">15 Å</option></select></label><label class="ifsl"><span id="ifSelfL">解析した Chain のカートゥーンの透明度</span> <input type="range" data-emph="selfT" min="0" max="90" step="5" value="0"><span class="lv" id="ifSelfV">0%</span></label></div><div id="ifList"></div></div><div id="gpane"><div class="small" id="gdesc">残基を選んで分子ウィンドウ左上の「★ 選択を保存」を押すと、名前を付けてここに残せます。左のチェックを入れると、その残基を選んだ色で常に表示します。セッションにも入ります。</div><div id="groups"></div></div><div id="upane"><div id="upMm" style="display:none"><div class="uph">構造上で置き換えた結果</div><div id="mmRes"></div></div><div id="upMut" style="display:none"><div class="uph">変異の位置</div><div id="mutHist"></div><div class="row" id="mutTools" style="display:none">
     <label><input type="checkbox" id="mutShow" checked> 3D表示</label>
     <button id="mutSelAll" title="変異の位置をまとめて選択し、それぞれの相互作用を分子ウィンドウに出します">まとめて選択</button>
     <button id="mutCopy">表をコピー（TSV）</button>
@@ -1258,7 +1258,7 @@ const EXACT = new Map(Object.entries({
   "⛶ 全画面": "⛶ Full screen", "⛶ 全画面を解除": "⛶ Exit full screen", "全画面表示": "Full screen", "全画面表示を終了": "Left full screen", "分子ウィンドウだけを画面いっぱいに表示します（F キー。もう一度押すか Esc で戻る）": "Show only the molecule window, filling the screen (F key; press again or Esc to go back)",
   "分子表面を付ける": "Add molecular surface", "分子表面を消す": "Remove molecular surface",
   "マウス操作": "Mouse", "ShikaMol 標準": "ShikaMol standard", "PyMOL 互換": "PyMOL-like", "PyMOL 互換は 3-Button Viewing と同じ割り当てです": "PyMOL-like follows the 3-Button Viewing bindings", "左ドラッグ: 回転　ホイールを押し込んでドラッグ: 平行移動　右ドラッグ: ズーム": "Left drag: rotate   Wheel-press drag: translate   Right drag: zoom", "ホイール: 切り取り面（スラブ）": "Wheel: clipping slab", "＋ホイール: ズーム": "+wheel: zoom", "＋左ドラッグ: 四角の中の残基を選択に追加": "+left drag: add residues in a box to the selection", "ホイールの押し込み（クリック）: その原子を中心に": "Wheel click: centre on the atom", "右クリック: 選択（または指した残基）のメニュー（表示・色・ラベル・中心・周囲 5 Å など）": "Right click: menu for the selection (or the residue under the pointer): style, colour, label, centre, 5 Å around …", "常に表示": "Always show", "CPK": "CPK", "常に表示をやめる（隠す）": "Stop always showing (hide)", "色を変える…": "Change colour…", "ラベルを付ける": "Add labels", "ラベルを消す": "Remove labels", "ここを中心に": "Centre here", "ここにズーム": "Zoom here", "周囲 5 Å も選択に加える": "Add the residues within 5 Å", "選択を保存": "Save selection", "全体表示に戻す": "Fit all", "何も選んでいません": "Nothing selected", "常に表示をやめました": "Stopped always showing", "ラベルを消しました": "Labels removed", "ラベルを付けました": "Labels added", "マウス操作を PyMOL 互換にしました（ホイールは切り取り面、Ctrl＋ホイールでズーム）": "Mouse set to PyMOL-like (wheel = clipping slab, Ctrl+wheel = zoom)", "マウス操作を ShikaMol 標準にしました": "Mouse set to ShikaMol standard",
-  "解析した Chain のカートゥーンの透明度": "Transparency of the analysed chains’ cartoons",
+  "解析した Chain のカートゥーンの透明度": "Transparency of the analysed chains’ cartoons", "表示範囲のカートゥーンの透明度": "Transparency of the cartoons shown around the interface",
   "文字の背景": "Text background", "自動（画面の背景に合わせた半透明）": "Auto (see-through, like the screen background)", "ラベルの文字の後ろに付ける背景。解析用・図用のどちらにも、書き出す画像にも効きます。白なら文字は黒、黒なら文字は白になります": "A box behind the label text, for both analysis and figure labels and in exported images. With white the text turns black, with black it turns white",
   "強調:": "Emphasis:", "ほかのChain": "Other chains", "そのまま": "As is", "薄くする": "Fade", "解析した Chain のカートゥーン": "Cartoon of the analysed chains", "半透明": "See-through", "「それ以外すべて」と解析したときは、ほかの Chain はありません": "With \"everything else\" there are no other chains",
   "表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）": "Style (sticks, CPK), thickness, side chain only and so on are set in the display settings of the Display & export tab (shared with clicked residues)", 
@@ -1440,7 +1440,7 @@ const EXACT = new Map(Object.entries({
   '原子をクリック: その周囲にズーム': 'Click an atom: zoom to it', '＋クリック: 残基を追加（選択済みなら外す）': '+ click: add the residue (or remove it if already focused)',
   '＋クリック: 前回クリックした残基からその残基までを鎖に沿ってまとめて追加': '+ click: add every residue along the chain from the last clicked one',
   '同じ残基を再クリック: 解除': 'Click the same residue again: clear',
-  '背景をクリック: 選択の印（水色）を外す（スティックと視点はそのまま）': 'Click the background: remove the cyan selection mark (sticks and view stay)', '選択の印を外しました（表示はそのまま）': 'Selection mark removed (the display stays)', 'ホイールを押し込んでドラッグ: ズームと奥行きクリップ': 'Drag with the wheel pressed: zoom and depth clipping', '背景をダブルクリック（タブレットはダブルタップ）: 選択とChain間の界面の表示を消して全体表示に戻し、奥行きクリップも元に戻す（界面の結果は一覧に残ります）': 'Double-click the background (double-tap on tablets): clear the selection and the chain-interface display, fit all and reset depth clipping (interface results stay in the list)',
+  '背景をクリック: 選択の印（水色）を消す／もう一度クリックで戻す（選択・スティック・視点はそのまま）': 'Click the background: hide the cyan selection mark / click again to show it (selection, sticks and view stay)', 'ホイールを押し込んでドラッグ: ズームと奥行きクリップ': 'Drag with the wheel pressed: zoom and depth clipping', '背景をダブルクリック（タブレットはダブルタップ）: 選択とChain間の界面の表示を消して全体表示に戻し、奥行きクリップも元に戻す（界面の結果は一覧に残ります）': 'Double-click the background (double-tap on tablets): clear the selection and the chain-interface display, fit all and reset depth clipping (interface results stay in the list)',
   'エラーログ（': 'Error log (',
   'PDB IDを入力して「読込」': 'Enter a PDB ID and press Load',
   'ここにドロップ（構造 or マップ）': 'Drop here (structure or map)',
@@ -2032,7 +2032,7 @@ $('#mapBtn').onclick = () => $('#mapFile').click();
 /* ---------- structures (several can be loaded; one is "active" and edited by the panels) ---------- */
 let structs = [], active = -1, nextSid = 1;
 let ifcHist = [], ifcShown = null, ifcSeq = 0, ifcN = 0;   // kept interface results (see renderIfc)
-let selMark = null, focusReleased = null, rimSuspend = 0;   // the cyan rim of the clicked selection (see selRimLayers)
+let selMark = null, selMarkHidden = false, selMarkList = null, rimSuspend = 0;   // the cyan rim of the clicked selection (see selRimLayers)
 const SYM_INFO = '結晶構造で使えます。色と表示形式は元のChainに合わせ、半透明で表示します。対称分子をクリックすると、解析に加える候補として選べます。';
 const defaultUI = () => ({surfColor: 'chain', surfStyle: 'solid', surfType: 'ms', surfRes: 2, surfOp: 0.6, elec: 50, apbsR: 5, lig: true, ion: true, wat: false, ligColor: '#ffcc80', symOn: false, symCut: 5, symOp: 0.35, symInfo: SYM_INFO,
   ifA: '', ifB: '', ifCut: '4.0', ifLabels: false, ifDist: false, ifShow: true, ifOn: {hb: true, salt: true, pi: true, catpi: true, metal: true, water: true, halogen: true, hyd: true, cont: false}});
@@ -5010,10 +5010,12 @@ function ifcZoneDraw(idx) {
       if (t === '__arrow') {
         const id = p.primitiveId, ix = p.index, inI = [];
         for (let k = 0; k < ix.length; k += 3) if (innerAtoms.has(id[ix[k]]) && innerAtoms.has(id[ix[k + 1]]) && innerAtoms.has(id[ix[k + 2]])) inI.push(ix[k], ix[k + 1], ix[k + 2]);
-        if (inI.length) ifc.reps.push(addSpec(comp, '__arrow', {position: p.position, normal: p.normal, primitiveId: p.primitiveId, color: p.color, index: new Uint32Array(inI)}));
+        if (inI.length) { const r = addSpec(comp, '__arrow', {position: p.position, normal: p.normal, primitiveId: p.primitiveId, color: p.color, index: new Uint32Array(inI)}); r.__zoneCart = true; zoneOpacity(r); ifc.reps.push(r); }
         return;
       }
-      ifc.reps.push(comp.addRepresentation(t, {...p, sele: `(${p.sele}) and (${inner})`}));
+      const r = comp.addRepresentation(t, {...p, sele: `(${p.sele}) and (${inner})`});
+      if (ZONE_CART.has(t)) { r.__zoneCart = true; zoneOpacity(r); }
+      ifc.reps.push(r);
     });
   });
 }
@@ -5065,17 +5067,28 @@ function ifcSelfOpacity(ch) {
   const op = 1 - ifcEmph.selfT / 100;
   ch.reps.forEach(r => { if (isCartoonRep(r)) r.setParameters(r.__arrow ? meshOpParams(op < 0.995 ? op : cartOp) : op < 0.995 ? {opacity: op, depthWrite: true, side: 'front'} : cartOpParams()); });
 }
+// a faded drawing: see-through, and marked so that the outline pass draws its outline faintly (silPass)
+function ifcFaint(r) {
+  r.setParameters({opacity: 0.15, depthWrite: false, side: 'front'});
+  r.__faint = true;
+  if (r.__pre) { r.__pre.setVisibility(false); r.__pre.__faint = true; }    // the depth-only copy of a see-through mesh
+}
+const ZONE_CART = new Set(['cartoon', 'base', 'backbone']);
+function zoneOpacity(r) {
+  const op = 1 - ifcEmph.selfT / 100;
+  r.setParameters(r.__arrow ? meshOpParams(op < 0.995 ? op : cartOp) : op < 0.995 ? {opacity: op, depthWrite: true, side: 'front'} : cartOpParams());
+}
 function emphChain(ch) {
   if (!ifc || !ifcEmphOn() || !$('#ifShow').checked) return;
   // "around the interface only": every chain fades or hides; drawIfc redraws the part near the interface on top
   if (ifcZoneOn()) {
-    ch.reps.forEach(r => { if (r.__pickOnly) return; if (ifcEmph.zone === 'hide') r.setVisibility(false); else r.setParameters({opacity: 0.15, depthWrite: false, side: 'front'}); });
+    ch.reps.forEach(r => { if (r.__pickOnly) return; if (ifcEmph.zone === 'hide') r.setVisibility(false); else ifcFaint(r); });
     return;
   }
   const T = ifc.chB === '*' ? null : new Set(ifc.groups ? ifc.groups.flat() : [ifc.chA, ifc.chB]);
   if (!T || T.has(ch.name)) {
     if (ifcEmph.selfT > 0) ifcSelfOpacity(ch);
-  } else if (ifcEmph.other === 'fade') ch.reps.forEach(r => { if (!r.__pickOnly) r.setParameters({opacity: 0.15, depthWrite: false, side: 'front'}); });
+  } else if (ifcEmph.other === 'fade') ch.reps.forEach(r => { if (!r.__pickOnly) ifcFaint(r); });
   else if (ifcEmph.other === 'hide') ch.reps.forEach(r => r.setVisibility(false));
 }
 function ifcEmphRedraw() { if (comp) { chains.forEach(chainReps); applyHet(); drawSym(); } }
@@ -5200,6 +5213,7 @@ function renderIfc() {
   document.querySelectorAll('#ifEmph select').forEach(x => { x.value = String(ifcEmph[x.dataset.emph]); });
   $('#ifZr').style.display = ifcEmph.zone === 'off' ? 'none' : '';
   $('#ifEmph input[data-emph=selfT]').value = ifcEmph.selfT; $('#ifSelfV').textContent = ifcEmph.selfT + '%';
+  $('#ifSelfL').textContent = ifcEmph.zone !== 'off' ? '表示範囲のカートゥーンの透明度' : '解析した Chain のカートゥーンの透明度';
   const oth = $('#ifEmph select[data-emph=other]'); oth.disabled = ifcEmph.zone !== 'off' || !!(ifcShown && ifcShown.chB === '*');
   oth.title = ifcEmph.zone !== 'off' ? '「表示範囲」が界面の周りだけのときは使いません' : oth.disabled ? '「それ以外すべて」と解析したときは、ほかの Chain はありません' : '';
   critTypesSync(ifcShown ? ifcCounts(ifcShown).all : null);
@@ -5331,6 +5345,7 @@ $('#ipane').addEventListener('input', e => {
   if (e.target.dataset.emph !== 'selfT' || !ifc) return;
   ifcEmph.selfT = +e.target.value; $('#ifSelfV').textContent = ifcEmph.selfT + '%';
   if (!$('#ifShow').checked) return;
+  if (ifcZoneOn()) { ifc.reps.forEach(r => { if (r.__zoneCart) zoneOpacity(r); }); return; }   // only the part around the interface
   const T = ifc.chB === '*' ? null : new Set(ifc.groups ? ifc.groups.flat() : [ifc.chA, ifc.chB]);
   chains.forEach(ch => { if (!T || T.has(ch.name)) ifcSelfOpacity(ch); });
 });
@@ -8335,18 +8350,16 @@ function focusOn(list, move) {
     if (!list.chainSel) { applySpot(list); setLabelSet('focus', comp, lab); }
   } catch (err) { log('周囲表示: ' + (err.message || err)); }
 }
-// background click: only the cyan rim and the selection info go; the sticks, interactions and the view stay
-function releaseFocus() {
-  if (!lastFocus || focusReleased === lastFocus) return;
-  focusReleased = lastFocus;
-  seqMark(null); $('#info').style.display = 'none';
-  if (addMode) $('#addMode').click();
-  oplog('選択の印を外しました（表示はそのまま）');
+// background click: the cyan mark of the selection is switched off or on again; the selection, its info bar, the
+// sticks, the interactions and the view all stay
+function toggleSelMark() {
+  if (!lastFocus || !selMark) return;
+  selMarkHidden = !selMarkHidden;
   try { stage.viewer.requestRender(); } catch (e) {}
 }
 // background double-click: clear the selection and the interface display, and fit everything
 function bgReset() {
-  focusReleased = null;
+  selMarkHidden = false;
   if (lastFocus || (keepOn && structs.some(S => S.lastFocus))) unfocus();
   ifcHide(); resetView();
 }
@@ -8372,7 +8385,7 @@ stage.signals.clicked.add(pp => {
   if (!pp) {
     canvasClick++;
     hoverCanvasPick(null);
-    if (lastFocus) releaseFocus();
+    if (lastFocus) toggleSelMark();
     return;
   }
   if (sym && sym.comps.length && pp.component === comp) {
@@ -8504,7 +8517,6 @@ function selectAtom(a, mode) {
   mode = mode || 'set';
   const f = focusOf(a), sid = structs[active] && structs[active].sid;
   let list = Array.isArray(lastFocus) ? lastFocus.slice() : lastFocus ? [lastFocus] : [];
-  if (focusReleased && focusReleased === lastFocus) { focusReleased = null; list = []; mode = 'set'; }
   const has = k => list.some(x => focusKey(x) === k);
   if (list.length === 1 && focusKey(list[0]) === focusKey(f)) return unfocus();     // same as Mol*: click the focus again → clear
   if (mode === 'set' || !list.length) { list = [f]; focusRef = {...f, sid}; }
@@ -9797,9 +9809,9 @@ function silSetup(V) {
       return rt;
     };
     sil.mat = new Mat({
-      uniforms: {tDepth: {value: null}, uRes: {value: [1, 1]}, uW: {value: 2}, uNear: {value: 1}, uFar: {value: 100}, uOrtho: {value: 0}, uJump: {value: 2}, uColor: {value: [0.07, 0.07, 0.07]}},
+      uniforms: {tDepth: {value: null}, uRes: {value: [1, 1]}, uW: {value: 2}, uNear: {value: 1}, uFar: {value: 100}, uOrtho: {value: 0}, uJump: {value: 2}, uColor: {value: [0.07, 0.07, 0.07]}, uAlpha: {value: 1}},
       vertexShader: 'varying vec2 vUv;\nvoid main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-      fragmentShader: `uniform sampler2D tDepth; uniform vec2 uRes; uniform float uW, uNear, uFar, uOrtho, uJump; uniform vec3 uColor; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D tDepth; uniform vec2 uRes; uniform float uW, uNear, uFar, uOrtho, uJump, uAlpha; uniform vec3 uColor; varying vec2 vUv;
 float lin(float d){ if (uOrtho > 0.5) return uNear + d * (uFar - uNear); float z = d * 2.0 - 1.0; return 2.0 * uNear * uFar / (uFar + uNear - z * (uFar - uNear)); }
 void main(){
   vec2 px = 1.0 / uRes; float d0 = texture2D(tDepth, vUv).x;
@@ -9812,7 +9824,7 @@ void main(){
     if (dn < 1.0 && l0 - lin(dn) > uJump) e += 1.0;
   }
   if (e < 0.5) discard;
-  gl_FragColor = vec4(uColor, clamp(e / 3.0, 0.35, 1.0));     // softer where only a few directions see the step (smooth ends)
+  gl_FragColor = vec4(uColor, clamp(e / 3.0, 0.35, 1.0) * uAlpha);     // softer where only a few directions see the step (smooth ends)
 }`,
       transparent: true, depthTest: false, depthWrite: false
     });
@@ -9834,18 +9846,41 @@ function silPass() {
   const hidden = [];
   stage.compList.forEach(c => { if (c.type === 'shape' && c.visible) c.reprList.forEach(r => (r.repr.bufferList || []).forEach(b => [b.group, b.wireframeGroup].forEach(g => { if (g && g.visible) { g.visible = false; hidden.push(g); } }))); });
   const bg = V.backgroundGroup.visible, pk = V.pickingGroup.visible, hp = V.helperGroup.visible, mg = V.modelGroup.visible;
+  const off = [];
   try {
     V.backgroundGroup.visible = false; V.pickingGroup.visible = false; V.helperGroup.visible = false; V.modelGroup.visible = true;
+    // faded drawings (interface emphasis) get their own, faint outline in a second pass
+    const faint = [], mats = new Set();
+    stage.eachRepresentation(layer => { if (layer.__faint && layer.visible) faint.push(layer); });
+    const groupsOf = layer => (layer.repr.bufferList || []).flatMap(b => [b.group, b.wireframeGroup]).filter(Boolean);
+    faint.forEach(layer => groupsOf(layer).forEach(g => { if (g.visible) { g.visible = false; off.push(g); } }));
     R.setRenderTarget(sil.rt); R.clear(); R.render(V.scene, V.camera);
     R.setRenderTarget(null);
     const cam = V.camera, U = sil.mat.uniforms;
+    U.uAlpha.value = 1;
     U.tDepth.value = sil.rt.depthTexture; U.uRes.value = [w, h];
     U.uW.value = outlineLevel * (window.devicePixelRatio || 1) * silScale;
     { const g = olGrey / 100; U.uColor.value = [g, g, g]; }
     U.uNear.value = cam.near; U.uFar.value = cam.far; U.uOrtho.value = cam.isOrthographicCamera ? 1 : 0; U.uJump.value = silJump;
     R.render(sil.scene, sil.cam);
+    off.forEach(g => { g.visible = true; });
+    if (faint.length) {
+      const keep = [];
+      stage.eachRepresentation(layer => { if (!layer.__faint) groupsOf(layer).forEach(g => { if (g.visible) { g.visible = false; keep.push(g); } }); });
+      faint.forEach(layer => groupsOf(layer).forEach(g => g.traverse(m => { if (m.material && m.material.depthWrite === false) { mats.add(m.material); m.material.depthWrite = true; } })));
+      try {
+        R.setRenderTarget(sil.rt); R.clear(); R.render(V.scene, V.camera); R.setRenderTarget(null);
+        U.uAlpha.value = 0.2;
+        R.render(sil.scene, sil.cam);
+      } finally {
+        keep.forEach(g => { g.visible = true; });
+        mats.forEach(m => { m.depthWrite = false; });
+        U.uAlpha.value = 1;
+      }
+    }
   } catch (e) { silFallback('このブラウザでは輪郭線を描けません: ' + (e.message || e)); }
   finally {
+    off.forEach(g => { g.visible = true; });
     hidden.forEach(g => g.visible = true);
     V.backgroundGroup.visible = bg; V.pickingGroup.visible = pk; V.helperGroup.visible = hp; V.modelGroup.visible = mg;
     R.setRenderTarget(null);
@@ -9855,10 +9890,10 @@ if (stage.viewer && stage.viewer.signals && stage.viewer.signals.rendered) stage
 // Draw highlights from depth so the outline stays the same width on screen.
 const chainRim = {depth: null, mask: null, material: null, scene: null, failed: false};
 /* the clicked selection keeps a cyan rim (the hover rim is yellow); a background click removes the rim but leaves the
-   sticks and the view (focusReleased), a background double-click clears everything */
+   sticks and the view (toggleSelMark), a background double-click clears everything */
 function selRimLayers() {
   const out = new Set();
-  if (!selMark || (focusReleased && focusReleased === lastFocus)) return out;
+  if (!selMark || selMarkHidden) return out;
   const S = structs.find(x => x.comp === selMark.comp);
   if (!S || S.visible === false) return out;
   selMark.reps.forEach(layer => out.add(layer));
@@ -9873,6 +9908,8 @@ function selMarkClear() {
 }
 function selMarkSet(list) {
   selMarkClear();
+  if (list !== selMarkList) selMarkHidden = false;      // a new selection is marked; a redraw of the same one keeps the choice
+  selMarkList = list;
   if (!comp || !list?.length) return;
   selMark = {comp, reps: [], chains: null};
   if (list.chainSel) selMark.chains = new Set(list.map(f => f.chainname));
