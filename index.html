@@ -703,7 +703,6 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div class="ifpair"><select id="ifA"></select><span class="small">と</span><select id="ifB"></select></div>
     <button class="pri" id="ifRun">解析</button>
   </div>
-  <div class="row" title="DNA（核酸）とタンパク質などの相互作用を、はしご形の DNA の模式図に描く別ページを開きます。判定は下の「判定条件」と同じで、どの種類の相互作用でもない残基も、この距離以内なら「その他の接触」として載せます"><button id="dnaMapBtn">DNA との相互作用を2Dマップに</button><span class="small">接触</span><input type="number" id="dnaMapCut" value="5.0" step="0.5" min="3" max="8" style="width:56px"><span class="small">Å 以内</span></div>
   <details class="card" id="critBox" style="margin:6px 0" open><summary><b>判定条件</b>（クリックしたときの相互作用と Chain 間の解析に共通）</summary>
   <div class="small" style="margin:2px 0 4px">左の ☑ は Chain 間の解析で表示する種類、右の数字は見つかった数です。</div>
   <div class="frow"><span class="fl">水素結合<small>供与体–受容体</small></span><select id="hbMax">
@@ -748,6 +747,11 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
       論文の数値には PLIP・PISA などの結果を使い、ここでは確認と当たり付けに使ってください。
     </div>
   </details>
+
+  <h2>2D 相互作用図（ShikaPlot） <span class="small an"></span></h2>
+  <div class="small" style="margin:2px 0 4px">相手を選ぶと、そのまわりの相互作用を別ページ（ShikaPlot）で論文用の 2D 図に描きます。判定は上の「判定条件」と同じです。</div>
+  <div class="row"><select id="dnaMapTarget" style="max-width:100%" title="核酸を選ぶと DNA・RNA の模式図に、リガンドを選ぶとその化学構造のまわりに残基を並べた図になります"></select></div>
+  <div class="row" title="どの種類の相互作用でもない残基も、この距離以内なら「その他の接触」として載せます"><button class="pri" id="dnaMapBtn">ShikaPlot で図にする</button><span class="small">接触</span><input type="number" id="dnaMapCut" value="5.0" step="0.5" min="3" max="8" style="width:56px"><span class="small">Å 以内</span></div>
 
   <h2>保存度（ConSurf風） <span class="small an"></span></h2>
   <div class="row"><span class="small">Chain</span><select id="consChain"></select></div>
@@ -1274,7 +1278,7 @@ const EXACT = new Map(Object.entries({
   "文字の背景": "Text background", "自動（画面の背景に合わせた半透明）": "Auto (see-through, like the screen background)", "ラベルの文字の後ろに付ける背景。解析用・図用のどちらにも、書き出す画像にも効きます。白なら文字は黒、黒なら文字は白になります": "A box behind the label text, for both analysis and figure labels and in exported images. With white the text turns black, with black it turns white",
   "強調:": "Emphasis:", "ほかのChain": "Other chains", "そのまま": "As is", "薄くする": "Fade", "解析した Chain のカートゥーン": "Cartoon of the analysed chains", "半透明": "See-through", "「それ以外すべて」と解析したときは、ほかの Chain はありません": "With \"everything else\" there are no other chains",
   "表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）": "Style (sticks, CPK), thickness, side chain only and so on are set in the display settings of the Display & export tab (shared with clicked residues)", 
-  "DNA との相互作用を2Dマップに": "2D map of DNA interactions", "2Dマップの軸方向の図と同じ向きにしました（DNA の軸を手前から奥へ、0° を上）": "Turned to match the axial view of the 2D map (DNA axis pointing away, 0° up)", "Å 以内": "Å or closer", "DNA（核酸）とタンパク質などの相互作用を、はしご形の DNA の模式図に描く別ページを開きます。判定は下の「判定条件」と同じで、どの種類の相互作用でもない残基も、この距離以内なら「その他の接触」として載せます": "Opens a separate page that draws the interactions of DNA (nucleic acids) with proteins and others on a ladder diagram of the DNA. The criteria are those below; residues with no typed interaction are listed as \"other contacts\" when within this distance", "核酸の Chain がありません": "No nucleic-acid chain", "2Dマップにデータを渡せませんでした（ブラウザの保存領域）": "Could not pass the data to the 2D map (browser storage)", "ポップアップがブロックされました。許可してからもう一度押してください": "The pop-up was blocked. Allow it and press again",
+  "2Dマップの軸方向の図と同じ向きにしました（DNA の軸を手前から奥へ、0° を上）": "Turned to match the axial view of the 2D map (DNA axis pointing away, 0° up)", "Å 以内": "Å or closer", "核酸の Chain がありません": "No nucleic-acid chain", "2Dマップにデータを渡せませんでした（ブラウザの保存領域）": "Could not pass the data to the 2D map (browser storage)", "ポップアップがブロックされました。許可してからもう一度押してください": "The pop-up was blocked. Allow it and press again",
   "チェーン間の相互作用と界面面積の解析結果": "Chain interaction and interface area results", "結果は画面下の「チェーン間の相互作用と界面面積」タブに出ます。": "Results appear in the \"Chain interactions and interface area\" tab under the viewer.",
   "Å（Chain間のみ）": "Å (chain–chain only)", "Chain 間の解析で、重原子どうしがこの距離以内なら「その他の接触」とします": "In the chain–chain analysis, heavy atoms within this distance count as \"Other contact\"",
   "3D表示に付ける:": "Show in 3D:", "水を介した水素結合": "Water bridge", "水素結合と同じ上限": "same limit as H-bonds", "重原子間": "heavy atoms", "Å（Chain間の解析だけ）": "Å (chain–chain analysis only)", "左の ☑ は Chain 間の解析で表示する種類、右の数字は見つかった数です。": "☑ on the left: types shown in the chain–chain analysis; the number on the right: how many were found.", "Chain間の解析で表示する": "Show in the chain–chain analysis", 
@@ -1353,6 +1357,12 @@ const EXACT = new Map(Object.entries({
   'イオン': 'Ions',
   '水': 'Water',
   'チェーン間の相互作用と界面面積': 'Chain interactions and interface area',
+  '2D 相互作用図（ShikaPlot）': '2D interaction diagram (ShikaPlot)',
+  '相手を選ぶと、そのまわりの相互作用を別ページ（ShikaPlot）で論文用の 2D 図に描きます。判定は上の「判定条件」と同じです。': 'Choose a partner to draw the interactions around it as a 2D figure for papers on a separate page (ShikaPlot). The criteria are those above.',
+  '核酸を選ぶと DNA・RNA の模式図に、リガンドを選ぶとその化学構造のまわりに残基を並べた図になります': 'Nucleic acids give a schematic of the DNA or RNA; a ligand gives its chemical structure with the residues around it',
+  'どの種類の相互作用でもない残基も、この距離以内なら「その他の接触」として載せます': 'Residues with no typed interaction are listed as "other contacts" when within this distance',
+  'ShikaPlot で図にする': 'Draw in ShikaPlot', '核酸（DNA・RNA）': 'Nucleic acids (DNA, RNA)', '（核酸もリガンドもありません）': '(no nucleic acids or ligands)',
+  'リガンドの原子が見つかりません': 'No atoms found for the ligand',
   
   '接触とみなす距離': 'Contact distance',
   '残基名': 'Residue labels',
@@ -1567,6 +1577,8 @@ const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベー�
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
 const PATTERNS = [
   P(/^2Dマップを開きました（相互作用 (\d+) 件、残基 (\d+)）$/, (m, a, b) => `Opened the 2D map (${a} interactions, ${b} residues)`),
+  P(/^リガンド (\S+) の2D図を開きました（相互作用 (\d+) 件、残基 (\d+)）$/, (m, l, a, b) => `Opened the 2D diagram of ligand ${l} (${a} interactions, ${b} residues)`),
+  P(/^リガンド (\S+ \S+)( — .*)?$/, (m, a, b) => `Ligand ${a}${b || ''}`),
   P(/^2Dマップ用の解析に失敗: (.*)$/, (m, e) => `Analysis for the 2D map failed: ${e}`),
   P(/^(.+): (.+) から取得できませんでした（30 秒間データが届かなかったため打ち切り）$/, (m, id, u) => `${id}: could not fetch from ${u} (no data for 30 s, given up)`),
   P(/^(EMD-\d+) のマップファイルを取得中 ([\d.]+)(?: \/ ([\d.]+) MB（(\d+)%）| MB)（Esc で中止）$/, (m, id, a, b, pc) => `Fetching the map file of ${id}: ${a}${b ? ` / ${b} MB (${pc}%)` : ' MB'} (Esc to stop)`),
@@ -4912,17 +4924,47 @@ function collectAtoms(seleStr) {
 }
 const d3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 const centroidOf = pts => { const c = {x: 0, y: 0, z: 0}; pts.forEach(p => { c.x += p.x / pts.length; c.y += p.y / pts.length; c.z += p.z / pts.length; }); return c; };
+/* rings of a ligand, which no table lists: 5- and 6-membered rings of its bonds (heavy atoms ≤ 1.9 Å apart) that are
+   flat (every atom ≤ 0.15 Å from the mean plane) and made of atoms with at most three heavy neighbours. Like PLIP, which
+   takes a ligand's aromatic rings from their planarity, this leaves out puckered rings (sugars, cyclohexanes) */
+function ligRings(atoms) {
+  const hv = atoms.filter(a => a.el !== 'H' && a.el !== 'D');
+  if (hv.length < 5 || hv.length > 400) return [];
+  const nb = hv.map(a => hv.map((b, j) => b !== a && d3(a, b) <= 1.9 ? j : -1).filter(j => j >= 0));
+  const found = new Map();
+  const walk = path => {
+    const last = path[path.length - 1];
+    for (const j of nb[last]) {
+      if (j === path[0] && path.length >= 5) { const k = [...path].sort((x, y) => x - y).join(); if (!found.has(k)) found.set(k, [...path]); continue; }
+      if (j <= path[0] || path.includes(j) || path.length >= 6) continue;
+      walk([...path, j]);
+    }
+  };
+  hv.forEach((a, i) => { if (nb[i].length <= 3 && 'CNOS'.includes(a.el) && a.el.length === 1) walk([i]); });
+  const out = [];
+  for (const ring of found.values()) {
+    const pts = ring.map(i => hv[i]);
+    if (ring.some(i => nb[i].length > 3 || !['C', 'N', 'O', 'S'].includes(hv[i].el))) continue;
+    const c = centroidOf(pts);
+    let n = [0, 0, 0];           // Newell's normal
+    pts.forEach((p, k) => { const q = pts[(k + 1) % pts.length]; n[0] += (p.y - q.y) * (p.z + q.z); n[1] += (p.z - q.z) * (p.x + q.x); n[2] += (p.x - q.x) * (p.y + q.y); });
+    const L = Math.hypot(...n) || 1; n = n.map(v => v / L);
+    if (pts.every(p => Math.abs((p.x - c.x) * n[0] + (p.y - c.y) * n[1] + (p.z - c.z) * n[2]) <= 0.15)) out.push(pts.map(p => p.an));
+  }
+  return out;
+}
 function ringsOf(resMap) {
   const out = [];
   for (const [key, atoms] of resMap) {
     const a0 = atoms[0], code = a0.kind === 'prot' ? a0.rn : a0.kind === 'nuc' ? NUC3[a0.rn] : null;
-    for (const names of (RINGS[code] || [])) {
+    for (const names of a0.kind === 'lig' ? ligRings(atoms) : (RINGS[code] || [])) {
       const pts = names.map(n => atoms.find(a => a.an === n));
       if (pts.some(p => !p)) continue;
       const c = centroidOf(pts);
       const u = [pts[0].x - c.x, pts[0].y - c.y, pts[0].z - c.z], v = [pts[2].x - c.x, pts[2].y - c.y, pts[2].z - c.z];
       let n = [u[1]*v[2] - u[2]*v[1], u[2]*v[0] - u[0]*v[2], u[0]*v[1] - u[1]*v[0]];
       const L = Math.hypot(...n); n = n.map(q => q / L);
+      c.names = names;          // the ring's atoms, for the 2D ligand diagram
       out.push({key, c, n, atom: a0});
     }
   }
@@ -4944,10 +4986,35 @@ function saltHit(g, h) {
   }
 }
 const CHARGED = {ARG: ['+', ['NE','NH1','NH2']], LYS: ['+', ['NZ']], HIS: ['+', ['ND1','NE2']], ASP: ['-', ['OD1','OD2']], GLU: ['-', ['OE1','OE2']]};
+/* charged groups of a ligand, from the heavy atoms (PLIP finds these and more with OpenBabel): negative are phosphates,
+   sulfates/sulfonates (P or S with two or more oxygens bonded to nothing else) and carboxylates (C with two such
+   oxygens); positive are guanidines (C bonded to three N) and amidines (C with two N bonded to nothing else), which stay
+   protonated at neutral pH (two of the N must be bonded to nothing else, which keeps out ring
+   carbons between nitrogens). Amines are left out: whether they carry a charge depends on the compound */
+function ligCharges(key, atoms) {
+  const out = [], a0 = atoms[0];
+  for (const x of atoms) {
+    if (x.el !== 'P' && x.el !== 'S' && x.el !== 'C') continue;
+    const t = atoms.filter(o => o.el === 'O' && o.nb.length === 1 && d3(o, x) <= 1.75);
+    if (x.el === 'C' ? t.length !== 2 : t.length < 2) continue;
+    const c = Object.assign(centroidOf(t), {ch: a0.ch, rn: a0.rn, rs: a0.rs, ic: a0.ic, kind: 'lig', key, an: t.map(o => o.an).join('/')});
+    out.push({type: '-', c, atom: x, q: t});
+  }
+  for (const x of atoms) {
+    if (x.el !== 'C') continue;
+    const n = atoms.filter(o => o.el === 'N' && d3(o, x) <= 1.45), heavy = atoms.filter(o => o !== x && o.el !== 'H' && d3(o, x) <= 1.9);
+    const free = n.filter(o => o.nb.length === 1).length;
+    if (!((n.length === 3 && heavy.length === 3 && free >= 2) || (n.length === 2 && heavy.length === 3 && free === 2))) continue;
+    const c = Object.assign(centroidOf(n), {ch: a0.ch, rn: a0.rn, rs: a0.rs, ic: a0.ic, kind: 'lig', key, an: n.map(o => o.an).join('/')});
+    out.push({type: '+', c, atom: x, q: n});
+  }
+  return out;
+}
 function chargeGroups(resMap) {
   const out = [];
   for (const [key, atoms] of resMap) {
     const a0 = atoms[0];
+    if (a0.kind === 'lig') { out.push(...ligCharges(key, atoms)); continue; }
     const def = a0.kind === 'prot' ? CHARGED[a0.rn] : a0.kind === 'nuc' ? ['-', ['P']] : null;
     if (!def) continue;
     const pts = atoms.filter(a => def[1].includes(a.an));
@@ -5437,6 +5504,7 @@ function fillIfSelects() {
   if (names.some(n => n[0] === va)) a.value = va;
   if (vb === '*' || names.some(n => n[0] === vb)) b.value = vb;
   else if (names.length > 1) b.value = names.find(n => n[0] !== a.value)[0];
+  fillMapTargets();
 }
 
 $('#ifRun').onclick = () => {
@@ -5460,6 +5528,20 @@ function nucPart(an) {
   // the 2′-OH of RNA gets its own part: proteins that tell RNA from DNA often read it
   if (an === "O2'") return 'O2';
   return an.includes("'") ? 'S' : 'B';
+}
+/* secondary structure of each residue, for the residue symbols (helix, strand, loop), and the element it belongs to,
+   numbered along each chain by kind (H4 = the chain's fourth helix), so the map can plot whole helices and strands */
+function mapSS(res, selP) {
+  const ssOf = new Map(), sseOf = new Map(), cnt = new Map(), run = new Map();
+  comp.structure.eachResidue(r => {
+    if (!r.isProtein()) return;
+    const s = r.sstruc, k = `${r.chainname}|${r.resno}|${r.inscode || ''}|${r.resname}`, ss = s === 'h' || s === 'g' || s === 'i' ? 'H' : s === 'e' || s === 'b' ? 'E' : 'L';
+    const ch = r.chainname, prev = run.get(ch), c = cnt.get(ch) || {H: 0, E: 0, L: 0};
+    if (!prev || prev.ss !== ss || r.resno - prev.rs > 1) { c[ss]++; cnt.set(ch, c); }
+    run.set(ch, {ss, rs: r.resno});
+    ssOf.set(k, ss); sseOf.set(k, ss + c[ss]);
+  }, new NGL.Selection(selP));
+  for (const x of res.values()) { x.ss = x.kind === 'prot' ? ssOf.get(x.key) || 'L' : ''; if (sseOf.has(x.key)) x.sse = sseOf.get(x.key); }
 }
 function dnaMapData(cut) {
   const S = structs[active];
@@ -5558,19 +5640,7 @@ function dnaMapData(cut) {
         na: an, ra: it.b.an || 'ring', sub: it.sub || '', w: it.w ? it.w.rn + it.w.rs : '', xr: rnd3([it.b.x, it.b.y, it.b.z])});
     }
   }
-  // secondary structure of each residue, for the residue symbols (helix, strand, loop)
-  // and the element it belongs to, numbered along each chain by kind (H4 = the chain's fourth helix), so the map can
-  // plot whole helices and strands
-  const ssOf = new Map(), sseOf = new Map(), cnt = new Map(), run = new Map();
-  comp.structure.eachResidue(r => {
-    if (!r.isProtein()) return;
-    const s = r.sstruc, k = `${r.chainname}|${r.resno}|${r.inscode || ''}|${r.resname}`, ss = s === 'h' || s === 'g' || s === 'i' ? 'H' : s === 'e' || s === 'b' ? 'E' : 'L';
-    const ch = r.chainname, prev = run.get(ch), c = cnt.get(ch) || {H: 0, E: 0, L: 0};
-    if (!prev || prev.ss !== ss || r.resno - prev.rs > 1) { c[ss]++; cnt.set(ch, c); }
-    run.set(ch, {ss, rs: r.resno});
-    ssOf.set(k, ss); sseOf.set(k, ss + c[ss]);
-  }, new NGL.Selection(selP));
-  for (const x of res.values()) { x.ss = x.kind === 'prot' ? ssOf.get(x.key) || 'L' : ''; if (sseOf.has(x.key)) x.sse = sseOf.get(x.key); }
+  mapSS(res, selP);
   const colors = {};
   chains.forEach(c => { colors[c.name] = c.color; });
   return {v: 2, name: (S && S.name) || pdbId || 'structure', cut, made: new Date().toISOString(),
@@ -5591,15 +5661,86 @@ window.addEventListener('storage', e => {
     status('2Dマップの軸方向の図と同じ向きにしました（DNA の軸を手前から奥へ、0° を上）');
   } catch (err) { log(err); }
 });
+/* one ligand copy and what surrounds it, for ShikaPlot's ligand diagram: the ligand's atoms (3D, ShikaPlot lays them
+   out flat) and bonds with their orders, and its contacts with everything else (protein, nucleic acids, other ligands,
+   ions). Each contact names the ligand atoms it starts from: one atom, or the atoms of a ring or a charged group */
+function ligMapData(t, cut) {
+  const S = structs[active];
+  const hid = S && S.hetHiddenSele ? ' and not ' + S.hetHiddenSele : '';
+  const one = `[${t.rn}] and ${t.rs}${t.ic ? '^' + t.ic : ''}:${t.ch} and /0`;
+  const selL = one + ' and not hydrogen', selP = `not (${one}) and /0 and not water and not hydrogen` + hid;
+  const atoms = [], idx = new Map(), byName = new Map();
+  comp.structure.eachAtom(a => {
+    if (byName.has(a.atomname)) return;            // alternate conformations: the first one, as in the analysis
+    idx.set(a.index, atoms.length); byName.set(a.atomname, atoms.length);
+    atoms.push({n: a.atomname, el: a.element, x: rnd3([a.x, a.y, a.z])});
+  }, new NGL.Selection(selL));
+  if (!atoms.length) throw new Error('リガンドの原子が見つかりません');
+  const bonds = [], seen = new Set();
+  comp.structure.eachAtom(a => {
+    const i = idx.get(a.index); if (i === undefined) return;
+    a.eachBond(b => {
+      const j = idx.get(b.atomIndex1 === a.index ? b.atomIndex2 : b.atomIndex1);
+      if (j === undefined || j === i) return;
+      const k = Math.min(i, j) * 1e4 + Math.max(i, j); if (seen.has(k)) return; seen.add(k);
+      bonds.push([Math.min(i, j), Math.max(i, j), b.bondOrder || 1]);
+    });
+  }, new NGL.Selection(selL));
+  const r = analyseSel(selL, selP, cut);
+  const res = new Map(), contacts = [];
+  const resOf = a => {
+    if (!res.has(a.key)) res.set(a.key, {key: a.key, ch: a.ch, rn: a.rn, rs: a.rs, ic: a.ic, kind: a.kind, one: ONE[a.rn] || a.rn});
+    return a.key;
+  };
+  // the ligand end of a contact: the named atoms, or for a centre without names the nearest ligand atom
+  const ligEnd = a => {
+    const names = a.names || String(a.an || '').split('/');
+    const ix = names.map(n => byName.get(n)).filter(v => v !== undefined);
+    if (ix.length) return ix;
+    let best = 0, bd = Infinity;
+    atoms.forEach((x, i) => { const d = Math.hypot(x.x[0] - a.x, x.x[1] - a.y, x.x[2] - a.z); if (d < bd) { bd = d; best = i; } });
+    return [best];
+  };
+  for (const p of r.pairs) {
+    const items = p.items.length ? p.items : p.min <= cut ? [{t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min}] : [];
+    for (const it of items) {
+      const la = ligEnd(it.a);
+      contacts.push({r: resOf(p.rb), la, t: it.t, d: +it.d.toFixed(2), na: la.map(i => atoms[i].n).join('/'), ra: it.b.an || 'ring',
+        sub: it.sub || '', w: it.w ? it.w.rn + it.w.rs : '', xr: rnd3([it.b.x, it.b.y, it.b.z])});
+    }
+  }
+  mapSS(res, selP);
+  const colors = {};
+  chains.forEach(c => { colors[c.name] = c.color; });
+  const g = hetGroups(S).find(x => x.rn === t.rn);
+  return {v: 2, kind: 'lig', name: (S && S.name) || pdbId || 'structure', cut, made: new Date().toISOString(),
+    lig: {rn: t.rn, ch: t.ch, rs: t.rs, ic: t.ic, desc: (g && g.name) || ''},
+    crit: {hb: HBSET.max, salt: HBSET.salt, merge: HBSET.merge}, colors, atoms, bonds, res: [...res.values()], contacts};
+}
+/* what the 2D diagram is drawn around: the nucleic acids, or one copy of a ligand (ions are single atoms: left out) */
+function fillMapTargets() {
+  const sel = $('#dnaMapTarget'); if (!sel) return;
+  const v = sel.value, S = structs[active], list = [];
+  if (chains.some(c => c.nucleic)) list.push(['nuc', '核酸（DNA・RNA）']);
+  for (const g of hetGroups(S)) if (g.kind === 'lig') for (const c of g.copies)
+    list.push([['lig', c.chain, c.resno, c.ins, g.rn].join('|'), esc(`リガンド ${g.rn} ${c.chain}${c.resno}${c.ins}${g.name ? ' — ' + g.name.slice(0, 28) : ''}`)]);
+  opts(sel, list.length ? list : [['', '（核酸もリガンドもありません）']]);
+  if (list.some(x => x[0] === v)) sel.value = v;
+  $('#dnaMapBtn').disabled = !list.length;
+}
 $('#dnaMapBtn').onclick = () => {
   if (!comp) return status('先に構造を読み込んでください', true);
-  const cut = Math.min(8, Math.max(3, +$('#dnaMapCut').value || 5));
+  const cut = Math.min(8, Math.max(3, +$('#dnaMapCut').value || 5)), tv = $('#dnaMapTarget').value || 'nuc';
   let data;
-  try { data = dnaMapData(cut); } catch (e) { return status('2Dマップ用の解析に失敗: ' + (e.message || e), true); }
+  try {
+    if (tv === 'nuc') data = dnaMapData(cut);
+    else { const [, ch, rs, ic, rn] = tv.split('|'); data = ligMapData({ch, rs: +rs, ic, rn}, cut); }
+  } catch (e) { return status('2Dマップ用の解析に失敗: ' + (e.message || e), true); }
   try { localStorage.setItem(MAP_KEY, JSON.stringify(data)); } catch (e) { return status('2Dマップにデータを渡せませんでした（ブラウザの保存領域）', true); }
   const w = window.open('../shikaplot/', 'shikamol_map');
   if (!w) return status('ポップアップがブロックされました。許可してからもう一度押してください', true);
-  status(`2Dマップを開きました（相互作用 ${data.contacts.length} 件、残基 ${data.res.length}）`);
+  status(data.kind === 'lig' ? `リガンド ${data.lig.rn} の2D図を開きました（相互作用 ${data.contacts.length} 件、残基 ${data.res.length}）`
+    : `2Dマップを開きました（相互作用 ${data.contacts.length} 件、残基 ${data.res.length}）`);
 };
 function queueIfc(A, B, zoom, groups) {
   const target = comp, cut = Math.min(6, Math.max(3, +$('#ifCut').value || 4));
