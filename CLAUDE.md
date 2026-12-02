@@ -104,6 +104,9 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   - Superposition (TM-align-like); symmetry mates (`computeSym`).
   - Mutations: `mutRun`, mutagenesis.
   - Measurements; the right-click menu ("the menu"); share links (`packLink`).
+  - 2D interaction diagrams: the section "2D 相互作用図（ShikaPlot）" (`#dnaMapTarget`, filled by `fillMapTargets`)
+    picks the partner. `ligMapData` analyses one ligand copy and sends the atoms and bonds of each amino acid around it (ligand rings come from `ligRings`, its charged groups
+    from `ligCharges`, both used by every analysis).
   - DNA 2D map: `dnaMapData` analyses and hands the result (localStorage `shikamol_dnamap`) to ShikaPlot,
     a separate repository (strb-sho7/shikaplot) opened at `../shikaplot/`. ShikaPlot can ask ShikaMol to turn the
     view down the DNA axis (`shikamol_dnamap_view`). Changing the data format means changing ShikaPlot too.
