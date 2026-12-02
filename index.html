@@ -9648,14 +9648,20 @@ function lblAnchor(S, it, W, H) {
   return [(lblV.x + 1) / 2 * (W || V.width), (1 - lblV.y) / 2 * (H || V.height)];
 }
 function lblShown(S) { return S.on && S.comp.visible && stage.compList.includes(S.comp); }
+/* one residue can be labelled by several sources (the clicked selection, the interface, the right-click menu …): only
+   one label is drawn, or two slightly different texts ("G17" and "G17(M)") were drawn on top of each other. Mutation
+   labels (their own text) come first, then the interface (it carries the chain name), then the rest in order. */
+const LBL_FIRST = {mut: 0, ifc: 1};
+function lblOrdered() { return [...lblSets.values()].sort((a, b) => (LBL_FIRST[a.src] ?? 2) - (LBL_FIRST[b.src] ?? 2)); }
 function lblFrame() {
   const svg = $('#lblLines'); if (!svg) return;
-  const fig = lblFig(), lines = [], {fg} = lblColors(), box = lblBox();
-  lblSets.forEach(S => {
+  const fig = lblFig(), lines = [], {fg} = lblColors(), box = lblBox(), seen = new Set();
+  lblOrdered().forEach(S => {
     const show = lblShown(S);
     S.items.forEach(it => {
-      const a = show && lblAnchor(S, it);
+      const a = show && !seen.has(it.key) && lblAnchor(S, it);
       if (!a) { it.el.style.display = 'none'; return; }
+      seen.add(it.key);
       const o = fig ? (lblOff.get(it.key) || [0, 0]) : [0, 0], w = it.el.offsetWidth || 0, h = it.el.offsetHeight || 0;
       const e = it.el.style;
       e.display = '';
@@ -9820,9 +9826,11 @@ function lblDraw(ctx, W, H, snap) {
 function lblSnapshot() {
   const out = []; out.vw = stage.viewer.width; out.vh = stage.viewer.height; out.col = lblColors(); out.ink = lblInk(); out.box = lblBox();
   if (camMoving()) return out;          // as on screen: no labels while the camera moves
-  const fig = lblFig();
-  lblSets.forEach(S => { if (!lblShown(S)) return; S.items.forEach(it => {
+  const fig = lblFig(), seen = new Set();
+  lblOrdered().forEach(S => { if (!lblShown(S)) return; S.items.forEach(it => {
+    if (seen.has(it.key)) return;
     const a = lblAnchor(S, it); if (!a) return;
+    seen.add(it.key);
     const o = fig ? (lblOff.get(it.key) || [0, 0]) : [0, 0], w = it.el.offsetWidth, h = it.el.offsetHeight;
     out.push({a, c: [a[0] + o[0], a[1] + o[1]], w, h, text: it.text, col: it.col, alpha: !fig && it.occ ? 0.25 : 1, box: !!lblBox(),
       line: fig && lblPref.line && Math.hypot(o[0], o[1]) > Math.max(w, h) * 0.6});
