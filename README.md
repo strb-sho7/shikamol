@@ -62,6 +62,7 @@ In the "Display & export" tab, open "⑤ Save & share" and press "🔗 Share thi
 - Ligands, ions and water of symmetry mates follow the same table settings (shown, colour, style) as the structure itself.
 - Ligands and ions (not water) are listed as buttons under the sequences, grouped by chain (with several structures, each structure's ligands follow its own sequences); click to select and zoom, Ctrl/⌘+click to add to the selection.
 - Hover over a chain, residue, ligand or ion to highlight it in the Structure panel, sequence strip and 3D view. The 3D highlight adds a yellow outline and tint over the original colours. The highlight stays while the pointer is over the target, including during click-to-zoom, and clears when the pointer leaves. Clicking the molecule marks the corresponding row in blue and expands the ligand or ion group when needed.
+- The clicked selection keeps a cyan outline, so it stays distinguishable from the yellow hover. A click on the background removes only the cyan mark (sticks, interactions and the view stay); a double-click on the background clears the selection and fits the whole view. The cyan mark is not drawn into exported images or videos.
 - Right-click a ligand or ion to see the current display style for its type highlighted in blue. Changes update the Structure panel. The colour swatch shows the individual copy’s colour and opens the same palette as the Structure panel.
 - The Chain colour swatch in the right-click menu matches the Structure panel and opens the same palette. If several selected chains have different colours, the swatch shows them together. An active Chain surface is highlighted in blue.
 - Selecting a residue no longer switches the bottom tab; open the interaction list with the "⇄ Interactions" button (with the count) in the selection info, or with the Interactions tab.
@@ -101,7 +102,8 @@ In the "Display & export" tab, open "⑤ Save & share" and press "🔗 Share thi
 - Interface analysis between chains: residue pairs at the interface, buried surface area (BSA), and interface area (results in the "Chain interactions and interface area" tab under the viewer)
   - Each analysis is kept in that tab as a folding entry, newest first; running the same chains with the same cut-off replaces the old entry. Entries can be removed one by one, and are saved in sessions
   - Clicking an entry's heading shows that interface (sticks and interaction lines) in the viewer and fits the view to it; only one entry is drawn at a time. Double-clicking the background removes the drawing and zooms out
-  - Inside an entry: the buried surface area, a per-residue table with the interaction types of each residue, and the list of interactions. Residue labels are off by default
+  - Inside an entry: the buried surface area, a per-residue table with the interaction types of each residue, and the list of interactions in the same layout as the Interactions tab (filter by type, rows by type and distance). Residue labels are off by default
+  - "Shown: around the interface only" draws the chains normally only within 6–15 Å of the interface residues and fades or hides the rest
   - "Copy comparison table" copies one row per entry (interface area, buried areas, numbers of each interaction type) for a spreadsheet
 - Conservation (ConSurf-style): calculate from a multiple sequence alignment (MSA), or load a ConSurf result file
 - Mutations (Analysis tab; one input box, results in the "Mutations" tab under the viewer)
@@ -156,7 +158,7 @@ In the "Display & export" tab, open "⑤ Save & share" and press "🔗 Share thi
 
 ## On iPads and tablets
 
-- Tap a residue to select it, tap the background to clear, drag with one finger to rotate, and use two fingers to zoom and move.
+- Tap a residue to select it, tap the background to remove the selection mark (double-tap to clear and fit all), drag with one finger to rotate, and use two fingers to zoom and move.
 - In the viewer, press and hold without moving your finger to open the same menu as a right click. While residues are selected, the "⋯ Menu" button in the info box at the bottom opens it too (the button appears only on touch devices).
 - On the sequence strip, press and hold, then slide to select a range.
 - "⛶ Full screen" hides the side panel and the tabbed pane to enlarge the viewer. The browser's own full screen (which ends on a downward swipe) is not used, so turning the molecule never ends it; the address bar stays. Press "⛶ Exit full screen" to go back.
