@@ -386,6 +386,7 @@ details.sec{margin-bottom:12px}
 .hetrow > .desc{grid-column:2 / -1}
 .hetCopy > .desc{grid-column:1 / -1;margin-left:24px}
 .chain.picked,.hetrow.picked,.hetCopy.picked{background:#214979;box-shadow:inset 3px 0 #6ab0ff;border-radius:4px}
+#hetFold{margin-top:6px}#hetFold>summary{font-size:12px;color:var(--mute);padding:3px 0}#hetFold>summary #hetCount{font-size:11px}
 #chainPanel .link-hover{outline:1px solid #ffe14d;outline-offset:-1px;border-radius:4px}
 .mmt.mms td{padding:2px 8px;cursor:pointer}
 .mmt.mms button{font-size:11px;padding:1px 8px}
@@ -614,17 +615,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="row"><label>二次構造の判定
     <select id="ssAssignment"><option value="dssp">複合体全体を DSSP で再判定</option><option value="input">元の割り当て（ファイル優先）</option></select>
   </label></div>
-  <div id="chains" class="card"><span class="small">構造を読み込むとChainが表示されます</span></div>
-
-  <!-- the old all-at-once switches stay (hidden) for sessions and links; the table below replaces them -->
-  <div class="row" style="display:none">
-    <label><input type="checkbox" id="showLig" checked> リガンド</label>
-    <button class="sw" id="ligColor" data-v="#ffcc80" title="リガンドの炭素の色"></button>
-    <label><input type="checkbox" id="showIon" checked> イオン</label>
-    <label><input type="checkbox" id="showWat"> 水</label>
-  </div>
-  <div class="small" style="margin-top:6px">リガンド・イオン・水</div>
-  <div id="hetList" class="small"></div>
+  <!-- surface settings above the tables: they apply to every chain and ligand below, and long lists no longer push them out of reach -->
   <div class="row">
     <span class="small">表面の色</span>
     <select id="surfColor">
@@ -652,7 +643,19 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="row"><span class="small">表面の不透明度</span><input type="range" id="surfOp" min="0.02" max="1" step="0.02" value="0.6"><span class="lv" id="surfOpV" style="width:40px">0.60</span></div>
   <div class="row" id="elecRow" style="display:none"><span class="small">色の範囲 ±</span><input type="range" id="elecRange" min="10" max="150" step="5" value="50"><span class="lv" id="elecV" style="width:40px">50</span></div>
   <div id="surfLegend" class="small" style="display:none"></div>
-  <div class="small">Chain やリガンド・イオンの「表面」にチェックを入れると、現在の表示に表面を重ねます。上の表面設定は、この構造の Chain とリガンド・イオンに共通です。Chain の表面だけを見るには、表示形式を「なし（表面だけ）」にします。</div>
+  <div class="small">下の表で Chain やリガンド・イオンの「表面」にチェックを入れると、現在の表示に表面を重ねます。ここの表面設定は、この構造の Chain とリガンド・イオンに共通です。</div>
+  <div id="chains" class="card"><span class="small">構造を読み込むとChainが表示されます</span></div>
+
+  <!-- the old all-at-once switches stay (hidden) for sessions and links; the table below replaces them -->
+  <div class="row" style="display:none">
+    <label><input type="checkbox" id="showLig" checked> リガンド</label>
+    <button class="sw" id="ligColor" data-v="#ffcc80" title="リガンドの炭素の色"></button>
+    <label><input type="checkbox" id="showIon" checked> イオン</label>
+    <label><input type="checkbox" id="showWat"> 水</label>
+  </div>
+  <details id="hetFold" open><summary>リガンド・イオン・水 <span id="hetCount"></span></summary>
+  <div id="hetList" class="small"></div>
+  </details>
   </div>
   </div>
 
@@ -1505,7 +1508,6 @@ const EXACT = new Map(Object.entries({
   '※動かした構造は電子密度マップとは位置が合わなくなります。': 'Note: moved structures no longer match the electron-density maps.',
   'を基準に一括重ね合わせ:': '= reference. Batch superposition:',
   '表面': 'Surface', '表面を重ねて表示': 'Overlay a surface', '全Chainに表示': 'Show on all chains', 'すべて消す': 'Remove all',
-  'なし（表面だけ）': 'None (surface only)',
   '質感: 標準（少し光沢）': 'Look: standard (slight gloss)', '質感: マット（光沢なし）': 'Look: matte (no gloss)',
   '質感: フラット（イラスト風）': 'Look: flat (illustration-like)', '質感: 光沢あり': 'Look: glossy',
   'クリックで色・表示形式の設定を開く／閉じる': 'Click to open / close colour & style settings',
@@ -1554,7 +1556,7 @@ const EXACT = new Map(Object.entries({
   'この行の操作は全Chainにまとめて効きます': 'Controls in this row apply to all chains',
   '全Chainの表示/非表示': 'Show/hide all chains', '全Chainの表面を表示/非表示': 'Show/hide surfaces on all chains',
   '構造全体にズーム': 'Zoom to the whole structure', 'このChainに表面を重ねて表示': 'Overlay a surface on this chain',
-  'Chain やリガンド・イオンの「表面」にチェックを入れると、現在の表示に表面を重ねます。上の表面設定は、この構造の Chain とリガンド・イオンに共通です。Chain の表面だけを見るには、表示形式を「なし（表面だけ）」にします。': 'Check Surface on a chain, ligand or ion to overlay a surface. The settings above apply to all of these surfaces in this structure. For a chain surface alone, set its representation to None (surface only).',
+  '下の表で Chain やリガンド・イオンの「表面」にチェックを入れると、現在の表示に表面を重ねます。ここの表面設定は、この構造の Chain とリガンド・イオンに共通です。': 'Check Surface on a chain, ligand or ion in the tables below to overlay a surface. These settings apply to all of these surfaces in this structure.',
   '表面は各Chainの行の「表面」にチェックを入れると、カートゥーンやスティックに重ねて表示されます。下が透けて見えるよう不透明度で調整してください。表面だけ見たいときは表示形式を「なし（表面だけ）」に。': 'Tick "Surface" on a chain row to overlay its surface on the cartoon or sticks. Lower the opacity to see what is underneath. For a surface only, set the style to "None (surface only)".',
 }));
 const P = (re, f) => [re, f];
@@ -1816,6 +1818,7 @@ const PATTERNS = [
   P(/^保存に失敗: (.*)$/, (m, e) => `Saving failed: ${e}`),
   P(/^書き出す範囲（(.+)）$/, (m, a) => `Export range (${a === '画面と同じ' ? 'same as the window' : a})`),
   P(/^Chain (.+) の残基にラベルを付ける／付けない$/, (m, c) => `Label the residues of chain ${c} or not`),
+  P(/^（(\d+) 種類・(\d+) 個）$/, (m, k, n) => `(${k} kinds, ${n} copies)`),
   P(/^界面 (\d+) Å²$/, (m, x) => `Interface ${x} Å²`),
   P(/^残基の組 (\d+)$/, (m, n) => `Residue pairs ${n}`),
   P(/^残基の組 (\d+)（関与する残基 (\d+)）$/, (m, n, r) => `${n} residue pairs (${r} residues)`),
@@ -1952,7 +1955,7 @@ const PALETTES = {
   pastel:  ['#8dd3c7','#bebada','#fb8072','#80b1d3','#fdb462','#b3de69','#fccde5','#d9d9d9','#bc80bd','#ccebc5','#ffed6f','#ffffb3'],
   gray:    ['#c8c8c8']
 };
-const TYPES = [['cartoon','カートゥーン'],['cartoon+sc','カートゥーン＋側鎖'],['licorice','スティック'],['line','ライン'],['spacefill','球（CPK）'],['trace','トレース（Cα）'],['none','なし（表面だけ）']];
+const TYPES = [['cartoon','カートゥーン'],['cartoon+sc','カートゥーン＋側鎖'],['licorice','スティック'],['line','ライン'],['spacefill','球（CPK）'],['trace','トレース（Cα）'],['none','なし']];
 const SURF_DEPTH = 'surf-depth';
 const isSurf = r => r.name !== SURF_DEPTH && ((r.repr && r.repr.type === 'surface') || r.t === 'surface');
 /* See-through chain surfaces. WebGL blends see-through faces in the order they are drawn, and the triangles of one
@@ -4401,13 +4404,26 @@ function openHetCopyColor(anchor, S, g, ri, restoreFocus) {
   openPicker(anchor, hetColorChoice(g, c, ri, importedHetCopies(S).has(+ri)), setColor,
     current ? {label: '個別の色を解除', onClick: () => setColor(null)} : null);
 }
+let hetFoldSync = false;
+$('#hetFold').addEventListener('toggle', () => {
+  if (hetFoldSync) { hetFoldSync = false; return; }        // set by renderHet, not by the user
+  const S = structs[active]; if (S) S.hetFold = $('#hetFold').open;
+});
 function renderHet(restoreFocus) {
   const el = $('#hetList'); if (!el) return;
   hideRowActions();
   if (hl?.key.startsWith('l|')) clearHL();
   refreshPanelHoverSoon();
   const S = structs[active], H = hetGroups(S);
+  const fold = $('#hetFold');
+  fold.style.display = H.length ? '' : 'none';
   if (!H.length) { el.innerHTML = ''; return; }
+  // the list folds; with many kinds or copies it starts folded, so the surface settings below stay within reach.
+  // Opening or closing it by hand is remembered for the structure.
+  const nCopies = H.reduce((n, g) => n + g.n, 0);
+  $('#hetCount').textContent = `（${H.length} 種類・${nCopies} 個）`;
+  const open = S.hetFold !== undefined ? S.hetFold : !(H.length > 8 || nCopies > 60);
+  if (fold.open !== open) { hetFoldSync = true; fold.open = open; }
   const cfg = S.het || {}, imported = importedHetCopies(S), partial = new Set();
   const scroll = new Map([...el.querySelectorAll('.hetCopies')].map(box => [box.dataset.rn, box.scrollTop]));
   const copyShown = (g, r) => !S.hetHidden?.has(r.ri) && (hetShown(g, cfg[g.rn] || {}) || imported.has(r.ri));
