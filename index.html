@@ -6699,6 +6699,7 @@ async function structToJSON(st) {
     ifcs: ifcHist.filter(e => e.st === st).map(e => ({A: e.chA, B: e.chB, cut: e.cut, groups: e.groups, n: e.n, ui: e.ui, open: e === ifcShown,
       lblOffCh: e.lblOffCh ? [...e.lblOffCh] : undefined, lblRes: e.lblRes && e.lblRes.size ? [...e.lblRes] : undefined})),
     sym: {on: u.symOn && !st.xf, cut: u.symCut, opacity: u.symOp},
+    ...(st.cellRep ? {cell: true} : {}),
     focus: st.lastFocus,
     ...(st.lastFocus?.chainSel ? {focusChain: true} : {}), ...(st.lastFocus?.chainSur ? {focusSur: true} : {}),
     groups: (st.groups || []).map(g => ({name: g.name, res: g.res, on: !!g.on, color: g.color, style: g.style, w: g.w || 1, ...(g.cart ? {cart: 1} : {})})),
@@ -6731,7 +6732,7 @@ async function buildSession(saved = new Date().toISOString()) {
       }
     }
     for (const st of s.structs) if (st.apbs && !st.apbs.data) skipped.push(st.apbs.name);
-    s.view = {meas: measToJSON(), scale: scaleOn, leg: clone(legend), orientation: stage.viewerControls.getOrientation().toArray(), bg: $('#bg').value, cam: $('#cam').value, look: $('#look').value, shade, outline: outlineLevel, fog: +String(fogV), cartOp, sheetArrow, stickK, stickC, lbl: {...lblPref}, lblOff: [...lblOff],
+    s.view = {meas: measToJSON(), scale: scaleOn, leg: clone(legend), orientation: stage.viewerControls.getOrientation().toArray(), bg: $('#bg').value, cam: $('#cam').value, look: $('#look').value, shade, outline: outlineLevel, fog: +String(fogV), cartOp, sheetArrow, stickK, stickC, gap: gapOn, meshLW, olGrey, silJump, lbl: {...lblPref}, lblOff: [...lblOff],
               focusSc: $('#focusSc').checked, focusR, focusSurf: $('#focusSurf').checked, focusZoom: $('#focusZoom').checked, spin: $('#spin').checked, spinSpeed: +$('#spinV').value,
               focusIx: $('#focusIx').checked, focusScope, focusDist: $('#focusDist').checked, seq: $('#seqOn').checked,
               hb: {...HBSET}, ifCat: {...ifCat}, focusCat: {...focusCat}, stick: {...stickPref},
@@ -6954,6 +6955,7 @@ async function restoreStruct(j, prepared) {
     $('#symCut').value = j.sym.cut; $('#symOp').value = j.sym.opacity; $('#symOpV').textContent = (+j.sym.opacity).toFixed(2);
     $('#symOn').checked = !!j.sym.on; if (j.sym.on) await updateSym();
   }
+  if (j.cell) setCell(true);
   if (j.ifc || j.ifcs) {
     const o = j.ifc || {};
     Object.assign(ifOn, o.on || {});
@@ -7115,6 +7117,12 @@ async function restoreSession(s, auto) {
   if (v.shade !== undefined && v.shade !== null) setShade(v.shade);
   if (v.outline !== undefined) setOutline(v.outline);
   if (v.cartOp !== undefined) setCartOp(v.cartOp);
+  // These are kept per browser as well, but they change how a figure looks, so a session carries them too.
+  const setCtl = (id, val, ev) => { const el = $(id); if (el.type === 'checkbox') el.checked = !!val; else el.value = String(val); el.dispatchEvent(new Event(ev)); };
+  if (v.gap !== undefined && !!v.gap !== gapOn) setCtl('#gapOn', v.gap, 'change');
+  if (v.meshLW !== undefined && +v.meshLW !== meshLW && [...$('#meshLW').options].some(o => +o.value === +v.meshLW)) setCtl('#meshLW', v.meshLW, 'change');
+  if (isFinite(v.olGrey) && v.olGrey !== null && +v.olGrey !== olGrey) setCtl('#olGrey', v.olGrey, 'input');
+  if (isFinite(v.silJump) && v.silJump !== null && +v.silJump !== silJump) setCtl('#silJump', v.silJump, 'input');
   if (v.stickK !== undefined && +v.stickK !== stickK) setStickK(v.stickK);
   if (v.stickC !== undefined && v.stickC !== stickC) setStickC(v.stickC);
   if (v.sheetArrow !== undefined && (v.sheetArrow ? 2 : 0) !== sheetArrow) setSheetArrow(v.sheetArrow);
