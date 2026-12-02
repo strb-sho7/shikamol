@@ -123,6 +123,11 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 #ctxMenu .ctxSwatch{display:inline-block;vertical-align:middle;width:18px;height:14px;border:1px solid #ffffff55;border-radius:3px;margin-right:6px}
 #deerRun{position:absolute;left:10px;bottom:10px;width:84px;height:58px;padding:2px 4px;border-radius:10px;background:rgba(20,24,30,.72);z-index:5;pointer-events:none;display:none}
 #deerRun.on{display:block}
+#cropBox{position:absolute;z-index:2;pointer-events:none;overflow:hidden;display:none}
+#cropFrame{position:absolute;border:1.5px dashed #ffd84d;box-shadow:0 0 0 9999px rgba(128,128,128,.38);box-sizing:border-box}
+#cropFrame span{position:absolute;left:50%;transform:translateX(-50%);bottom:4px;font-size:11px;color:#ffd84d;background:#000a;padding:1px 6px;border-radius:4px;white-space:nowrap}
+#saveOffer{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:8;display:none;background:rgba(20,24,30,.94);color:#eef;border:1px solid #5b8cff;border-radius:10px;padding:10px 14px;font-size:13px;box-shadow:0 4px 18px #0008;max-width:90%}
+#saveOffer.on{display:block}#saveOffer .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 #deerRun svg{width:100%;height:100%;overflow:visible}
 @keyframes dGround{from{stroke-dashoffset:0}to{stroke-dashoffset:16}}
 #deerRun .ground{animation:dGround .26s linear infinite}
@@ -329,6 +334,9 @@ details.sec>summary:hover{background:#ffffff0a;border-radius:8px}
 #ifList .ifbody{padding:0 10px 8px 22px}#ifList details.ifsub{margin:6px 0}#ifList details.ifsub>summary{cursor:pointer}
 #ifList .ifdots{text-align:left!important;white-space:nowrap}#ifList .ifdot{display:inline-block;width:9px;height:9px;margin-right:2px}
 #ifList .ifhint{margin:4px 0;color:var(--mute)}
+#ifList .ifix .fh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 4px}#ifList .ifix button{font-size:11px;padding:1px 6px}
+#ifList .ifix .ft{display:flex;flex-wrap:wrap;gap:4px 10px;margin-bottom:4px;font-size:12px}#ifList .ifix .ft label{display:inline-flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap}
+#ifList .ifix .fdet>summary{cursor:pointer;opacity:.8;margin-bottom:3px;font-size:12px}#ifList .ifix .ft .sw{display:inline-block;width:10px;height:10px;border-radius:2px}
 details.sec .secbody{padding:2px 10px 10px;border-top:1px solid var(--line)}
 details.sec .subh{font-size:12.5px;font-weight:700;color:#c3c9d4;margin:14px 0 6px;padding-top:10px;border-top:2px solid #3e4554}
 details.sec{margin-bottom:12px}
@@ -931,17 +939,17 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <details class="sec" data-sec="img"><summary><b>④ 画像の書き出し</b><span class="sechint">論文用 PNG（mm・dpi を指定）</span></summary>
   <div class="secbody">
   <div id="imgBox">
-  <div class="frow"><span class="fl">幅</span><div class="fc"><input type="number" id="imgW" value="85" min="1" step="1" style="width:70px"><select id="imgUnit"><option value="mm">mm</option><option value="in">inch</option><option value="px">px</option></select></div></div>
-  <div class="frow"><span class="fl">幅の目安<small>論文の段組</small></span><div class="fc btns"><button class="imgPre" data-w="85" title="85 mm">1段</button><button class="imgPre" data-w="114" title="114 mm">1.5段</button><button class="imgPre" data-w="174" title="174 mm">2段</button></div></div>
+  <div class="frow" title="論文・ポスター・スライドに載せたときの図の横幅。解像度（dpi）と合わせて画像の画素数が決まります（例: 85 mm を 600 dpi で 2,008 px）"><span class="fl">仕上がりの幅</span><div class="fc"><input type="number" id="imgW" value="85" min="1" step="1" style="width:70px"><select id="imgUnit"><option value="mm">mm</option><option value="in">inch</option><option value="px">px</option></select></div></div>
+  <div class="frow"><span class="fl">よく使う幅<small>論文の図</small></span><div class="fc btns" title="論文の図は、ページの片側の列（1段）か、ページ全体の幅（2段）に合わせることが多いです。正確な幅は投稿先の規定を確認してください"><button class="imgPre" data-w="85" title="1段（片側の列）の幅">85 mm</button><button class="imgPre" data-w="114" title="1.5段の幅">114 mm</button><button class="imgPre" data-w="174" title="2段（ページ全体）の幅">174 mm</button></div></div>
   <div class="frow"><span class="fl">解像度</span><div class="fc"><input type="number" id="imgDpi" value="600" min="72" max="2400" step="50" style="width:70px"><span class="small">dpi</span></div></div>
-  <div class="frow"><span class="fl">解像度の目安</span><div class="fc btns"><button class="imgDpiPre" data-d="300">300</button><button class="imgDpiPre" data-d="600">600</button><button class="imgDpiPre" data-d="1200">1200</button></div></div>
+  <div class="frow"><span class="fl">解像度の目安</span><div class="fc btns"><button class="imgDpiPre" data-d="300">300</button><button class="imgDpiPre" data-d="600">600</button><button class="imgDpiPre" data-d="900">900</button></div></div>
   <div class="frow"><span class="fl">縦横比</span><select id="imgAspect"><option value="view">画面と同じ</option><option value="1">1:1</option><option value="1.3333">4:3</option><option value="0.75">3:4</option><option value="1.7778">16:9</option></select></div>
     <div class="small" id="imgInfo"></div>
     <div class="row"><button class="pri" id="snap">PNGを書き出す</button><label class="small"><input type="checkbox" id="transp"> 透過背景</label></div>
     <div class="row"><button id="figInfoBtn" title="いま表示している図の作り方（構造・Chain の色・マップのレベル・なめらか・色の塗り方・視点・使ったソフト）を英語の文にまとめてコピーします。図の説明文（legend）や Methods の下書きに使えます">図の情報をコピー</button><label class="small" title="PNG を書き出すとき、同じ名前の .txt に図の情報も保存します"><input type="checkbox" id="figInfoSave"> PNG と一緒に .txt も保存</label></div>
     <textarea id="figInfoTxt" readonly style="display:none;width:100%;box-sizing:border-box;height:180px;font:11px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:4px"></textarea>
     <div class="small">図の情報と「⑤ 保存と共有」のセッション（.json）を一緒に残しておけば、同じ図をいつでも作り直せます。</div>
-    <div class="small">PNGに解像度（dpi）の情報を書き込むので、Illustrator・PowerPoint・Word に配置すると指定した大きさになります。縦横比を変えると、書き出しの間だけ画面の枠がその比率に変わります（画面に見えている範囲が基準です）。</div>
+    <div class="small">PNGに解像度（dpi）の情報を書き込むので、Illustrator・PowerPoint・Word に配置すると指定した大きさになります。縦横比を「画面と同じ」以外にすると、分子の画面に書き出す範囲の枠が出ます。枠の中がそのまま画像になります。</div>
   </div>
   </div>
   </details>
@@ -973,7 +981,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     ホイール: 切り取り面（スラブ）　<kbd>Ctrl</kbd>＋ホイール: ズーム<br>
     <kbd>Shift</kbd>＋左ドラッグ: 四角の中の残基を選択に追加<br></span>
     ホイールの押し込み（クリック）: その原子を中心に<br>
-    右クリック: 選択（または指した残基）のメニュー（表示・色・ラベル・中心・周囲 5 Å など）<br>原子をクリック: その周囲にズーム<br><kbd>Ctrl</kbd>/<kbd>⌘</kbd>＋クリック: 残基を追加（選択済みなら外す）<br><kbd>Shift</kbd>＋クリック: 前回クリックした残基からその残基までを鎖に沿ってまとめて追加<br>同じ残基を再クリック: 解除<br>範囲選択: 右上の「▭ 範囲選択」をオンにしてドラッグ、または <kbd>Alt</kbd>（Mac は <kbd>Option</kbd>）を押しながらドラッグ。四角の中の残基をまとめて選択（<kbd>Esc</kbd> でオフ）<br>タブレット: 1本指で回転、2本指でズームと移動。長押しで右クリックと同じメニュー（残基情報の「⋯ メニュー」からも開けます）。配列は文字を少し長押ししてからなぞると範囲選択。複数選ぶときは残基情報の「＋ 追加選択」をオン<br>画面下の配列をドラッグ: その範囲をまとめて選択（<kbd>Ctrl</kbd>/<kbd>⌘</kbd>/<kbd>Shift</kbd> を押しながらだと追加）<br>背景をクリック: 解除して全体表示<br>背景をダブルクリック（タブレットはダブルタップ）: 全体表示に戻し、奥行きクリップも元に戻す（Chain間の界面の3D表示も消えます。結果は一覧に残ります）
+    右クリック: 選択（または指した残基）のメニュー（表示・色・ラベル・中心・周囲 5 Å など）<br>原子をクリック: その周囲にズーム<br><kbd>Ctrl</kbd>/<kbd>⌘</kbd>＋クリック: 残基を追加（選択済みなら外す）<br><kbd>Shift</kbd>＋クリック: 前回クリックした残基からその残基までを鎖に沿ってまとめて追加<br>同じ残基を再クリック: 解除<br>範囲選択: 右上の「▭ 範囲選択」をオンにしてドラッグ、または <kbd>Alt</kbd>（Mac は <kbd>Option</kbd>）を押しながらドラッグ。四角の中の残基をまとめて選択（<kbd>Esc</kbd> でオフ）<br>タブレット: 1本指で回転、2本指でズームと移動。長押しで右クリックと同じメニュー（残基情報の「⋯ メニュー」からも開けます）。配列は文字を少し長押ししてからなぞると範囲選択。複数選ぶときは残基情報の「＋ 追加選択」をオン<br>画面下の配列をドラッグ: その範囲をまとめて選択（<kbd>Ctrl</kbd>/<kbd>⌘</kbd>/<kbd>Shift</kbd> を押しながらだと追加）<br>背景をクリック: 選択の印（水色）を消す／もう一度クリックで戻す（選択・スティック・視点はそのまま）<br>背景をダブルクリック（タブレットはダブルタップ）: 選択とChain間の界面の表示を消して全体表示に戻し、奥行きクリップも元に戻す（界面の結果は一覧に残ります）
   </div>
   </div>
   </details>
@@ -990,6 +998,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div id="vtools"><div class="vrow"><button id="undoBtn" disabled title="1つ前の表示に戻す（Ctrl／⌘＋Z）">↶ 戻す</button><button id="redoBtn" disabled title="戻した操作をやり直す（Ctrl／⌘＋Shift＋Z）">↷</button><button id="boxBtn" title="オンの間は、分子ウィンドウ上でドラッグした四角の中の残基をまとめて選択します（Alt／Option を押しながらドラッグでも同じ）。Ctrl／⌘／Shift を押しながら、または「＋ 追加選択」がオンのときは選択に追加します">▭ 範囲選択</button></div><div class="vrow"><select id="measKind" style="display:none" title="測るもの"><option value="2">距離（2原子）</option><option value="3">角度（3原子）</option><option value="4">二面角（4原子）</option></select><button id="measBtn" title="オンの間は、タップ（クリック）した原子どうしの距離・角度・二面角を測ります（Esc でオフ）">📏 測定</button><button id="fullBtn" title="分子ウィンドウだけを画面いっぱいに表示します（F キー。もう一度押すか Esc で戻る）">⛶ 全画面</button></div><div class="vrow"><button id="sceneBtn" title="今の表示（視点・色・表示形式・選択・ラベル）に名前を付けてシーンとして残します。画面下の「シーン」タブから切り替えられます">🎬 シーンを追加</button></div><div class="vrow"><div id="turnPad" title="矢印の向きに、真ん中の角度だけ分子を回します（真ん中を押すと 30°・45°・90°・180° を切り替え）"><button data-t="u" title="上へ回す">▲</button><button data-t="l" title="左へ回す">◀</button><button id="turnDeg" title="回す角度（押すたびに 30° → 45° → 90° → 180°）">90°</button><button data-t="r" title="右へ回す">▶</button><button data-t="d" title="下へ回す">▼</button></div></div><div id="measPanel"></div></div>
     <div id="info"><span id="infoT"></span><button id="selSave" title="いまの選択に名前を付けて保存します（画面下の「保存した選択」に入ります）">★ 選択を保存</button><button id="scBtn" title="選んだ残基の周囲もスティック表示するかどうか（「表示・出力」タブの「③ クリックしたときの表示」と同じ設定）">周囲 5 Å</button><button id="ifSelection" style="display:none" title="選んだチェーン全体と、表示中の相互作用の相手チェーンとの界面を計算します">界面面積を計算</button><button id="ixOpen" style="display:none" title="画面下の「相互作用」タブを開いて、選んだ残基の相互作用の一覧を表示します"><span>⇄ 相互作用</span> <span id="ixOpenN"></span></button><button id="ctxBtn" title="右クリックと同じメニューを開きます（タブレットでは分子ウィンドウの長押しでも開けます）">⋯ メニュー</button><button id="addMode" title="オンの間は、タップ（クリック）した残基を選択に追加します。キーボードの Ctrl／⌘ と同じ働きです。タブレット向け">＋ 追加選択</button><button id="keepBtn" style="display:none" title="ほかの構造の残基をクリックしても、この構造の選択（スティックと相互作用）を残します">📌 残す</button><button id="linkBtn" style="display:none" title="ほかの構造でも、同じ Chain 名・残基番号の残基をスティック表示します（相互作用も構造ごとに計算）">🔗 連動</button></div>
     <div id="status" class="show">PDB IDを入力して「読込」</div>
+    <div id="cropBox"><div id="cropFrame"><span></span></div></div>
+    <div id="saveOffer" role="dialog" aria-live="polite"><div class="t"></div><div class="row"><button class="pri" data-k="save">保存…</button><button data-k="cancel">やめる</button></div></div>
     <div id="deerRun" title="処理中"><svg viewBox="0 -4 60 44">
  <defs>
   <radialGradient id="runC" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f1f3f5"/><stop offset="1" stop-color="#7d8793"/></radialGradient>
@@ -1027,7 +1037,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </div>
   <div id="seqbar" title="ドラッグで下の欄の高さを変更（ダブルクリックで元の高さ）"></div>
   <div id="btabs"><button data-b="p-struct" class="pb">構造</button><button data-b="p-ana" class="pb">解析</button><button data-b="p-map" class="pb">電子密度</button><button data-b="p-view" class="pb pl">表示・出力</button><button data-b="seq">配列</button><button data-b="ix">相互作用<span id="btIxN"></span></button><button data-b="ifc" title="チェーン間の相互作用と界面面積の解析結果">チェーン間の相互作用と界面面積</button><button data-b="grp" title="保存した選択と最近の選択の履歴">保存した選択<span id="btGrN"></span></button><button data-b="scn" title="保存したシーンの一覧（押すとその表示に移ります）">シーン<span id="btScN"></span></button><button data-b="mut" title="「解析」タブの「変異の位置」と「構造上で置き換えてみる」の結果">変異</button><button data-b="meas" title="測った距離・角度・二面角の一覧">測定<span id="btMeN"></span></button><button data-b="log" title="これまでの操作とその結果の記録（新しいものが下）">操作の記録</button></div>
-  <div id="bpane"><div id="seq"></div><div id="flist"></div><div id="ipane"><div class="row" id="ifTools" style="display:none">    <label><input type="checkbox" id="ifShow" checked> 3D表示</label><label class="small"><input type="checkbox" id="ifLabels"> 残基名</label><label class="small"><input type="checkbox" id="ifDist"> 距離</label><button id="ifOpts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button>        <button id="ifCopy" title="残した結果を1行ずつ並べた比較表（界面面積・埋没表面積・相互作用の数）をコピー（TSV）">比較表をコピー</button>    <button id="ifClear" title="残した結果をすべて消し、種類のチェックなどを初期値に戻します">すべて消す</button>  </div><div class="row small" id="ifEmph" style="display:none"><span>強調:</span><label>ほかのChain <select data-emph="other"><option value="show">そのまま</option><option value="fade">薄くする</option><option value="hide">隠す</option></select></label><label class="ifsl">解析した Chain のカートゥーンの透明度 <input type="range" data-emph="selfT" min="0" max="90" step="5" value="0"><span class="lv" id="ifSelfV">0%</span></label></div><div id="ifList"></div></div><div id="gpane"><div class="small" id="gdesc">残基を選んで分子ウィンドウ左上の「★ 選択を保存」を押すと、名前を付けてここに残せます。左のチェックを入れると、その残基を選んだ色で常に表示します。セッションにも入ります。</div><div id="groups"></div></div><div id="upane"><div id="upMm" style="display:none"><div class="uph">構造上で置き換えた結果</div><div id="mmRes"></div></div><div id="upMut" style="display:none"><div class="uph">変異の位置</div><div id="mutHist"></div><div class="row" id="mutTools" style="display:none">
+  <div id="bpane"><div id="seq"></div><div id="flist"></div><div id="ipane"><div class="row" id="ifTools" style="display:none">    <label><input type="checkbox" id="ifShow" checked> 3D表示</label><label class="small"><input type="checkbox" id="ifLabels"> 残基名</label><label class="small"><input type="checkbox" id="ifDist"> 距離</label><button id="ifOpts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button>        <button id="ifCopy" title="残した結果を1行ずつ並べた比較表（界面面積・埋没表面積・相互作用の数）をコピー（TSV）">比較表をコピー</button>    <button id="ifClear" title="残した結果をすべて消し、種類のチェックなどを初期値に戻します">すべて消す</button>  </div><div class="row small" id="ifEmph" style="display:none"><span>強調:</span><label>ほかのChain <select data-emph="other"><option value="show">そのまま</option><option value="fade">薄くする</option><option value="hide">隠す</option></select></label><label title="界面の残基から決めた距離の範囲だけをふつうに描き、ほかを薄くするか隠します">表示範囲 <select data-emph="zone"><option value="off">全体</option><option value="fade">界面の周りだけ（ほかは薄く）</option><option value="hide">界面の周りだけ（ほかは隠す）</option></select></label><label id="ifZr">半径 <select data-emph="zr"><option value="6">6 Å</option><option value="8">8 Å</option><option value="10">10 Å</option><option value="12">12 Å</option><option value="15">15 Å</option></select></label><label class="ifsl"><span id="ifSelfL">解析した Chain のカートゥーンの透明度</span> <input type="range" data-emph="selfT" min="0" max="90" step="5" value="0"><span class="lv" id="ifSelfV">0%</span></label></div><div id="ifList"></div></div><div id="gpane"><div class="small" id="gdesc">残基を選んで分子ウィンドウ左上の「★ 選択を保存」を押すと、名前を付けてここに残せます。左のチェックを入れると、その残基を選んだ色で常に表示します。セッションにも入ります。</div><div id="groups"></div></div><div id="upane"><div id="upMm" style="display:none"><div class="uph">構造上で置き換えた結果</div><div id="mmRes"></div></div><div id="upMut" style="display:none"><div class="uph">変異の位置</div><div id="mutHist"></div><div class="row" id="mutTools" style="display:none">
     <label><input type="checkbox" id="mutShow" checked> 3D表示</label>
     <button id="mutSelAll" title="変異の位置をまとめて選択し、それぞれの相互作用を分子ウィンドウに出します">まとめて選択</button>
     <button id="mutCopy">表をコピー（TSV）</button>
@@ -1252,7 +1262,7 @@ const EXACT = new Map(Object.entries({
   "⛶ 全画面": "⛶ Full screen", "⛶ 全画面を解除": "⛶ Exit full screen", "全画面表示": "Full screen", "全画面表示を終了": "Left full screen", "分子ウィンドウだけを画面いっぱいに表示します（F キー。もう一度押すか Esc で戻る）": "Show only the molecule window, filling the screen (F key; press again or Esc to go back)",
   "分子表面を付ける": "Add molecular surface", "分子表面を消す": "Remove molecular surface",
   "マウス操作": "Mouse", "ShikaMol 標準": "ShikaMol standard", "PyMOL 互換": "PyMOL-like", "PyMOL 互換は 3-Button Viewing と同じ割り当てです": "PyMOL-like follows the 3-Button Viewing bindings", "左ドラッグ: 回転　ホイールを押し込んでドラッグ: 平行移動　右ドラッグ: ズーム": "Left drag: rotate   Wheel-press drag: translate   Right drag: zoom", "ホイール: 切り取り面（スラブ）": "Wheel: clipping slab", "＋ホイール: ズーム": "+wheel: zoom", "＋左ドラッグ: 四角の中の残基を選択に追加": "+left drag: add residues in a box to the selection", "ホイールの押し込み（クリック）: その原子を中心に": "Wheel click: centre on the atom", "右クリック: 選択（または指した残基）のメニュー（表示・色・ラベル・中心・周囲 5 Å など）": "Right click: menu for the selection (or the residue under the pointer): style, colour, label, centre, 5 Å around …", "常に表示": "Always show", "CPK": "CPK", "常に表示をやめる（隠す）": "Stop always showing (hide)", "色を変える…": "Change colour…", "ラベルを付ける": "Add labels", "ラベルを消す": "Remove labels", "ここを中心に": "Centre here", "ここにズーム": "Zoom here", "周囲 5 Å も選択に加える": "Add the residues within 5 Å", "選択を保存": "Save selection", "全体表示に戻す": "Fit all", "何も選んでいません": "Nothing selected", "常に表示をやめました": "Stopped always showing", "ラベルを消しました": "Labels removed", "ラベルを付けました": "Labels added", "マウス操作を PyMOL 互換にしました（ホイールは切り取り面、Ctrl＋ホイールでズーム）": "Mouse set to PyMOL-like (wheel = clipping slab, Ctrl+wheel = zoom)", "マウス操作を ShikaMol 標準にしました": "Mouse set to ShikaMol standard",
-  "解析した Chain のカートゥーンの透明度": "Transparency of the analysed chains’ cartoons",
+  "解析した Chain のカートゥーンの透明度": "Transparency of the analysed chains’ cartoons", "表示範囲のカートゥーンの透明度": "Transparency of the cartoons shown around the interface",
   "文字の背景": "Text background", "自動（画面の背景に合わせた半透明）": "Auto (see-through, like the screen background)", "ラベルの文字の後ろに付ける背景。解析用・図用のどちらにも、書き出す画像にも効きます。白なら文字は黒、黒なら文字は白になります": "A box behind the label text, for both analysis and figure labels and in exported images. With white the text turns black, with black it turns white",
   "強調:": "Emphasis:", "ほかのChain": "Other chains", "そのまま": "As is", "薄くする": "Fade", "解析した Chain のカートゥーン": "Cartoon of the analysed chains", "半透明": "See-through", "「それ以外すべて」と解析したときは、ほかの Chain はありません": "With \"everything else\" there are no other chains",
   "表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）": "Style (sticks, CPK), thickness, side chain only and so on are set in the display settings of the Display & export tab (shared with clicked residues)", 
@@ -1407,11 +1417,11 @@ const EXACT = new Map(Object.entries({
   '電荷をもつ N–O 原子間 < 4.0 Å（Barlow & Thornton 1983）': 'Charged N–O atoms < 4.0 Å (Barlow & Thornton 1983)', '電荷中心 ≤ 4.0 Å かつ N–O ≤ 4.0 Å（Kumar & Nussinov 2002）': 'Centroids ≤ 4.0 Å and N–O ≤ 4.0 Å (Kumar & Nussinov 2002)',
   '電荷をもつ原子間 < 5.0 Å（Mol*）': 'Charged atoms < 5.0 Å (Mol*)', '電荷中心 ≤ 5.5 Å（PLIP）': 'Charge centres ≤ 5.5 Å (PLIP)', '3.9 Å（HBPLUS の非結合接触）': '3.9 Å (HBPLUS non-bonded)', '4.0 Å（PLIP・Mol*）': '4.0 Å (PLIP, Mol*)',
   '5.5 Å（PLIP・Mol*）': '5.5 Å (PLIP, Mol*)', '6.0 Å（PLIP・Mol*）': '6.0 Å (PLIP, Mol*)', '3.0 Å（PLIP・Mol*）': '3.0 Å (PLIP, Mol*)', '全表示': 'Show all', '全非表示': 'Hide all', '主鎖': 'backbone', 'コピー': 'Copy', '▾ たたむ': '▾ Collapse', '▸ 開く': '▸ Expand',
-  '画像の書き出し（論文用 PNG）': 'Image export (publication PNG)', '幅': 'Width', '解像度': 'Resolution', '幅の目安': 'Width presets', '縦横比': 'Aspect ratio',
+  '画像の書き出し（論文用 PNG）': 'Image export (publication PNG)', '幅': 'Width', '解像度': 'Resolution', '幅の目安': 'Width presets', '仕上がりの幅': 'Printed width', 'よく使う幅': 'Common widths', '論文の図': 'figures in papers', '1段（片側の列）の幅': 'Single-column width', '1.5段の幅': '1.5-column width', '2段（ページ全体）の幅': 'Double-column (full page) width',
+  '論文・ポスター・スライドに載せたときの図の横幅。解像度（dpi）と合わせて画像の画素数が決まります（例: 85 mm を 600 dpi で 2,008 px）': 'The width of the figure as printed in a paper, poster or slide. With the resolution (dpi) it sets the number of pixels (e.g. 85 mm at 600 dpi = 2,008 px)',
+  '論文の図は、ページの片側の列（1段）か、ページ全体の幅（2段）に合わせることが多いです。正確な幅は投稿先の規定を確認してください': 'Figures in papers usually fit one column (single) or the full page width (double). Check the exact widths in the journal’s guidelines', '縦横比': 'Aspect ratio',
   '画面と同じ': 'Same as window', 'PNGを書き出す': 'Export PNG', '1段 85 mm': '1 column 85 mm', '1.5段 114 mm': '1.5 columns 114 mm', '2段 174 mm': '2 columns 174 mm',
-  'PNGに解像度（dpi）の情報を書き込むので、Illustrator・PowerPoint・Word に配置すると指定した大きさになります。縦横比を変えると、書き出しの間だけ画面の枠がその比率に変わります（画面に見えている範囲が基準です）。':
-    'The dpi is written into the PNG, so it is placed at the chosen size in Illustrator, PowerPoint or Word. With another aspect ratio, the viewer frame takes that ratio only while exporting (based on what is visible on screen).',
-  '保存度（ConSurf風）': 'Conservation (ConSurf-like)', 'MSAから計算…': 'Compute from MSA…', 'ConSurfの結果を読み込む…': 'Load ConSurf result…', '保存度で色分け': 'Colour by conservation',
+  'PNGに解像度（dpi）の情報を書き込むので、Illustrator・PowerPoint・Word に配置すると指定した大きさになります。縦横比を「画面と同じ」以外にすると、分子の画面に書き出す範囲の枠が出ます。枠の中がそのまま画像になります。': 'The resolution (dpi) is written into the PNG, so it has the chosen size when placed in Illustrator, PowerPoint or Word. With an aspect ratio other than "Same as the window", a frame on the viewer shows the part that is exported; the inside of the frame becomes the image.', 'MSAから計算…': 'Compute from MSA…', 'ConSurfの結果を読み込む…': 'Load ConSurf result…', '保存度で色分け': 'Colour by conservation',
   'このChainの保存度を消去': 'Clear this chain', 'まだ保存度のデータはありません。': 'No conservation data yet.', '使い方と計算方法': 'How to use / method',
   '可変': 'variable', '平均': 'average', '保存': 'conserved', 'データ不足': 'insufficient data', 'データなし': 'no data', '（タンパク質Chainなし）': '(no protein chain)',
   '保存度（ConSurf風・解析タブで読み込み）': 'Conservation (ConSurf-like, load in Analysis tab)', '絶対値': 'Absolute',
@@ -1434,7 +1444,7 @@ const EXACT = new Map(Object.entries({
   '原子をクリック: その周囲にズーム': 'Click an atom: zoom to it', '＋クリック: 残基を追加（選択済みなら外す）': '+ click: add the residue (or remove it if already focused)',
   '＋クリック: 前回クリックした残基からその残基までを鎖に沿ってまとめて追加': '+ click: add every residue along the chain from the last clicked one',
   '同じ残基を再クリック: 解除': 'Click the same residue again: clear',
-  '背景をクリック: 解除して全体表示': 'Click the background: clear and fit all', 'ホイールを押し込んでドラッグ: ズームと奥行きクリップ': 'Drag with the wheel pressed: zoom and depth clipping', '背景をダブルクリック（タブレットはダブルタップ）: 全体表示に戻し、奥行きクリップも元に戻す（Chain間の界面の3D表示も消えます。結果は一覧に残ります）': 'Double-click the background (double-tap on tablets): fit all and reset depth clipping (the chain-interface display goes too; the results stay in the list)',
+  '背景をクリック: 選択の印（水色）を消す／もう一度クリックで戻す（選択・スティック・視点はそのまま）': 'Click the background: hide the cyan selection mark / click again to show it (selection, sticks and view stay)', 'ホイールを押し込んでドラッグ: ズームと奥行きクリップ': 'Drag with the wheel pressed: zoom and depth clipping', '背景をダブルクリック（タブレットはダブルタップ）: 選択とChain間の界面の表示を消して全体表示に戻し、奥行きクリップも元に戻す（界面の結果は一覧に残ります）': 'Double-click the background (double-tap on tablets): clear the selection and the chain-interface display, fit all and reset depth clipping (interface results stay in the list)',
   'エラーログ（': 'Error log (',
   'PDB IDを入力して「読込」': 'Enter a PDB ID and press Load',
   'ここにドロップ（構造 or マップ）': 'Drop here (structure or map)',
@@ -1512,7 +1522,10 @@ const EXACT = new Map(Object.entries({
   '界面面積を計算': 'Calculate interface area',
   '選んだチェーン全体と、表示中の相互作用の相手チェーンとの界面を計算します': 'Calculate the interface between the selected chains and their displayed interaction partners',
   '埋没表面積': 'Buried surface area', '残基': 'Residue', '埋没 Å²': 'Buried Å²', '埋没率': 'Buried %',
-  '相互作用の詳細': 'Interaction details', '比較表をコピー': 'Copy comparison table', 'すべて消す': 'Clear all', '開くと再計算': 'recalculated when opened',
+  '相互作用の詳細': 'Interaction details', '保存…': 'Save…', 'やめる': 'Cancel', 'PNGの保存をやめました': 'PNG not saved', '種類で絞り込む': 'Filter by type', '表示範囲': 'Shown', '全体': 'Whole', '半径': 'Radius',
+  '界面の周りだけ（ほかは薄く）': 'Around the interface only (fade the rest)', '界面の周りだけ（ほかは隠す）': 'Around the interface only (hide the rest)',
+  '界面の残基から決めた距離の範囲だけをふつうに描き、ほかを薄くするか隠します': 'Draw only what lies within the chosen distance of the interface residues normally; fade or hide the rest',
+  '「表示範囲」が界面の周りだけのときは使いません': 'Not used while "Shown" is set to around the interface only', '比較表をコピー': 'Copy comparison table', 'すべて消す': 'Clear all', '開くと再計算': 'recalculated when opened',
   '残した結果を1行ずつ並べた比較表（界面面積・埋没表面積・相互作用の数）をコピー（TSV）': 'Copy a comparison table with one row per kept result (interface area, buried area, numbers of interactions) as TSV',
   '残した結果をすべて消し、種類のチェックなどを初期値に戻します': 'Remove all kept results and reset the type check boxes and other settings',
   'この結果の表をコピー（TSV）': 'Copy the tables of this result (TSV)', 'この結果を消す': 'Remove this result',
@@ -1720,7 +1733,10 @@ const PATTERNS = [
   P(/^（(\d+) dpi で (.+?) × (.+?) mm）$/, (m, d, a, b) => `(${a} × ${b} mm at ${d} dpi)`),
   P(/^出力: (.+?) × (.+?) px（(\d+) dpi で (.+?) × (.+?) mm）(.*)$/, (m, w, h, d, a, b, r) => `Output: ${w} × ${h} px (${a} × ${b} mm at ${d} dpi)`),
   P(/^PNGを書き出しました: (.+?) × (.+?) px（(\d+) dpi、(.+?) × (.+?) mm）$/, (m, w, h, d, a, b) => `PNG exported: ${w} × ${h} px (${d} dpi, ${a} × ${b} mm)`),
+  P(/^画像を作成中: (.+)（(\d+) \/ (\d+)）…$/, (m, a, i, n) => `Rendering image: ${a} (${i} / ${n})…`),
   P(/^画像を作成中: (.+)$/, (m, a) => `Rendering image: ${a}`),
+  P(/^画像を作るときにエラーがありました（(\d+) \/ (\d+) 枚のタイル）: (.*)$/, (m, b, n, e) => `An error occurred while rendering (${b} of ${n} tiles): ${e}`),
+  P(/^画像の書き出しに失敗: 画像を描けませんでした: (.*)$/, (m, e) => `Image export failed: the image could not be drawn: ${e}`),
   P(/^(.+?): EMDB の推奨レベル (.+?)（(.+?)σ）で表示しています$/, (m, a, b, c) => `${a}: shown at the EMDB recommended level ${b} (${c}σ)`),
   P(/^(.+?) は cryo-EM 構造です（(.+?)）。マップは「電子密度」タブから表示できます$/, (m, a, b) => `${a} is a cryo-EM structure (${b}). Show the map from the Density tab`),
   P(/^Chain (\S+) の保存度を表示しました（(.+)）$/, (m, a, b) => `Showing conservation of chain ${a} (${b})`),
@@ -1779,6 +1795,11 @@ const PATTERNS = [
   P(/^選択中 (\d+) 残基: (.*)$/, (m, n, l) => `${n} residues selected: ${l}`),
   P(/^(\d+) Å²（(.+?)側 (\d+) ／ (.+?)側 (\d+)）$/, (m, t, a, x, b, y) => `${t} Å² (${a}: ${x} / ${b === 'それ以外' ? 'everything else' : b}: ${y})`),
   P(/^界面面積（PISAと同じ定義：埋没表面積の合計の1\/2） (\d+) Å²$/, (m, x) => `Interface area (as in PISA: half the total buried area) ${x} Å²`),
+  P(/^(PNG|図の情報)ができました: (.+)（(.+)）$/, (m, w, n, z) => `${w === 'PNG' ? 'PNG' : 'Figure information'} ready: ${n} (${z})`),
+  P(/^PNGができました: ([\d,]+) × ([\d,]+) px（(\d+) dpi、([\d.]+) × ([\d.]+) mm）。「保存…」で保存先を選んでください$/, (m, w, h, d, a, b) => `PNG ready: ${w} × ${h} px (${d} dpi, ${a} × ${b} mm). Press "Save…" to choose where to save it`),
+  P(/^PNGを保存しました: ([\d,]+) × ([\d,]+) px（(\d+) dpi、([\d.]+) × ([\d.]+) mm）$/, (m, w, h, d, a, b) => `PNG saved: ${w} × ${h} px (${d} dpi, ${a} × ${b} mm)`),
+  P(/^保存に失敗: (.*)$/, (m, e) => `Saving failed: ${e}`),
+  P(/^書き出す範囲（(.+)）$/, (m, a) => `Export range (${a === '画面と同じ' ? 'same as the window' : a})`),
   P(/^界面 (\d+) Å²$/, (m, x) => `Interface ${x} Å²`),
   P(/^残基の組 (\d+)$/, (m, n) => `Residue pairs ${n}`),
   P(/^残基の組 (\d+)（関与する残基 (\d+)）$/, (m, n, r) => `${n} residue pairs (${r} residues)`),
@@ -2016,6 +2037,7 @@ $('#mapBtn').onclick = () => $('#mapFile').click();
 /* ---------- structures (several can be loaded; one is "active" and edited by the panels) ---------- */
 let structs = [], active = -1, nextSid = 1;
 let ifcHist = [], ifcShown = null, ifcSeq = 0, ifcN = 0;   // kept interface results (see renderIfc)
+let selMark = null, selMarkHidden = false, selMarkList = null, rimSuspend = 0, imgExporting = false;   // the cyan rim of the clicked selection (see selRimLayers)
 const SYM_INFO = '結晶構造で使えます。色と表示形式は元のChainに合わせ、半透明で表示します。対称分子をクリックすると、解析に加える候補として選べます。';
 const defaultUI = () => ({surfColor: 'chain', surfStyle: 'solid', surfType: 'ms', surfRes: 2, surfOp: 0.6, elec: 50, apbsR: 5, lig: true, ion: true, wat: false, ligColor: '#ffcc80', symOn: false, symCut: 5, symOp: 0.35, symInfo: SYM_INFO,
   ifA: '', ifB: '', ifCut: '4.0', ifLabels: false, ifDist: false, ifShow: true, ifOn: {hb: true, salt: true, pi: true, catpi: true, metal: true, water: true, halogen: true, hyd: true, cont: false}});
@@ -4553,7 +4575,8 @@ function applyHet() {
   bridgesSoon();
   // during a chain–chain analysis with "other chains: fade / hide", ligands, ions and waters of the other chains follow suit
   let keep = null, mode = '';
-  try { if (ifc && ifc.chB !== '*' && ifcEmph.other !== 'show' && $('#ifShow').checked) { keep = '(' + (ifc.groups ? ifc.groups.flat() : [ifc.chA, ifc.chB]).map(name => ':' + name).join(' or ') + ')'; mode = ifcEmph.other; } } catch (e) {}
+  try { if (ifcZoneOn() && ifc.zoneSele) { keep = `(${ifc.zoneSele})`; mode = ifcEmph.zone; }
+  else if (ifc && ifc.chB !== '*' && ifcEmph.other !== 'show' && $('#ifShow').checked) { keep = '(' + (ifc.groups ? ifc.groups.flat() : [ifc.chA, ifc.chB]).map(name => ':' + name).join(' or ') + ')'; mode = ifcEmph.other; } } catch (e) {}
   const add = (type, sele, p) => {
     if (!keep) return hetReps.push(addSpec(comp, type, {sele, ...p}));
     hetReps.push(addSpec(comp, type, {sele: `(${sele}) and ${keep}`, ...p}));
@@ -4955,9 +4978,10 @@ function drawIfc() {
   // which atoms: the shared display settings ("side chain only", nucleic-acid parts); atoms that take part in a shown
   // interaction are always drawn, so no line ends in empty space
   const used = new Set(); shown.forEach(p => visibleItems(p).forEach(it => { [it.a, it.b, it.w].forEach(a => { if (a && a.i !== undefined) used.add(a.i); }); }));
-  const ap = comp.structure.getAtomProxy(), idx = [], labelIdx = [];
+  const ap = comp.structure.getAtomProxy(), idx = [], labelIdx = [], zoneIdx = [];
   for (const m of ifc.resMaps) for (const [key, atoms] of m) {
     if (!resKeys.has(key)) continue;
+    atoms.forEach(a => zoneIdx.push(a.i));
     atoms.forEach(a => {
       if (a.kind === 'prot' && bbRes.has(key) && PROT_BB.has(a.an)) return idx.push(a.i);
       if (!used.has(a.i) && (a.kind === 'prot' || a.kind === 'nuc') && stickHide(ap, a.i)) return;
@@ -4969,7 +4993,36 @@ function drawIfc() {
   if (idx.length) ifc.reps.push(...focusDraw(idx));
   setLabelSet('ifc', comp, $('#ifLabels').checked ? labelIdx : []);
   ifc.shape = lineShape(shown.flatMap(visibleItems), $('#ifDist').checked);
+  ifc.zoneSele = null;
+  if (ifcZoneOn() && zoneIdx.length) try { ifcZoneDraw(zoneIdx); } catch (e) { log('界面の周りの表示に失敗: ' + (e.message || e)); }
   if (!$('#ifShow').checked) setIfcVisible(false);
+}
+// the chains' own drawing (cartoon etc.) for residues within ifcEmph.zr Å of the interface residues, over the faded or
+// hidden full drawing (emphChain); the surface is left out, a cut-out patch of it would be misleading
+function ifcZoneDraw(idx) {
+  const st = comp.structure, model = 0;      // the interface analysis uses model 0
+  const near = st.getAtomSetWithinGroup(st.getAtomSetWithinSelection(new NGL.Selection('@' + idx.join(',')), +ifcEmph.zr || 8));
+  const ap = st.getAtomProxy(), rp = st.getResidueProxy(), res = new Set();
+  near.forEach(i => { ap.index = i; res.add(ap.residueIndex); });
+  [...res].forEach(ri => { rp.index = ri; const ch = rp.chainIndex; [ri - 1, ri + 1].forEach(j => { if (j < 0 || j >= st.residueStore.count) return; rp.index = j; if (rp.chainIndex === ch) res.add(j); }); });
+  const inner = resRangeSele(st, res, model); if (!inner) return;
+  ifc.zoneSele = inner;
+  const innerAtoms = new Set(st.getAtomSet(new NGL.Selection(inner)).toArray());
+  chains.forEach(ch => {
+    if (!ch.visible) return;
+    repSpecs(ch).forEach(([t, p]) => {
+      if (t === 'surface') return;
+      if (t === '__arrow') {
+        const id = p.primitiveId, ix = p.index, inI = [];
+        for (let k = 0; k < ix.length; k += 3) if (innerAtoms.has(id[ix[k]]) && innerAtoms.has(id[ix[k + 1]]) && innerAtoms.has(id[ix[k + 2]])) inI.push(ix[k], ix[k + 1], ix[k + 2]);
+        if (inI.length) { const r = addSpec(comp, '__arrow', {position: p.position, normal: p.normal, primitiveId: p.primitiveId, color: p.color, index: new Uint32Array(inI)}); r.__zoneCart = true; zoneOpacity(r); ifc.reps.push(r); }
+        return;
+      }
+      const r = comp.addRepresentation(t, {...p, sele: `(${p.sele}) and (${inner})`});
+      if (ZONE_CART.has(t)) { r.__zoneCart = true; zoneOpacity(r); }
+      ifc.reps.push(r);
+    });
+  });
 }
 /* hydrophobic contacts are drawn as dashed lines like the other interactions (dots were dropped: they could be
    mistaken for clashes) */
@@ -5010,20 +5063,37 @@ function lineShape(items, showD) {
    cartoons normal or see-through (their interface sticks keep their colours). Chain settings themselves are not changed:
    the chains are simply redrawn when the analysis is cleared or hidden. */
 const IFE_KEY = 'pdv_ifc_emph';
-const ifcEmph = (() => { const d = {other: 'show', selfT: 0}; try { Object.assign(d, JSON.parse(localStorage.getItem(IFE_KEY) || '{}')); } catch (e) {}
+const ifcEmph = (() => { const d = {other: 'show', selfT: 0, zone: 'off', zr: 8}; try { Object.assign(d, JSON.parse(localStorage.getItem(IFE_KEY) || '{}')); } catch (e) {}
   if (d.self === 'fade' && !d.selfT) d.selfT = 70; delete d.self; d.selfT = Math.min(90, Math.max(0, +d.selfT || 0)); return d; })();
-const ifcEmphOn = () => ifcEmph.other !== 'show' || ifcEmph.selfT > 0;
+const ifcEmphOn = () => ifcEmph.other !== 'show' || ifcEmph.selfT > 0 || ifcEmph.zone !== 'off';
+const ifcZoneOn = () => ifcEmph.zone !== 'off' && !!ifc && $('#ifShow').checked;
 const isCartoonRep = r => { const t = r.repr && r.repr.type; return !r.__pickOnly && (!!r.__arrow || t === 'cartoon' || t === 'base' || t === 'backbone'); };
 function ifcSelfOpacity(ch) {
   const op = 1 - ifcEmph.selfT / 100;
   ch.reps.forEach(r => { if (isCartoonRep(r)) r.setParameters(r.__arrow ? meshOpParams(op < 0.995 ? op : cartOp) : op < 0.995 ? {opacity: op, depthWrite: true, side: 'front'} : cartOpParams()); });
 }
+// a faded drawing: see-through, and marked so that the outline pass draws its outline faintly (silPass)
+function ifcFaint(r) {
+  r.setParameters({opacity: 0.15, depthWrite: false, side: 'front'});
+  r.__faint = true;
+  if (r.__pre) { r.__pre.setVisibility(false); r.__pre.__faint = true; }    // the depth-only copy of a see-through mesh
+}
+const ZONE_CART = new Set(['cartoon', 'base', 'backbone']);
+function zoneOpacity(r) {
+  const op = 1 - ifcEmph.selfT / 100;
+  r.setParameters(r.__arrow ? meshOpParams(op < 0.995 ? op : cartOp) : op < 0.995 ? {opacity: op, depthWrite: true, side: 'front'} : cartOpParams());
+}
 function emphChain(ch) {
   if (!ifc || !ifcEmphOn() || !$('#ifShow').checked) return;
+  // "around the interface only": every chain fades or hides; drawIfc redraws the part near the interface on top
+  if (ifcZoneOn()) {
+    ch.reps.forEach(r => { if (r.__pickOnly) return; if (ifcEmph.zone === 'hide') r.setVisibility(false); else ifcFaint(r); });
+    return;
+  }
   const T = ifc.chB === '*' ? null : new Set(ifc.groups ? ifc.groups.flat() : [ifc.chA, ifc.chB]);
   if (!T || T.has(ch.name)) {
     if (ifcEmph.selfT > 0) ifcSelfOpacity(ch);
-  } else if (ifcEmph.other === 'fade') ch.reps.forEach(r => { if (!r.__pickOnly) r.setParameters({opacity: 0.15, depthWrite: false, side: 'front'}); });
+  } else if (ifcEmph.other === 'fade') ch.reps.forEach(r => { if (!r.__pickOnly) ifcFaint(r); });
   else if (ifcEmph.other === 'hide') ch.reps.forEach(r => r.setVisibility(false));
 }
 function ifcEmphRedraw() { if (comp) { chains.forEach(chainReps); applyHet(); drawSym(); } }
@@ -5119,18 +5189,24 @@ function ifcBody(e, C) {
         <table class="bsa"><tr><th>残基</th><th>埋没 Å²</th><th>埋没率</th><th title="この残基が関わる相互作用（表示中の種類）">相互作用</th></tr>${B.perRes.map(r =>
           `<tr data-k="${r.key}"><td>${r.ch}:${r.rn}${r.rs}${r.ic}</td><td>${r.bsa.toFixed(1)}</td><td>${r.sasa > 0 ? Math.round(100 * r.bsa / r.sasa) + '%' : '–'}</td><td class="ifdots">${dots(r.key)}</td></tr>`).join('')}</table>
       </details></details>` : '';
-  const all = e.pairs.flatMap(p => p.items), nbb = all.filter(isBBBB).length;
-  const catsHtml = `<div class="row" style="margin:6px 0 2px">
-    <label class="chip" title="タンパク質の主鎖原子（N・CA・C・O）どうし"><input type="checkbox" data-c="bb" ${ifCat.bb ? 'checked' : ''}>主鎖どうし ${nbb}</label>
-    <label class="chip" title="側鎖・核酸・リガンド・水・金属が関わるもの（主鎖とDNAリン酸の水素結合なども含む）"><input type="checkbox" data-c="other" ${ifCat.other ? 'checked' : ''}>それ以外 ${all.length - nbb}</label>
-</div>`;
-  const table = shown.length ? `<table class="interaction-table">${shown.flatMap(p => {
-      const pairIndex = e.pairs.indexOf(p);
-      const items = visibleItems(p);
-      if (!items.length) return `<tr data-pair="${pairIndex}">${interactionCells({t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min})}</tr>`;
-      return items.map(it => `<tr data-pair="${pairIndex}" data-item="${p.items.indexOf(it)}">${interactionCells(it)}</tr>`);
-    }).join('')}</table>` : '<div class="small">表示対象の相互作用がありません。種類のチェックや距離を変えてみてください。</div>';
-  return bsaHtml + `<details class="ifsub" data-sub="ix"${e.ui.ix ? ' open' : ''}><summary><b>相互作用の詳細</b> <span class="sechint">残基の組 ${shown.length}（関与する残基 ${nRes}）</span></summary>${catsHtml}${table}</details>`;
+  // the same layout as the interaction tab of clicked residues: header, a folding filter row, rows by type then distance
+  const rows = [];
+  e.pairs.forEach((p, pi) => {
+    if (p.items.length) p.items.forEach((it, ii) => rows.push({it, pi, ii, on: ifOn[it.t] && (isBBBB(it) ? ifCat.bb : ifCat.other)}));
+    else rows.push({it: {t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min}, pi, ii: -1, on: !!ifOn.cont && p.min <= e.cut});
+  });
+  const cnt = {}; rows.forEach(x => cnt[x.it.t] = (cnt[x.it.t] || 0) + 1);
+  const order = Object.keys(IT).filter(t => cnt[t]);
+  rows.sort((x, y) => order.indexOf(x.it.t) - order.indexOf(y.it.t) || (x.it.d ?? x.it.d1) - (y.it.d ?? y.it.d1));
+  const all = e.pairs.flatMap(p => p.items), nbb = all.filter(isBBBB).length, nOn = rows.filter(x => x.on).length;
+  const head = `<div class="fh"><b>相互作用 ${rows.length} 件</b><span>（表示 ${nOn}）</span><span class="sechint">残基の組 ${shown.length}（関与する残基 ${nRes}）</span>
+      <button data-k="ifcopy" title="この結果の表をコピー（TSV）">コピー</button><button data-k="ifopts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button></div>
+    <details class="fdet ifsub" data-sub="flt"${e.ui.flt !== false ? ' open' : ''}><summary>種類で絞り込む</summary><div class="ft">${order.map(t => `<label><input type="checkbox" data-t="${t}" ${ifOn[t] ? 'checked' : ''}><span class="sw" style="background:${IT[t].c}"></span>${IT[t].n} ${cnt[t]}</label>`).join('')}<span class="fsep"></span><label title="タンパク質の主鎖原子（N・CA・C・O）どうし"><input type="checkbox" data-c="bb" ${ifCat.bb ? 'checked' : ''}>主鎖どうし ${nbb}</label>
+      <label title="側鎖・核酸・リガンド・水・金属が関わるもの（主鎖とDNAリン酸の水素結合なども含む）"><input type="checkbox" data-c="other" ${ifCat.other ? 'checked' : ''}>それ以外 ${all.length - nbb}</label>
+      <button data-k="ifall">全表示</button><button data-k="ifnone">全非表示</button></div></details>`;
+  const table = rows.length ? `<table class="interaction-table">${rows.map(x => `<tr data-pair="${x.pi}"${x.ii >= 0 ? ` data-item="${x.ii}"` : ''} style="${x.on ? '' : 'opacity:.35'}">${interactionCells(x.it)}</tr>`).join('')}</table>`
+    : '<div class="small">表示対象の相互作用がありません。種類のチェックや距離を変えてみてください。</div>';
+  return bsaHtml + `<details class="ifsub" data-sub="ix"${e.ui.ix ? ' open' : ''}><summary><b>相互作用の詳細</b></summary><div class="ifix">${head}${table}</div></details>`;
 }
 function renderIfc() {
   const listEl = $('#ifList');
@@ -5139,9 +5215,12 @@ function renderIfc() {
   const has = ifcHist.length > 0;
   $('#ifTools').style.display = has ? 'flex' : 'none';
   $('#ifEmph').style.display = has ? 'flex' : 'none';
-  document.querySelectorAll('#ifEmph select').forEach(x => { x.value = ifcEmph[x.dataset.emph]; });
+  document.querySelectorAll('#ifEmph select').forEach(x => { x.value = String(ifcEmph[x.dataset.emph]); });
+  $('#ifZr').style.display = ifcEmph.zone === 'off' ? 'none' : '';
   $('#ifEmph input[data-emph=selfT]').value = ifcEmph.selfT; $('#ifSelfV').textContent = ifcEmph.selfT + '%';
-  const oth = $('#ifEmph select[data-emph=other]'); oth.disabled = !!(ifcShown && ifcShown.chB === '*'); oth.title = oth.disabled ? '「それ以外すべて」と解析したときは、ほかの Chain はありません' : '';
+  $('#ifSelfL').textContent = ifcEmph.zone !== 'off' ? '表示範囲のカートゥーンの透明度' : '解析した Chain のカートゥーンの透明度';
+  const oth = $('#ifEmph select[data-emph=other]'); oth.disabled = ifcEmph.zone !== 'off' || !!(ifcShown && ifcShown.chB === '*');
+  oth.title = ifcEmph.zone !== 'off' ? '「表示範囲」が界面の周りだけのときは使いません' : oth.disabled ? '「それ以外すべて」と解析したときは、ほかの Chain はありません' : '';
   critTypesSync(ifcShown ? ifcCounts(ifcShown).all : null);
   if (!has) { listEl.innerHTML = ''; return; }
   const multi = structs.length > 1;
@@ -5232,7 +5311,11 @@ function critTypesSync(count) {
 $('#critBox').addEventListener('input', e => { if (!e.target.classList.contains('ift')) return; ifOn[e.target.dataset.t] = e.target.checked; if (ifc) { drawIfc(); renderIfc(); } });
 
 const saveIfCat = () => { try { localStorage.setItem(IFC_KEY, JSON.stringify(ifCat)); } catch (e) {} };
-$('#ifList').addEventListener('input', e => { const c = e.target.dataset.c; if (!c) return; ifCat[c] = e.target.checked; saveIfCat(); drawIfc(); renderIfc(); });
+$('#ifList').addEventListener('input', e => {
+  const t = e.target.dataset.t;
+  if (t) { ifOn[t] = e.target.checked; drawIfc(); renderIfc(); return; }
+  const c = e.target.dataset.c; if (!c) return; ifCat[c] = e.target.checked; saveIfCat(); drawIfc(); renderIfc();
+});
 
 /* H-bond limit: re-run the open analyses */
 function applyHbSetting() {
@@ -5258,14 +5341,16 @@ $('#ifShow').oninput = e => { setIfcVisible(e.target.checked); if (ifcEmphOn()) 
 $('#ipane').addEventListener('change', e => {
   const k = e.target.dataset.emph; if (!k) return;
   if (k === 'selfT') { ifcEmph.selfT = +e.target.value; try { localStorage.setItem(IFE_KEY, JSON.stringify(ifcEmph)); } catch (er) {} return; }
-  ifcEmph[k] = e.target.value; try { localStorage.setItem(IFE_KEY, JSON.stringify(ifcEmph)); } catch (er) {}
-  ifcEmphRedraw();
+  ifcEmph[k] = k === 'zr' ? +e.target.value : e.target.value; try { localStorage.setItem(IFE_KEY, JSON.stringify(ifcEmph)); } catch (er) {}
+  if ((k === 'zone' || k === 'zr') && ifc) drawIfc();
+  ifcEmphRedraw(); renderIfc();
 });
 // the slider changes the analysed chains' cartoons as it moves
 $('#ipane').addEventListener('input', e => {
   if (e.target.dataset.emph !== 'selfT' || !ifc) return;
   ifcEmph.selfT = +e.target.value; $('#ifSelfV').textContent = ifcEmph.selfT + '%';
   if (!$('#ifShow').checked) return;
+  if (ifcZoneOn()) { ifc.reps.forEach(r => { if (r.__zoneCart) zoneOpacity(r); }); return; }   // only the part around the interface
   const T = ifc.chB === '*' ? null : new Set(ifc.groups ? ifc.groups.flat() : [ifc.chA, ifc.chB]);
   chains.forEach(ch => { if (!T || T.has(ch.name)) ifcSelfOpacity(ch); });
 });
@@ -5283,6 +5368,14 @@ $('#ifList').addEventListener('click', ev => {
   const act = ev.target.closest('button[data-act]');
   if (act) { ev.preventDefault(); ev.stopPropagation(); return act.dataset.act === 'del' ? ifcDelete(e) : ifcCopy(e); }
   const sm = ev.target.closest('summary');
+  const k = ev.target.dataset.k;
+  if (k === 'ifcopy') return ifcCopy(e);
+  if (k === 'ifopts') return openDisplayOpts();
+  if (k === 'ifall' || k === 'ifnone') {
+    const on = k === 'ifall';
+    Object.keys(ifOn).forEach(t => { ifOn[t] = on; }); ifCat.bb = ifCat.other = on; saveIfCat();
+    drawIfc(); renderIfc(); return;
+  }
   if (sm && sm.parentElement === card) { ev.preventDefault(); if (e === ifcShown) { ifcHide(); status(`表示をやめました: ${ifcTitle(e)}`); } else { showIfc(e, true); status(`表示中: ${ifcTitle(e)}（残基の組 ${ifcCounts(e).shown.length}）`); } return; }
   if (e !== ifcShown) return;
   const br = ev.target.closest('tr[data-k]');
@@ -7701,6 +7794,7 @@ function clearFocusDraw() {
   setLabelSet('focus', keepOn ? comp : null, []);
   if (focusShape) { stage.removeComponent(focusShape); focusShape = null; }
   spotRestore();
+  selMarkClear();
   focusItems = []; renderFlist();
 }
 /* ---------- spotlight: everything outside a sphere around the focus is drawn transparent ---------- */
@@ -7762,6 +7856,10 @@ function spotInner(list, R) {
     rp.index = ri; const ch = rp.chainIndex;
     [ri - 1, ri + 1].forEach(j => { if (j < 0 || j >= st.residueStore.count) return; rp.index = j; if (rp.chainIndex === ch) all.add(j); });
   });
+  return resRangeSele(st, all, list[0].modelIndex || 0);
+}
+function resRangeSele(st, all, model) {
+  const rp = st.getResidueProxy();
   if (!all.size) return null;
   // written as residue ranges (e.g. 28-36:A): NGL cannot negate "@index" lists, but it can negate residue ranges
   const byChain = new Map(), parts = [];
@@ -7776,7 +7874,7 @@ function spotInner(list, R) {
       i = j + 1;
     }
   });
-  return `(${parts.join(' or ')}) and /${list[0].modelIndex || 0}`;
+  return `(${parts.join(' or ')}) and /${model}`;
 }
 function applySpot(list) {
   if (!$('#spotOn').checked || !list.length) return;
@@ -8210,6 +8308,7 @@ function focusOn(list, move) {
   clearFocusDraw();
   seqMark(list);
   if (!list.length) return;
+  selMarkSet(list);
   const last = list[list.length - 1];
   move = move && $('#focusZoom').checked;
   scSync();
@@ -8256,6 +8355,19 @@ function focusOn(list, move) {
     if (!list.chainSel) { applySpot(list); setLabelSet('focus', comp, lab); }
   } catch (err) { log('周囲表示: ' + (err.message || err)); }
 }
+// background click: the cyan mark of the selection is switched off or on again; the selection, its info bar, the
+// sticks, the interactions and the view all stay
+function toggleSelMark() {
+  if (!lastFocus || !selMark) return;
+  selMarkHidden = !selMarkHidden;
+  try { stage.viewer.requestRender(); } catch (e) {}
+}
+// background double-click: clear the selection and the interface display, and fit everything
+function bgReset() {
+  selMarkHidden = false;
+  if (lastFocus || (keepOn && structs.some(S => S.lastFocus))) unfocus();
+  ifcHide(); resetView();
+}
 function unfocus() {
   if (!comp) return;
   if (keepOn) clearOtherFocus();
@@ -8278,7 +8390,7 @@ stage.signals.clicked.add(pp => {
   if (!pp) {
     canvasClick++;
     hoverCanvasPick(null);
-    if (lastFocus || (keepOn && structs.some(S => S.lastFocus))) unfocus();
+    if (lastFocus) toggleSelMark();
     return;
   }
   if (sym && sym.comps.length && pp.component === comp) {
@@ -8353,13 +8465,13 @@ stage.signals.clicked.add(pp => {
     stage.signals.clicked.dispatch(pp);
     // a second tap on the background within 0.35 s: back to the whole view
     const now = e.timeStamp;
-    if (!pp && lastBgTap && now - lastBgTap.t < 350 && Math.hypot(e.clientX - lastBgTap.x, e.clientY - lastBgTap.y) < 30) { lastBgTap = null; ifcHide(); resetView(); }
+    if (!pp && lastBgTap && now - lastBgTap.t < 350 && Math.hypot(e.clientX - lastBgTap.x, e.clientY - lastBgTap.y) < 30) { lastBgTap = null; bgReset(); }
     else lastBgTap = pp ? null : {t: now, x: e.clientX, y: e.clientY};
   };
   let lastBgTap = null;
   cv.addEventListener('dblclick', e => {
     const r = cv.getBoundingClientRect();
-    if (!stage.pickingControls.pick(e.clientX - r.left, r.height - (e.clientY - r.top))) { ifcHide(); resetView(); }
+    if (!stage.pickingControls.pick(e.clientX - r.left, r.height - (e.clientY - r.top))) bgReset();
   });
   cv.addEventListener('pointerup', end);
   cv.addEventListener('pointercancel', end);
@@ -8380,7 +8492,7 @@ function pickedAtom(pp) {
    Ctrl/⌘ + click = add the residue, or remove it if already focused
    Shift + click = add every residue along the chain from the last clicked one to this one
                    (removes the stretch instead if all of it is already focused)
-   click on nothing = clear and reset the view */
+   click on nothing = remove the selection mark only (sticks and view stay); double-click = clear and fit all */
 let focusRef = null, infoBase = '';
 let addMode = false;
 const modeOf = e => e.shiftKey ? 'extend' : (e.ctrlKey || e.metaKey || addMode) ? 'toggle' : 'set';
@@ -9555,7 +9667,7 @@ function lblEdge(a, c, w, h) {
   return [c[0] + dx * t, c[1] + dy * t];
 }
 // NGL renders only when the view changes; follow those renders instead of running a loop every frame
-if (stage.viewer && stage.viewer.signals && stage.viewer.signals.rendered) stage.viewer.signals.rendered.add(() => { lblHoldSync(); if (lblSets.size) lblFrame(); });
+if (stage.viewer && stage.viewer.signals && stage.viewer.signals.rendered) stage.viewer.signals.rendered.add(() => { if (imgExporting) return; lblHoldSync(); if (lblSets.size) lblFrame(); });   // labels stay put under the export cover
 /* Labels wait until a camera move has finished (going to a scene, zooming to a clicked residue): while one runs the
    label layer is hidden, and it fades in once the view has stopped. Endless motions (auto spin, rocking) and turning
    the view by hand do not hide them. */
@@ -9702,9 +9814,9 @@ function silSetup(V) {
       return rt;
     };
     sil.mat = new Mat({
-      uniforms: {tDepth: {value: null}, uRes: {value: [1, 1]}, uW: {value: 2}, uNear: {value: 1}, uFar: {value: 100}, uOrtho: {value: 0}, uJump: {value: 2}, uColor: {value: [0.07, 0.07, 0.07]}},
+      uniforms: {tDepth: {value: null}, uRes: {value: [1, 1]}, uW: {value: 2}, uNear: {value: 1}, uFar: {value: 100}, uOrtho: {value: 0}, uJump: {value: 2}, uColor: {value: [0.07, 0.07, 0.07]}, uAlpha: {value: 1}},
       vertexShader: 'varying vec2 vUv;\nvoid main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-      fragmentShader: `uniform sampler2D tDepth; uniform vec2 uRes; uniform float uW, uNear, uFar, uOrtho, uJump; uniform vec3 uColor; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D tDepth; uniform vec2 uRes; uniform float uW, uNear, uFar, uOrtho, uJump, uAlpha; uniform vec3 uColor; varying vec2 vUv;
 float lin(float d){ if (uOrtho > 0.5) return uNear + d * (uFar - uNear); float z = d * 2.0 - 1.0; return 2.0 * uNear * uFar / (uFar + uNear - z * (uFar - uNear)); }
 void main(){
   vec2 px = 1.0 / uRes; float d0 = texture2D(tDepth, vUv).x;
@@ -9717,7 +9829,7 @@ void main(){
     if (dn < 1.0 && l0 - lin(dn) > uJump) e += 1.0;
   }
   if (e < 0.5) discard;
-  gl_FragColor = vec4(uColor, clamp(e / 3.0, 0.35, 1.0));     // softer where only a few directions see the step (smooth ends)
+  gl_FragColor = vec4(uColor, clamp(e / 3.0, 0.35, 1.0) * uAlpha);     // softer where only a few directions see the step (smooth ends)
 }`,
       transparent: true, depthTest: false, depthWrite: false
     });
@@ -9739,18 +9851,41 @@ function silPass() {
   const hidden = [];
   stage.compList.forEach(c => { if (c.type === 'shape' && c.visible) c.reprList.forEach(r => (r.repr.bufferList || []).forEach(b => [b.group, b.wireframeGroup].forEach(g => { if (g && g.visible) { g.visible = false; hidden.push(g); } }))); });
   const bg = V.backgroundGroup.visible, pk = V.pickingGroup.visible, hp = V.helperGroup.visible, mg = V.modelGroup.visible;
+  const off = [];
   try {
     V.backgroundGroup.visible = false; V.pickingGroup.visible = false; V.helperGroup.visible = false; V.modelGroup.visible = true;
+    // faded drawings (interface emphasis) get their own, faint outline in a second pass
+    const faint = [], mats = new Set();
+    stage.eachRepresentation(layer => { if (layer.__faint && layer.visible) faint.push(layer); });
+    const groupsOf = layer => (layer.repr.bufferList || []).flatMap(b => [b.group, b.wireframeGroup]).filter(Boolean);
+    faint.forEach(layer => groupsOf(layer).forEach(g => { if (g.visible) { g.visible = false; off.push(g); } }));
     R.setRenderTarget(sil.rt); R.clear(); R.render(V.scene, V.camera);
     R.setRenderTarget(null);
     const cam = V.camera, U = sil.mat.uniforms;
+    U.uAlpha.value = 1;
     U.tDepth.value = sil.rt.depthTexture; U.uRes.value = [w, h];
     U.uW.value = outlineLevel * (window.devicePixelRatio || 1) * silScale;
     { const g = olGrey / 100; U.uColor.value = [g, g, g]; }
     U.uNear.value = cam.near; U.uFar.value = cam.far; U.uOrtho.value = cam.isOrthographicCamera ? 1 : 0; U.uJump.value = silJump;
     R.render(sil.scene, sil.cam);
+    off.forEach(g => { g.visible = true; });
+    if (faint.length) {
+      const keep = [];
+      stage.eachRepresentation(layer => { if (!layer.__faint) groupsOf(layer).forEach(g => { if (g.visible) { g.visible = false; keep.push(g); } }); });
+      faint.forEach(layer => groupsOf(layer).forEach(g => g.traverse(m => { if (m.material && m.material.depthWrite === false) { mats.add(m.material); m.material.depthWrite = true; } })));
+      try {
+        R.setRenderTarget(sil.rt); R.clear(); R.render(V.scene, V.camera); R.setRenderTarget(null);
+        U.uAlpha.value = 0.2;
+        R.render(sil.scene, sil.cam);
+      } finally {
+        keep.forEach(g => { g.visible = true; });
+        mats.forEach(m => { m.depthWrite = false; });
+        U.uAlpha.value = 1;
+      }
+    }
   } catch (e) { silFallback('このブラウザでは輪郭線を描けません: ' + (e.message || e)); }
   finally {
+    off.forEach(g => { g.visible = true; });
     hidden.forEach(g => g.visible = true);
     V.backgroundGroup.visible = bg; V.pickingGroup.visible = pk; V.helperGroup.visible = hp; V.modelGroup.visible = mg;
     R.setRenderTarget(null);
@@ -9759,9 +9894,37 @@ function silPass() {
 if (stage.viewer && stage.viewer.signals && stage.viewer.signals.rendered) stage.viewer.signals.rendered.add(silPass);
 // Draw highlights from depth so the outline stays the same width on screen.
 const chainRim = {depth: null, mask: null, material: null, scene: null, failed: false};
+/* the clicked selection keeps a cyan rim (the hover rim is yellow); a background click removes the rim but leaves the
+   sticks and the view (toggleSelMark), a background double-click clears everything */
+function selRimLayers() {
+  const out = new Set();
+  if (!selMark || selMarkHidden) return out;
+  const S = structs.find(x => x.comp === selMark.comp);
+  if (!S || S.visible === false) return out;
+  selMark.reps.forEach(layer => out.add(layer));
+  if (selMark.chains) for (const ch of S.chains) if (selMark.chains.has(ch.name) && ch.visible) ch.reps.forEach(layer => { if (layer.visible) out.add(layer); });
+  return out;
+}
+function selMarkClear() {
+  if (!selMark) return;
+  selMark.reps.forEach(r => { try { selMark.comp.removeRepresentation(r); } catch (e) {} });
+  selMark = null;
+  try { stage.viewer.requestRender(); } catch (e) {}
+}
+function selMarkSet(list) {
+  selMarkClear();
+  if (list !== selMarkList) selMarkHidden = false;      // a new selection is marked; a redraw of the same one keeps the choice
+  selMarkList = list;
+  if (!comp || !list?.length) return;
+  selMark = {comp, reps: [], chains: null};
+  if (list.chainSel) selMark.chains = new Set(list.map(f => f.chainname));
+  else if (list.length <= 30) list.forEach(f => addLocalHover(comp, selMark.reps, focusSele(f), 0.2));
+  else addLocalHover(comp, selMark.reps, list.map(focusSele).join(' or '), 0.2);
+  try { stage.viewer.requestRender(); } catch (e) {}
+}
 function chainRimPass() {
   const V = stage.viewer;
-  if (!V || V.lastRenderedPicking || chainRim.failed) return;
+  if (!V || V.lastRenderedPicking || chainRim.failed || rimSuspend) return;
   const layers = new Set();
   for (const S of structs) {
     const state = chainHighlightState.get(S.comp.structure);
@@ -9775,18 +9938,20 @@ function chainRimPass() {
   const hasChain = layers.size > 0;
   const hasCartoon = [...layers].some(layer => layer.repr.type === 'cartoon' || layer.__arrow);
   for (const layer of hl?.reps || []) layers.add(layer);
-  if (!layers.size || !silSetup(V)) return;
+  const sel = selRimLayers();
+  if ((!layers.size && !sel.size) || !silSetup(V)) return;
   const R = V.renderer, {width, height} = R.domElement;
   const changedGroups = [], changedMaterials = new Set(), target = R.getRenderTarget();
   try {
     if (!chainRim.material) {
       chainRim.material = sil.mat.clone();
       chainRim.material.uniforms = {
-        tDepth: {value: null}, tMask: {value: null}, uStep: {value: [1, 1]}, uFill: {value: 0.36}, uWidth: {value: 1.8}, uBand: {value: 0}
+        tDepth: {value: null}, tMask: {value: null}, uCol: {value: [1.0, 0.89, 0.38]}, uStep: {value: [1, 1]}, uFill: {value: 0.36}, uWidth: {value: 1.8}, uBand: {value: 0}
       };
       chainRim.material.fragmentShader = `
 uniform sampler2D tDepth, tMask;
 uniform vec2 uStep;
+uniform vec3 uCol;
 uniform float uFill, uWidth, uBand;
 varying vec2 vUv;
 bool selectedAt(vec2 uv){
@@ -9795,7 +9960,7 @@ bool selectedAt(vec2 uv){
 }
 void main(){
   if (selectedAt(vUv)) {
-    gl_FragColor = vec4(1.0, 0.89, 0.38, uFill);
+    gl_FragColor = vec4(uCol, uFill);
     return;
   }
   float inner = 0.0, outer = 0.0, band = 0.0;
@@ -9808,8 +9973,8 @@ void main(){
     inner += selectedAt(vUv + step * (uBand + uWidth)) ? 1.0 : 0.0;
     outer += selectedAt(vUv + step * (uBand + uWidth + 0.7)) ? 1.0 : 0.0;
   }
-  if (band > 0.0) gl_FragColor = vec4(1.0, 0.89, 0.38, min(0.47, 0.26 + band * 0.045));
-  else if (inner > 0.0) gl_FragColor = vec4(1.0, 0.89, 0.38, min(0.84, 0.38 + inner * 0.12));
+  if (band > 0.0) gl_FragColor = vec4(uCol, min(0.47, 0.26 + band * 0.045));
+  else if (inner > 0.0) gl_FragColor = vec4(uCol, min(0.84, 0.38 + inner * 0.12));
   else if (outer > 0.0) gl_FragColor = vec4(0.15, 0.10, 0.03, min(0.9, 0.3 + outer * 0.18));
   else discard;
 }`;
@@ -9826,29 +9991,36 @@ void main(){
     const hide = group => { if (group?.visible) { changedGroups.push(group); group.visible = false; } };
     [V.backgroundGroup, V.pickingGroup, V.helperGroup].forEach(hide);
     R.setRenderTarget(chainRim.depth); R.clear(); R.render(V.scene, V.camera);
-    stage.eachRepresentation(layer => {
-      for (const buffer of layer.repr.bufferList || []) {
-        for (const group of [buffer.group, buffer.wireframeGroup]) {
-          if (!layers.has(layer)) { hide(group); continue; }
-          group?.traverse(mesh => {
-            if (mesh.material?.depthWrite === false) {
-              changedMaterials.add(mesh.material);
-              mesh.material.depthWrite = true;
+    // one pass per colour: the clicked selection (cyan) first, then the hover (yellow) on top
+    const pass = (set, col, wide, band) => {
+      const off = [], mats = new Set();
+      try {
+        stage.eachRepresentation(layer => {
+          for (const buffer of layer.repr.bufferList || []) {
+            for (const group of [buffer.group, buffer.wireframeGroup]) {
+              if (!set.has(layer)) { if (group?.visible) { off.push(group); group.visible = false; } continue; }
+              group?.traverse(mesh => { if (mesh.material?.depthWrite === false) { mats.add(mesh.material); mesh.material.depthWrite = true; } });
             }
-          });
-        }
+          }
+        });
+        R.setRenderTarget(chainRim.mask); R.clear(); R.render(V.scene, V.camera);
+        R.setRenderTarget(target);
+        const uniforms = chainRim.material.uniforms;
+        uniforms.tDepth.value = chainRim.depth.depthTexture;
+        uniforms.tMask.value = chainRim.mask.depthTexture;
+        uniforms.uCol.value = col;
+        uniforms.uWidth.value = wide ? 2.1 : 1.8;
+        uniforms.uBand.value = band ? 5 : 0;
+        const dpr = window.devicePixelRatio || 1;
+        uniforms.uStep.value = [dpr * silScale / width, dpr * silScale / height];
+        R.render(chainRim.scene, sil.cam);
+      } finally {
+        off.forEach(group => { group.visible = true; });
+        mats.forEach(material => { material.depthWrite = false; });
       }
-    });
-    R.setRenderTarget(chainRim.mask); R.clear(); R.render(V.scene, V.camera);
-    R.setRenderTarget(target);
-    const uniforms = chainRim.material.uniforms;
-    uniforms.tDepth.value = chainRim.depth.depthTexture;
-    uniforms.tMask.value = chainRim.mask.depthTexture;
-    uniforms.uWidth.value = hasChain ? 2.1 : 1.8;
-    uniforms.uBand.value = hasCartoon ? 5 : 0;
-    const dpr = window.devicePixelRatio || 1;
-    uniforms.uStep.value = [dpr * silScale / width, dpr * silScale / height];
-    R.render(chainRim.scene, sil.cam);
+    };
+    if (sel.size) pass(sel, [0.36, 0.86, 1.0], selMark?.chains?.size > 0, [...sel].some(layer => layer.repr.type === 'cartoon' || layer.__arrow));
+    if (layers.size) pass(layers, [1.0, 0.89, 0.38], hasChain, hasCartoon);
   } catch (e) {
     chainRim.failed = true;
     log('Chain highlight rim: ' + (e.message || e));
@@ -9987,6 +10159,7 @@ function renderImgInfo() {
     (big ? `<br><span style="color:var(--warn)">大きすぎます（${IOS ? 'iPad・iPhone では約 1,670 万画素まで' : '一辺 16,000 px まで'}）。幅か dpi を下げてください</span>` : W * H > 60e6 ? '<br>大きい画像なので、書き出しに時間がかかります' : '');
 }
 ['imgW', 'imgUnit', 'imgDpi', 'imgAspect'].forEach(k => $('#' + k).addEventListener('input', renderImgInfo));
+$('#imgAspect').addEventListener('change', () => { renderImgInfo(); cropFrameSync(); });   // the ratio buttons send 'change'
 $('#imgUnit').addEventListener('change', e => {
   const prev = e.target.dataset.prev || 'mm', u = e.target.value, dpi = +$('#imgDpi').value || 600, w = +$('#imgW').value || 0;
   const px = prev === 'px' ? w : prev === 'in' ? w * dpi : w / 25.4 * dpi;
@@ -9996,52 +10169,170 @@ $('#imgUnit').addEventListener('change', e => {
 document.querySelectorAll('.imgPre').forEach(b => b.onclick = () => { $('#imgUnit').value = 'mm'; $('#imgUnit').dataset.prev = 'mm'; $('#imgW').value = b.dataset.w; renderImgInfo(); });
 document.querySelectorAll('.imgDpiPre').forEach(b => b.onclick = () => { $('#imgDpi').value = b.dataset.d; renderImgInfo(); });
 window.addEventListener('resize', () => setTimeout(renderImgInfo, 100));
+/* A finished file is offered with a button: after a long render the click that started it no longer counts as a user
+   action, and browsers refuse to open a Save-as dialog without one. The button's own click opens the dialog. Browsers
+   without the File System Access API (Safari, Firefox, iPad) download the files directly, as before. */
+function offerSave(files) {
+  if (typeof window.showSaveFilePicker !== 'function') {
+    files.forEach((f, i) => setTimeout(() => downloadSession(f.blob, f.name), i * 400));
+    return Promise.resolve('download');
+  }
+  const box = $('#saveOffer');
+  return new Promise(resolve => {
+    let i = 0, saved = 0;
+    const done = r => { box.classList.remove('on'); box.onclick = null; resolve(r); };
+    const show = () => {
+      const f = files[i];
+      box.querySelector('.t').textContent = `${f.label}ができました: ${f.name}（${sessionFileSize(f.blob.size)}）`;
+      box.classList.add('on');
+    };
+    box.onclick = async e => {
+      const k = e.target.dataset.k; if (!k) return;
+      if (k === 'cancel') return done(saved ? 'saved' : 'cancel');
+      const f = files[i];
+      try {
+        const h = await window.showSaveFilePicker({suggestedName: f.name, types: [{description: f.desc, accept: f.accept}]});
+        const w = await h.createWritable();
+        try { await w.write(f.blob); await w.close(); } catch (er) { await w.abort().catch(() => {}); throw er; }
+        saved++;
+      } catch (er) {
+        if (er.name === 'AbortError') return;                     // the dialog was closed: the offer stays
+        if (er.name === 'SecurityError' || er.name === 'NotSupportedError') downloadSession(f.blob, f.name);
+        else { status('保存に失敗: ' + (er.message || er), true); return; }
+        saved++;
+      }
+      if (++i < files.length) show(); else done('saved');
+    };
+    show();
+  });
+}
+/* The image is rendered in tiles here instead of with stage.makeImage. NGL renders its tiles from timers and never
+   settles if one tile throws (in NGL, in a "rendered" handler of ours, or in drawImage), which left "Rendering image"
+   on screen and the camera in the offset of a tile (smeared outlines) with nothing in the log. Here each tile is
+   guarded, the first error is logged and shown, and the camera, sampling and line widths are always put back.
+   What NGL's makeImage does is kept: supersampling off, screen-space line widths and point sizes scaled by the
+   factor, antialiasing by rendering at twice the size and drawing each tile at half size. */
+// the part of the view that is exported: the largest rectangle of the chosen aspect ratio, centred (CSS px of the viewer)
+function imgCrop(asp) {
+  const V = stage.viewer, vw = V.width, vh = V.height;
+  let cw = vw, ch = vw / asp;
+  if (ch > vh) { ch = vh; cw = vh * asp; }
+  return {x: (vw - cw) / 2, y: (vh - ch) / 2, w: cw, h: ch, vw, vh};
+}
+async function makeImageSafe({W, H, crop, transparent}, what) {
+  const V = stage.viewer, R = V.renderer, cam = V.camera, vw = V.width, vh = V.height;
+  // the whole view is treated as a picture r × its size; only the tiles over the crop are rendered, at twice the output
+  // size, and drawn at half size (antialiasing)
+  const sc = W / crop.w, r = 2 * sc, k = 0.5;
+  const FW = vw * r, FH = vh * r, X0 = crop.x * r, Y0 = crop.y * r;
+  const nx = Math.ceil(crop.w * r / vw - 1e-6), ny = Math.ceil(crop.h * r / vh - 1e-6), n = nx * ny;
+  const out = document.createElement('canvas'); out.width = W; out.height = H;
+  const ctx = out.getContext('2d');
+  if (!ctx) throw new Error(`${W} × ${H} px のキャンバスを作れませんでした（メモリ不足の可能性）`);
+  const scaleLines = m => {
+    V.scene.traverse(o => { const t = o.material; if (!t) return; if (t.linewidth) t.linewidth *= m;
+      const u = t.uniforms; if (!u) return;
+      if (u.size && u.size.__seen === undefined) { u.size.value *= m; u.size.__seen = true; }
+      if (u.linewidth && u.linewidth.__seen === undefined) { u.linewidth.value *= m; u.linewidth.__seen = true; } });
+    V.scene.traverse(o => { const u = o.material && o.material.uniforms; if (!u) return; if (u.size) delete u.size.__seen; if (u.linewidth) delete u.linewidth.__seen; });
+  };
+  const sample = V.sampleLevel, alpha = R.getClearAlpha();
+  let firstErr = null, bad = 0, t = 0;
+  V.setSampling(-1); R.setClearAlpha(transparent ? 0 : 1); scaleLines(r); silScale = r;
+  try {
+    for (let ty = 0; ty < ny; ty++) for (let tx = 0; tx < nx; tx++) {
+      try {
+        cam.setViewOffset(FW, FH, X0 + tx * vw, Y0 + ty * vh, vw, vh);
+        V.render();
+        const dx = Math.round(tx * vw * k), dy = Math.round(ty * vh * k);
+        ctx.drawImage(R.domElement, dx, dy, Math.round((tx + 1) * vw * k) - dx, Math.round((ty + 1) * vh * k) - dy);
+      } catch (e) {
+        bad++;
+        if (!firstErr) { firstErr = e; log('画像の書き出し中のエラー: ' + (e && e.stack || e)); }
+      }
+      if (n > 1) status(`画像を作成中: ${what}（${++t} / ${n}）…`);
+      await new Promise(res => setTimeout(res, 0));          // let the page breathe and show the progress
+    }
+  } finally {
+    cam.view = null; cam.clearViewOffset && cam.clearViewOffset(); cam.updateProjectionMatrix && cam.updateProjectionMatrix();
+    scaleLines(1 / r); silScale = 1; R.setClearAlpha(alpha); V.setSampling(sample);
+    V.requestRender();
+  }
+  if (bad === n) throw new Error('画像を描けませんでした: ' + (firstErr && firstErr.message || firstErr));
+  if (firstErr) status(`画像を作るときにエラーがありました（${bad} / ${n} 枚のタイル）: ` + (firstErr.message || firstErr), true);
+  return out;
+}
+/* the export range on the viewer: a dashed frame with the outside dimmed, while the image section is open and the
+   aspect ratio is not the window's own */
+function cropFrameSync() {
+  const box = $('#cropBox'); if (!box) return;
+  const sec = $('details.sec[data-sec=img]'), v = $('#imgAspect').value;
+  const on = v !== 'view' && sec && sec.open && sec.offsetParent !== null && !!stage.viewer;
+  box.style.display = on ? 'block' : 'none';
+  if (!on) return;
+  const c = imgCrop(+v), wrap = $('#vwrap').getBoundingClientRect(), cv = stage.viewer.container.getBoundingClientRect();
+  Object.assign(box.style, {left: cv.left - wrap.left + 'px', top: cv.top - wrap.top + 'px', width: cv.width + 'px', height: cv.height + 'px'});
+  Object.assign($('#cropFrame').style, {left: c.x + 'px', top: c.y + 'px', width: c.w + 'px', height: c.h + 'px'});
+  $('#cropFrame span').textContent = `書き出す範囲（${$('#imgAspect').selectedOptions[0].textContent}）`;
+}
+addEventListener('resize', () => requestAnimationFrame(cropFrameSync));
+document.addEventListener('click', () => requestAnimationFrame(cropFrameSync), true);
+document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.sec')) requestAnimationFrame(cropFrameSync); }, true);
+/* Every tile is rendered on the visible canvas before it is copied, so the molecule jumped about during an export. A still
+   picture of the view covers the canvas meanwhile (under the labels, which are frozen while imgExporting). */
+function coverViewer() {
+  try {
+    const V = stage.viewer, src = V.renderer.domElement, wrap = $('#vwrap');
+    V.render();                                   // the drawing buffer is only readable right after a render
+    const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+    c.getContext('2d').drawImage(src, 0, 0);
+    const r = src.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+    c.style.cssText = `position:absolute;left:${r.left - w.left}px;top:${r.top - w.top}px;width:${r.width}px;height:${r.height}px;z-index:1;pointer-events:none;background:${getComputedStyle(src).backgroundColor}`;
+    wrap.appendChild(c);
+    return () => c.remove();
+  } catch (e) { return () => {}; }
+}
 async function exportImage() {
   const {W, H, dpi, asp} = imgTarget();
   if (W > 16000 || H > 16000 || W * H > 200e6 || (IOS && W * H > 16.7e6)) return status(`画像が大きすぎます（${IOS ? 'iPad・iPhone では約 1,670 万画素まで' : '一辺 16,000 px まで'}）。幅か dpi を下げてください`, true);
   try { clearHL(); } catch (e) {}
   const lblSnap = lblSnapshot(), ovSnap = ovlSnapshot(), sbSnap = scaleSnapshot(), lgSnap = legSnapshot();
   ovSnap.vw = stage.viewer.width; ovSnap.vh = stage.viewer.height;
-  const cont = stage.viewer.container, vw0 = stage.viewer.width, vh0 = stage.viewer.height;
-  const keep = {w: cont.style.width, h: cont.style.height};
-  let resized = false;
-  {
-    // fit the requested aspect ratio inside the window, then shrink the window so that an integer factor × window ≈ the
-    // target: NGL renders tiles of window size, so the full canvas stays close to W × H (less memory; iPad canvas limit)
-    let cw = vw0, chh = Math.round(vw0 / asp);
-    if (chh > vh0) { chh = vh0; cw = Math.round(vh0 * asp); }
-    const f = Math.max(1, Math.ceil(W / cw));
-    cw = Math.ceil(W / f); chh = Math.ceil(H / f);
-    if (cw !== vw0 || chh !== vh0) { cont.style.width = cw + 'px'; cont.style.height = chh + 'px'; stage.handleResize(); resized = true; }
-  }
+  // the image is exactly the framed part of the current view (imgCrop); the window is not resized
+  const crop = imgCrop(asp), sc = W / crop.w;
+  const uncover = coverViewer(); imgExporting = true;
   try {
-    const factor = Math.max(1, Math.round(W / stage.viewer.width));
     status(`画像を作成中: ${W.toLocaleString()} × ${H.toLocaleString()} px …`);
     await new Promise(r => setTimeout(r, 40));
-    silScale = factor * 2;      // the outline width follows the image size (makeImage renders factor × 2 for antialiasing)
-    let blob; try { blob = await stage.makeImage({factor, antialias: true, trim: false, transparent: $('#transp').checked}); } finally { silScale = 1; stage.viewer.requestRender(); }
-    const bmp = await createImageBitmap(blob);
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(bmp, 0, 0, W, H);
-    if (bmp.close) bmp.close();
-    lblDraw(ctx, W, H, lblSnap);
+    rimSuspend++;      // the selection rim is a screen aid, not part of the figure
+    let cv; try { cv = await makeImageSafe({W, H, crop, transparent: $('#transp').checked}, `${W.toLocaleString()} × ${H.toLocaleString()} px`); }
+    finally { rimSuspend--; stage.viewer.requestRender(); }
+    const ctx = cv.getContext('2d');
+    // labels and measurement values are placed for the whole view: shift them by the crop
+    ctx.save(); ctx.translate(-crop.x * sc, -crop.y * sc); lblDraw(ctx, crop.vw * sc, crop.vh * sc, lblSnap); ctx.restore();
     if (ovSnap.length) {                // measurement and dimension values
-      const s = H / ovSnap.vh, ox = (W - ovSnap.vw * s) / 2, bgc = lblColors().bg;
+      const s = sc, ox = -crop.x * sc, oy = -crop.y * sc, bgc = lblColors().bg;
       ctx.save(); ctx.font = `bold ${13 * s}px Arial, Helvetica, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-      ovSnap.forEach(o => { const x = ox + o.c[0] * s, y = o.c[1] * s; ctx.strokeStyle = bgc; ctx.lineWidth = 3 * s; ctx.strokeText(o.text, x, y); ctx.fillStyle = o.col; ctx.fillText(o.text, x, y); });
+      ovSnap.forEach(o => { const x = ox + o.c[0] * s, y = oy + o.c[1] * s; ctx.strokeStyle = bgc; ctx.lineWidth = 3 * s; ctx.strokeText(o.text, x, y); ctx.fillStyle = o.col; ctx.fillText(o.text, x, y); });
       ctx.restore();
     }
-    scaleDraw(ctx, W, H, sbSnap);
-    legDraw(ctx, W, H, lgSnap);
+    // the scale bar and the legend keep their corner of the image, at the molecule's scale
+    scaleDraw(ctx, W, H, sbSnap && {...sbSnap, vh: H / sc});
+    legDraw(ctx, W, H, lgSnap && {...lgSnap, vh: H / sc});
     const png = await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('PNGを作れませんでした（メモリ不足の可能性）')), 'image/png'));
     const u8 = pngSetDpi(new Uint8Array(await png.arrayBuffer()), dpi);
-    const nm = (structs[active] && structs[active].name) || pdbId || 'structure';
-    NGL.download(new Blob([u8], {type: 'image/png'}), `${nm}_${W}x${H}_${dpi}dpi.png`);
-    if ($('#figInfoSave').checked) { await new Promise(r => setTimeout(r, 300)); NGL.download(new Blob([figInfo({W, H, dpi})], {type: 'text/plain'}), `${nm}_${W}x${H}_${dpi}dpi.txt`); }
-    status(`PNGを書き出しました: ${W.toLocaleString()} × ${H.toLocaleString()} px（${dpi} dpi、${(W / dpi * 25.4).toFixed(1)} × ${(H / dpi * 25.4).toFixed(1)} mm）`);
+    const nm = (structs[active] && structs[active].name) || pdbId || 'structure', base = `${nm}_${W}x${H}_${dpi}dpi`;
+    const files = [{blob: new Blob([u8], {type: 'image/png'}), name: base + '.png', label: 'PNG', desc: 'PNG image', accept: {'image/png': ['.png']}}];
+    if ($('#figInfoSave').checked) files.push({blob: new Blob([figInfo({W, H, dpi})], {type: 'text/plain'}), name: base + '.txt', label: '図の情報', desc: 'Figure information', accept: {'text/plain': ['.txt']}});
+    imgExporting = false; uncover(); stage.viewer.requestRender();
+    const size = `${W.toLocaleString()} × ${H.toLocaleString()} px（${dpi} dpi、${(W / dpi * 25.4).toFixed(1)} × ${(H / dpi * 25.4).toFixed(1)} mm）`;
+    if (typeof window.showSaveFilePicker === 'function') status(`PNGができました: ${size}。「保存…」で保存先を選んでください`);
+    const r = await offerSave(files);
+    status(r === 'cancel' ? 'PNGの保存をやめました' : r === 'download' ? `PNGを書き出しました: ${size}` : `PNGを保存しました: ${size}`);
   } catch (e) { status('画像の書き出しに失敗: ' + (e.message || e), true); }
-  finally { if (resized) { cont.style.width = keep.w; cont.style.height = keep.h; stage.handleResize(); } }
+  finally {
+    if (imgExporting) { imgExporting = false; uncover(); stage.viewer.requestRender(); }
+  }
 }
 $('#snap').onclick = exportImage;
 /* ---------- figure information ----------
@@ -10839,6 +11130,7 @@ async function vidRun(record) {
   let mime = '', rec = null, chunks = [], raf = 0, onR = null, restore = null, W = 0, H = 0;
   vid.on = true; vid.abort = false; vid.rec = !!record; vidUI();
   try { clearHL(); } catch (e) {}
+  rimSuspend++;
   try {
     if (record) {
       mime = vidMime();
@@ -10922,6 +11214,7 @@ async function vidRun(record) {
     if (onR) stage.viewer.signals.rendered.remove(onR);
     if (restore) restore();
     vid.on = false; vid.abort = false; vid.rec = false; vidUI();
+    rimSuspend = Math.max(0, rimSuspend - 1); stage.viewer.requestRender();
   }
 }
 $('#vidPlay').onclick = () => vidRun(false);
@@ -11252,7 +11545,7 @@ function ovlFrame() {
   });
   scaleFrame();
 }
-if (stage.viewer && stage.viewer.signals && stage.viewer.signals.rendered) stage.viewer.signals.rendered.add(() => { if (ovl.length || scaleOn) ovlFrame(); });
+if (stage.viewer && stage.viewer.signals && stage.viewer.signals.rendered) stage.viewer.signals.rendered.add(() => { if (!imgExporting && (ovl.length || scaleOn)) ovlFrame(); });
 /* texts for an exported image (same format as the residue labels) */
 function ovlSnapshot() {
   ovlFrame();

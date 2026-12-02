@@ -62,6 +62,7 @@ In the "Display & export" tab, open "⑤ Save & share" and press "🔗 Share thi
 - Ligands, ions and water of symmetry mates follow the same table settings (shown, colour, style) as the structure itself.
 - Ligands and ions (not water) are listed as buttons under the sequences, grouped by chain (with several structures, each structure's ligands follow its own sequences); click to select and zoom, Ctrl/⌘+click to add to the selection.
 - Hover over a chain, residue, ligand or ion to highlight it in the Structure panel, sequence strip and 3D view. The 3D highlight adds a yellow outline and tint over the original colours. The highlight stays while the pointer is over the target, including during click-to-zoom, and clears when the pointer leaves. Clicking the molecule marks the corresponding row in blue and expands the ligand or ion group when needed.
+- The clicked selection keeps a cyan outline, so it stays distinguishable from the yellow hover. A click on the background hides the cyan mark and the next one shows it again (the selection, its info bar, sticks, interactions and the view stay); a double-click on the background clears the selection and fits the whole view. The cyan mark is not drawn into exported images or videos.
 - Right-click a ligand or ion to see the current display style for its type highlighted in blue. Changes update the Structure panel. The colour swatch shows the individual copy’s colour and opens the same palette as the Structure panel.
 - The Chain colour swatch in the right-click menu matches the Structure panel and opens the same palette. If several selected chains have different colours, the swatch shows them together. An active Chain surface is highlighted in blue.
 - Selecting a residue no longer switches the bottom tab; open the interaction list with the "⇄ Interactions" button (with the count) in the selection info, or with the Interactions tab.
@@ -101,7 +102,8 @@ In the "Display & export" tab, open "⑤ Save & share" and press "🔗 Share thi
 - Interface analysis between chains: residue pairs at the interface, buried surface area (BSA), and interface area (results in the "Chain interactions and interface area" tab under the viewer)
   - Each analysis is kept in that tab as a folding entry, newest first; running the same chains with the same cut-off replaces the old entry. Entries can be removed one by one, and are saved in sessions
   - Clicking an entry's heading shows that interface (sticks and interaction lines) in the viewer and fits the view to it; only one entry is drawn at a time. Double-clicking the background removes the drawing and zooms out
-  - Inside an entry: the buried surface area, a per-residue table with the interaction types of each residue, and the list of interactions. Residue labels are off by default
+  - Inside an entry: the buried surface area, a per-residue table with the interaction types of each residue, and the list of interactions in the same layout as the Interactions tab (filter by type, rows by type and distance). Residue labels are off by default
+  - "Shown: around the interface only" draws the chains normally only within 6–15 Å of the interface residues and fades or hides the rest; the transparency slider then applies to the cartoons in that range, and faded parts get a faint outline
   - "Copy comparison table" copies one row per entry (interface area, buried areas, numbers of each interaction type) for a spreadsheet
 - Conservation (ConSurf-style): calculate from a multiple sequence alignment (MSA), or load a ConSurf result file
 - Mutations (Analysis tab; one input box, results in the "Mutations" tab under the viewer)
@@ -123,7 +125,7 @@ In the "Display & export" tab, open "⑤ Save & share" and press "🔗 Share thi
   - Copy the list; kept in sessions and exported images
 - Scale bar (Å) (under "Measurements" in the Analysis tab)
 - Molecular dimensions (maximum diameter and lengths along the principal axes): choose the whole structure or a chain under "Measurements" in the Analysis tab ("Off" removes them)
-- PNG export for papers: set the width (mm / inch / px) and resolution (dpi); 600 dpi and above is supported (labels included)
+- PNG export for papers: set the width (mm / inch / px) and resolution (dpi); 600 dpi and above is supported (labels included), with 300 / 600 / 900 dpi presets and common figure widths (85 / 114 / 174 mm). With an aspect ratio other than the window's, a frame on the viewer shows the exported part; the image is exactly the inside of the frame. When the image is ready, "Save…" opens a save dialog (Chrome, Edge); other browsers download the file
 - Copy the interaction list (paste into a spreadsheet)
 - Save and open sessions: the display and analysis state is saved as a `.json` file The Save & share panel lists missing items and items that require re-download or the original file. If your browser supports choosing a destination directly, Save session opens a save dialog. Otherwise it uses the browser’s normal download. Opening a session when structures or maps are already displayed opens it in a new tab.
 - Import PyMOL `.pse` or `.pse.gz` via “Open session…” or drag and drop. Imports molecular coordinates, relative model positions, visibility, atom colours, cartoon, sticks, lines, spheres and the current camera view. Save the result as ShikaMol `.json`. One coordinate state per object is imported. Maps, labels, measurements, saved scenes, and PyMOL-specific rendering settings are omitted. For packed atom data, run `set pse_binary_dump, off` in PyMOL and save a new session.
@@ -156,7 +158,7 @@ In the "Display & export" tab, open "⑤ Save & share" and press "🔗 Share thi
 
 ## On iPads and tablets
 
-- Tap a residue to select it, tap the background to clear, drag with one finger to rotate, and use two fingers to zoom and move.
+- Tap a residue to select it, tap the background to hide or show the selection mark (double-tap to clear and fit all), drag with one finger to rotate, and use two fingers to zoom and move.
 - In the viewer, press and hold without moving your finger to open the same menu as a right click. While residues are selected, the "⋯ Menu" button in the info box at the bottom opens it too (the button appears only on touch devices).
 - On the sequence strip, press and hold, then slide to select a range.
 - "⛶ Full screen" hides the side panel and the tabbed pane to enlarge the viewer. The browser's own full screen (which ends on a downward swipe) is not used, so turning the molecule never ends it; the address bar stays. Press "⛶ Exit full screen" to go back.
