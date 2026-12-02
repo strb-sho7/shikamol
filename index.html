@@ -1729,7 +1729,10 @@ const PATTERNS = [
   P(/^（(\d+) dpi で (.+?) × (.+?) mm）$/, (m, d, a, b) => `(${a} × ${b} mm at ${d} dpi)`),
   P(/^出力: (.+?) × (.+?) px（(\d+) dpi で (.+?) × (.+?) mm）(.*)$/, (m, w, h, d, a, b, r) => `Output: ${w} × ${h} px (${a} × ${b} mm at ${d} dpi)`),
   P(/^PNGを書き出しました: (.+?) × (.+?) px（(\d+) dpi、(.+?) × (.+?) mm）$/, (m, w, h, d, a, b) => `PNG exported: ${w} × ${h} px (${d} dpi, ${a} × ${b} mm)`),
+  P(/^画像を作成中: (.+)（(\d+) \/ (\d+)）…$/, (m, a, i, n) => `Rendering image: ${a} (${i} / ${n})…`),
   P(/^画像を作成中: (.+)$/, (m, a) => `Rendering image: ${a}`),
+  P(/^画像を作るときにエラーがありました（画像はできています）: (.*)$/, (m, e) => `An error occurred while rendering (the image was still made): ${e}`),
+  P(/^画像の書き出しに失敗: 30 秒たっても画像ができませんでした(.*)。幅か dpi を下げてみてください$/, (m, e) => `Image export failed: no image after 30 s${e.replace(/^（(.*)）$/, ' ($1)')}. Try a smaller width or dpi`),
   P(/^(.+?): EMDB の推奨レベル (.+?)（(.+?)σ）で表示しています$/, (m, a, b, c) => `${a}: shown at the EMDB recommended level ${b} (${c}σ)`),
   P(/^(.+?) は cryo-EM 構造です（(.+?)）。マップは「電子密度」タブから表示できます$/, (m, a, b) => `${a} is a cryo-EM structure (${b}). Show the map from the Density tab`),
   P(/^Chain (\S+) の保存度を表示しました（(.+)）$/, (m, a, b) => `Showing conservation of chain ${a} (${b})`),
@@ -10160,6 +10163,31 @@ function offerSave(files) {
     show();
   });
 }
+/* stage.makeImage renders the image in tiles from timers; if one tile throws (in NGL or in a "rendered" handler of ours:
+   labels, outlines, highlights), NGL never finishes and the promise never settles, so the export hung with no message.
+   Here an error inside a tile is caught and logged (the tile is still drawn), progress is shown, and the export gives
+   up when no tile has been drawn for 30 s. */
+function makeImageSafe(opts, what) {
+  const V = stage.viewer, render0 = V.render;
+  let firstErr = null, last = Date.now(), timer = 0;
+  V.render = function (...a) {
+    try { return render0.apply(this, a); }
+    catch (e) { if (!firstErr) { firstErr = e; log('画像の書き出し中のエラー: ' + (e && e.stack || e)); } }
+  };
+  const restore = () => { V.render = render0; clearInterval(timer); };
+  return new Promise((resolve, reject) => {
+    timer = setInterval(() => {
+      if (Date.now() - last < 30000) return;
+      restore();
+      reject(new Error('30 秒たっても画像ができませんでした' + (firstErr ? `（${firstErr.message || firstErr}）` : '') + '。幅か dpi を下げてみてください'));
+    }, 1000);
+    stage.makeImage({...opts, onProgress: (i, n, done) => {
+      last = Date.now();
+      if (!done && n > 1) status(`画像を作成中: ${what}（${Math.min(i, n)} / ${n}）…`);
+    }}).then(b => { restore(); if (firstErr) status('画像を作るときにエラーがありました（画像はできています）: ' + (firstErr.message || firstErr), true); resolve(b); },
+      e => { restore(); reject(e instanceof Error ? e : new Error(String(e))); });
+  });
+}
 async function exportImage() {
   const {W, H, dpi, asp} = imgTarget();
   if (W > 16000 || H > 16000 || W * H > 200e6 || (IOS && W * H > 16.7e6)) return status(`画像が大きすぎます（${IOS ? 'iPad・iPhone では約 1,670 万画素まで' : '一辺 16,000 px まで'}）。幅か dpi を下げてください`, true);
@@ -10184,7 +10212,8 @@ async function exportImage() {
     await new Promise(r => setTimeout(r, 40));
     silScale = factor * 2;      // the outline width follows the image size (makeImage renders factor × 2 for antialiasing)
     rimSuspend++;      // the selection rim is a screen aid, not part of the figure
-    let blob; try { blob = await stage.makeImage({factor, antialias: true, trim: false, transparent: $('#transp').checked}); } finally { rimSuspend--; silScale = 1; stage.viewer.requestRender(); }
+    let blob; try { blob = await makeImageSafe({factor, antialias: true, trim: false, transparent: $('#transp').checked}, `${W.toLocaleString()} × ${H.toLocaleString()} px`); }
+    finally { rimSuspend--; silScale = 1; stage.viewer.requestRender(); }
     const bmp = await createImageBitmap(blob);
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
