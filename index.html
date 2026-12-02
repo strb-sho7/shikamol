@@ -615,18 +615,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="row"><label>二次構造の判定
     <select id="ssAssignment"><option value="dssp">複合体全体を DSSP で再判定</option><option value="input">元の割り当て（ファイル優先）</option></select>
   </label></div>
-  <div id="chains" class="card"><span class="small">構造を読み込むとChainが表示されます</span></div>
-
-  <!-- the old all-at-once switches stay (hidden) for sessions and links; the table below replaces them -->
-  <div class="row" style="display:none">
-    <label><input type="checkbox" id="showLig" checked> リガンド</label>
-    <button class="sw" id="ligColor" data-v="#ffcc80" title="リガンドの炭素の色"></button>
-    <label><input type="checkbox" id="showIon" checked> イオン</label>
-    <label><input type="checkbox" id="showWat"> 水</label>
-  </div>
-  <details id="hetFold" open><summary>リガンド・イオン・水 <span id="hetCount"></span></summary>
-  <div id="hetList" class="small"></div>
-  </details>
+  <!-- surface settings above the tables: they apply to every chain and ligand below, and long lists no longer push them out of reach -->
   <div class="row">
     <span class="small">表面の色</span>
     <select id="surfColor">
@@ -654,7 +643,19 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="row"><span class="small">表面の不透明度</span><input type="range" id="surfOp" min="0.02" max="1" step="0.02" value="0.6"><span class="lv" id="surfOpV" style="width:40px">0.60</span></div>
   <div class="row" id="elecRow" style="display:none"><span class="small">色の範囲 ±</span><input type="range" id="elecRange" min="10" max="150" step="5" value="50"><span class="lv" id="elecV" style="width:40px">50</span></div>
   <div id="surfLegend" class="small" style="display:none"></div>
-  <div class="small">Chain やリガンド・イオンの「表面」にチェックを入れると、現在の表示に表面を重ねます。上の表面設定は、この構造の Chain とリガンド・イオンに共通です。Chain の表面だけを見るには、表示形式を「なし（表面だけ）」にします。</div>
+  <div class="small">下の表で Chain やリガンド・イオンの「表面」にチェックを入れると、現在の表示に表面を重ねます。ここの表面設定は、この構造の Chain とリガンド・イオンに共通です。Chain の表面だけを見るには、表示形式を「なし（表面だけ）」にします。</div>
+  <div id="chains" class="card"><span class="small">構造を読み込むとChainが表示されます</span></div>
+
+  <!-- the old all-at-once switches stay (hidden) for sessions and links; the table below replaces them -->
+  <div class="row" style="display:none">
+    <label><input type="checkbox" id="showLig" checked> リガンド</label>
+    <button class="sw" id="ligColor" data-v="#ffcc80" title="リガンドの炭素の色"></button>
+    <label><input type="checkbox" id="showIon" checked> イオン</label>
+    <label><input type="checkbox" id="showWat"> 水</label>
+  </div>
+  <details id="hetFold" open><summary>リガンド・イオン・水 <span id="hetCount"></span></summary>
+  <div id="hetList" class="small"></div>
+  </details>
   </div>
   </div>
 
@@ -1556,7 +1557,7 @@ const EXACT = new Map(Object.entries({
   'この行の操作は全Chainにまとめて効きます': 'Controls in this row apply to all chains',
   '全Chainの表示/非表示': 'Show/hide all chains', '全Chainの表面を表示/非表示': 'Show/hide surfaces on all chains',
   '構造全体にズーム': 'Zoom to the whole structure', 'このChainに表面を重ねて表示': 'Overlay a surface on this chain',
-  'Chain やリガンド・イオンの「表面」にチェックを入れると、現在の表示に表面を重ねます。上の表面設定は、この構造の Chain とリガンド・イオンに共通です。Chain の表面だけを見るには、表示形式を「なし（表面だけ）」にします。': 'Check Surface on a chain, ligand or ion to overlay a surface. The settings above apply to all of these surfaces in this structure. For a chain surface alone, set its representation to None (surface only).',
+  '下の表で Chain やリガンド・イオンの「表面」にチェックを入れると、現在の表示に表面を重ねます。ここの表面設定は、この構造の Chain とリガンド・イオンに共通です。Chain の表面だけを見るには、表示形式を「なし（表面だけ）」にします。': 'Check Surface on a chain, ligand or ion in the tables below to overlay a surface. These settings apply to all of these surfaces in this structure. For a chain surface alone, set its representation to None (surface only).',
   '表面は各Chainの行の「表面」にチェックを入れると、カートゥーンやスティックに重ねて表示されます。下が透けて見えるよう不透明度で調整してください。表面だけ見たいときは表示形式を「なし（表面だけ）」に。': 'Tick "Surface" on a chain row to overlay its surface on the cartoon or sticks. Lower the opacity to see what is underneath. For a surface only, set the style to "None (surface only)".',
 }));
 const P = (re, f) => [re, f];
