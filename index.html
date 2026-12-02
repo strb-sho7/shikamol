@@ -3151,7 +3151,8 @@ function updateBridges() {
   const byName = new Map(chains.map(ch => [ch.name, ch])), ligOn = $('#showLig').checked, ap = c.structure.getAtomProxy();
   const groups = new Map();       // style -> atoms
   cb.forEach(([i, j]) => {
-    const ends = [i, j].map(k => { ap.index = k; return {poly: ap.isPolymer(), ch: byName.get(ap.chainname)}; });
+    const ends = [i, j].map(k => { ap.index = k; return {poly: ap.isPolymer(), ch: byName.get(ap.chainname), hid: hetHiddenAtom(structs[active], ap)}; });
+    if (ends.some(e => e.hid)) return;
     let style = null;
     for (const e of ends) {
       if (e.poly) { const t = e.ch && e.ch.visible ? SC_TYPES[e.ch.type] : null; if (!t) return; style = style || t; }
@@ -4313,6 +4314,10 @@ function importedHetCopies(S) {
   }
   return shown;
 }
+/* Hidden ligand and ion copies. Only the drawings that can contain them leave them out (ligand/ion layers, imported
+   and custom layers, saved selections, the sticks of a clicked residue or an interface); chain drawings are polymer
+   only. Changing the component's own selection, as before, rebuilt every drawing of the structure, including chain
+   surfaces (seconds on a large cryo-EM model). */
 function setHetHidden(S, indices) {
   const hidden = new Set(Array.isArray(indices) ? indices : []);
   const structure = S.comp.structure, residue = structure.getResidueProxy(), atoms = [];
@@ -4325,11 +4330,14 @@ function setHetHidden(S, indices) {
       residue.eachAtom(a => atoms.push(a.index));
     }
   }
-  // Filter the view used by representations. Keep the full Structure for analyses and saving.
-  // Keep a residue predicate alongside the atom indices so NGL evaluates
-  // the exclusion at atom level, including chains that contain other copies.
-  S.comp.setSelection(atoms.length ? `not ((ligand or ion) and @${atoms.sort((a, b) => a - b).join(',')})` : '');
+  S.hetHiddenSele = atoms.length ? '@' + atoms.sort((a, b) => a - b).join(',') : '';
+  if (S.comp.selection && S.comp.selection.string) S.comp.setSelection('');     // left by an earlier version
+  for (const x of S.extras || []) { try { x.rep.setSelection(hetVisSele(S, x.s)); } catch (e) {} }
+  if (S.groups && S.groups.length) drawGroups(S);
 }
+// a selection without the hidden ligand and ion copies of S
+const hetVisSele = (S, sele) => S && S.hetHiddenSele ? `(${sele}) and not ${S.hetHiddenSele}` : sele;
+const hetHiddenAtom = (S, ap) => !!(S && S.hetHidden && S.hetHidden.size && S.hetHidden.has(ap.residueIndex));
 function hetCopyColor(atom, whole = false, useKind = false) {
   const structure = atom.structure.getStructure();
   const override = structure.__hetCopyColors?.get(atom.residueIndex)
@@ -4484,7 +4492,13 @@ $('#hetList').addEventListener('change', e => {
     else hidden.add(index);
   }
   setHetHidden(S, [...hidden]);
-  applyHet(); drawSym(); stash();
+  applyHet(); drawSym();
+  // the clicked residue and the interface results leave hidden copies out: draw and analyse them again
+  if (lastFocus) focusOn(lastFocus, false);
+  ifcHist.forEach(x => { if (x.st === S) x.stale = true; });
+  if (ifcShown && ifcShown.st === S) ifcRerun(ifcShown);
+  renderIfc();
+  stash();
   renderHet({rn, k, ri});
 });
 $('#hetList').addEventListener('click', e => {
@@ -4611,7 +4625,9 @@ function applyHet() {
   let keep = null, mode = '';
   try { if (ifcZoneOn() && ifc.zoneSele) { keep = `(${ifc.zoneSele})`; mode = ifcEmph.zone; }
   else if (ifc && ifc.chB !== '*' && ifcEmph.other !== 'show' && $('#ifShow').checked) { keep = '(' + (ifc.groups ? ifc.groups.flat() : [ifc.chA, ifc.chB]).map(name => ':' + name).join(' or ') + ')'; mode = ifcEmph.other; } } catch (e) {}
-  const add = (type, sele, p) => {
+  const S0 = structs[active];
+  const add = (type, sele0, p) => {
+    const sele = hetVisSele(S0, sele0);
     if (!keep) return hetReps.push(addSpec(comp, type, {sele, ...p}));
     hetReps.push(addSpec(comp, type, {sele: `(${sele}) and ${keep}`, ...p}));
     if (mode === 'fade') {
@@ -4651,6 +4667,7 @@ function addExtra(s, t, col, elem, atomColors) {
   } else atomColors = undefined;
   if (!atomColors && elem && !['cartoon','trace','surface'].includes(t)) Object.assign(p, {color: 'element', colorValue: hexNum(col)});
   else if (!atomColors) p.color = col;
+  p.sele = hetVisSele(structs[active], s);
   extras.push({s, t, col, elem, atomColors, rep: comp.addRepresentation(t === 'trace' ? 'backbone' : t, p)});
   spotRefresh();
 }
@@ -4824,7 +4841,8 @@ const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
 function offset(c1, c2, n) { const d = [c2.x - c1.x, c2.y - c1.y, c2.z - c1.z], p = dot(d, n); return Math.hypot(d[0] - p*n[0], d[1] - p*n[1], d[2] - p*n[2]); }
 
 function analyseInterface(chA, chB, cut, groups) {
-  const base = ' and /0 and not water and not hydrogen';
+  const Sh = structs.find(x => x.comp === comp);
+  const base = ' and /0 and not water and not hydrogen' + (Sh && Sh.hetHiddenSele ? ' and not ' + Sh.hetHiddenSele : '');
   const groupSel = names => '(' + names.map(name => ':' + name).join(' or ') + ')';
   const selA = (groups ? groupSel(groups[0]) : `:${chA}`) + base;
   const selB = (groups ? groupSel(groups[1]) : chB === '*' ? `not :${chA}` : `:${chB}`) + base;
@@ -6655,7 +6673,7 @@ async function structToJSON(st) {
     groups: (st.groups || []).map(g => ({name: g.name, res: g.res, on: !!g.on, color: g.color, style: g.style, w: g.w || 1, ...(g.cart ? {cart: 1} : {})})),
     cons: st.cons || null, plddt: !!(st.comp && st.comp.structure.__plddt),
     mutHist: (st.mutHist || []).slice(0, 10),
-    hetKinds: st.het || null,
+    hetKinds: st.het || null, hetKeys: hetCopyKeysJSON(st),
     ...(st.hetHidden?.size ? {hetHidden: [...st.hetHidden]} : {}),
     mut: st.mut ? {txt: st.mut.txt, ch: st.mut.ch || '', off: st.mut.off || 0, hide: !!st.mut.hide, num: st.mut.num || 'struct', cb: st.mut.cb || 'group', rev: !!st.mut.rev} : null
   };
@@ -6774,7 +6792,42 @@ async function saveSession() {
   finally { savingSession = false; $('#saveSes').disabled = false; }
 }
 
+/* per-copy settings are kept by residue index (ri) in the session, and also by chain|residue number|insertion code,
+   so that they land on the same copies when the file's residue order differs (a remediated entry, a newer model) */
+const hetCopyId = r => `${r.chain}|${r.resno}|${r.ins || ''}`;
+function hetCopyKeysJSON(S) {
+  const byRi = new Map();
+  for (const g of hetGroups(S)) for (const r of g.copies) byRi.set(r.ri, g.rn + '|' + hetCopyId(r));
+  const out = {};
+  for (const [rn, c] of Object.entries(S.het || {})) {
+    for (const f of ['copyColors', 'copySurface']) for (const [ri, v] of Object.entries(c[f] || {})) {
+      const k = byRi.get(+ri); if (k) ((out[f] ||= {})[k] = v);
+    }
+  }
+  const hidden = [...(S.hetHidden || [])].map(ri => byRi.get(ri)).filter(Boolean);
+  if (hidden.length) out.hidden = hidden;
+  return Object.keys(out).length ? out : undefined;
+}
+function hetKeysToRi(S, state) {
+  const k = state.hetKeys; if (!k || typeof k !== 'object') return;
+  const riOf = new Map();
+  for (const g of hetGroups(S)) for (const r of g.copies) riOf.set(g.rn + '|' + hetCopyId(r), {rn: g.rn, ri: r.ri});
+  const kinds = state.hetKinds && typeof state.hetKinds === 'object' ? structuredClone(state.hetKinds) : {};
+  for (const f of ['copyColors', 'copySurface']) {
+    const used = new Set();
+    for (const [key, v] of Object.entries(k[f] || {})) {
+      const t = riOf.get(key); if (!t) continue;
+      const c = kinds[t.rn] ||= {};
+      if (!used.has(t.rn)) { c[f] = {}; used.add(t.rn); }     // replace the ri-keyed values of that kind
+      c[f][t.ri] = v;
+    }
+  }
+  state = {...state, hetKinds: kinds};
+  if (Array.isArray(k.hidden)) state.hetHidden = k.hidden.map(key => riOf.get(key)?.ri).filter(ri => ri !== undefined);
+  return state;
+}
 function restoreHetDisplay(S, state) {
+  state = hetKeysToRi(S, state) || state;
   if (state.hetKinds !== undefined) {
     const kinds = state.hetKinds && typeof state.hetKinds === 'object' ? state.hetKinds : {};
     S.het = {};
@@ -7396,7 +7449,8 @@ function drawSym(maxChains = 80) {
       if (!ch || !ch.visible) continue;
       const o = symOpacity(c.symIdx, n), rs = c.symReps[n] = [];
       repSpecs(ch).forEach(([t, p]) => rs.push(addSpec(c, t, p, {opacity: o})));
-      ligandLayers.forEach(([t, sele, p]) => {
+      ligandLayers.forEach(([t, sele0, p]) => {
+        const sele = hetVisSele(structs[active], sele0);
         const opacity = (p.opacity ?? 1) * o;
         const r = addSpec(c, t, {...p, sele: `(${sele}) and :${n}`,
           ...(t === 'surface' ? hetSurfaceOpacity(opacity) : {opacity})});
@@ -8252,6 +8306,7 @@ function chainContactAtoms(st, list) {
 /* interactions for the clicked residues `list`, given the atoms drawn as sticks (`idx`); works on the global comp,
    so other structures are handled through withStruct() */
 function focusInteractions(st, ap, list, idx) {
+  const S0 = structs.find(x => x.comp === comp);
       const items = [], seen = new Set();
       const ck = o => o.i !== undefined ? 'i' + o.i : `${o.x.toFixed(2)},${o.y.toFixed(2)},${o.z.toFixed(2)}`;
       // scope "all": every interaction among the residues drawn as sticks (the clicked ones and their 5 Å surroundings);
@@ -8278,7 +8333,7 @@ function focusInteractions(st, ap, list, idx) {
         const nb = st.getAtomSetWithinGroup(st.getAtomSetWithinSelection(new NGL.Selection(focusSele(f)), cset ? Math.max(focusR, IX_REACH) : 5)), partner = [];
         nb.forEach(i => {
           ap.index = i;
-          if (ap.isWater() || ap.element === 'H' || ap.modelIndex !== f.modelIndex) return;
+          if (ap.isWater() || ap.element === 'H' || ap.modelIndex !== f.modelIndex || hetHiddenAtom(S0, ap)) return;
           if (useAll && !shownSet.has(i)) return;
           if (cset && cset.has(ap.modelIndex + '|' + ap.chainname) && ap.isPolymer()) return;
           const self = ap.chainname === f.chainname && ap.resno === f.resno && (ap.inscode || '') === (f.inscode || '');
@@ -8405,9 +8460,10 @@ function focusOn(list, move) {
     // surroundings on: every residue within focusR Å (3–6, set in ③); off: just the selected residues
     const near = list.chainSel ? chainContactAtoms(st, list) : st.getAtomSetWithinGroup(st.getAtomSetWithinSelection(new NGL.Selection(list.map(focusSele).join(' or ')), $('#focusSc').checked ? focusR : 0.01));
     const idx = [], lab = [], seenRes = new Set(), models = new Set(list.map(f => f.modelIndex));
+    const S0 = structs.find(x => x.comp === comp);
     near.forEach(i => {
       ap.index = i;
-      if (ap.isWater() || ap.element === 'H' || !models.has(ap.modelIndex)) return;   // NMR ensembles: stay within the clicked model
+      if (ap.isWater() || ap.element === 'H' || !models.has(ap.modelIndex) || hetHiddenAtom(S0, ap)) return;   // NMR ensembles: stay within the clicked model
       idx.push(i);
       const rk = ap.residueIndex;
       if (!seenRes.has(rk) && (ap.atomname === 'CA' || ap.atomname === "C1'")) { seenRes.add(rk); lab.push(i); }
@@ -8846,7 +8902,7 @@ function drawGroups(S) {
     (g.reps || []).forEach(r => { try { S.comp.removeRepresentation(r); } catch (e) {} });
     g.reps = [];
     if (!g.on || !g.res.length) return;
-    const sele = `(${g.res.map(focusSele).join(' or ')}) and not hydrogen`, w = (g.w || 1) * stickK;
+    const sele = hetVisSele(S, `(${g.res.map(focusSele).join(' or ')}) and not hydrogen`), w = (g.w || 1) * stickK;
     // side chain only (sticks and ball & stick; CPK and the surface keep whole residues)
     let sSele = sele;
     if (stickTrimOn()) {
