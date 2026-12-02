@@ -704,6 +704,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div class="ifpair"><select id="ifA"></select><span class="small">と</span><select id="ifB"></select></div>
     <button class="pri" id="ifRun">解析</button>
   </div>
+  <div class="row" title="DNA（核酸）とタンパク質などの相互作用を、はしご形の DNA の模式図に描く別ページを開きます。判定は下の「判定条件」と同じで、どの種類の相互作用でもない残基も、この距離以内なら「その他の接触」として載せます"><button id="dnaMapBtn">DNA との相互作用を2Dマップに</button><span class="small">接触</span><input type="number" id="dnaMapCut" value="5.0" step="0.5" min="3" max="8" style="width:56px"><span class="small">Å 以内</span></div>
   <details class="card" id="critBox" style="margin:6px 0" open><summary><b>判定条件</b>（クリックしたときの相互作用と Chain 間の解析に共通）</summary>
   <div class="small" style="margin:2px 0 4px">左の ☑ は Chain 間の解析で表示する種類、右の数字は見つかった数です。</div>
   <div class="frow"><span class="fl">水素結合<small>供与体–受容体</small></span><select id="hbMax">
@@ -1276,6 +1277,7 @@ const EXACT = new Map(Object.entries({
   "文字の背景": "Text background", "自動（画面の背景に合わせた半透明）": "Auto (see-through, like the screen background)", "ラベルの文字の後ろに付ける背景。解析用・図用のどちらにも、書き出す画像にも効きます。白なら文字は黒、黒なら文字は白になります": "A box behind the label text, for both analysis and figure labels and in exported images. With white the text turns black, with black it turns white",
   "強調:": "Emphasis:", "ほかのChain": "Other chains", "そのまま": "As is", "薄くする": "Fade", "解析した Chain のカートゥーン": "Cartoon of the analysed chains", "半透明": "See-through", "「それ以外すべて」と解析したときは、ほかの Chain はありません": "With \"everything else\" there are no other chains",
   "表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）": "Style (sticks, CPK), thickness, side chain only and so on are set in the display settings of the Display & export tab (shared with clicked residues)", 
+  "DNA との相互作用を2Dマップに": "2D map of DNA interactions", "2Dマップの軸方向の図と同じ向きにしました（DNA の軸を手前から奥へ、0° を上）": "Turned to match the axial view of the 2D map (DNA axis pointing away, 0° up)", "Å 以内": "Å or closer", "DNA（核酸）とタンパク質などの相互作用を、はしご形の DNA の模式図に描く別ページを開きます。判定は下の「判定条件」と同じで、どの種類の相互作用でもない残基も、この距離以内なら「その他の接触」として載せます": "Opens a separate page that draws the interactions of DNA (nucleic acids) with proteins and others on a ladder diagram of the DNA. The criteria are those below; residues with no typed interaction are listed as \"other contacts\" when within this distance", "核酸の Chain がありません": "No nucleic-acid chain", "2Dマップにデータを渡せませんでした（ブラウザの保存領域）": "Could not pass the data to the 2D map (browser storage)", "ポップアップがブロックされました。許可してからもう一度押してください": "The pop-up was blocked. Allow it and press again",
   "チェーン間の相互作用と界面面積の解析結果": "Chain interaction and interface area results", "結果は画面下の「チェーン間の相互作用と界面面積」タブに出ます。": "Results appear in the \"Chain interactions and interface area\" tab under the viewer.",
   "Å（Chain間のみ）": "Å (chain–chain only)", "Chain 間の解析で、重原子どうしがこの距離以内なら「その他の接触」とします": "In the chain–chain analysis, heavy atoms within this distance count as \"Other contact\"",
   "3D表示に付ける:": "Show in 3D:", "水を介した水素結合": "Water bridge", "水素結合と同じ上限": "same limit as H-bonds", "重原子間": "heavy atoms", "Å（Chain間の解析だけ）": "Å (chain–chain analysis only)", "左の ☑ は Chain 間の解析で表示する種類、右の数字は見つかった数です。": "☑ on the left: types shown in the chain–chain analysis; the number on the right: how many were found.", "Chain間の解析で表示する": "Show in the chain–chain analysis", 
@@ -1559,6 +1561,8 @@ const P = (re, f) => [re, f];
 const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベース': 'structure-based', '残基番号': 'residue numbers', '自動': 'auto'};
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
 const PATTERNS = [
+  P(/^2Dマップを開きました（相互作用 (\d+) 件、残基 (\d+)）$/, (m, a, b) => `Opened the 2D map (${a} interactions, ${b} residues)`),
+  P(/^2Dマップ用の解析に失敗: (.*)$/, (m, e) => `Analysis for the 2D map failed: ${e}`),
   P(/^(.+): (.+) から取得できませんでした（30 秒間データが届かなかったため打ち切り）$/, (m, id, u) => `${id}: could not fetch from ${u} (no data for 30 s, given up)`),
   P(/^(EMD-\d+) のマップファイルを取得中 ([\d.]+)(?: \/ ([\d.]+) MB（(\d+)%）| MB)（Esc で中止）$/, (m, id, a, b, pc) => `Fetching the map file of ${id}: ${a}${b ? ` / ${b} MB (${pc}%)` : ' MB'} (Esc to stop)`),
   P(/^(EMD-\d+) のマップファイルの取得を中止しました$/, (m, id) => `Stopped fetching the map file of ${id}`),
@@ -5351,6 +5355,161 @@ $('#ifRun').onclick = () => {
   if (!A || !B) return;
   if (A === B) return status('異なるChainを選んでください', true);
   queueIfc(A, B, true);
+};
+/* ---------- DNA–protein 2D map: the analysis runs here, ShikaPlot (../shikaplot/) only draws ----------
+   The data go through localStorage (same origin), so nothing leaves the browser. */
+const MAP_KEY = 'shikamol_dnamap';
+// coordinates for the map's view down the helix axis, to 0.01 Å
+const rnd3 = p => p ? p.map(v => Math.round(v * 100) / 100) : undefined;
+// base atoms facing the major / minor groove; the Watson–Crick edge atoms are left unmarked
+const GROOVE = {A: {N7: 'M', C8: 'M', N6: 'M', C5: 'M', N3: 'm', C2: 'm'}, G: {N7: 'M', C8: 'M', O6: 'M', C5: 'M', N3: 'm', N2: 'm'},
+  C: {N4: 'M', C5: 'M', C6: 'M', O2: 'm'}, T: {O4: 'M', C7: 'M', C5M: 'M', C5: 'M', C6: 'M', O2: 'm'}, U: {O4: 'M', C5: 'M', C6: 'M', O2: 'm'}};
+function nucPart(an) {
+  if (!an || an === 'ring') return 'B';
+  if (an === 'P' || an === "O5'" || PHOS_O.has(an) || an.includes('/')) return 'P';    // 'OP1/OP2' is a charge centre
+  // the 2′-OH of RNA gets its own part: proteins that tell RNA from DNA often read it
+  if (an === "O2'") return 'O2';
+  return an.includes("'") ? 'S' : 'B';
+}
+function dnaMapData(cut) {
+  const S = structs[active];
+  const base = ' and /0 and not water and not hydrogen' + (S && S.hetHiddenSele ? ' and not ' + S.hetHiddenSele : '');
+  const nucCh = chains.filter(c => c.nucleic).map(c => c.name);
+  if (!nucCh.length) throw new Error('核酸の Chain がありません');
+  const selN = '(' + nucCh.map(n => ':' + n).join(' or ') + ') and nucleic' + base, selP = 'not nucleic' + base;
+  // nucleotides in file order, with the atoms used to find Watson–Crick pairs. A residue holding only a phosphate
+  // (no C1′) is not a nucleotide: it becomes the 3′-terminal phosphate of the nucleotide before it or the 5′ phosphate
+  // of the one after it (below)
+  const nts = [], ntIdx = new Map(), ponly = [];
+  comp.structure.eachResidue(r => {
+    const key = `${r.chainname}|${r.resno}|${r.inscode || ''}|${r.resname}`;
+    if (ntIdx.has(key) || ponly.some(x => x.key === key)) return;
+    const b = NUC3[r.resname] || 'N', at = {};
+    r.eachAtom(a => { at[a.atomname] = [a.x, a.y, a.z]; });
+    if (!at["C1'"] && at.P) { ponly.push({key, ch: r.chainname, rs: r.resno, P: at.P}); return; }
+    ntIdx.set(key, nts.length);
+    const pur = 'AG'.includes(b), bo = [];
+    // base N/O atoms (no primes, no phosphate oxygens), for pairs that are not Watson–Crick
+    for (const [n, p] of Object.entries(at)) if (/^[NO]/.test(n) && !n.includes("'") && !PHOS_O.has(n)) bo.push(p);
+    nts.push({ch: r.chainname, rs: r.resno, ic: r.inscode || '', rn: r.resname, b, hasP: !!at.P, wc: pur ? at.N1 : at.N3, hg: pur ? at.N7 : at.N3, pur, bo,
+      o3: at["O3'"], o5: at["O5'"], key, xp: rnd3(at.P), xc1: rnd3(at["C1'"])});
+  }, new NGL.Selection(selN));
+  const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+  // terminal phosphates, from the geometry so they are found however the file models them: a phosphorus bonded
+  // (≤ 1.9 Å) to O3′ that is not the 5′ phosphate of the next nucleotide is a 3′-terminal phosphate. When it lies in
+  // the nucleotide's own residue (a modified component), the atoms around it are remembered so contacts to them
+  // count as the 3′ phosphate
+  const phos = [];
+  comp.structure.eachAtom(a => phos.push({p: [a.x, a.y, a.z], key: `${a.chainname}|${a.resno}|${a.inscode || ''}|${a.resname}`, an: a.atomname}), new NGL.Selection('_P and /0'));
+  const p3an = new Map();
+  nts.forEach((x, i) => {
+    if (!x.o3) return;
+    const next = nts[i + 1] && nts[i + 1].ch === x.ch && nts[i + 1].rs === x.rs + 1 ? nts[i + 1] : null;
+    const hitP = phos.find(q => dist(q.p, x.o3) <= 1.9 && !(next && q.key === next.key));
+    if (!hitP) return;
+    x.p3 = true;
+    const po = ponly.find(y => y.key === hitP.key);
+    if (po) { ntIdx.set(po.key, {n: i, part: 'P3'}); po.used = true; }
+    else if (hitP.key === x.key) {
+      const names = new Set([hitP.an]);
+      comp.structure.eachAtom(a => { if (Math.hypot(a.x - hitP.p[0], a.y - hitP.p[1], a.z - hitP.p[2]) <= 1.7) names.add(a.atomname); },
+        new NGL.Selection(`:${x.ch} and ${x.rs}${x.ic ? '^' + x.ic : ''} and /0`));
+      p3an.set(i, names);
+    }
+  });
+  // a phosphate-only residue bonded to the O5′ of the next nucleotide is that nucleotide's 5′ phosphate
+  ponly.filter(po => !po.used).forEach(po => {
+    const i = nts.findIndex(x => x.ch === po.ch && x.o5 && dist(x.o5, po.P) <= 1.9);
+    if (i >= 0) { nts[i].hasP = true; ntIdx.set(po.key, {n: i, part: 'P'}); }
+  });
+  const near = (x, y) => x.ch === y.ch && Math.abs(x.rs - y.rs) < 3;
+  // pairs, the closest partner on both sides, in three rounds so a Watson–Crick pair is never taken by a weaker one:
+  // Watson–Crick (complementary bases, purine N1 – pyrimidine N3 ≤ 3.9 Å: crystal structures at modest resolution
+  // and frayed ends often stretch a real G·C pair past 3.5 Å, as in 7TQB), Hoogsteen (purine N7 – pyrimidine N3
+  // ≤ 3.5 Å), then any other pair, mismatches included, with at least two base N/O atom pairs ≤ 3.4 Å
+  const pairs = [], paired = new Array(nts.length).fill(false);
+  const round = (type, score) => {
+    const best = nts.map(() => [-1, Infinity]);
+    nts.forEach((x, i) => nts.forEach((y, j) => {
+      if (j <= i || paired[i] || paired[j] || near(x, y)) return;
+      const d = score(x, y); if (d === null) return;
+      if (d < best[i][1]) best[i] = [j, d];
+      if (d < best[j][1]) best[j] = [i, d];
+    }));
+    best.forEach(([j], i) => { if (j > i && best[j][0] === i) { pairs.push([i, j, type]); paired[i] = paired[j] = true; } });
+  };
+  const COMP = {A: 'TU', G: 'C', C: 'G', T: 'A', U: 'A'};
+  round('wc', (x, y) => { if (!x.wc || !y.wc || !(COMP[x.b] || '').includes(y.b)) return null; const d = dist(x.wc, y.wc); return d <= 3.9 ? d : null; });
+  round('hg', (x, y) => {
+    if (x.pur === y.pur) return null;
+    const [u, v] = x.pur ? [x, y] : [y, x];
+    if (!u.hg || !v.hg) return null; const d = dist(u.hg, v.hg); return d <= 3.5 ? d : null;
+  });
+  round('other', (x, y) => {
+    let k = 0, m = Infinity;
+    for (const p of x.bo) for (const q of y.bo) { const d = dist(p, q); if (d <= 3.4) { k++; m = Math.min(m, d); } }
+    return k >= 2 ? m : null;
+  });
+  nts.forEach(x => { delete x.wc; delete x.hg; delete x.pur; delete x.bo; delete x.o3; delete x.o5; delete x.key; });
+  const r = analyseSel(selN, selP, cut);
+  const res = new Map(), contacts = [];
+  const resOf = a => {
+    if (!res.has(a.key)) res.set(a.key, {key: a.key, ch: a.ch, rn: a.rn, rs: a.rs, ic: a.ic, kind: a.kind, one: ONE[a.rn] || a.rn});
+    return a.key;
+  };
+  for (const p of r.pairs) {
+    const hit = ntIdx.get(p.ra.key);
+    if (hit === undefined) continue;
+    const n = typeof hit === 'number' ? hit : hit.n;
+    const items = p.items.length ? p.items : p.min <= cut ? [{t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min}] : [];
+    for (const it of items) {
+      const an = it.a.an || 'ring', part = typeof hit === 'number' ? (p3an.has(n) && an.split('/').some(x => p3an.get(n).has(x)) ? 'P3' : nucPart(an)) : hit.part;
+      contacts.push({r: resOf(p.rb), n, part, g: part === 'B' ? (GROOVE[nts[n].b] || {})[an] || '' : '', t: it.t, d: +it.d.toFixed(2),
+        na: an, ra: it.b.an || 'ring', sub: it.sub || '', w: it.w ? it.w.rn + it.w.rs : '', xr: rnd3([it.b.x, it.b.y, it.b.z])});
+    }
+  }
+  // secondary structure of each residue, for the residue symbols (helix, strand, loop)
+  // and the element it belongs to, numbered along each chain by kind (H4 = the chain's fourth helix), so the map can
+  // plot whole helices and strands
+  const ssOf = new Map(), sseOf = new Map(), cnt = new Map(), run = new Map();
+  comp.structure.eachResidue(r => {
+    if (!r.isProtein()) return;
+    const s = r.sstruc, k = `${r.chainname}|${r.resno}|${r.inscode || ''}|${r.resname}`, ss = s === 'h' || s === 'g' || s === 'i' ? 'H' : s === 'e' || s === 'b' ? 'E' : 'L';
+    const ch = r.chainname, prev = run.get(ch), c = cnt.get(ch) || {H: 0, E: 0, L: 0};
+    if (!prev || prev.ss !== ss || r.resno - prev.rs > 1) { c[ss]++; cnt.set(ch, c); }
+    run.set(ch, {ss, rs: r.resno});
+    ssOf.set(k, ss); sseOf.set(k, ss + c[ss]);
+  }, new NGL.Selection(selP));
+  for (const x of res.values()) { x.ss = x.kind === 'prot' ? ssOf.get(x.key) || 'L' : ''; if (sseOf.has(x.key)) x.sse = sseOf.get(x.key); }
+  const colors = {};
+  chains.forEach(c => { colors[c.name] = c.color; });
+  return {v: 2, name: (S && S.name) || pdbId || 'structure', cut, made: new Date().toISOString(),
+    crit: {hb: HBSET.max, salt: HBSET.salt, merge: HBSET.merge}, colors, nts, pairs, res: [...res.values()], contacts};
+}
+// the map asks to look down the DNA helix axis with its 0° direction upwards, so the 3D view can be laid over the
+// axial plot. The axis comes in the structure's own coordinates; a superposed structure's transform is applied.
+window.addEventListener('storage', e => {
+  if (e.key !== MAP_KEY + '_view' || !e.newValue || !comp) return;
+  try {
+    const v = JSON.parse(e.newValue), M = comp.matrix;
+    const c = new NGL.Vector3(...v.center).applyMatrix4(M), d = new NGL.Vector3(...v.dir).transformDirection(M), u = new NGL.Vector3(...v.up).transformDirection(M);
+    // NGL's camera sits on −z looking towards +z, so the axis maps to +z (away) and screen right is u × d
+    const r = new NGL.Vector3().crossVectors(u, d).normalize(), dist = stage.viewerControls.getCameraDistance();
+    const m = new NGL.Matrix4().set(r.x, r.y, r.z, 0, u.x, u.y, u.z, 0, d.x, d.y, d.z, 0, 0, 0, 0, 1);
+    m.scale(new NGL.Vector3(dist, dist, dist)); m.setPosition(new NGL.Vector3(-c.x, -c.y, -c.z));
+    stage.animationControls.orient(m, 600);
+    status('2Dマップの軸方向の図と同じ向きにしました（DNA の軸を手前から奥へ、0° を上）');
+  } catch (err) { log(err); }
+});
+$('#dnaMapBtn').onclick = () => {
+  if (!comp) return status('先に構造を読み込んでください', true);
+  const cut = Math.min(8, Math.max(3, +$('#dnaMapCut').value || 5));
+  let data;
+  try { data = dnaMapData(cut); } catch (e) { return status('2Dマップ用の解析に失敗: ' + (e.message || e), true); }
+  try { localStorage.setItem(MAP_KEY, JSON.stringify(data)); } catch (e) { return status('2Dマップにデータを渡せませんでした（ブラウザの保存領域）', true); }
+  const w = window.open('../shikaplot/', 'shikamol_map');
+  if (!w) return status('ポップアップがブロックされました。許可してからもう一度押してください', true);
+  status(`2Dマップを開きました（相互作用 ${data.contacts.length} 件、残基 ${data.res.length}）`);
 };
 function queueIfc(A, B, zoom, groups) {
   const target = comp, cut = Math.min(6, Math.max(3, +$('#ifCut').value || 4));
