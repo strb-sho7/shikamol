@@ -4070,14 +4070,15 @@ $('#surfOp').oninput = e => {
 $('#surfOp').onchange = () => { drawSym(); stash(); };
 
 /* ---------- colour by structure (one colour per structure) ---------- */
-$('#colorBy').onchange = e => {
-  const v = e.target.value;
+/* `quiet`: called by undo or a scene, which report for themselves */
+function setColorBy(v, quiet) {
+  $('#colorBy').value = v;
   rainbowMode = v === 'rainbow' || v === 'rainbowcb' || v === 'plddt' || v === 'ss' || RES_MODES.has(v) ? v : '';
   if (!structs.length) return;
   const byStruct = v === 'struct', back = active;
   const pal = PALETTES[$('#palette').value];
   structs.forEach((st, i) => {
-    activate(i);
+    activate(i, true);
     if (byStruct) {
       if (!st.prevColors) st.prevColors = chains.map(c => c.color);
       chains.forEach(c => c.color = pal[i % pal.length]);
@@ -4087,8 +4088,9 @@ $('#colorBy').onchange = e => {
     }
     chains.forEach(chainReps); refreshChainColored(); drawSym();
   });
-  activate(back);
+  activate(back, true);
   renderChains(); renderSeq();
+  if (quiet) return;
   status(rainbowMode === 'plddt' ? '予測の信頼度（pLDDT）で色分けしています：' + PLDDT_BANDS.map(b => b[2]).join('・') + '。PDB ID で開いた実験構造は灰色です（手元のファイルは B 因子の欄の値で塗ります）'
     : rainbowMode === 'aatype' ? 'アミノ酸の種類で色分けしています：疎水性（Ala・Val・Leu・Ile・Met）＝青、芳香族（Phe・Trp・Tyr・His）＝水色、正電荷（Lys・Arg）＝赤、負電荷（Asp・Glu）＝紫、極性（Ser・Thr・Asn・Gln）＝緑、Cys＝桃、Gly＝橙、Pro＝黄。画面下の配列の文字も同じ色です'
     : rainbowMode === 'charge' ? '電荷で色分けしています：正（Lys・Arg）＝青、負（Asp・Glu）＝赤、His＝水色（環境によって正電荷）、それ以外＝灰色。画面下の配列の文字も同じ色です'
@@ -4097,7 +4099,8 @@ $('#colorBy').onchange = e => {
     : rainbowMode === 'ss' ? '二次構造で色分けしています：ヘリックス＝赤、βストランド＝水色、それ以外＝薄い灰色'
     : rainbowMode ? `N末から C末（核酸は 5'から 3'）に向かって、Chainごとに紫→緑→黄で塗っています。クリックした残基のスティックの炭素も同じ色です`
     : byStruct ? '構造ごとに単色で表示しています（Chainの色パネルで個別に変えることもできます）' : 'Chainごとの色に戻しました');
-};
+}
+$('#colorBy').onchange = e => setColorBy(e.target.value);
 
 function chainColorChoice(targets) {
   const color = targets[0]?.color;
@@ -10969,7 +10972,7 @@ function undoSnap(includeNames = true) {
   stash();
   return {
     active: structs[active] ? structs[active].sid : null,
-    g: {look: $('#look').value, shade, outline: outlineLevel, fog: String(fogV), cartOp, bg: $('#bg').value, leg: clone(legend)},
+    g: {look: $('#look').value, shade, outline: outlineLevel, fog: String(fogV), cartOp, bg: $('#bg').value, leg: clone(legend), cb: $('#colorBy').value},
     st: structs.map(st => ({sid: st.sid, vis: st.visible !== false,
       ...(includeNames ? {name: st.name, aliases: clone(st.aliases || null)} : {}),
       chains: st.chains.map(c => ({name: c.name, color: c.color, type: c.type, surf: !!c.surf, visible: c.visible})),
@@ -11030,6 +11033,10 @@ async function undoApply(snap) {
   undoBusy = true; clearTimeout(undoT);
   try {
     stash();
+    // the colouring mode first: it repaints the chains, and the snapshot's own chain colours are applied after it
+    // (snapshots from before the mode was recorded have no `cb` and leave it alone)
+    const cb = snap.g.cb;
+    if (cb !== undefined && cb !== $('#colorBy').value && [...$('#colorBy').options].some(o => o.value === cb)) setColorBy(cb, true);
     const cur = undoSnap(), back = structs[active] ? structs[active].sid : null;
     // global look
     const g = snap.g, cg = cur.g;
@@ -11052,12 +11059,12 @@ async function undoApply(snap) {
       if (t.vis !== c.vis) setStructVisible(i, t.vis);
       const diff = ['chains', 'het', 'hetKinds', 'hetHidden', 'surface', 'extras', 'groups'].some(k => JSON.stringify(t[k]) !== JSON.stringify(c[k]));
       if (!diff) continue;
-      if (i !== active) activate(i);
+      if (i !== active) activate(i, true);
       undoApplyStruct(t);
       stash();
     }
     const bi = structs.findIndex(x => x.sid === back);
-    if (bi >= 0 && bi !== active) activate(bi);
+    if (bi >= 0 && bi !== active) activate(bi, true);
     // current selection (active structure only)
     const t = snap.st.find(x => x.sid === back), c = cur.st.find(x => x.sid === back);
     if (t && c && (JSON.stringify(t.focus) !== JSON.stringify(c.focus) || t.fch !== c.fch || t.fsur !== c.fsur)) {
