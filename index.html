@@ -171,14 +171,14 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 #flist button{font-size:11px;padding:1px 6px}
 #flist .ft{display:flex;flex-wrap:wrap;gap:4px 10px;margin-bottom:4px}
 #flist .ft label{display:inline-flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap}
-#flist .sw{display:inline-block;width:10px;height:10px;border-radius:2px}
-#flist table{border-collapse:collapse;width:auto}
-#flist td{padding:1px 10px 1px 3px;white-space:nowrap;border-top:1px solid #ffffff1a}
-#flist{container-type:inline-size}
-@container (max-width:560px){#flist table{font-size:11px}#flist td{padding:1px 4px 1px 1px}}
-#flist tr.ix{cursor:pointer}
-#flist tr.ix:hover td{background:#ffffff1f}
-#flist td.d{text-align:right;font-variant-numeric:tabular-nums}
+#flist .sw,.interaction-table .sw{display:inline-block;width:10px;height:10px;border-radius:2px}
+#flist table,.interaction-table{border-collapse:collapse;width:auto}
+#flist td,.interaction-table td{padding:1px 10px 1px 3px;white-space:nowrap;border-top:1px solid #ffffff1a}
+#flist,#ipane{container-type:inline-size}
+@container (max-width:560px){#flist table,.interaction-table{font-size:11px}#flist td,.interaction-table td{padding:1px 4px 1px 1px}}
+#flist tr.ix,.interaction-table tr{cursor:pointer}
+#flist tr.ix:hover td,.interaction-table tr:hover td{background:#ffffff1f}
+#flist td.d,.interaction-table td.d{text-align:right;font-variant-numeric:tabular-nums}
 #flist.min .ft,#flist.min table,#flist.min .fhint{display:none}
 #flist .fhint{opacity:.7;margin-top:4px}
 #flist .fdet>summary{cursor:pointer;opacity:.8;margin-bottom:3px}
@@ -308,15 +308,11 @@ kbd{background:#2b3240;border-radius:3px;padding:0 4px;font-size:11px}
 #ipane .row{margin:3px 0}
 #ipane .ifsl{display:inline-flex;align-items:center;gap:6px}#ipane .ifsl input{width:120px;flex:none}#ipane .ifsl .lv{width:3em;flex:none;text-align:left}
 #ipane button{font-size:12px;padding:2px 9px}#ipane .chip{font-size:12px}
-.ifr{padding:5px 6px;border-bottom:1px solid #22262e;cursor:pointer;font-size:12.5px}
-.ifr:hover{background:#1a1e26}
-.ifr .res{font-family:ui-monospace,monospace;font-weight:600}
-.bsa{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
+.bsa{width:auto;border-collapse:collapse;font-size:12px;margin-top:4px}
 .bsa th{text-align:left;color:var(--mute);font-weight:600;border-bottom:1px solid var(--line);padding:2px 4px}
 .bsa td{padding:2px 4px;border-bottom:1px solid #22262e;cursor:pointer}
 .bsa td:nth-child(n+2),.bsa th:nth-child(n+2){text-align:right}
 .bsa tr[data-k]:hover td{background:#1a1e26}
-.tag{display:inline-block;border-radius:4px;padding:0 5px;margin:2px 3px 0 0;font-size:11px;color:#111}
 #log{max-height:160px;overflow:auto;font-family:ui-monospace,monospace;font-size:11px;color:var(--warn);white-space:pre-wrap}
 details summary{cursor:pointer;color:var(--mute);font-size:12px}
 details.sec{border:2px solid #3a414e;border-radius:8px;margin:0 0 8px;background:#ffffff05}
@@ -680,7 +676,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div class="row"><button id="symBuild" disabled>選んだ対称分子を加えた構造を作る</button></div>
   </div>
 
-  <h2>Chain間の相互作用 <span class="small an"></span></h2>
+  <h2>チェーン間の相互作用と界面面積 <span class="small an"></span></h2>
   <div class="row">
     <div class="ifpair"><select id="ifA"></select><span class="small">と</span><select id="ifB"></select></div>
     <button class="pri" id="ifRun">解析</button>
@@ -711,7 +707,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div class="row small"><label title="Lys・Arg・His と Asp・Glu・リン酸のように、電荷をもつ基どうしの水素結合は塩橋と同じ相互作用です。オフにすると「水素結合」と「塩橋」の2行で表示します"><input type="checkbox" id="critMerge"> 塩橋と重なる水素結合は「塩橋（水素結合あり）」の1行にまとめる</label></div>
     <div class="row small"><button id="critReset">初期値に戻す</button><span>水を介した水素結合は水素結合と同じ上限です。設定はセッションにも保存されます。</span></div>
   </details>
-  <div class="small" id="ifWhere" style="display:none">結果は画面下の「Chain間の相互作用」タブに出ます。</div>
+  <div class="small" id="ifWhere" style="display:none">結果は画面下の「チェーン間の相互作用と界面面積」タブに出ます。</div>
   <details><summary>判定基準</summary>
     <div class="small" style="margin-top:4px">
       PLIP（Salentin et al., 2015）の判定基準（plip/basic/config.py の値）に合わせています。結晶構造には水素原子がないため、水素の角度を使う条件は重原子の角度で近似しています。<br>
@@ -985,7 +981,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div id="chainLegend"></div>
     <div id="boxLayer"><div id="boxRect"></div></div>
     <div id="vtools"><div class="vrow"><button id="undoBtn" disabled title="1つ前の表示に戻す（Ctrl／⌘＋Z）">↶ 戻す</button><button id="redoBtn" disabled title="戻した操作をやり直す（Ctrl／⌘＋Shift＋Z）">↷</button><button id="boxBtn" title="オンの間は、分子ウィンドウ上でドラッグした四角の中の残基をまとめて選択します（Alt／Option を押しながらドラッグでも同じ）。Ctrl／⌘／Shift を押しながら、または「＋ 追加選択」がオンのときは選択に追加します">▭ 範囲選択</button></div><div class="vrow"><select id="measKind" style="display:none" title="測るもの"><option value="2">距離（2原子）</option><option value="3">角度（3原子）</option><option value="4">二面角（4原子）</option></select><button id="measBtn" title="オンの間は、タップ（クリック）した原子どうしの距離・角度・二面角を測ります（Esc でオフ）">📏 測定</button><button id="fullBtn" title="分子ウィンドウだけを画面いっぱいに表示します（F キー。もう一度押すか Esc で戻る）">⛶ 全画面</button></div><div class="vrow"><button id="sceneBtn" title="今の表示（視点・色・表示形式・選択・ラベル）に名前を付けてシーンとして残します。画面下の「シーン」タブから切り替えられます">🎬 シーンを追加</button></div><div class="vrow"><div id="turnPad" title="矢印の向きに、真ん中の角度だけ分子を回します（真ん中を押すと 30°・45°・90°・180° を切り替え）"><button data-t="u" title="上へ回す">▲</button><button data-t="l" title="左へ回す">◀</button><button id="turnDeg" title="回す角度（押すたびに 30° → 45° → 90° → 180°）">90°</button><button data-t="r" title="右へ回す">▶</button><button data-t="d" title="下へ回す">▼</button></div></div><div id="measPanel"></div></div>
-    <div id="info"><span id="infoT"></span><button id="selSave" title="いまの選択に名前を付けて保存します（画面下の「保存した選択」に入ります）">★ 選択を保存</button><button id="scBtn" title="選んだ残基の周囲もスティック表示するかどうか（「表示・出力」タブの「③ クリックしたときの表示」と同じ設定）">周囲 5 Å</button><button id="ixOpen" style="display:none" title="画面下の「相互作用」タブを開いて、選んだ残基の相互作用の一覧を表示します"><span>⇄ 相互作用</span> <span id="ixOpenN"></span></button><button id="ctxBtn" title="右クリックと同じメニューを開きます（タブレットでは分子ウィンドウの長押しでも開けます）">⋯ メニュー</button><button id="addMode" title="オンの間は、タップ（クリック）した残基を選択に追加します。キーボードの Ctrl／⌘ と同じ働きです。タブレット向け">＋ 追加選択</button><button id="keepBtn" style="display:none" title="ほかの構造の残基をクリックしても、この構造の選択（スティックと相互作用）を残します">📌 残す</button><button id="linkBtn" style="display:none" title="ほかの構造でも、同じ Chain 名・残基番号の残基をスティック表示します（相互作用も構造ごとに計算）">🔗 連動</button></div>
+    <div id="info"><span id="infoT"></span><button id="selSave" title="いまの選択に名前を付けて保存します（画面下の「保存した選択」に入ります）">★ 選択を保存</button><button id="scBtn" title="選んだ残基の周囲もスティック表示するかどうか（「表示・出力」タブの「③ クリックしたときの表示」と同じ設定）">周囲 5 Å</button><button id="ifSelection" style="display:none" title="選んだチェーン全体と、表示中の相互作用の相手チェーンとの界面を計算します">界面面積を計算</button><button id="ixOpen" style="display:none" title="画面下の「相互作用」タブを開いて、選んだ残基の相互作用の一覧を表示します"><span>⇄ 相互作用</span> <span id="ixOpenN"></span></button><button id="ctxBtn" title="右クリックと同じメニューを開きます（タブレットでは分子ウィンドウの長押しでも開けます）">⋯ メニュー</button><button id="addMode" title="オンの間は、タップ（クリック）した残基を選択に追加します。キーボードの Ctrl／⌘ と同じ働きです。タブレット向け">＋ 追加選択</button><button id="keepBtn" style="display:none" title="ほかの構造の残基をクリックしても、この構造の選択（スティックと相互作用）を残します">📌 残す</button><button id="linkBtn" style="display:none" title="ほかの構造でも、同じ Chain 名・残基番号の残基をスティック表示します（相互作用も構造ごとに計算）">🔗 連動</button></div>
     <div id="status" class="show">PDB IDを入力して「読込」</div>
     <div id="deerRun" title="処理中"><svg viewBox="0 -4 60 44">
  <defs>
@@ -1023,7 +1019,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div id="drop">ここにドロップ（構造・マップ・MTZ・マップ係数・セッション）</div>
   </div>
   <div id="seqbar" title="ドラッグで下の欄の高さを変更（ダブルクリックで元の高さ）"></div>
-  <div id="btabs"><button data-b="p-struct" class="pb">構造</button><button data-b="p-ana" class="pb">解析</button><button data-b="p-map" class="pb">電子密度</button><button data-b="p-view" class="pb pl">表示・出力</button><button data-b="seq">配列</button><button data-b="ix">相互作用<span id="btIxN"></span></button><button data-b="ifc" title="「解析」タブで実行した Chain 間の相互作用の解析結果">Chain間の相互作用</button><button data-b="grp" title="保存した選択と最近の選択の履歴">保存した選択<span id="btGrN"></span></button><button data-b="scn" title="保存したシーンの一覧（押すとその表示に移ります）">シーン<span id="btScN"></span></button><button data-b="mut" title="「解析」タブの「変異の位置」と「構造上で置き換えてみる」の結果">変異</button><button data-b="meas" title="測った距離・角度・二面角の一覧">測定<span id="btMeN"></span></button><button data-b="log" title="これまでの操作とその結果の記録（新しいものが下）">操作の記録</button></div>
+  <div id="btabs"><button data-b="p-struct" class="pb">構造</button><button data-b="p-ana" class="pb">解析</button><button data-b="p-map" class="pb">電子密度</button><button data-b="p-view" class="pb pl">表示・出力</button><button data-b="seq">配列</button><button data-b="ix">相互作用<span id="btIxN"></span></button><button data-b="ifc" title="チェーン間の相互作用と界面面積の解析結果">チェーン間の相互作用と界面面積</button><button data-b="grp" title="保存した選択と最近の選択の履歴">保存した選択<span id="btGrN"></span></button><button data-b="scn" title="保存したシーンの一覧（押すとその表示に移ります）">シーン<span id="btScN"></span></button><button data-b="mut" title="「解析」タブの「変異の位置」と「構造上で置き換えてみる」の結果">変異</button><button data-b="meas" title="測った距離・角度・二面角の一覧">測定<span id="btMeN"></span></button><button data-b="log" title="これまでの操作とその結果の記録（新しいものが下）">操作の記録</button></div>
   <div id="bpane"><div id="seq"></div><div id="flist"></div><div id="ipane"><div class="row" id="ifTools" style="display:none">    <label><input type="checkbox" id="ifShow" checked> 3D表示</label><label class="small"><input type="checkbox" id="ifLabels" checked> 残基名</label><label class="small"><input type="checkbox" id="ifDist"> 距離</label><button id="ifOpts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button>        <button id="ifCopy">表をコピー（TSV）</button>    <button id="ifClear">リセット</button>  </div><div class="row small" id="ifEmph" style="display:none"><span>強調:</span><label>ほかのChain <select data-emph="other"><option value="show">そのまま</option><option value="fade">薄くする</option><option value="hide">隠す</option></select></label><label class="ifsl">解析した Chain のカートゥーンの透明度 <input type="range" data-emph="selfT" min="0" max="90" step="5" value="0"><span class="lv" id="ifSelfV">0%</span></label></div><div id="ifList"></div></div><div id="gpane"><div class="small" id="gdesc">残基を選んで分子ウィンドウ左上の「★ 選択を保存」を押すと、名前を付けてここに残せます。左のチェックを入れると、その残基を選んだ色で常に表示します。セッションにも入ります。</div><div id="groups"></div></div><div id="upane"><div id="upMm" style="display:none"><div class="uph">構造上で置き換えた結果</div><div id="mmRes"></div></div><div id="upMut" style="display:none"><div class="uph">変異の位置</div><div id="mutHist"></div><div class="row" id="mutTools" style="display:none">
     <label><input type="checkbox" id="mutShow" checked> 3D表示</label>
     <button id="mutSelAll" title="変異の位置をまとめて選択し、それぞれの相互作用を分子ウィンドウに出します">まとめて選択</button>
@@ -1253,7 +1249,7 @@ const EXACT = new Map(Object.entries({
   "文字の背景": "Text background", "自動（画面の背景に合わせた半透明）": "Auto (see-through, like the screen background)", "ラベルの文字の後ろに付ける背景。解析用・図用のどちらにも、書き出す画像にも効きます。白なら文字は黒、黒なら文字は白になります": "A box behind the label text, for both analysis and figure labels and in exported images. With white the text turns black, with black it turns white",
   "強調:": "Emphasis:", "ほかのChain": "Other chains", "そのまま": "As is", "薄くする": "Fade", "解析した Chain のカートゥーン": "Cartoon of the analysed chains", "半透明": "See-through", "「それ以外すべて」と解析したときは、ほかの Chain はありません": "With \"everything else\" there are no other chains",
   "表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）": "Style (sticks, CPK), thickness, side chain only and so on are set in the display settings of the Display & export tab (shared with clicked residues)", 
-  "「解析」タブで実行した Chain 間の相互作用の解析結果": "Results of the chain–chain interaction analysis run in the Analysis tab", "結果は画面下の「Chain間の相互作用」タブに出ます。": "Results appear in the \"Chain interactions\" tab under the viewer.",
+  "チェーン間の相互作用と界面面積の解析結果": "Chain interaction and interface area results", "結果は画面下の「チェーン間の相互作用と界面面積」タブに出ます。": "Results appear in the \"Chain interactions and interface area\" tab under the viewer.",
   "Å（Chain間のみ）": "Å (chain–chain only)", "Chain 間の解析で、重原子どうしがこの距離以内なら「その他の接触」とします": "In the chain–chain analysis, heavy atoms within this distance count as \"Other contact\"",
   "3D表示に付ける:": "Show in 3D:", "水を介した水素結合": "Water bridge", "水素結合と同じ上限": "same limit as H-bonds", "重原子間": "heavy atoms", "Å（Chain間の解析だけ）": "Å (chain–chain analysis only)", "左の ☑ は Chain 間の解析で表示する種類、右の数字は見つかった数です。": "☑ on the left: types shown in the chain–chain analysis; the number on the right: how many were found.", "Chain間の解析で表示する": "Show in the chain–chain analysis", 
   "操作の記録": "Log", "これまでの操作とその結果の記録（新しいものが下）": "Record of operations and their results (newest at the bottom)", "このページを開いてからの操作の記録です（新しいものが下）": "Operations since this page was opened (newest at the bottom)", "操作の記録をコピーしました": "Log copied", "選択を解除": 'Clear selection',
@@ -1327,7 +1323,7 @@ const EXACT = new Map(Object.entries({
   'リガンドの炭素の色': 'Ligand carbon colour',
   'イオン': 'Ions',
   '水': 'Water',
-  'Chain間の相互作用': 'Interactions between chains',
+  'チェーン間の相互作用と界面面積': 'Chain interactions and interface area',
   
   '接触とみなす距離': 'Contact distance',
   '残基名': 'Residue labels',
@@ -1506,6 +1502,8 @@ const EXACT = new Map(Object.entries({
   '塩橋: 上の「判定条件」で選んだ方法。電荷をもつ基どうしの水素結合は塩橋と同じ相互作用なので、「塩橋（水素結合あり）」として1回だけ数え、水素結合の本数には入れません（判定条件で切り替え可）。電荷をもつ原子は、正が Arg（NE・NH1・NH2）・Lys（NZ）・His（ND1・NE2）、負が Asp（OD1・OD2）・Glu（OE1・OE2）と核酸のリン酸の O（OP1・OP2）。電荷中心はそれらの重心（核酸はリン）。His は常に正電荷として扱います。': 'Salt bridge: the method chosen under Criteria above. An H-bond between two charged groups is the same contact as their salt bridge, so it is counted once as "Salt bridge (with H-bond)" and not as an H-bond (switchable). Charged atoms: Arg (NE, NH1, NH2), Lys (NZ), His (ND1, NE2) positive; Asp (OD1, OD2), Glu (OE1, OE2) and nucleic-acid phosphate O (OP1, OP2) negative. Charge centres are their centroids (P for nucleic acids). His is always treated as positive.',
   '論文の数値には PLIP・PISA などの結果を使い、ここでは確認と当たり付けに使ってください。': 'Use PLIP, PISA etc. for numbers in a paper; use this for checking and first impressions.',
   '代替配座（altloc）がある原子は、ファイルで最初に書かれている配座だけを使います（PLIP と同じ）。NMR 構造などモデルが複数あるときは、最初のモデル（クリックしたときはクリックしたモデル）だけを対象にします。': 'For atoms with alternate conformations (altloc), only the first one listed in the file is used (as in PLIP). With several models (e.g. NMR), only the first model is analysed (for a click, the clicked model).',
+  '界面面積を計算': 'Calculate interface area',
+  '選んだチェーン全体と、表示中の相互作用の相手チェーンとの界面を計算します': 'Calculate the interface between the selected chains and their displayed interaction partners',
   '埋没表面積': 'Buried surface area', '残基': 'Residue', '埋没 Å²': 'Buried Å²', '埋没率': 'Buried %',
   '色・表示形式': 'Colours & style', '色・表示形式の設定を開く／閉じる': 'Open / close colour & style settings',
   'RCSB PDBのエントリーページを開く': 'Open the RCSB PDB entry page', 'PDBjのエントリーページを開く': 'Open the PDBj entry page', 'PDBeのエントリーページを開く': 'Open the PDBe entry page',
@@ -2039,16 +2037,16 @@ function loadGlobals(st) {
 }
 const emptyState = () => ({comp: null, chains: [], hetReps: [], extras: [], ifc: null, sym: null, lastFocus: null, focusReps: [], focusShape: null, structSrc: null, pdbId: ''});
 function dropFocus() { if (comp && lastFocus) { clearFocusDraw(); lastFocus = null; } $('#info').style.display = 'none'; }
-function activate(i) {
+function activate(i, preserveFocus = false) {
   if (i === active || !structs[i]) return;
-  if (keepOn) { clearLink(); $('#info').style.display = 'none'; } else dropFocus();
+  if (keepOn || preserveFocus) { clearLink(); $('#info').style.display = 'none'; } else dropFocus();
   stash();
   symJob++;
   active = i;
   loadGlobals(structs[i]);
   uiWrite(structs[i].ui);
   renderAllPanels();
-  if (keepOn && lastFocus) { infoBase = infoFor(lastFocus); focusOn(lastFocus, false); }   // its kept selection becomes the one listed
+  if ((keepOn || preserveFocus) && lastFocus) { setInfo(infoBase = infoFor(lastFocus)); focusOn(lastFocus, false); }
 }
 function renderAllPanels() {
   renderStructs(); renderChains(); renderExtras(); fillIfSelects(); fillConsChain(); renderCons(); renderEmHint(); renderIfc(); renderSeq(); renderGroups(); renderSymList(); renderMut();
@@ -2833,7 +2831,7 @@ function setPositions(S, arr) {
 function afterMove(msg) {
   dropFocus();
   if (sym) { clearSymComps(); sym = null; $('#symOn').checked = false; $('#symInfo').textContent = '構造を動かしたため、対称分子の表示を解除しました（元の位置に戻すと再び使えます）。'; }
-  if (ifc) runIfc(ifc.chA, ifc.chB, ifc.cut, false);
+  if (ifc) runIfc(ifc.chA, ifc.chB, ifc.cut, false, ifc.groups);
   renderStructs();
   try { measRefresh(); dimDraw(true); } catch (e) {}
   if (msg) $('#supInfo').textContent = msg;
@@ -3399,9 +3397,10 @@ function setSheetArrow(on) {
   sheetArrow = on === true || +on ? 2 : 0;    // older sessions: 1 (arrows only) now means the PyMOL-like style
   try { localStorage.setItem('pdv_sheet_arrow', sheetArrow); } catch (e) {}
   const sel = $('#sheetArrow'); if (sel) sel.value = String(sheetArrow);
-  const back = active;
-  structs.forEach((S, i) => { if (!S.comp) return; activate(i); chains.forEach(chainReps); try { drawSym(); } catch (e) {} });
-  if (back >= 0 && structs[back]) activate(back);
+  const back = active, tab = btab;
+  structs.forEach((S, i) => { if (!S.comp) return; activate(i, true); chains.forEach(chainReps); try { drawSym(); } catch (e) {} });
+  if (back >= 0 && structs[back]) activate(back, true);
+  btab = tab; bottomUpdate();
 }
 function repSpecs(ch) {
   const out = [];
@@ -4524,7 +4523,7 @@ function applyHet() {
   bridgesSoon();
   // during a chain–chain analysis with "other chains: fade / hide", ligands, ions and waters of the other chains follow suit
   let keep = null, mode = '';
-  try { if (ifc && ifc.chB !== '*' && ifcEmph.other !== 'show' && $('#ifShow').checked) { keep = `(:${ifc.chA} or :${ifc.chB})`; mode = ifcEmph.other; } } catch (e) {}
+  try { if (ifc && ifc.chB !== '*' && ifcEmph.other !== 'show' && $('#ifShow').checked) { keep = '(' + (ifc.groups ? ifc.groups.flat() : [ifc.chA, ifc.chB]).map(name => ':' + name).join(' or ') + ')'; mode = ifcEmph.other; } } catch (e) {}
   const add = (type, sele, p) => {
     if (!keep) return hetReps.push(addSpec(comp, type, {sele, ...p}));
     hetReps.push(addSpec(comp, type, {sele: `(${sele}) and ${keep}`, ...p}));
@@ -4737,13 +4736,15 @@ function chargeGroups(resMap) {
 const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
 function offset(c1, c2, n) { const d = [c2.x - c1.x, c2.y - c1.y, c2.z - c1.z], p = dot(d, n); return Math.hypot(d[0] - p*n[0], d[1] - p*n[1], d[2] - p*n[2]); }
 
-function analyseInterface(chA, chB, cut) {
+function analyseInterface(chA, chB, cut, groups) {
   const base = ' and /0 and not water and not hydrogen';
-  const selA = `:${chA}` + base, selB = (chB === '*' ? `not :${chA}` : `:${chB}`) + base;
+  const groupSel = names => '(' + names.map(name => ':' + name).join(' or ') + ')';
+  const selA = (groups ? groupSel(groups[0]) : `:${chA}`) + base;
+  const selB = (groups ? groupSel(groups[1]) : chB === '*' ? `not :${chA}` : `:${chB}`) + base;
   const r = analyseSel(selA, selB, cut);
   let bsa = null;
   try { bsa = buriedArea(r.all[0], r.all[1], selA, selB); } catch (e) { log('埋没表面積の計算に失敗: ' + (e.message || e)); }
-  return {chA, chB, cut, pairs: r.pairs, resMaps: r.resMaps, bsa, reps: [], shape: null};
+  return {chA, chB, cut, pairs: r.pairs, resMaps: r.resMaps, bsa, groups, reps: [], shape: null};
 }
 function analyseSel(selA, selB, cut) {
   const st = comp.structure;
@@ -4989,7 +4990,7 @@ function ifcSelfOpacity(ch) {
 }
 function emphChain(ch) {
   if (!ifc || !ifcEmphOn() || !$('#ifShow').checked) return;
-  const T = ifc.chB === '*' ? null : new Set([ifc.chA, ifc.chB]);
+  const T = ifc.chB === '*' ? null : new Set(ifc.groups ? ifc.groups.flat() : [ifc.chA, ifc.chB]);
   if (!T || T.has(ch.name)) {
     if (ifcEmph.selfT > 0) ifcSelfOpacity(ch);
   } else if (ifcEmph.other === 'fade') ch.reps.forEach(r => { if (!r.__pickOnly) r.setParameters({opacity: 0.15, depthWrite: false, side: 'front'}); });
@@ -5033,14 +5034,12 @@ function renderIfc() {
       </details></div>` : '';
   listEl.innerHTML = bsaHtml + catsHtml + `<div class="small" style="margin:4px 0">${ifc.chA} ⇄ ${ifc.chB === '*' ? `${ifc.chA}以外すべて` : ifc.chB}: 残基の組 ${shown.length}（関与する残基 ${nRes}）</div>` +
     (shown.length ? '' : '<div class="small">表示対象の相互作用がありません。種類のチェックや距離を変えてみてください。</div>') +
-    shown.map(p => {
-      const its = visibleItems(p);
-      const tags = its.map(it => it.w
-        ? `<span class="tag" style="background:${IT[it.t].c}" title="${atomLabel(it.a)} – HOH${it.w.rs} – ${atomLabel(it.b)}">${IT[it.t].n} ${it.d1.toFixed(1)}/${it.d2.toFixed(1)}</span>`
-        : `<span class="tag" style="background:${IT[it.t].c}" title="${atomLabel(it.a)} – ${atomLabel(it.b)}">${IT[it.t].n}${it.sub ? '(' + it.sub + ')' : ''}${isBBBB(it) ? '・主鎖' : ''} ${it.d.toFixed(1)}</span>`).join('');
-      const fall = !its.length ? `<span class="tag" style="background:${IT.cont.c}">接触 ${p.min.toFixed(1)}</span>` : '';
-      return `<div class="ifr" data-i="${ifc.pairs.indexOf(p)}"><span class="res">${p.ra.ch}:${resLabel(p.ra)}</span> ⇄ <span class="res">${p.rb.ch}:${resLabel(p.rb)}</span><br>${tags}${fall}</div>`;
-    }).join('');
+    (shown.length ? `<table class="interaction-table">${shown.flatMap(p => {
+      const pairIndex = ifc.pairs.indexOf(p);
+      const items = visibleItems(p);
+      if (!items.length) return `<tr data-pair="${pairIndex}">${interactionCells({t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min})}</tr>`;
+      return items.map(it => `<tr data-pair="${pairIndex}" data-item="${p.items.indexOf(it)}">${interactionCells(it)}</tr>`);
+    }).join('')}</table>` : '');
 }
 
 function fillIfSelects() {
@@ -5055,19 +5054,40 @@ function fillIfSelects() {
 
 $('#ifRun').onclick = () => {
   if (!comp) return status('先に構造を読み込んでください', true);
-  const A = $('#ifA').value, B = $('#ifB').value, cut = Math.min(6, Math.max(3, +$('#ifCut').value || 4));
+  const A = $('#ifA').value, B = $('#ifB').value;
   if (!A || !B) return;
   if (A === B) return status('異なるChainを選んでください', true);
-  status('相互作用を解析中…');
-  setTimeout(() => runIfc(A, B, cut, true), 20);
+  queueIfc(A, B, true);
 };
-function runIfc(A, B, cut, zoom) {
+function queueIfc(A, B, zoom, groups) {
+  const target = comp, cut = Math.min(6, Math.max(3, +$('#ifCut').value || 4));
+  status('相互作用を解析中…');
+  setTimeout(() => { if (comp === target) runIfc(A, B, cut, zoom, groups); }, 20);
+}
+function selectionInterfaceGroups() {
+  if (!lastFocus?.chainSel || !chainSurroundings.has(lastFocus) || !$('#focusIx').checked) return null;
+  const selected = new Set(lastFocus.map(f => f.chainname));
+  const partners = new Set();
+  for (const it of focusItems) {
+    if (!itemShown(it) || it._hid) continue;
+    const a = selected.has(it.a.ch), b = selected.has(it.b.ch);
+    if (a !== b) partners.add(a ? it.b.ch : it.a.ch);
+  }
+  return partners.size ? [[...selected], [...partners]] : null;
+}
+$('#ifSelection').onclick = () => {
+  const groups = selectionInterfaceGroups();
+  if (!comp || !groups) return;
+  queueIfc(groups[0].join(' + '), groups[1].join(' + '), false, groups);
+};
+function runIfc(A, B, cut, zoom, groups) {
   if (ifc) clearIfc();
   if (zoom) $('#ifShow').checked = true;
   try {
-    ifc = analyseInterface(A, B, cut);
+    ifc = analyseInterface(A, B, cut, groups);
     btab = 'ifc';
     drawIfc(); renderIfc();
+    if (groups) $('#ipane').scrollTop = 0;
     if (ifcEmphOn()) ifcEmphRedraw();
     if (zoom && ifc.pairs.length) comp.autoView('@' + [...new Set(ifc.pairs.flatMap(p => [p.ra.i, p.rb.i]))].join(','), 600);
     status(`${A} ⇄ ${B === '*' ? 'それ以外' : B}: 接触する残基の組 ${ifc.pairs.length}`);
@@ -5116,7 +5136,7 @@ $('#ifList').addEventListener('input', e => { const c = e.target.dataset.c; if (
 /* H-bond limit: re-run the open analyses */
 function applyHbSetting() {
   try { localStorage.setItem(HB_KEY, JSON.stringify(HBSET)); } catch (e) {}
-  if (ifc) runIfc(ifc.chA, ifc.chB, ifc.cut, false);
+  if (ifc) runIfc(ifc.chA, ifc.chB, ifc.cut, false, ifc.groups);
   if (lastFocus) focusOn(lastFocus, false);
 }
 function writeCritUI() {
@@ -5142,7 +5162,7 @@ $('#ipane').addEventListener('input', e => {
   if (e.target.dataset.emph !== 'selfT' || !ifc) return;
   ifcEmph.selfT = +e.target.value; $('#ifSelfV').textContent = ifcEmph.selfT + '%';
   if (!$('#ifShow').checked) return;
-  const T = ifc.chB === '*' ? null : new Set([ifc.chA, ifc.chB]);
+  const T = ifc.chB === '*' ? null : new Set(ifc.groups ? ifc.groups.flat() : [ifc.chA, ifc.chB]);
   chains.forEach(ch => { if (!T || T.has(ch.name)) ifcSelfOpacity(ch); });
 });
 $('#ifDist').oninput = drawIfc;
@@ -5154,9 +5174,9 @@ $('#ifList').addEventListener('click', e => {
     if (atoms) { const c = centroidOf(atoms); stage.animationControls.move([c.x, c.y, c.z], 500); }
     return;
   }
-  const row = e.target.closest('.ifr'); if (!row || !ifc) return;
-  const p = ifc.pairs[+row.dataset.i];
-  const it = visibleItems(p)[0], a = it ? it.a : p.mp[0], b = it ? it.b : p.mp[1];
+  const row = e.target.closest('tr[data-pair]'); if (!row || !ifc) return;
+  const p = ifc.pairs[+row.dataset.pair];
+  const it = p.items[row.dataset.item], a = it ? it.a : p.mp[0], b = it ? it.b : p.mp[1];
   stage.animationControls.move([(a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2], 500);
   setInfo(`${p.ra.ch}:${resLabel(p.ra)} ⇄ ${p.rb.ch}:${resLabel(p.rb)}　最短 ${p.min.toFixed(2)} Å`);
   $('#info').style.display = 'block';
@@ -6337,7 +6357,7 @@ async function structToJSON(st) {
     surface: surfaceToJSON(u), prevColors: st.prevColors || null,
     apbs: st.apbs ? {name: st.apbs.name, data: st.apbs.file.size <= MAX_EMBED ? await fileToDataURL(st.apbs.file) : null} : null,
     extras: st.extras.map(extraToJSON),
-    ifc: st.ifc ? {A: st.ifc.chA, B: st.ifc.chB, cut: st.ifc.cut, on: {...u.ifOn}, labels: u.ifLabels, dist: u.ifDist, show: u.ifShow} : null,
+    ifc: st.ifc ? {A: st.ifc.chA, B: st.ifc.chB, cut: st.ifc.cut, groups: st.ifc.groups, on: {...u.ifOn}, labels: u.ifLabels, dist: u.ifDist, show: u.ifShow} : null,
     sym: {on: u.symOn && !st.xf, cut: u.symCut, opacity: u.symOp},
     focus: st.lastFocus,
     ...(st.lastFocus?.chainSel ? {focusChain: true} : {}),
@@ -6562,8 +6582,10 @@ async function restoreStruct(j, prepared) {
   if (j.ifc) {
     Object.assign(ifOn, j.ifc.on || {});
     $('#ifLabels').checked = j.ifc.labels !== false; $('#ifDist').checked = !!j.ifc.dist;
-    fillIfSelects(); $('#ifA').value = j.ifc.A; $('#ifB').value = j.ifc.B; $('#ifCut').value = j.ifc.cut;
-    runIfc(j.ifc.A, j.ifc.B, j.ifc.cut, false);
+    fillIfSelects();
+    if (!j.ifc.groups) { $('#ifA').value = j.ifc.A; $('#ifB').value = j.ifc.B; }
+    $('#ifCut').value = j.ifc.cut;
+    runIfc(j.ifc.A, j.ifc.B, j.ifc.cut, false, j.ifc.groups);
     if (j.ifc.show === false) { $('#ifShow').checked = false; setIfcVisible(false); }
   }
   lastFocus = null;
@@ -7681,15 +7703,23 @@ function drawFocusShape() {
 function ixBtnSync() {
   const b = document.getElementById('ixOpen'); if (!b) return;
   const n = ixHas || 0;
+  const areaButton = $('#ifSelection'), display = selectionInterfaceGroups() ? '' : 'none';
+  if (areaButton.style.display !== display) { areaButton.style.display = display; placeFlist(); }
   b.style.display = lastFocus && n ? '' : 'none';
   $('#ixOpenN').textContent = n ? String(n) : '';
   b.classList.toggle('on', btab === 'ix');
 }
 document.getElementById('ixOpen').onclick = () => { btab = btab === 'ix' ? 'seq' : 'ix'; bottomUpdate(); ixBtnSync(); };
+function interactionCells(it) {
+  return `<td><span class="sw" style="background:${IT[it.t].c}"></span> ${IT[it.t].n}${it.sub ? '（' + it.sub + '）' : ''}${isBBBB(it) ? ' <span style="opacity:.7">主鎖</span>' : ''}</td>
+      <td>${atomLabel(it.a)}</td><td>${it.w ? '⇄ ' + ixPartner(it) + ' ⇄' : '⇄'}</td><td>${atomLabel(it.b)}</td>
+      <td class="d">${it.w ? `${it.d1.toFixed(1)}/${it.d2.toFixed(1)}` : it.d.toFixed(2)} Å</td>`;
+}
 function renderFlist() {
   const el = $('#flist');
   if (!focusItems.length || !$('#focusListOn').checked || !$('#focusIx').checked) {
-    el.innerHTML = lastFocus && lastFocus.length ? `<div class="small" style="padding:6px 8px">${!$('#focusIx').checked || !$('#focusListOn').checked ? '相互作用の表示または一覧がオフです（「表示・出力」タブの ③）' : '選んだ残基には、表示する相互作用がありません'}</div>` : '';
+    const chainOff = lastFocus?.chainSel && !chainSurroundings.has(lastFocus);
+    el.innerHTML = lastFocus?.length && !chainOff ? `<div class="small" style="padding:6px 8px">${!$('#focusIx').checked || !$('#focusListOn').checked ? '相互作用の表示または一覧がオフです（「表示・出力」タブの ③）' : '選んだ残基には、表示する相互作用がありません'}</div>` : '';
     ixHas = 0; ixKey = ''; ixBtnSync(); bottomUpdate(); return;
   }
   // the bottom tab is left as it is (the user opens the interaction tab, or presses the button in the selection info)
@@ -7702,17 +7732,15 @@ function renderFlist() {
 
   const nbb = focusItems.filter(isBBBB).length, nShown = focusItems.filter(itemShown).length;
   el.innerHTML = `<div class="fh"><b>相互作用 ${focusItems.length} 件</b><span>（表示 ${nShown}）</span>
-      <label><input type="checkbox" data-k="spot" ${$('#spotOn').checked ? 'checked' : ''}> 周りを薄く</label>
+      ${lastFocus?.chainSel ? '' : `<label><input type="checkbox" data-k="spot" ${$('#spotOn').checked ? 'checked' : ''}> 周りを薄く</label>`}
       <button data-k="copy">コピー</button><button data-k="opts" title="表示形式（スティック・CPK）・太さ・周りを薄くする範囲などは「表示・出力」タブで変えられます">⚙ 表示設定</button></div>
     <details class="fdet"${fOpen() ? ' open' : ''}><summary>種類・範囲で絞り込む</summary><div class="ft">${order.map(t => `<label><input type="checkbox" data-t="${t}" ${focusTypeOn[t] ? 'checked' : ''}><span class="sw" style="background:${IT[t].c}"></span>${IT[t].n} ${cnt[t]}</label>`).join('')}<span class="fsep"></span><label title="タンパク質の主鎖原子（N・CA・C・O）どうし。ヘリックスやβシートの水素結合など"><input type="checkbox" data-c="bb" ${focusCat.bb ? 'checked' : ''}>主鎖どうし ${nbb}</label>
       <label title="側鎖・核酸・リガンド・水・金属が関わるもの（主鎖とDNAリン酸の水素結合なども含む）"><input type="checkbox" data-c="other" ${focusCat.other ? 'checked' : ''}>それ以外 ${focusItems.length - nbb}</label>
       <button data-k="all">全表示</button><button data-k="none">全非表示</button>
-    ${$('#focusSc').checked ? `<span class="fsep"></span><span class="small">範囲</span><label title="スティックで表示している残基（クリックした残基と周囲5Å）どうしの相互作用をすべて表示します"><input type="radio" name="fscope" data-s="all" ${focusScope === 'all' ? 'checked' : ''}>表示中の残基すべて</label>
+    ${!lastFocus?.chainSel && $('#focusSc').checked ? `<span class="fsep"></span><span class="small">範囲</span><label title="スティックで表示している残基（クリックした残基と周囲5Å）どうしの相互作用をすべて表示します"><input type="radio" name="fscope" data-s="all" ${focusScope === 'all' ? 'checked' : ''}>表示中の残基すべて</label>
       <label title="クリックした残基が関わる相互作用だけを表示します"><input type="radio" name="fscope" data-s="sel" ${focusScope === 'sel' ? 'checked' : ''}>クリックした残基のみ</label>` : ''}</div></details>
     <table>${rows.map(({it, i}) => `<tr class="ix" data-i="${i}" style="${itemShown(it) ? '' : 'opacity:.35'}">
-      <td><span class="sw" style="background:${IT[it.t].c}"></span> ${IT[it.t].n}${it.sub ? '（' + it.sub + '）' : ''}${isBBBB(it) ? ' <span style="opacity:.7">主鎖</span>' : ''}</td>
-      <td>${atomLabel(it.a)}</td><td>${it.w ? '⇄ ' + ixPartner(it) + ' ⇄' : '⇄'}</td><td>${atomLabel(it.b)}</td>
-      <td class="d">${it.w ? `${it.d1.toFixed(1)}/${it.d2.toFixed(1)}` : it.d.toFixed(2)} Å</td></tr>`).join('')}</table>
+      ${interactionCells(it)}</tr>`).join('')}</table>
     ${optsHintSeen ? '' : '<div class="fhint">ヒント: 表示形式（スティック・CPK）や太さ、周りを薄くする範囲は「⚙ 表示設定」から変えられます。距離の判定条件は「解析」タブです。</div>'}`;
   bottomUpdate();
 }
@@ -7730,11 +7758,11 @@ function bottomUpdate() {
   // the tab shown; btab itself is kept (the user's choice): the interaction list is redrawn when a display setting
   // changes, and while it is briefly empty the tab must not jump to the sequence
   let eff = btab;
-  if (eff === 'ix' && !hasIx) eff = lastFocus ? 'ix' : 'seq';
+  if (eff === 'ix' && !hasIx && !lastFocus) eff = btab = 'seq';
   if (eff === 'grp' && !hasGrp) eff = 'seq';
   if (eff === 'ifc' && !hasIfc) eff = 'seq';
   if (!mobOn && eff.startsWith('p-')) eff = btab = 'seq';
-  if (eff === 'seq' && !hasSeq) eff = hasIx ? 'ix' : hasGrp || !mobOn ? 'grp' : 'p-' + curTab();
+  if (eff === 'seq' && !hasSeq) eff = hasGrp || !mobOn ? 'grp' : 'p-' + curTab();
   if (eff === 'grp' && !hasGrp && mobOn) eff = 'p-' + curTab();
   const nMe = nMeas(), hasMm = mmNow(), hasMutR = !!(structs[active] && structs[active].mutRes), hasMut = hasMm || hasMutR;
   if (eff === 'mut' && !hasMut) eff = hasSeq ? 'seq' : hasGrp || !mobOn ? 'grp' : 'p-' + curTab();
@@ -7866,6 +7894,30 @@ $('#spotOp').oninput = e => { $('#spotOpV').textContent = (+e.target.value).toFi
    within 5 Å of any of them, their labels, and the interactions of each selected residue */
 const focusKey = f => `${f.chainname}|${f.resno}|${f.inscode || ''}`;
 const focusSele = f => `(${f.resno}${f.inscode ? '^' + f.inscode : ''}:${f.chainname} and /${f.modelIndex})`;
+// Chain surroundings are opt-in for each selection, independently of the residue preference.
+const chainSurroundings = new WeakSet();
+function chainSide(list) {
+  const byModel = new Map();
+  for (const f of list) {
+    if (!byModel.has(f.modelIndex)) byModel.set(f.modelIndex, new Set());
+    byModel.get(f.modelIndex).add(focusKey(f));
+  }
+  return a => a.isPolymer() && byModel.get(a.modelIndex)?.has(focusKey(a));
+}
+function chainContactAtoms(st, list) {
+  const own = chainSide(list);
+  const contacts = st.getAtomSet(false), other = st.getAtomProxy();
+  st.eachAtom(a => {
+    if (!own(a) || a.element === 'H') return;
+    for (const i of st.spatialHash.within(a.x, a.y, a.z, focusR)) {
+      other.index = i;
+      if (other.modelIndex !== a.modelIndex || other.element === 'H' || other.isWater() || own(other)) continue;
+      contacts.set(a.index);
+      contacts.set(i);
+    }
+  });
+  return st.getAtomSetWithinGroup(contacts);
+}
 /* interactions for the clicked residues `list`, given the atoms drawn as sticks (`idx`); works on the global comp,
    so other structures are handled through withStruct() */
 function focusInteractions(st, ap, list, idx) {
@@ -7874,22 +7926,30 @@ function focusInteractions(st, ap, list, idx) {
       // scope "all": every interaction among the residues drawn as sticks (the clicked ones and their 5 Å surroundings);
       // scope "sel": only interactions that involve a clicked residue
       // whole chains picked from their names: only interactions with other molecules (other chains, ligands, nucleic acids, water)
-      const cset = list.chainSel ? new Set(list.map(f => f.chainname)) : null;
+      const cset = list.chainSel ? new Set(list.map(f => f.modelIndex + '|' + f.chainname)) : null;
       const useAll = !cset && focusScope === 'all' && $('#focusSc').checked;
       let srcRes = list;
       const shownSet = new Set(idx);
+      if (cset) {
+        const shownRes = new Set();
+        for (const i of idx) {
+          ap.index = i;
+          if (ap.isPolymer()) shownRes.add(ap.modelIndex + '|' + focusKey(ap));
+        }
+        srcRes = list.filter(f => shownRes.has(f.modelIndex + '|' + focusKey(f)));
+      }
       if (useAll) {
         const byRes = new Map();
         idx.forEach(i => { ap.index = i; const k = ap.residueIndex; if (!byRes.has(k)) byRes.set(k, {chainname: ap.chainname, resno: ap.resno, inscode: ap.inscode || '', modelIndex: ap.modelIndex}); });
         srcRes = [...byRes.values()];
       }
       for (const f of srcRes) {
-        const nb = st.getAtomSetWithinGroup(st.getAtomSetWithinSelection(new NGL.Selection(focusSele(f)), 5)), partner = [];
+        const nb = st.getAtomSetWithinGroup(st.getAtomSetWithinSelection(new NGL.Selection(focusSele(f)), cset ? focusR : 5)), partner = [];
         nb.forEach(i => {
           ap.index = i;
           if (ap.isWater() || ap.element === 'H' || ap.modelIndex !== f.modelIndex) return;
-          if (useAll && !shownSet.has(i)) return;
-          if (cset && cset.has(ap.chainname) && ap.isPolymer()) return;
+          if ((useAll || cset) && !shownSet.has(i)) return;
+          if (cset && cset.has(ap.modelIndex + '|' + ap.chainname) && ap.isPolymer()) return;
           const self = ap.chainname === f.chainname && ap.resno === f.resno && (ap.inscode || '') === (f.inscode || '');
           const adjacent = ap.chainname === f.chainname && Math.abs(ap.resno - f.resno) === 1 && ap.isPolymer();
           if (!self && !adjacent) partner.push(i);
@@ -8006,11 +8066,12 @@ function focusOn(list, move) {
   if (!list.length) return;
   const last = list[list.length - 1];
   move = move && $('#focusZoom').checked;
-  if (list.chainSel) return;
+  scSync();
+  if (list.chainSel && !chainSurroundings.has(list)) return;
   try {
     const st = comp.structure, ap = st.getAtomProxy();
     // surroundings on: every residue within focusR Å (3–6, set in ③); off: just the selected residues
-    const near = st.getAtomSetWithinGroup(st.getAtomSetWithinSelection(new NGL.Selection(list.map(focusSele).join(' or ')), $('#focusSc').checked ? focusR : 0.01));
+    const near = list.chainSel ? chainContactAtoms(st, list) : st.getAtomSetWithinGroup(st.getAtomSetWithinSelection(new NGL.Selection(list.map(focusSele).join(' or ')), $('#focusSc').checked ? focusR : 0.01));
     const idx = [], lab = [], seenRes = new Set(), models = new Set(list.map(f => f.modelIndex));
     near.forEach(i => {
       ap.index = i;
@@ -8026,12 +8087,12 @@ function focusOn(list, move) {
     const drawIdx = sideOnly ? idx.filter(i => !mcHide(i)) : idx;
     if (drawIdx.length) focusReps.push(...focusDraw(drawIdx));
     focusShownIdx = idx.slice();
-    if ($('#focusSurf').checked) {
+    if (!list.chainSel && $('#focusSurf').checked) {
       const own = st.getAtomIndices(new NGL.Selection(`(${list.map(focusSele).join(' or ')}) and not hydrogen and not water`)) || [];
       if (own.length) focusReps.push(...surfByChain(comp, own, chainColor));
     }
     // a whole chain picked from its name: the view stays as it is
-    if (move && !focusStay) { if (idx.length) comp.autoView('@' + idx.join(','), 500); else stage.animationControls.move([last.x, last.y, last.z], 400); }
+    if (!list.chainSel && move && !focusStay) { if (idx.length) comp.autoView('@' + idx.join(','), 500); else stage.animationControls.move([last.x, last.y, last.z], 400); }
     if ($('#focusIx').checked) {
       const items = focusInteractions(st, ap, list, idx);
       if (sideOnly) {
@@ -8039,15 +8100,14 @@ function focusOn(list, move) {
         if (extra.length) focusReps.push(...focusDraw(extra));
       }
       focusItems = items; drawFocusShape(); renderFlist();
-      linkMirror(list, idx, ap);
+      if (!list.chainSel) linkMirror(list, idx, ap);
       const ls = linkSumText();
       setInfo(infoBase + (ls ? `\n🔗 ${ls}` : ''));       // the counts are in the "Interactions" tab under the viewer
     } else {
-      linkMirror(list, idx, ap);
+      if (!list.chainSel) linkMirror(list, idx, ap);
       const ls = linkSumText(); if (ls) setInfo(infoBase + `\n🔗 ${ls}`);
     }
-    applySpot(list);
-    setLabelSet('focus', comp, list.chainSel ? [] : lab);     // whole chains: hundreds of names would only pile up
+    if (!list.chainSel) { applySpot(list); setLabelSet('focus', comp, lab); }
   } catch (err) { log('周囲表示: ' + (err.message || err)); }
 }
 function unfocus() {
@@ -9094,13 +9154,30 @@ function hoverAfterCanvasClick(pp, before) {
 }
 function scSync() {
   const b = $('#scBtn'); if (!b) return;
-  b.textContent = `周囲 ${focusR} Å`; b.classList.toggle('on', $('#focusSc').checked);
+  const chain = lastFocus?.chainSel;
+  const on = chain ? chainSurroundings.has(lastFocus) : $('#focusSc').checked;
+  b.textContent = `周囲 ${focusR} Å`;
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', String(on));
+  b.title = chain
+    ? (LANG === 'en' ? 'Show contact residues on both sides of the selected chains' : '選んだ Chain とその相手側で、互いに近い残基をスティック表示')
+    : (LANG === 'en' ? 'Show surrounding residues as sticks' : '選んだ残基の周囲もスティック表示');
   const sl = $('#focusR'); if (sl) { sl.value = focusR; sl.nextElementSibling.textContent = focusR.toFixed(1) + ' Å'; }
 }
 $('#focusSc').oninput = () => { scSync(); if (lastFocus) focusOn(lastFocus, false); };
-$('#scBtn').onclick = () => { const c = $('#focusSc'); c.checked = !c.checked; scSync(); if (lastFocus) focusOn(lastFocus, false); try { stash(); } catch (e) {} };
+$('#scBtn').onclick = () => {
+  if (lastFocus?.chainSel) {
+    if (chainSurroundings.has(lastFocus)) chainSurroundings.delete(lastFocus);
+    else chainSurroundings.add(lastFocus);
+  } else {
+    const c = $('#focusSc'); c.checked = !c.checked;
+  }
+  scSync();
+  if (lastFocus) focusOn(lastFocus, false);
+  try { stash(); } catch (e) {}
+};
 $('#focusR').oninput = e => { focusR = +e.target.value; try { localStorage.setItem('pdv_focus_r', focusR); } catch (er) {} scSync(); };
-$('#focusR').onchange = () => { if (lastFocus && $('#focusSc').checked) focusOn(lastFocus, false); try { stash(); } catch (e) {} };
+$('#focusR').onchange = () => { if (lastFocus && (lastFocus.chainSel ? chainSurroundings.has(lastFocus) : $('#focusSc').checked)) focusOn(lastFocus, false); try { stash(); } catch (e) {} };
 scSync();
 $('#focusSurf').oninput = () => { if (lastFocus) focusOn(lastFocus, false); };
 $('#focusScope').value = focusScope;
@@ -9670,9 +9747,10 @@ function setStickK(v, redraw = true) {
   try { localStorage.setItem('pdv_stick_k', stickK); } catch (e) {}
   const el = $('#stickK'); if (el) { el.value = stickK; el.nextElementSibling.textContent = stickK.toFixed(1) + '×'; }
   if (!redraw) return;
-  const back = active;
-  structs.forEach((S, i) => { if (!S.comp) return; activate(i); chains.forEach(chainReps); applyHet(); try { drawSym(); } catch (e) {} if (S.groups && S.groups.length) drawGroups(S); });
-  if (back >= 0 && structs[back]) activate(back);
+  const back = active, tab = btab;
+  structs.forEach((S, i) => { if (!S.comp) return; activate(i, true); chains.forEach(chainReps); applyHet(); try { drawSym(); } catch (e) {} if (S.groups && S.groups.length) drawGroups(S); });
+  if (back >= 0 && structs[back]) activate(back, true);
+  btab = tab; bottomUpdate();
   if (lastFocus) focusOn(lastFocus, false);
   if (ifc) drawIfc();
 }
