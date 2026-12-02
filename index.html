@@ -123,6 +123,9 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 #ctxMenu .ctxSwatch{display:inline-block;vertical-align:middle;width:18px;height:14px;border:1px solid #ffffff55;border-radius:3px;margin-right:6px}
 #deerRun{position:absolute;left:10px;bottom:10px;width:84px;height:58px;padding:2px 4px;border-radius:10px;background:rgba(20,24,30,.72);z-index:5;pointer-events:none;display:none}
 #deerRun.on{display:block}
+#cropBox{position:absolute;z-index:2;pointer-events:none;overflow:hidden;display:none}
+#cropFrame{position:absolute;border:1.5px dashed #ffd84d;box-shadow:0 0 0 9999px rgba(128,128,128,.38);box-sizing:border-box}
+#cropFrame span{position:absolute;left:50%;transform:translateX(-50%);bottom:4px;font-size:11px;color:#ffd84d;background:#000a;padding:1px 6px;border-radius:4px;white-space:nowrap}
 #saveOffer{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:8;display:none;background:rgba(20,24,30,.94);color:#eef;border:1px solid #5b8cff;border-radius:10px;padding:10px 14px;font-size:13px;box-shadow:0 4px 18px #0008;max-width:90%}
 #saveOffer.on{display:block}#saveOffer .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 #deerRun svg{width:100%;height:100%;overflow:visible}
@@ -936,8 +939,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <details class="sec" data-sec="img"><summary><b>④ 画像の書き出し</b><span class="sechint">論文用 PNG（mm・dpi を指定）</span></summary>
   <div class="secbody">
   <div id="imgBox">
-  <div class="frow"><span class="fl">幅</span><div class="fc"><input type="number" id="imgW" value="85" min="1" step="1" style="width:70px"><select id="imgUnit"><option value="mm">mm</option><option value="in">inch</option><option value="px">px</option></select></div></div>
-  <div class="frow"><span class="fl">幅の目安<small>論文の段組</small></span><div class="fc btns"><button class="imgPre" data-w="85" title="85 mm">1段</button><button class="imgPre" data-w="114" title="114 mm">1.5段</button><button class="imgPre" data-w="174" title="174 mm">2段</button></div></div>
+  <div class="frow" title="論文・ポスター・スライドに載せたときの図の横幅。解像度（dpi）と合わせて画像の画素数が決まります（例: 85 mm を 600 dpi で 2,008 px）"><span class="fl">仕上がりの幅</span><div class="fc"><input type="number" id="imgW" value="85" min="1" step="1" style="width:70px"><select id="imgUnit"><option value="mm">mm</option><option value="in">inch</option><option value="px">px</option></select></div></div>
+  <div class="frow"><span class="fl">よく使う幅<small>論文の図</small></span><div class="fc btns" title="論文の図は、ページの片側の列（1段）か、ページ全体の幅（2段）に合わせることが多いです。正確な幅は投稿先の規定を確認してください"><button class="imgPre" data-w="85" title="1段（片側の列）の幅">85 mm</button><button class="imgPre" data-w="114" title="1.5段の幅">114 mm</button><button class="imgPre" data-w="174" title="2段（ページ全体）の幅">174 mm</button></div></div>
   <div class="frow"><span class="fl">解像度</span><div class="fc"><input type="number" id="imgDpi" value="600" min="72" max="2400" step="50" style="width:70px"><span class="small">dpi</span></div></div>
   <div class="frow"><span class="fl">解像度の目安</span><div class="fc btns"><button class="imgDpiPre" data-d="300">300</button><button class="imgDpiPre" data-d="600">600</button><button class="imgDpiPre" data-d="900">900</button></div></div>
   <div class="frow"><span class="fl">縦横比</span><select id="imgAspect"><option value="view">画面と同じ</option><option value="1">1:1</option><option value="1.3333">4:3</option><option value="0.75">3:4</option><option value="1.7778">16:9</option></select></div>
@@ -946,7 +949,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div class="row"><button id="figInfoBtn" title="いま表示している図の作り方（構造・Chain の色・マップのレベル・なめらか・色の塗り方・視点・使ったソフト）を英語の文にまとめてコピーします。図の説明文（legend）や Methods の下書きに使えます">図の情報をコピー</button><label class="small" title="PNG を書き出すとき、同じ名前の .txt に図の情報も保存します"><input type="checkbox" id="figInfoSave"> PNG と一緒に .txt も保存</label></div>
     <textarea id="figInfoTxt" readonly style="display:none;width:100%;box-sizing:border-box;height:180px;font:11px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:4px"></textarea>
     <div class="small">図の情報と「⑤ 保存と共有」のセッション（.json）を一緒に残しておけば、同じ図をいつでも作り直せます。</div>
-    <div class="small">PNGに解像度（dpi）の情報を書き込むので、Illustrator・PowerPoint・Word に配置すると指定した大きさになります。縦横比を変えると、書き出しの間だけ画面の枠がその比率に変わります（画面に見えている範囲が基準です）。</div>
+    <div class="small">PNGに解像度（dpi）の情報を書き込むので、Illustrator・PowerPoint・Word に配置すると指定した大きさになります。縦横比を「画面と同じ」以外にすると、分子の画面に書き出す範囲の枠が出ます。枠の中がそのまま画像になります。</div>
   </div>
   </div>
   </details>
@@ -995,6 +998,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div id="vtools"><div class="vrow"><button id="undoBtn" disabled title="1つ前の表示に戻す（Ctrl／⌘＋Z）">↶ 戻す</button><button id="redoBtn" disabled title="戻した操作をやり直す（Ctrl／⌘＋Shift＋Z）">↷</button><button id="boxBtn" title="オンの間は、分子ウィンドウ上でドラッグした四角の中の残基をまとめて選択します（Alt／Option を押しながらドラッグでも同じ）。Ctrl／⌘／Shift を押しながら、または「＋ 追加選択」がオンのときは選択に追加します">▭ 範囲選択</button></div><div class="vrow"><select id="measKind" style="display:none" title="測るもの"><option value="2">距離（2原子）</option><option value="3">角度（3原子）</option><option value="4">二面角（4原子）</option></select><button id="measBtn" title="オンの間は、タップ（クリック）した原子どうしの距離・角度・二面角を測ります（Esc でオフ）">📏 測定</button><button id="fullBtn" title="分子ウィンドウだけを画面いっぱいに表示します（F キー。もう一度押すか Esc で戻る）">⛶ 全画面</button></div><div class="vrow"><button id="sceneBtn" title="今の表示（視点・色・表示形式・選択・ラベル）に名前を付けてシーンとして残します。画面下の「シーン」タブから切り替えられます">🎬 シーンを追加</button></div><div class="vrow"><div id="turnPad" title="矢印の向きに、真ん中の角度だけ分子を回します（真ん中を押すと 30°・45°・90°・180° を切り替え）"><button data-t="u" title="上へ回す">▲</button><button data-t="l" title="左へ回す">◀</button><button id="turnDeg" title="回す角度（押すたびに 30° → 45° → 90° → 180°）">90°</button><button data-t="r" title="右へ回す">▶</button><button data-t="d" title="下へ回す">▼</button></div></div><div id="measPanel"></div></div>
     <div id="info"><span id="infoT"></span><button id="selSave" title="いまの選択に名前を付けて保存します（画面下の「保存した選択」に入ります）">★ 選択を保存</button><button id="scBtn" title="選んだ残基の周囲もスティック表示するかどうか（「表示・出力」タブの「③ クリックしたときの表示」と同じ設定）">周囲 5 Å</button><button id="ifSelection" style="display:none" title="選んだチェーン全体と、表示中の相互作用の相手チェーンとの界面を計算します">界面面積を計算</button><button id="ixOpen" style="display:none" title="画面下の「相互作用」タブを開いて、選んだ残基の相互作用の一覧を表示します"><span>⇄ 相互作用</span> <span id="ixOpenN"></span></button><button id="ctxBtn" title="右クリックと同じメニューを開きます（タブレットでは分子ウィンドウの長押しでも開けます）">⋯ メニュー</button><button id="addMode" title="オンの間は、タップ（クリック）した残基を選択に追加します。キーボードの Ctrl／⌘ と同じ働きです。タブレット向け">＋ 追加選択</button><button id="keepBtn" style="display:none" title="ほかの構造の残基をクリックしても、この構造の選択（スティックと相互作用）を残します">📌 残す</button><button id="linkBtn" style="display:none" title="ほかの構造でも、同じ Chain 名・残基番号の残基をスティック表示します（相互作用も構造ごとに計算）">🔗 連動</button></div>
     <div id="status" class="show">PDB IDを入力して「読込」</div>
+    <div id="cropBox"><div id="cropFrame"><span></span></div></div>
     <div id="saveOffer" role="dialog" aria-live="polite"><div class="t"></div><div class="row"><button class="pri" data-k="save">保存…</button><button data-k="cancel">やめる</button></div></div>
     <div id="deerRun" title="処理中"><svg viewBox="0 -4 60 44">
  <defs>
@@ -1413,11 +1417,11 @@ const EXACT = new Map(Object.entries({
   '電荷をもつ N–O 原子間 < 4.0 Å（Barlow & Thornton 1983）': 'Charged N–O atoms < 4.0 Å (Barlow & Thornton 1983)', '電荷中心 ≤ 4.0 Å かつ N–O ≤ 4.0 Å（Kumar & Nussinov 2002）': 'Centroids ≤ 4.0 Å and N–O ≤ 4.0 Å (Kumar & Nussinov 2002)',
   '電荷をもつ原子間 < 5.0 Å（Mol*）': 'Charged atoms < 5.0 Å (Mol*)', '電荷中心 ≤ 5.5 Å（PLIP）': 'Charge centres ≤ 5.5 Å (PLIP)', '3.9 Å（HBPLUS の非結合接触）': '3.9 Å (HBPLUS non-bonded)', '4.0 Å（PLIP・Mol*）': '4.0 Å (PLIP, Mol*)',
   '5.5 Å（PLIP・Mol*）': '5.5 Å (PLIP, Mol*)', '6.0 Å（PLIP・Mol*）': '6.0 Å (PLIP, Mol*)', '3.0 Å（PLIP・Mol*）': '3.0 Å (PLIP, Mol*)', '全表示': 'Show all', '全非表示': 'Hide all', '主鎖': 'backbone', 'コピー': 'Copy', '▾ たたむ': '▾ Collapse', '▸ 開く': '▸ Expand',
-  '画像の書き出し（論文用 PNG）': 'Image export (publication PNG)', '幅': 'Width', '解像度': 'Resolution', '幅の目安': 'Width presets', '縦横比': 'Aspect ratio',
+  '画像の書き出し（論文用 PNG）': 'Image export (publication PNG)', '幅': 'Width', '解像度': 'Resolution', '幅の目安': 'Width presets', '仕上がりの幅': 'Printed width', 'よく使う幅': 'Common widths', '論文の図': 'figures in papers', '1段（片側の列）の幅': 'Single-column width', '1.5段の幅': '1.5-column width', '2段（ページ全体）の幅': 'Double-column (full page) width',
+  '論文・ポスター・スライドに載せたときの図の横幅。解像度（dpi）と合わせて画像の画素数が決まります（例: 85 mm を 600 dpi で 2,008 px）': 'The width of the figure as printed in a paper, poster or slide. With the resolution (dpi) it sets the number of pixels (e.g. 85 mm at 600 dpi = 2,008 px)',
+  '論文の図は、ページの片側の列（1段）か、ページ全体の幅（2段）に合わせることが多いです。正確な幅は投稿先の規定を確認してください': 'Figures in papers usually fit one column (single) or the full page width (double). Check the exact widths in the journal’s guidelines', '縦横比': 'Aspect ratio',
   '画面と同じ': 'Same as window', 'PNGを書き出す': 'Export PNG', '1段 85 mm': '1 column 85 mm', '1.5段 114 mm': '1.5 columns 114 mm', '2段 174 mm': '2 columns 174 mm',
-  'PNGに解像度（dpi）の情報を書き込むので、Illustrator・PowerPoint・Word に配置すると指定した大きさになります。縦横比を変えると、書き出しの間だけ画面の枠がその比率に変わります（画面に見えている範囲が基準です）。':
-    'The dpi is written into the PNG, so it is placed at the chosen size in Illustrator, PowerPoint or Word. With another aspect ratio, the viewer frame takes that ratio only while exporting (based on what is visible on screen).',
-  '保存度（ConSurf風）': 'Conservation (ConSurf-like)', 'MSAから計算…': 'Compute from MSA…', 'ConSurfの結果を読み込む…': 'Load ConSurf result…', '保存度で色分け': 'Colour by conservation',
+  'PNGに解像度（dpi）の情報を書き込むので、Illustrator・PowerPoint・Word に配置すると指定した大きさになります。縦横比を「画面と同じ」以外にすると、分子の画面に書き出す範囲の枠が出ます。枠の中がそのまま画像になります。': 'The resolution (dpi) is written into the PNG, so it has the chosen size when placed in Illustrator, PowerPoint or Word. With an aspect ratio other than "Same as the window", a frame on the viewer shows the part that is exported; the inside of the frame becomes the image.', 'MSAから計算…': 'Compute from MSA…', 'ConSurfの結果を読み込む…': 'Load ConSurf result…', '保存度で色分け': 'Colour by conservation',
   'このChainの保存度を消去': 'Clear this chain', 'まだ保存度のデータはありません。': 'No conservation data yet.', '使い方と計算方法': 'How to use / method',
   '可変': 'variable', '平均': 'average', '保存': 'conserved', 'データ不足': 'insufficient data', 'データなし': 'no data', '（タンパク質Chainなし）': '(no protein chain)',
   '保存度（ConSurf風・解析タブで読み込み）': 'Conservation (ConSurf-like, load in Analysis tab)', '絶対値': 'Absolute',
@@ -1795,6 +1799,7 @@ const PATTERNS = [
   P(/^PNGができました: ([\d,]+) × ([\d,]+) px（(\d+) dpi、([\d.]+) × ([\d.]+) mm）。「保存…」で保存先を選んでください$/, (m, w, h, d, a, b) => `PNG ready: ${w} × ${h} px (${d} dpi, ${a} × ${b} mm). Press "Save…" to choose where to save it`),
   P(/^PNGを保存しました: ([\d,]+) × ([\d,]+) px（(\d+) dpi、([\d.]+) × ([\d.]+) mm）$/, (m, w, h, d, a, b) => `PNG saved: ${w} × ${h} px (${d} dpi, ${a} × ${b} mm)`),
   P(/^保存に失敗: (.*)$/, (m, e) => `Saving failed: ${e}`),
+  P(/^書き出す範囲（(.+)）$/, (m, a) => `Export range (${a === '画面と同じ' ? 'same as the window' : a})`),
   P(/^界面 (\d+) Å²$/, (m, x) => `Interface ${x} Å²`),
   P(/^残基の組 (\d+)$/, (m, n) => `Residue pairs ${n}`),
   P(/^残基の組 (\d+)（関与する残基 (\d+)）$/, (m, n, r) => `${n} residue pairs (${r} residues)`),
@@ -10154,6 +10159,7 @@ function renderImgInfo() {
     (big ? `<br><span style="color:var(--warn)">大きすぎます（${IOS ? 'iPad・iPhone では約 1,670 万画素まで' : '一辺 16,000 px まで'}）。幅か dpi を下げてください</span>` : W * H > 60e6 ? '<br>大きい画像なので、書き出しに時間がかかります' : '');
 }
 ['imgW', 'imgUnit', 'imgDpi', 'imgAspect'].forEach(k => $('#' + k).addEventListener('input', renderImgInfo));
+$('#imgAspect').addEventListener('change', () => { renderImgInfo(); cropFrameSync(); });   // the ratio buttons send 'change'
 $('#imgUnit').addEventListener('change', e => {
   const prev = e.target.dataset.prev || 'mm', u = e.target.value, dpi = +$('#imgDpi').value || 600, w = +$('#imgW').value || 0;
   const px = prev === 'px' ? w : prev === 'in' ? w * dpi : w / 25.4 * dpi;
@@ -10206,49 +10212,72 @@ function offerSave(files) {
    guarded, the first error is logged and shown, and the camera, sampling and line widths are always put back.
    What NGL's makeImage does is kept: supersampling off, screen-space line widths and point sizes scaled by the
    factor, antialiasing by rendering at twice the size and drawing each tile at half size. */
-async function makeImageSafe(opts, what) {
-  const V = stage.viewer, R = V.renderer, cam = V.camera;
-  const f = opts.antialias ? opts.factor * 2 : opts.factor, n = f * f, w = V.width, h = V.height;
-  const out = document.createElement('canvas');
-  out.width = Math.round(opts.antialias ? w * f / 2 : w * f); out.height = Math.round(opts.antialias ? h * f / 2 : h * f);
+// the part of the view that is exported: the largest rectangle of the chosen aspect ratio, centred (CSS px of the viewer)
+function imgCrop(asp) {
+  const V = stage.viewer, vw = V.width, vh = V.height;
+  let cw = vw, ch = vw / asp;
+  if (ch > vh) { ch = vh; cw = vh * asp; }
+  return {x: (vw - cw) / 2, y: (vh - ch) / 2, w: cw, h: ch, vw, vh};
+}
+async function makeImageSafe({W, H, crop, transparent}, what) {
+  const V = stage.viewer, R = V.renderer, cam = V.camera, vw = V.width, vh = V.height;
+  // the whole view is treated as a picture r × its size; only the tiles over the crop are rendered, at twice the output
+  // size, and drawn at half size (antialiasing)
+  const sc = W / crop.w, r = 2 * sc, k = 0.5;
+  const FW = vw * r, FH = vh * r, X0 = crop.x * r, Y0 = crop.y * r;
+  const nx = Math.ceil(crop.w * r / vw - 1e-6), ny = Math.ceil(crop.h * r / vh - 1e-6), n = nx * ny;
+  const out = document.createElement('canvas'); out.width = W; out.height = H;
   const ctx = out.getContext('2d');
-  if (!ctx) throw new Error(`${out.width} × ${out.height} px のキャンバスを作れませんでした（メモリ不足の可能性）`);
-  const scaleLines = k => {
-    V.scene.traverse(o => { const m = o.material; if (!m) return; if (m.linewidth) m.linewidth *= k;
-      const u = m.uniforms; if (!u) return;
-      if (u.size && u.size.__seen === undefined) { u.size.value *= k; u.size.__seen = true; }
-      if (u.linewidth && u.linewidth.__seen === undefined) { u.linewidth.value *= k; u.linewidth.__seen = true; } });
+  if (!ctx) throw new Error(`${W} × ${H} px のキャンバスを作れませんでした（メモリ不足の可能性）`);
+  const scaleLines = m => {
+    V.scene.traverse(o => { const t = o.material; if (!t) return; if (t.linewidth) t.linewidth *= m;
+      const u = t.uniforms; if (!u) return;
+      if (u.size && u.size.__seen === undefined) { u.size.value *= m; u.size.__seen = true; }
+      if (u.linewidth && u.linewidth.__seen === undefined) { u.linewidth.value *= m; u.linewidth.__seen = true; } });
     V.scene.traverse(o => { const u = o.material && o.material.uniforms; if (!u) return; if (u.size) delete u.size.__seen; if (u.linewidth) delete u.linewidth.__seen; });
   };
   const sample = V.sampleLevel, alpha = R.getClearAlpha();
-  let firstErr = null, bad = 0;
-  V.setSampling(-1); R.setClearAlpha(opts.transparent ? 0 : 1); scaleLines(f);
+  let firstErr = null, bad = 0, t = 0;
+  V.setSampling(-1); R.setClearAlpha(transparent ? 0 : 1); scaleLines(r); silScale = r;
   try {
-    for (let t = 0; t < n; t++) {
-      const x = t % f * w, y = Math.floor(t / f) * h;
+    for (let ty = 0; ty < ny; ty++) for (let tx = 0; tx < nx; tx++) {
       try {
-        cam.setViewOffset(w * f, h * f, x, y, w, h);
+        cam.setViewOffset(FW, FH, X0 + tx * vw, Y0 + ty * vh, vw, vh);
         V.render();
-        if (opts.antialias) {
-          const dw = Math.round((x + w) / 2) - Math.round(x / 2), dh = Math.round((y + h) / 2) - Math.round(y / 2);
-          ctx.drawImage(R.domElement, Math.round(x / 2), Math.round(y / 2), dw, dh);
-        } else ctx.drawImage(R.domElement, Math.floor(x), Math.floor(y), Math.ceil(w), Math.ceil(h));
+        const dx = Math.round(tx * vw * k), dy = Math.round(ty * vh * k);
+        ctx.drawImage(R.domElement, dx, dy, Math.round((tx + 1) * vw * k) - dx, Math.round((ty + 1) * vh * k) - dy);
       } catch (e) {
         bad++;
         if (!firstErr) { firstErr = e; log('画像の書き出し中のエラー: ' + (e && e.stack || e)); }
       }
-      if (n > 1) status(`画像を作成中: ${what}（${t + 1} / ${n}）…`);
-      await new Promise(r => setTimeout(r, 0));          // let the page breathe and show the progress
+      if (n > 1) status(`画像を作成中: ${what}（${++t} / ${n}）…`);
+      await new Promise(res => setTimeout(res, 0));          // let the page breathe and show the progress
     }
   } finally {
     cam.view = null; cam.clearViewOffset && cam.clearViewOffset(); cam.updateProjectionMatrix && cam.updateProjectionMatrix();
-    scaleLines(1 / f); R.setClearAlpha(alpha); V.setSampling(sample);
+    scaleLines(1 / r); silScale = 1; R.setClearAlpha(alpha); V.setSampling(sample);
     V.requestRender();
   }
   if (bad === n) throw new Error('画像を描けませんでした: ' + (firstErr && firstErr.message || firstErr));
   if (firstErr) status(`画像を作るときにエラーがありました（${bad} / ${n} 枚のタイル）: ` + (firstErr.message || firstErr), true);
-  return new Promise((res, rej) => out.toBlob(b => b ? res(b) : rej(new Error('PNGを作れませんでした（メモリ不足の可能性）')), 'image/png'));
+  return out;
 }
+/* the export range on the viewer: a dashed frame with the outside dimmed, while the image section is open and the
+   aspect ratio is not the window's own */
+function cropFrameSync() {
+  const box = $('#cropBox'); if (!box) return;
+  const sec = $('details.sec[data-sec=img]'), v = $('#imgAspect').value;
+  const on = v !== 'view' && sec && sec.open && sec.offsetParent !== null && !!stage.viewer;
+  box.style.display = on ? 'block' : 'none';
+  if (!on) return;
+  const c = imgCrop(+v), wrap = $('#vwrap').getBoundingClientRect(), cv = stage.viewer.container.getBoundingClientRect();
+  Object.assign(box.style, {left: cv.left - wrap.left + 'px', top: cv.top - wrap.top + 'px', width: cv.width + 'px', height: cv.height + 'px'});
+  Object.assign($('#cropFrame').style, {left: c.x + 'px', top: c.y + 'px', width: c.w + 'px', height: c.h + 'px'});
+  $('#cropFrame span').textContent = `書き出す範囲（${$('#imgAspect').selectedOptions[0].textContent}）`;
+}
+addEventListener('resize', () => requestAnimationFrame(cropFrameSync));
+document.addEventListener('click', () => requestAnimationFrame(cropFrameSync), true);
+document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.sec')) requestAnimationFrame(cropFrameSync); }, true);
 /* Every tile is rendered on the visible canvas before it is copied, so the molecule jumped about during an export. A still
    picture of the view covers the canvas meanwhile (under the labels, which are frozen while imgExporting). */
 function coverViewer() {
@@ -10269,47 +10298,32 @@ async function exportImage() {
   try { clearHL(); } catch (e) {}
   const lblSnap = lblSnapshot(), ovSnap = ovlSnapshot(), sbSnap = scaleSnapshot(), lgSnap = legSnapshot();
   ovSnap.vw = stage.viewer.width; ovSnap.vh = stage.viewer.height;
-  const cont = stage.viewer.container, vw0 = stage.viewer.width, vh0 = stage.viewer.height;
-  const keep = {w: cont.style.width, h: cont.style.height};
-  let resized = false;
+  // the image is exactly the framed part of the current view (imgCrop); the window is not resized
+  const crop = imgCrop(asp), sc = W / crop.w;
   const uncover = coverViewer(); imgExporting = true;
-  {
-    // fit the requested aspect ratio inside the window, then shrink the window so that an integer factor × window ≈ the
-    // target: NGL renders tiles of window size, so the full canvas stays close to W × H (less memory; iPad canvas limit)
-    let cw = vw0, chh = Math.round(vw0 / asp);
-    if (chh > vh0) { chh = vh0; cw = Math.round(vh0 * asp); }
-    const f = Math.max(1, Math.ceil(W / cw));
-    cw = Math.ceil(W / f); chh = Math.ceil(H / f);
-    if (cw !== vw0 || chh !== vh0) { cont.style.width = cw + 'px'; cont.style.height = chh + 'px'; stage.handleResize(); resized = true; }
-  }
   try {
-    const factor = Math.max(1, Math.round(W / stage.viewer.width));
     status(`画像を作成中: ${W.toLocaleString()} × ${H.toLocaleString()} px …`);
     await new Promise(r => setTimeout(r, 40));
-    silScale = factor * 2;      // the outline width follows the image size (makeImage renders factor × 2 for antialiasing)
     rimSuspend++;      // the selection rim is a screen aid, not part of the figure
-    let blob; try { blob = await makeImageSafe({factor, antialias: true, trim: false, transparent: $('#transp').checked}, `${W.toLocaleString()} × ${H.toLocaleString()} px`); }
-    finally { rimSuspend--; silScale = 1; stage.viewer.requestRender(); }
-    const bmp = await createImageBitmap(blob);
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(bmp, 0, 0, W, H);
-    if (bmp.close) bmp.close();
-    lblDraw(ctx, W, H, lblSnap);
+    let cv; try { cv = await makeImageSafe({W, H, crop, transparent: $('#transp').checked}, `${W.toLocaleString()} × ${H.toLocaleString()} px`); }
+    finally { rimSuspend--; stage.viewer.requestRender(); }
+    const ctx = cv.getContext('2d');
+    // labels and measurement values are placed for the whole view: shift them by the crop
+    ctx.save(); ctx.translate(-crop.x * sc, -crop.y * sc); lblDraw(ctx, crop.vw * sc, crop.vh * sc, lblSnap); ctx.restore();
     if (ovSnap.length) {                // measurement and dimension values
-      const s = H / ovSnap.vh, ox = (W - ovSnap.vw * s) / 2, bgc = lblColors().bg;
+      const s = sc, ox = -crop.x * sc, oy = -crop.y * sc, bgc = lblColors().bg;
       ctx.save(); ctx.font = `bold ${13 * s}px Arial, Helvetica, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-      ovSnap.forEach(o => { const x = ox + o.c[0] * s, y = o.c[1] * s; ctx.strokeStyle = bgc; ctx.lineWidth = 3 * s; ctx.strokeText(o.text, x, y); ctx.fillStyle = o.col; ctx.fillText(o.text, x, y); });
+      ovSnap.forEach(o => { const x = ox + o.c[0] * s, y = oy + o.c[1] * s; ctx.strokeStyle = bgc; ctx.lineWidth = 3 * s; ctx.strokeText(o.text, x, y); ctx.fillStyle = o.col; ctx.fillText(o.text, x, y); });
       ctx.restore();
     }
-    scaleDraw(ctx, W, H, sbSnap);
-    legDraw(ctx, W, H, lgSnap);
+    // the scale bar and the legend keep their corner of the image, at the molecule's scale
+    scaleDraw(ctx, W, H, sbSnap && {...sbSnap, vh: H / sc});
+    legDraw(ctx, W, H, lgSnap && {...lgSnap, vh: H / sc});
     const png = await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('PNGを作れませんでした（メモリ不足の可能性）')), 'image/png'));
     const u8 = pngSetDpi(new Uint8Array(await png.arrayBuffer()), dpi);
     const nm = (structs[active] && structs[active].name) || pdbId || 'structure', base = `${nm}_${W}x${H}_${dpi}dpi`;
     const files = [{blob: new Blob([u8], {type: 'image/png'}), name: base + '.png', label: 'PNG', desc: 'PNG image', accept: {'image/png': ['.png']}}];
     if ($('#figInfoSave').checked) files.push({blob: new Blob([figInfo({W, H, dpi})], {type: 'text/plain'}), name: base + '.txt', label: '図の情報', desc: 'Figure information', accept: {'text/plain': ['.txt']}});
-    if (resized) { cont.style.width = keep.w; cont.style.height = keep.h; stage.handleResize(); resized = false; }
     imgExporting = false; uncover(); stage.viewer.requestRender();
     const size = `${W.toLocaleString()} × ${H.toLocaleString()} px（${dpi} dpi、${(W / dpi * 25.4).toFixed(1)} × ${(H / dpi * 25.4).toFixed(1)} mm）`;
     if (typeof window.showSaveFilePicker === 'function') status(`PNGができました: ${size}。「保存…」で保存先を選んでください`);
@@ -10317,7 +10331,6 @@ async function exportImage() {
     status(r === 'cancel' ? 'PNGの保存をやめました' : r === 'download' ? `PNGを書き出しました: ${size}` : `PNGを保存しました: ${size}`);
   } catch (e) { status('画像の書き出しに失敗: ' + (e.message || e), true); }
   finally {
-    if (resized) { cont.style.width = keep.w; cont.style.height = keep.h; stage.handleResize(); }
     if (imgExporting) { imgExporting = false; uncover(); stage.viewer.requestRender(); }
   }
 }
