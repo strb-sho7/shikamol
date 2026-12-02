@@ -1529,7 +1529,7 @@ const EXACT = new Map(Object.entries({
   '界面面積を計算': 'Calculate interface area',
   '選んだチェーン全体と、表示中の相互作用の相手チェーンとの界面を計算します': 'Calculate the interface between the selected chains and their displayed interaction partners',
   '埋没表面積': 'Buried surface area', '残基': 'Residue', '埋没 Å²': 'Buried Å²', '埋没率': 'Buried %',
-  '相互作用の詳細': 'Interaction details', 'ラベル': 'Labels', 'ラベルを付ける Chain（押すと切り替え）': 'Chains whose residues are labelled (click to switch)',
+  '相互作用の詳細': 'Interaction details', '右端の ☑ で、その残基のラベルを付ける・外す（上の「ラベル」がオンのとき表示）。行を押すとその残基へ移動': 'Tick the box at the right to label that residue or not (shown while "Labels" above is on). Click a row to move to the residue', 'ラベル': 'Labels', 'ラベルを付ける Chain（押すと切り替え）': 'Chains whose residues are labelled (click to switch)',
   '界面の残基にラベル（残基名）を付けます。表記・大きさ・Chain名を付けるかは「表示・出力」タブのラベル設定で変えます': 'Label the interface residues. Style, size and whether the chain name is added are set under Labels in the Display & export tab',
   'この残基にラベルを付ける（上の「ラベル」がオンのとき表示されます）': 'Label this residue (shown while "Labels" above is on)', '保存…': 'Save…', 'やめる': 'Cancel', 'PNGの保存をやめました': 'PNG not saved', '種類で絞り込む': 'Filter by type', '表示範囲': 'Shown', '全体': 'Whole', '半径': 'Radius',
   '界面の周りだけ（ほかは薄く）': 'Around the interface only (fade the rest)', '界面の周りだけ（ほかは隠す）': 'Around the interface only (hide the rest)',
@@ -1819,6 +1819,7 @@ const PATTERNS = [
   P(/^表示中: (.+?)（残基の組 (\d+)）$/, (m, x, n) => `Showing ${x.replace(/以外すべて$/, ' – everything else')} (${n} residue pairs)`),
   P(/^表示をやめました: (.+)$/, (m, x) => `No longer shown: ${x.replace(/以外すべて$/, ' – everything else')}`),
   P(/^結果を消しました: (.+)$/, (m, x) => `Result removed: ${x.replace(/以外すべて$/, ' – everything else')}`),
+  P(/^残基ごとの埋没表面積とラベル（(\d+) 残基）$/, (m, n) => `Buried area and labels per residue (${n} residues)`),
   P(/^残基ごとの埋没表面積（(\d+) 残基）$/, (m, n) => `Buried area per residue (${n} residues)`),
   P(/^埋没表面積の計算に失敗: (.*)$/, (m, e) => `Buried-area calculation failed: ${e}`),
   P(/^APBSのマップを読み込み中: (.+) …$/, (m, a) => `Loading APBS map: ${a} …`),
@@ -5212,7 +5213,8 @@ function ifcBody(e, C) {
   const dots = k => IFC_TYPES.filter(t => types.get(k)?.has(t)).map(t => `<span class="dot ifdot" style="background:${IT[t].c}" title="${IT[t].n}"></span>`).join('');
   const bsaHtml = B ? `<details class="ifsub" data-sub="bsa"${e.ui.bsa ? ' open' : ''}><summary><b>埋没表面積</b> <span>${Math.round(B.total)} Å²（${e.chA}側 ${Math.round(B.totA)} ／ ${bName}側 ${Math.round(B.totB)}）</span></summary>
       <div class="small">界面面積（PISAと同じ定義：埋没表面積の合計の1/2） ${Math.round(B.iface)} Å²</div>
-      <details class="ifsub" data-sub="res"${e.ui.res ? ' open' : ''}><summary>残基ごとの埋没表面積（${B.perRes.length} 残基）</summary>
+      <details class="ifsub" data-sub="res"${e.ui.res ? ' open' : ''}><summary>残基ごとの埋没表面積とラベル（${B.perRes.length} 残基）</summary>
+        <div class="small ifhint">右端の ☑ で、その残基のラベルを付ける・外す（上の「ラベル」がオンのとき表示）。行を押すとその残基へ移動</div>
         <table class="bsa"><tr><th>残基</th><th>埋没 Å²</th><th>埋没率</th><th title="この残基が関わる相互作用（表示中の種類）">相互作用</th><th title="この残基にラベルを付ける（上の「ラベル」がオンのとき表示されます）">ラベル</th></tr>${B.perRes.map(r => {
           const atoms = e.resMaps.map(m => m.get(r.key)).find(Boolean);
           return `<tr data-k="${r.key}"><td>${r.ch}:${r.rn}${r.rs}${r.ic}</td><td>${r.bsa.toFixed(1)}</td><td>${r.sasa > 0 ? Math.round(100 * r.bsa / r.sasa) + '%' : '–'}</td><td class="ifdots">${dots(r.key)}</td><td class="iflb"><input type="checkbox" data-lbl="${r.key}"${ifcLblOn(e, r.key, atoms, lblKeys) ? ' checked' : ''}></td></tr>`;
