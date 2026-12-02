@@ -572,9 +572,12 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </details>
   <div class="row small">
     <input type="file" id="structFile" accept=".pdb,.cif,.mmcif,.ent,.bcif,.gz" hidden>
-    <button id="structBtn">手元の構造ファイル…</button>
-    <span>.pdb / .cif（画面のどこにでもドラッグ＆ドロップ可）</span>
+    <button id="structBtn" title=".pdb / .cif / .mmcif / .bcif（.gz のままでも可）">手元の構造ファイル…</button>
+    <!-- opening a session starts the work, so it sits next to opening a structure; saving stays under "Save & share" -->
+    <button id="openSes" title="ShikaMol のセッション（.json）か PyMOL のセッション（.pse）を開きます">セッションを開く…</button>
+    <input type="file" id="sesFile" accept=".json,.pse,.gz" hidden>
   </div>
+  <div class="small" id="dropHint" style="margin:-2px 0 6px">構造（.pdb / .cif）・セッション（.json / .pse）・マップ（.map / .mrc / .ccp4）・MTZ は、画面のどこにでもドラッグ＆ドロップで開けます</div>
   <div class="row" id="globalTools" style="display:none" title="この行の操作は、開いているすべての構造に効きます">
     <span class="small">全構造：</span>
     <select id="colorBy" style="flex:1;min-width:0" title="開いているすべての構造の色分けをまとめて変えます。構造ごとに変えるときは、下の構造パネルの「色・表示形式」で選びます"><option value="mixed" hidden>色: 構造ごとに異なる</option><option value="chain">色: Chainごと（標準）</option><option value="chain-okabe" title="色覚の多様性に配慮した Okabe-Ito の8色">色: Chainごと（Okabe-Ito・色覚配慮）</option><option value="chain-pastel">色: Chainごと（パステル）</option><option value="chain-gray">色: 全部グレー</option><option value="struct">色: 構造ごとに単色</option><option value="rainbowcb" title="色覚の多様性に配慮した配色（viridis）">色: N末→C末（紫→緑→黄）</option><option value="aatype" title="アミノ酸を性質の種類ごとに塗ります（疎水性・芳香族・正電荷・負電荷・極性・Cys・Gly・Pro）">色: アミノ酸の種類</option><option value="charge" title="正電荷（Lys・Arg）を青、負電荷（Asp・Glu）を赤、His を水色（側鎖の pKa が約 6 で、環境によって正電荷をもつため）、それ以外を灰色で塗ります">色: 電荷（＋青・−赤）</option><option value="chargex" title="電荷の色分けに加えて、Cys を黄色で塗ります（Zn フィンガー・Fe-S クラスター・ジスルフィド結合を見つけやすくするため）">色: 電荷＋His・Cys</option><option value="hydro" title="非極性（疎水性）を橙、極性（親水性）を青緑で塗ります">色: 極性（疎水性・親水性）</option><option value="ss" title="ヘリックス（αヘリックス・3₁₀ヘリックス）を赤、βストランドを水色、それ以外を薄い灰色で塗ります。二次構造の判定方法は構造パネルで切り替えられます">色: 二次構造（ヘリックス赤・β水色）</option><option value="plddt" title="AlphaFold などの予測構造の信頼度。B 因子の欄に入っている値で、AlphaFold Database と同じ4段階の色で塗ります（ColabFold などで予測した手元のファイルにも使えます）">色: pLDDT（予測の信頼度）</option></select>
@@ -962,11 +965,9 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="secbody">
   <div class="row">
     <button class="pri" id="saveSes">セッションを保存</button>
-    <button id="openSes">セッションを開く…</button>
-    <input type="file" id="sesFile" accept=".json,.pse,.gz" hidden>
   </div>
   <div id="sessionResult" role="status" class="small" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:6px" hidden></div>
-  <div class="small">構造・Chainの色と表示形式・選択範囲・マップの設定・相互作用解析・視点をまとめて .json に保存します。手元の構造ファイルや40 MB以下のマップファイルは中に埋め込みます。.jsonは画面のどこにドロップしても開けます。</div>
+  <div class="small">構造・Chainの色と表示形式・選択範囲・マップの設定・相互作用解析・視点をまとめて .json に保存します。手元の構造ファイルや40 MB以下のマップファイルは中に埋め込みます。開くときは「構造」タブの「セッションを開く…」か、.json を画面のどこかにドロップします。</div>
   <div class="small">PyMOL の .pse も開けます。読み込んだ表示は ShikaMol の .json に保存できます。</div>
   <div class="row" style="margin-top:10px"><button id="savePymol">PyMOL で開ける .pml を書き出す</button></div>
   <div class="small">座標も .pml に含まれます。PyMOL で開いた後、Save Session で .pse に保存できます。</div>
@@ -1327,6 +1328,9 @@ const EXACT = new Map(Object.entries({
   '対称分子を加えた構造には使えません（元の構造で表示してください）': 'Not available for a structure built with symmetry copies (use the original structure)',
   '手元の構造ファイル…': 'Local structure file…',
   '.pdb / .cif（画面のどこにでもドラッグ＆ドロップ可）': '.pdb / .cif (or drag & drop anywhere on the page)',
+  '構造（.pdb / .cif）・セッション（.json / .pse）・マップ（.map / .mrc / .ccp4）・MTZ は、画面のどこにでもドラッグ＆ドロップで開けます': 'Structures (.pdb / .cif), sessions (.json / .pse), maps (.map / .mrc / .ccp4) and MTZ files can be dropped anywhere on the page',
+  '.pdb / .cif / .mmcif / .bcif（.gz のままでも可）': '.pdb / .cif / .mmcif / .bcif (.gz is fine)',
+  'ShikaMol のセッション（.json）か PyMOL のセッション（.pse）を開きます': 'Open a ShikaMol session (.json) or a PyMOL session (.pse)',
   'クリックした構造が編集対象（下のChain・相互作用・対称分子の設定はその構造に効きます）': 'Click a structure to edit it (the Chain, interaction and symmetry panels below act on it)',
   'すべて閉じる': 'Close all',
   '重ね合わせ（Cα）': 'Superpose (Cα)',
@@ -1446,7 +1450,7 @@ const EXACT = new Map(Object.entries({
   'PyMOL セッションを読み込みました': 'PyMOL session imported',
   'PyMOL セッションを読み込みました。一部のモデル・表示形式・状態は省略されました。': 'PyMOL session imported. Some objects, representations, or states were omitted.',
   '現在の作業を閉じて PyMOL セッションを開きますか？': 'Close the current work and open the PyMOL session?',
-  '構造・Chainの色と表示形式・選択範囲・マップの設定・相互作用解析・視点をまとめて .json に保存します。手元の構造ファイルや40 MB以下のマップファイルは中に埋め込みます。.jsonは画面のどこにドロップしても開けます。': 'Saves structures, chain colours and styles, selections, map settings, interaction analyses and the view to a .json file. Local structure files and map files up to 40 MB are embedded. Drop a .json anywhere on the page to open it.',
+  '構造・Chainの色と表示形式・選択範囲・マップの設定・相互作用解析・視点をまとめて .json に保存します。手元の構造ファイルや40 MB以下のマップファイルは中に埋め込みます。開くときは「構造」タブの「セッションを開く…」か、.json を画面のどこかにドロップします。': 'Saves structures, chain colours and styles, selections, map settings, interaction analyses and the view to a .json file. Local structure files and map files up to 40 MB are embedded. To open one, use "Open session…" in the Structure tab, or drop the .json anywhere on the page.',
   '左ドラッグ: 回転　右ドラッグ: 平行移動　ホイール: ズーム': 'Left drag: rotate   Right drag: pan   Wheel: zoom',
   '＋ホイール: 奥行きクリップ（スラブ）': '+ wheel: depth clipping (slab)',
   '原子をクリック: その周囲にズーム': 'Click an atom: zoom to it', '＋クリック: 残基を追加（選択済みなら外す）': '+ click: add the residue (or remove it if already focused)',
@@ -1921,10 +1925,10 @@ function showTabRaw(t) {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   document.querySelectorAll('.tabpane').forEach(p => p.classList.toggle('on', p.dataset.tab === t));
   $('#side').scrollTop = 0;
-  try { localStorage.setItem('pdv_tab', t); } catch (e) {}
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
-{ let t = 'struct'; try { t = localStorage.getItem('pdv_tab') || 'struct'; } catch (e) {} showTab(document.querySelector(`#tabs [data-tab="${t}"]`) ? t : 'struct'); }
+// every start is on the Structure tab, where structures and sessions are opened (the last tab is no longer remembered)
+showTab('struct');
 if (LANG === 'en') setLang('en');
 
 
