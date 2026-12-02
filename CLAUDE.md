@@ -104,6 +104,9 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   - Superposition (TM-align-like); symmetry mates (`computeSym`).
   - Mutations: `mutRun`, mutagenesis.
   - Measurements; the right-click menu ("the menu"); share links (`packLink`).
+  - DNA 2D map: `dnaMapData` analyses and hands the result (localStorage `shikamol_dnamap`) to ShikaPlot,
+    a separate repository (strb-sho7/shikaplot) opened at `../shikaplot/`. ShikaPlot can ask ShikaMol to turn the
+    view down the DNA axis (`shikamol_dnamap_view`). Changing the data format means changing ShikaPlot too.
 - **Devices.** `IOS` and the user-agent checks: tablets favour speed, and whole EM maps are for a PC only.
 
 ## Testing
