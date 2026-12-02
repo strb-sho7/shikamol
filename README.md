@@ -104,7 +104,7 @@ In the "Display & export" tab, open "⑤ Save & share" and press "🔗 Share thi
   - Clicking an entry's heading shows that interface (sticks and interaction lines) in the viewer and fits the view to it; only one entry is drawn at a time. Double-clicking the background removes the drawing and zooms out
   - Inside an entry: the buried surface area, a per-residue table with the interaction types of each residue, and the list of interactions in the same layout as the Interactions tab (filter by type, rows by type and distance). Residue labels are off by default
   - "Shown: around the interface only" draws the chains normally only within 6–15 Å of the interface residues and fades or hides the rest; faded parts get a faint outline. This setting and its radius sit in the tab's top row with the 3D, label and distance switches, which stays in view while the results scroll
-  - "Save as selections" (in the interaction details) saves the residues of the shown interactions as two saved selections, one per side, whose colour and style can then be changed
+  - "Labels" labels the residues of the shown interactions; buttons next to it switch labels per chain (e.g. protein only), and a column in the per-residue buried-area table adds or removes single residues. The choices are kept per result and in sessions
   - "Copy comparison table" copies one row per entry (interface area, buried areas, numbers of each interaction type) for a spreadsheet
 - Conservation (ConSurf-style): calculate from a multiple sequence alignment (MSA), or load a ConSurf result file
 - Mutations (Analysis tab; one input box, results in the "Mutations" tab under the viewer)
