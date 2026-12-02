@@ -4512,6 +4512,7 @@ $('#hetList').addEventListener('click', e => {
   if (k === 'expand') {
     S.hetOpen ||= new Set();
     if (S.hetOpen.has(g.rn)) S.hetOpen.delete(g.rn); else S.hetOpen.add(g.rn);
+    S.hetAutoOpen?.delete(g.rn);
     return renderHet({rn: g.rn, k});
   }
   if (k === 'col') openPicker(button, hetKindColor(g, S.het?.[g.rn] || {}), c => hetSet(g.rn, {color: c}),
@@ -5064,10 +5065,11 @@ function ifcZoneDraw(idx) {
       if (t === '__arrow') {
         const id = p.primitiveId, ix = p.index, inI = [];
         for (let k = 0; k < ix.length; k += 3) if (innerAtoms.has(id[ix[k]]) && innerAtoms.has(id[ix[k + 1]]) && innerAtoms.has(id[ix[k + 2]])) inI.push(ix[k], ix[k + 1], ix[k + 2]);
-        if (inI.length) { const r = addSpec(comp, '__arrow', {position: p.position, normal: p.normal, primitiveId: p.primitiveId, color: p.color, index: new Uint32Array(inI)}); r.__zoneCart = true; zoneOpacity(r); ifc.reps.push(r); }
+        if (inI.length) { const r = addSpec(comp, '__arrow', {position: p.position, normal: p.normal, primitiveId: p.primitiveId, color: p.color, index: new Uint32Array(inI)}); r.__zoneCart = true; r.__zoneCh = ch.name; zoneOpacity(r); ifc.reps.push(r); }
         return;
       }
       const r = comp.addRepresentation(t, {...p, sele: `(${p.sele}) and (${inner})`});
+      r.__zoneCh = ch.name;
       if (ZONE_CART.has(t)) { r.__zoneCart = true; zoneOpacity(r); }
       ifc.reps.push(r);
     });
@@ -9081,11 +9083,18 @@ function revealStructureSelection(focus, ri) {
   const S = structs[active], g = hetGroups(S).find(group => group.rn === focus.resname);
   const copy = g?.copies.find(r => r.ri === ri) || g?.copies.find(r => ligandKey(g.rn, r.chain, r.resno, r.ins) === key);
   let row = null;
+  // groups opened here (not by the user) are closed again when another ligand kind is selected
+  const auto = S.hetAutoOpen ||= new Set();
+  let changed = false;
+  for (const rn of [...auto]) if (rn !== g?.rn || !copy) { auto.delete(rn); S.hetOpen?.delete(rn); changed = true; }
   if (copy) {
     if (!S.hetOpen?.has(g.rn)) {
       (S.hetOpen ||= new Set()).add(g.rn);
-      renderHet();
+      auto.add(g.rn); changed = true;
     }
+  }
+  if (changed) renderHet();
+  if (copy) {
     row = $('#hetList').querySelector(`.hetCopy[data-ri="${copy.ri}"]`);
   } else if (g?.kind === 'wat') row = $('#hetList').querySelector(`.hetrow[data-rn="${CSS.escape(g.rn)}"]`);
   else row = structureChainRow(S, focus.chainname);
@@ -9403,7 +9412,7 @@ function hoverSeqResidue(S, chain, resno, inscode, model = 0) {
 function updatePanelHover(target) {
   if ($('#chains').contains(target)) {
     const row = target.closest('.chain[data-i]'), ch = row && chains[+row.dataset.i];
-    return ch ? hoverSeqChain(structs[active], ch.name, true) : clearHL();
+    return ch ? hoverSeqChain(structs[active], ch.name) : clearHL();     // no scrolling of the strip on mere hover
   }
   if ($('#hetList').contains(target)) {
     const row = target.closest('.hetCopy, .hetrow'), S = structs[active];
@@ -10022,16 +10031,26 @@ function silPass() {
 }
 if (stage.viewer && stage.viewer.signals && stage.viewer.signals.rendered) stage.viewer.signals.rendered.add(silPass);
 // Draw highlights from depth so the outline stays the same width on screen.
-const chainRim = {depth: null, mask: null, material: null, scene: null, failed: false};
+// failed: given up after several errors in a row (a single error, e.g. while the window is resized, only skips that frame)
+const chainRim = {depth: null, mask: null, material: null, scene: null, failed: false, errors: 0};
 /* the clicked selection keeps a cyan rim (the hover rim is yellow); a background click removes the rim but leaves the
    sticks and the view (toggleSelMark), a background double-click clears everything */
+// the part of a chain drawn by "around the interface only" (its own drawing is then hidden or faded)
+function ifcZoneLayers(S, names) {
+  const e = ifcShown;
+  if (!e || e.st !== S) return [];
+  return e.reps.filter(r => r.__zoneCh && names.has(r.__zoneCh) && r.visible);
+}
 function selRimLayers() {
   const out = new Set();
   if (!selMark || selMarkHidden) return out;
   const S = structs.find(x => x.comp === selMark.comp);
   if (!S || S.visible === false) return out;
   selMark.reps.forEach(layer => out.add(layer));
-  if (selMark.chains) for (const ch of S.chains) if (selMark.chains.has(ch.name) && ch.visible) ch.reps.forEach(layer => { if (layer.visible) out.add(layer); });
+  if (selMark.chains) {
+    for (const ch of S.chains) if (selMark.chains.has(ch.name) && ch.visible) ch.reps.forEach(layer => { if (layer.visible) out.add(layer); });
+    ifcZoneLayers(S, selMark.chains).forEach(layer => out.add(layer));
+  }
   return out;
 }
 function selMarkClear() {
@@ -10060,6 +10079,7 @@ function chainRimPass() {
     if (!S.visible || !state?.names.size) continue;
     const {names, importedMasks} = state;
     for (const layer of importedMasks || []) layers.add(layer);
+    ifcZoneLayers(S, names).forEach(layer => layers.add(layer));
     for (const ch of S.chains) if (names.has(ch.name)) {
       for (const layer of ch.reps) if (layer.visible) layers.add(layer);
     }
@@ -10150,9 +10170,13 @@ void main(){
     };
     if (sel.size) pass(sel, [0.36, 0.86, 1.0], selMark?.chains?.size > 0, [...sel].some(layer => layer.repr.type === 'cartoon' || layer.__arrow));
     if (layers.size) pass(layers, [1.0, 0.89, 0.38], hasChain, hasCartoon);
+    chainRim.errors = 0;
   } catch (e) {
-    chainRim.failed = true;
-    log('Chain highlight rim: ' + (e.message || e));
+    if (++chainRim.errors >= 5) chainRim.failed = true;
+    // the render targets are made again on the next frame
+    try { chainRim.depth?.dispose(); chainRim.mask?.dispose(); } catch (er) {}
+    chainRim.depth = chainRim.mask = null;
+    log('Chain highlight rim: ' + (e.message || e) + (chainRim.failed ? ' (highlight turned off until the window is resized)' : ''));
   } finally {
     changedGroups.forEach(group => { group.visible = true; });
     changedMaterials.forEach(material => { material.depthWrite = false; });
@@ -10405,6 +10429,7 @@ function cropFrameSync() {
   $('#cropFrame span').textContent = `書き出す範囲（${$('#imgAspect').selectedOptions[0].textContent}）`;
 }
 addEventListener('resize', () => requestAnimationFrame(cropFrameSync));
+addEventListener('resize', () => { chainRim.failed = false; chainRim.errors = 0; });     // a new size: try the highlight again
 document.addEventListener('click', () => requestAnimationFrame(cropFrameSync), true);
 document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.sec')) requestAnimationFrame(cropFrameSync); }, true);
 /* Every tile is rendered on the visible canvas before it is copied, so the molecule jumped about during an export. A still
