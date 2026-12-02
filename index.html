@@ -140,6 +140,9 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 #infoT{white-space:pre-line}
 #seq .sqlig{position:sticky;left:0;display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px;padding:4px 6px 5px;margin:2px 0 4px;border-top:1px dashed #2c313b;font-size:11px;width:var(--sqvw,100%);max-width:var(--sqvw,100%);box-sizing:border-box}
 #seq .sqlig.per{border-bottom:1px solid #2c313b}
+#seq .sqh{position:sticky;left:-8px;display:inline-block;margin:6px 0 0 -8px;padding:2px 8px 0;font:700 12px system-ui,sans-serif;color:#cfd6e2;cursor:pointer;white-space:nowrap;max-width:var(--sqvw,100%);box-sizing:border-box;overflow:hidden;text-overflow:ellipsis}
+#seq .sqh::before{content:'▾ ';color:#8a92a1}#seq .sqh.fold::before{content:'▸ '}#seq .sqh.off{opacity:.45}#seq .sqh:hover{color:#fff}
+#seq .sqh+.sqr{padding-top:10px}
 #seq .lgt{color:var(--mute);margin-right:4px}
 #seq .lgh{color:var(--mute);margin:0 2px 0 8px;font-weight:700}
 #seq .lgc{cursor:pointer;padding:0 5px;border:1px solid #3a414e;border-radius:4px;font-family:ui-monospace,monospace;color:#cfd3da;line-height:1.5}
@@ -458,7 +461,7 @@ details.sec{margin-bottom:12px}
 .sqr{white-space:nowrap;padding:12px 0 3px}
 .sqr.off{opacity:.35}
 .sqc{cursor:pointer;width:3.2em;font-weight:700;font-family:system-ui,sans-serif;font-size:12px}
-.sqc{display:inline-flex;align-items:center;overflow:hidden;white-space:nowrap;padding-right:.4em;box-sizing:border-box}.sqc .sqn{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.sqc .sqs{max-width:55%;overflow:hidden;text-overflow:ellipsis}.sqc .sqk{flex:none}.sqc .sqn{font-size:11px;font-weight:500;padding-left:.4em}
+.sqc{display:inline-flex;align-items:center;overflow:hidden;white-space:nowrap;padding-right:.4em;box-sizing:border-box}.sqc .sqn{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.sqc .sqk{flex:none;min-width:1.6em}.sqc .sqn{font-size:11px;font-weight:500;padding-left:.4em}
 .seqNameResize{position:absolute;right:0;top:0;bottom:0;width:11px;cursor:col-resize;touch-action:none}
 .seqNameResize::after{content:"";position:absolute;right:2px;top:1px;bottom:1px;border-right:2px solid #8493a8}
 .seqNameResize:hover::after,.seqNameResize:focus-visible::after,#seq.seqNameResizing .seqNameResize::after{border-color:var(--acc)}
@@ -1171,7 +1174,7 @@ const EXACT = new Map(Object.entries({
   'リガンド・イオンの表示名を変更': 'Rename ligand or ion display label', 'リガンド・イオンを構造から削除…': 'Delete ligand or ion from structure…',
   'この種類の表示名を変更': 'Rename this group display label', 'この種類をすべて構造から削除…': 'Delete all of this group from structure…',
   '構造から削除できませんでした': 'Could not delete from the structure',
-  'Chain 名の列幅を調整': 'Resize the chain name column',
+  'Chain 名の列幅を調整': 'Resize the chain name column', 'Chain 名の列幅を調整（ダブルクリックで一番長い名前に合わせる／元に戻す）': 'Resize the chain name column (double-click: fit the longest name / back)', 'クリックでこの構造の配列をたたむ／開く': 'Click to fold or unfold this structure’s sequences',
   '選択部分を新しい構造にコピー': 'Copy selection to a new structure',
   'コピーする原子がありません': 'No atoms to copy', '構造のコピーに失敗しました': 'Could not copy the structure',
   "読み込んだマップ": "Loaded maps",
@@ -8925,9 +8928,14 @@ function renderSeq() {
   const multi = structs.length > 1;
   if (el.clientWidth) el.style.setProperty('--sqvw', el.clientWidth + 'px');
   const rows = new Map();
-  const width = structs.some(S => S.chains.some(ch => chainMoleculeName(S, ch))) ? 220 : 115;
+  const width = structs.some(S => S.chains.some(ch => chainMoleculeName(S, ch))) ? 190 : 56;
   seqData.forEach((s, ci) => rows.set(s.sid, (rows.get(s.sid) || '') + seqRowHtml(s, ci, width)));
-  el.innerHTML = '<div class="sqw">' + structs.map(S => (rows.get(S.sid) || '') + ligRowHtml(multi, S.sid)).join('') + '</div>';
+  // each structure: its name once as a header (folds its rows), then one row per chain
+  el.innerHTML = '<div class="sqw">' + structs.map(S => {
+    const body = (rows.get(S.sid) || '') + ligRowHtml(multi, S.sid);
+    if (!body) return '';
+    return `<div class="sqh${S.seqFold ? ' fold' : ''}${S.visible === false ? ' off' : ''}" data-sid="${S.sid}" title="クリックでこの構造の配列をたたむ／開く">${esc(S.name)}</div>` + (S.seqFold ? '' : body);
+  }).join('') + '</div>';
   if (lastFocus) seqMark(lastFocus);
 }
 function seqRowHtml(s, ci, width) {
@@ -8950,10 +8958,10 @@ function seqRowHtml(s, ci, width) {
     });
     const molecule = chainMoleculeName(S, ch);
     const id = s.ch || '–';
-    const lab = `<span class="sqs">${esc(S.name)}</span><span class="sqk">:${esc(id)}</span>` +
+    const lab = `<span class="sqk">${esc(id)}</span>` +
       (molecule ? `<span class="sqn">· ${esc(molecule)}</span>` : '');
     const label = `${S.name}:${id}${molecule ? ' · ' + molecule : ''}`;
-    return `<div class="sqr${shown ? '' : ' off'}" style="color:${ch.color}"><span class="sqc" data-c="${ci}" style="width:min(var(--seq-name-width,${width}px),max(44px,calc(var(--sqvw,400px) - 45px)))${mode && !CD ? ';color:' + ($('#seq').classList.contains('light') ? '#222' : '#e8eaee') : ''}" title="${esc(label)}（クリックでこの Chain の残基をすべて選択。Ctrl／⌘＋クリックで選択に追加）">${lab}<span class="seqNameResize" role="separator" aria-orientation="vertical" tabindex="0" title="Chain 名の列幅を調整" aria-label="Chain 名の列幅を調整"></span></span>${html}</div>`;
+    return `<div class="sqr${shown ? '' : ' off'}" style="color:${ch.color}"><span class="sqc" data-c="${ci}" style="width:min(var(--seq-name-width,${width}px),max(44px,calc(var(--sqvw,400px) - 45px)))${mode && !CD ? ';color:' + ($('#seq').classList.contains('light') ? '#222' : '#e8eaee') : ''}" title="${esc(label)}（クリックでこの Chain の残基をすべて選択。Ctrl／⌘＋クリックで選択に追加）">${lab}<span class="seqNameResize" role="separator" aria-orientation="vertical" tabindex="0" title="Chain 名の列幅を調整（ダブルクリックで一番長い名前に合わせる／元に戻す）" aria-label="Chain 名の列幅を調整"></span></span>${html}</div>`;
   }).join('');
 }
 function markStructureSelection(list = lastFocus) {
@@ -9037,17 +9045,33 @@ const seqBox = $('#seq');
 const SEQ_WIDTH_KEY = 'pdv_seq_name_width';
 try {
   const width = +localStorage.getItem(SEQ_WIDTH_KEY);
-  if (width >= 44 && width <= 420) seqBox.style.setProperty('--seq-name-width', width + 'px');
+  if (width >= 44 && width <= 600) seqBox.style.setProperty('--seq-name-width', width + 'px');
 } catch (e) {}
 function setSeqNameWidth(width) {
-  const next = Math.round(Math.max(44, Math.min(420, seqBox.clientWidth - 45, width)));
+  const next = Math.round(Math.max(44, Math.min(600, seqBox.clientWidth - 45, width)));
   seqBox.style.setProperty('--seq-name-width', next + 'px');
   return next;
 }
 function saveSeqNameWidth(width) {
   try { localStorage.setItem(SEQ_WIDTH_KEY, width); } catch (e) {}
 }
-let seqNameDrag = null;
+let seqNameDrag = null, seqFitPrev = 0;
+seqBox.addEventListener('dblclick', e => {
+  const grip = e.target.closest('.seqNameResize'); if (!grip) return;
+  e.preventDefault(); e.stopPropagation();
+  const cur = grip.parentElement.offsetWidth;
+  let need = 44;
+  seqBox.querySelectorAll('.sqc').forEach(c => {
+    const k = c.querySelector('.sqk'), n = c.querySelector('.sqn'), cs = getComputedStyle(c);
+    const w = (k ? k.offsetWidth : 0) + (n ? n.scrollWidth + 2 : 0) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) - 8;
+    need = Math.max(need, Math.ceil(w));
+  });
+  need = Math.min(need, Math.floor(seqBox.clientWidth / 2));
+  const fitted = Math.abs(cur - need) <= 2;
+  const next = setSeqNameWidth(fitted && seqFitPrev ? seqFitPrev : need);
+  if (!fitted) seqFitPrev = cur;
+  saveSeqNameWidth(next);
+});
 seqBox.addEventListener('pointerdown', e => {
   const grip = e.target.closest('.seqNameResize');
   if (!grip || !e.isPrimary || e.button !== 0) return;
@@ -9075,6 +9099,11 @@ seqBox.addEventListener('keydown', e => {
   saveSeqNameWidth(setSeqNameWidth(grip.parentElement.offsetWidth + (e.key === 'ArrowRight' ? 10 : -10)));
 });
 $('#seq').addEventListener('pointerdown', () => { seqTouch = performance.now(); }, true);
+$('#seq').addEventListener('click', e => {
+  const h = e.target.closest('.sqh'); if (!h) return;
+  const S = structs.find(x => String(x.sid) === h.dataset.sid); if (!S) return;
+  S.seqFold = !S.seqFold; renderSeq();
+});
 // selecting from the panes under the viewer (saved selections, mutations …), the side panel or the right-click menu keeps
 // the tab that is open; the interaction list follows only clicks in the molecule window
 ['#bpane', '#side'].forEach(q => { const el = $(q); if (el) el.addEventListener('pointerdown', () => { seqTouch = performance.now(); }, true); });
