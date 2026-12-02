@@ -386,6 +386,7 @@ details.sec{margin-bottom:12px}
 .hetrow > .desc{grid-column:2 / -1}
 .hetCopy > .desc{grid-column:1 / -1;margin-left:24px}
 .chain.picked,.hetrow.picked,.hetCopy.picked{background:#214979;box-shadow:inset 3px 0 #6ab0ff;border-radius:4px}
+#hetFold{margin-top:6px}#hetFold>summary{font-size:12px;color:var(--mute);padding:3px 0}#hetFold>summary #hetCount{font-size:11px}
 #chainPanel .link-hover{outline:1px solid #ffe14d;outline-offset:-1px;border-radius:4px}
 .mmt.mms td{padding:2px 8px;cursor:pointer}
 .mmt.mms button{font-size:11px;padding:1px 8px}
@@ -623,8 +624,9 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <label><input type="checkbox" id="showIon" checked> イオン</label>
     <label><input type="checkbox" id="showWat"> 水</label>
   </div>
-  <div class="small" style="margin-top:6px">リガンド・イオン・水</div>
+  <details id="hetFold" open><summary>リガンド・イオン・水 <span id="hetCount"></span></summary>
   <div id="hetList" class="small"></div>
+  </details>
   <div class="row">
     <span class="small">表面の色</span>
     <select id="surfColor">
@@ -1816,6 +1818,7 @@ const PATTERNS = [
   P(/^保存に失敗: (.*)$/, (m, e) => `Saving failed: ${e}`),
   P(/^書き出す範囲（(.+)）$/, (m, a) => `Export range (${a === '画面と同じ' ? 'same as the window' : a})`),
   P(/^Chain (.+) の残基にラベルを付ける／付けない$/, (m, c) => `Label the residues of chain ${c} or not`),
+  P(/^（(\d+) 種類・(\d+) 個）$/, (m, k, n) => `(${k} kinds, ${n} copies)`),
   P(/^界面 (\d+) Å²$/, (m, x) => `Interface ${x} Å²`),
   P(/^残基の組 (\d+)$/, (m, n) => `Residue pairs ${n}`),
   P(/^残基の組 (\d+)（関与する残基 (\d+)）$/, (m, n, r) => `${n} residue pairs (${r} residues)`),
@@ -4393,13 +4396,26 @@ function openHetCopyColor(anchor, S, g, ri, restoreFocus) {
   openPicker(anchor, hetColorChoice(g, c, ri, importedHetCopies(S).has(+ri)), setColor,
     current ? {label: '個別の色を解除', onClick: () => setColor(null)} : null);
 }
+let hetFoldSync = false;
+$('#hetFold').addEventListener('toggle', () => {
+  if (hetFoldSync) { hetFoldSync = false; return; }        // set by renderHet, not by the user
+  const S = structs[active]; if (S) S.hetFold = $('#hetFold').open;
+});
 function renderHet(restoreFocus) {
   const el = $('#hetList'); if (!el) return;
   hideRowActions();
   if (hl?.key.startsWith('l|')) clearHL();
   refreshPanelHoverSoon();
   const S = structs[active], H = hetGroups(S);
+  const fold = $('#hetFold');
+  fold.style.display = H.length ? '' : 'none';
   if (!H.length) { el.innerHTML = ''; return; }
+  // the list folds; with many kinds or copies it starts folded, so the surface settings below stay within reach.
+  // Opening or closing it by hand is remembered for the structure.
+  const nCopies = H.reduce((n, g) => n + g.n, 0);
+  $('#hetCount').textContent = `（${H.length} 種類・${nCopies} 個）`;
+  const open = S.hetFold !== undefined ? S.hetFold : !(H.length > 8 || nCopies > 60);
+  if (fold.open !== open) { hetFoldSync = true; fold.open = open; }
   const cfg = S.het || {}, imported = importedHetCopies(S), partial = new Set();
   const scroll = new Map([...el.querySelectorAll('.hetCopies')].map(box => [box.dataset.rn, box.scrollTop]));
   const copyShown = (g, r) => !S.hetHidden?.has(r.ri) && (hetShown(g, cfg[g.rn] || {}) || imported.has(r.ri));
