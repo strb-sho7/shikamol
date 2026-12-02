@@ -2032,7 +2032,7 @@ $('#mapBtn').onclick = () => $('#mapFile').click();
 /* ---------- structures (several can be loaded; one is "active" and edited by the panels) ---------- */
 let structs = [], active = -1, nextSid = 1;
 let ifcHist = [], ifcShown = null, ifcSeq = 0, ifcN = 0;   // kept interface results (see renderIfc)
-let selMark = null, selMarkHidden = false, selMarkList = null, rimSuspend = 0;   // the cyan rim of the clicked selection (see selRimLayers)
+let selMark = null, selMarkHidden = false, selMarkList = null, rimSuspend = 0, imgExporting = false;   // the cyan rim of the clicked selection (see selRimLayers)
 const SYM_INFO = '結晶構造で使えます。色と表示形式は元のChainに合わせ、半透明で表示します。対称分子をクリックすると、解析に加える候補として選べます。';
 const defaultUI = () => ({surfColor: 'chain', surfStyle: 'solid', surfType: 'ms', surfRes: 2, surfOp: 0.6, elec: 50, apbsR: 5, lig: true, ion: true, wat: false, ligColor: '#ffcc80', symOn: false, symCut: 5, symOp: 0.35, symInfo: SYM_INFO,
   ifA: '', ifB: '', ifCut: '4.0', ifLabels: false, ifDist: false, ifShow: true, ifOn: {hb: true, salt: true, pi: true, catpi: true, metal: true, water: true, halogen: true, hyd: true, cont: false}});
@@ -9662,7 +9662,7 @@ function lblEdge(a, c, w, h) {
   return [c[0] + dx * t, c[1] + dy * t];
 }
 // NGL renders only when the view changes; follow those renders instead of running a loop every frame
-if (stage.viewer && stage.viewer.signals && stage.viewer.signals.rendered) stage.viewer.signals.rendered.add(() => { lblHoldSync(); if (lblSets.size) lblFrame(); });
+if (stage.viewer && stage.viewer.signals && stage.viewer.signals.rendered) stage.viewer.signals.rendered.add(() => { if (imgExporting) return; lblHoldSync(); if (lblSets.size) lblFrame(); });   // labels stay put under the export cover
 /* Labels wait until a camera move has finished (going to a scene, zooming to a clicked residue): while one runs the
    label layer is hidden, and it fades in once the view has stopped. Endless motions (auto spin, rocking) and turning
    the view by hand do not hide them. */
@@ -10249,6 +10249,20 @@ async function makeImageSafe(opts, what) {
   if (firstErr) status(`画像を作るときにエラーがありました（${bad} / ${n} 枚のタイル）: ` + (firstErr.message || firstErr), true);
   return new Promise((res, rej) => out.toBlob(b => b ? res(b) : rej(new Error('PNGを作れませんでした（メモリ不足の可能性）')), 'image/png'));
 }
+/* Every tile is rendered on the visible canvas before it is copied, so the molecule jumped about during an export. A still
+   picture of the view covers the canvas meanwhile (under the labels, which are frozen while imgExporting). */
+function coverViewer() {
+  try {
+    const V = stage.viewer, src = V.renderer.domElement, wrap = $('#vwrap');
+    V.render();                                   // the drawing buffer is only readable right after a render
+    const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+    c.getContext('2d').drawImage(src, 0, 0);
+    const r = src.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+    c.style.cssText = `position:absolute;left:${r.left - w.left}px;top:${r.top - w.top}px;width:${r.width}px;height:${r.height}px;z-index:1;pointer-events:none;background:${getComputedStyle(src).backgroundColor}`;
+    wrap.appendChild(c);
+    return () => c.remove();
+  } catch (e) { return () => {}; }
+}
 async function exportImage() {
   const {W, H, dpi, asp} = imgTarget();
   if (W > 16000 || H > 16000 || W * H > 200e6 || (IOS && W * H > 16.7e6)) return status(`画像が大きすぎます（${IOS ? 'iPad・iPhone では約 1,670 万画素まで' : '一辺 16,000 px まで'}）。幅か dpi を下げてください`, true);
@@ -10258,6 +10272,7 @@ async function exportImage() {
   const cont = stage.viewer.container, vw0 = stage.viewer.width, vh0 = stage.viewer.height;
   const keep = {w: cont.style.width, h: cont.style.height};
   let resized = false;
+  const uncover = coverViewer(); imgExporting = true;
   {
     // fit the requested aspect ratio inside the window, then shrink the window so that an integer factor × window ≈ the
     // target: NGL renders tiles of window size, so the full canvas stays close to W × H (less memory; iPad canvas limit)
@@ -10295,12 +10310,16 @@ async function exportImage() {
     const files = [{blob: new Blob([u8], {type: 'image/png'}), name: base + '.png', label: 'PNG', desc: 'PNG image', accept: {'image/png': ['.png']}}];
     if ($('#figInfoSave').checked) files.push({blob: new Blob([figInfo({W, H, dpi})], {type: 'text/plain'}), name: base + '.txt', label: '図の情報', desc: 'Figure information', accept: {'text/plain': ['.txt']}});
     if (resized) { cont.style.width = keep.w; cont.style.height = keep.h; stage.handleResize(); resized = false; }
+    imgExporting = false; uncover(); stage.viewer.requestRender();
     const size = `${W.toLocaleString()} × ${H.toLocaleString()} px（${dpi} dpi、${(W / dpi * 25.4).toFixed(1)} × ${(H / dpi * 25.4).toFixed(1)} mm）`;
     if (typeof window.showSaveFilePicker === 'function') status(`PNGができました: ${size}。「保存…」で保存先を選んでください`);
     const r = await offerSave(files);
     status(r === 'cancel' ? 'PNGの保存をやめました' : r === 'download' ? `PNGを書き出しました: ${size}` : `PNGを保存しました: ${size}`);
   } catch (e) { status('画像の書き出しに失敗: ' + (e.message || e), true); }
-  finally { if (resized) { cont.style.width = keep.w; cont.style.height = keep.h; stage.handleResize(); } }
+  finally {
+    if (resized) { cont.style.width = keep.w; cont.style.height = keep.h; stage.handleResize(); }
+    if (imgExporting) { imgExporting = false; uncover(); stage.viewer.requestRender(); }
+  }
 }
 $('#snap').onclick = exportImage;
 /* ---------- figure information ----------
@@ -11513,7 +11532,7 @@ function ovlFrame() {
   });
   scaleFrame();
 }
-if (stage.viewer && stage.viewer.signals && stage.viewer.signals.rendered) stage.viewer.signals.rendered.add(() => { if (ovl.length || scaleOn) ovlFrame(); });
+if (stage.viewer && stage.viewer.signals && stage.viewer.signals.rendered) stage.viewer.signals.rendered.add(() => { if (!imgExporting && (ovl.length || scaleOn)) ovlFrame(); });
 /* texts for an exported image (same format as the residue labels) */
 function ovlSnapshot() {
   ovlFrame();
