@@ -37,14 +37,23 @@ function pymolModel(st) {
     ...st.hetReps,
     ...st.extras.map(e => e.rep),
     ...(st.groups || []).flatMap(g => g.reps || []),
+    // sticks of a clicked residue (with its surroundings) and of a shown interface
+    ...(st.focusReps || []),
+    ...((st.ifc && st.ifc.reps) || []),
   ];
   const styles = new Map();
   for (const layer of layers) {
     if (!layer?.visible || layer.__pickOnly || layer.repr?.type === 'base') continue;
     const arrow = layer.__arrow && layer.__arrowArgs;
     const rep = layer.repr;
-    const type = arrow ? 'cartoon' : PYMOL_REPRESENTATIONS.get(rep?.type);
+    let type = arrow ? 'cartoon' : PYMOL_REPRESENTATIONS.get(rep?.type);
     if (!type) continue;
+    if (type === 'spheres') {
+      // PyMOL's sphere_scale multiplies the van der Waals radius, as NGL's radiusScale does
+      const p = layer.getParameters ? layer.getParameters() : {};
+      const scale = Number.isFinite(p.radiusScale) ? p.radiusScale : 1;
+      if (Math.abs(scale - 1) > 0.01) type = 'spheres:' + scale.toFixed(3);
+    }
     const params = arrow
       ? {structure, ...(arrow.c.startsWith('#') ? {scheme: 'uniform', value: parseInt(arrow.c.slice(1), 16)} : {scheme: arrow.c})}
       : rep.getColorParams({structure});
@@ -128,9 +137,12 @@ ${lines.join('\n')}
                     "spheres": "sphere_color", "surface": "surface_color"}
         # Cartoon and sphere colours can coexist with different atom colours for sticks.
         for rep, groups in sorted(source["display"], key=lambda pair: pair[0] in ("sticks", "lines")):
+            rep, _, scale = rep.partition(":")
             for rgb, atoms in groups:
                 cmd.select_list(selection, name, atoms, mode="rank")
                 cmd.show(rep, selection)
+                if scale:
+                    cmd.set("sphere_scale", float(scale), selection)
                 color = "0x%06x" % rgb
                 cmd.color(color, selection)
                 if rep in settings:

@@ -4116,7 +4116,21 @@ function chainColorSwatch(targets) {
   return `conic-gradient(${colors.map((color, i) =>
     `${color} ${i / colors.length * 100}% ${(i + 1) / colors.length * 100}%`).join(',')})`;
 }
+/* A PyMOL import draws its look as extra layers with per-atom colours, and its chains are of type "none". When a
+   chain is recoloured or restyled, its polymer atoms leave those layers and the chain is drawn by ShikaMol itself
+   (as a cartoon when it was "none"), so the change shows instead of being hidden under the imported drawing. */
+function releaseImported(S, names) {
+  const imp = (S.extras || []).filter(x => x.atomColors);
+  if (!imp.length || !names.length) return false;
+  const sel = `((${names.map(n => ':' + n).join(' or ')}) and polymer)`;
+  for (const x of imp) { x.s = `(${x.s}) and not ${sel}`; try { x.rep.setSelection(hetVisSele(S, x.s)); } catch (e) {} }
+  (S.importReleased ||= new Set()); names.forEach(n => S.importReleased.add(n));
+  return true;
+}
+const isImported = S => !!(S && (S.extras || []).some(x => x.atomColors));
 function applyChainColor(targets, color) {
+  const S0 = structs[active];
+  if (isImported(S0)) { targets.forEach(ch => { if (ch.type === 'none' && !S0.importReleased?.has(ch.name)) ch.type = 'cartoon'; }); releaseImported(S0, targets.map(ch => ch.name)); }
   const wasPlddt = comp.structure.__plddt;
   comp.structure.__plddt = false;
   targets.forEach(ch => { ch.color = color; });
@@ -4169,6 +4183,7 @@ $('#chains').addEventListener('input', e => {
   if (k === 'allvis' || k === 'allsurf' || k === 'alltype') {
     if (!comp) return;
     if (k === 'alltype' && !e.target.value) return;
+    if (k === 'alltype' && isImported(structs[active])) releaseImported(structs[active], chains.map(c => c.name));
     chains.forEach(c => {
       if (k === 'allvis') c.visible = e.target.checked;
       if (k === 'allsurf') c.surf = e.target.checked;
@@ -4182,7 +4197,7 @@ $('#chains').addEventListener('input', e => {
   const row = e.target.closest('.chain'); if (!row || row.dataset.i === undefined) return;
   const ch = chains[+row.dataset.i];
   if (k === 'vis') ch.visible = e.target.checked;
-  if (k === 'type') ch.type = e.target.value;
+  if (k === 'type') { ch.type = e.target.value; if (isImported(structs[active])) releaseImported(structs[active], [ch.name]); }
   if (k === 'surf') ch.surf = e.target.checked;
   chainReps(ch); drawSym(); renderSeq();
   if (k === 'vis' && ifc) drawIfc();
@@ -4674,6 +4689,8 @@ const ATOM_RGB_SCHEME = NGL.ColormakerRegistry.addScheme(function (params) {
   this.atomColor = a => hetCopyColor(a, false, true) ?? params.data.atomData[a.index];
 }, 'imported-atom-rgb');
 const extraToJSON = ({s, t, col, elem, atomColors}) => ({s, t, col, elem, atomColors});
+// for comparisons only: imported per-atom colours (6 characters per atom) by length and ends, not in full
+const acKey = (k, v) => k === 'atomColors' && typeof v === 'string' ? v.length + ':' + v.slice(0, 18) + v.slice(-18) : v;
 function addExtra(s, t, col, elem, atomColors) {
   const p = {sele: s};
   if (typeof atomColors === 'string' && atomColors.length === 6 * comp.structure.atomCount && /^[0-9a-f]+$/i.test(atomColors)) {
@@ -4684,7 +4701,7 @@ function addExtra(s, t, col, elem, atomColors) {
   if (!atomColors && elem && !['cartoon','trace','surface'].includes(t)) Object.assign(p, {color: 'element', colorValue: hexNum(col)});
   else if (!atomColors) p.color = col;
   p.sele = hetVisSele(structs[active], s);
-  extras.push({s, t, col, elem, atomColors, rep: comp.addRepresentation(t === 'trace' ? 'backbone' : t, p)});
+  extras.push({s, t, col, elem, atomColors, atomData: p.colorData && p.colorData.atomData, rep: comp.addRepresentation(t === 'trace' ? 'backbone' : t, p)});
   spotRefresh();
 }
 function renderExtras() {
@@ -6996,10 +7013,6 @@ async function openPymolSession(file) {
         structure: {type: 'file', name: cif.name, ext: 'cif', data: await fileToDataURL(cif)},
       };
     }));
-    if ((structs.length || maps.length) && !confirm(tr2('現在の作業を閉じて PyMOL セッションを開きますか？'))) {
-      status('');
-      return;
-    }
     const restored = await openSessionObj({
       app: 'pdb-density-viewer', version: 2, saved: new Date().toISOString(),
       active: Math.max(0, entries.findIndex(s => s.visible)), structs: entries, view: imported.view,
@@ -9103,13 +9116,16 @@ function seqRowHtml(s, ci, width) {
     const CD = S.cons && S.cons.on && S.cons.chains[s.ch] ? S.comp.structure.__cons : null;
     // the letters follow the colouring of the whole view (N→C, pLDDT, secondary structure, amino-acid type …)
     const mode = rbFor(S), ap = mode && S.comp ? S.comp.structure.getAtomProxy() : null;
+    // a PyMOL import: the letters take the imported colour of the residue (until the chain is restyled in ShikaMol)
+    const imp = !CD && !mode && ch.type === 'none' && !S.importReleased?.has(s.ch) && (S.extras || []).find(x => x.atomData && x.rep && x.rep.visible);
+    const impHex = r => '#' + (imp.atomData[r.ao ?? r.ti] ?? 0xcccccc).toString(16).padStart(6, '0');
     let prev = null, html = '';
     s.res.forEach((r, ri) => {
       if (prev !== null && r.rs - prev > 1) html += `<b title="${prev + 1}–${r.rs - 1} 未モデル">·</b>`;
       prev = r.rs;
       const tick = r.rs % 10 === 0 && !r.ic;
       const g = CD ? CD.get(consKey(s.ch, r.rs, r.ic)) : undefined;
-      const gs = CD ? ` style="background:${g === undefined ? '#d0d0d0' : CONS_HEX[g]};color:${g >= 8 ? '#fff' : '#222'}"` : mode ? ` style="color:${seqCol(mode, r, ap)}"` : '';
+      const gs = CD ? ` style="background:${g === undefined ? '#d0d0d0' : CONS_HEX[g]};color:${g >= 8 ? '#fff' : '#222'}"` : mode ? ` style="color:${seqCol(mode, r, ap)}"` : imp ? ` style="color:${impHex(r)}"` : '';
       html += `<i data-c="${ci}" data-r="${ri}" data-k="${s.sid}|${s.ch}|${r.rs}|${r.ic}"${tick ? ` class="t" data-n="${r.rs}"` : ''}${gs} title="${s.ch}:${r.rn}${r.rs}${r.ic}${g !== undefined ? ' ・ 保存度 ' + (g || 'データ不足') : ''}">${ONE[r.rn] || 'X'}</i>`;
     });
     const molecule = chainMoleculeName(S, ch);
@@ -10973,7 +10989,7 @@ function undoSnap(includeNames = true) {
 /* compare two snapshots on what they have in common (structures by id, maps by object) */
 function undoSig(a, b) {
   const sids = new Set(b.st.map(x => x.sid)), ms = new Set(b.maps.map(x => x.m));
-  const pick = x => JSON.stringify({g: x.g, act: x.active, st: x.st.filter(t => sids.has(t.sid)), maps: x.maps.filter(t => ms.has(t.m)).map(t => [t.level, t.color, t.neg, t.style, t.vis])});
+  const pick = x => JSON.stringify({g: x.g, act: x.active, st: x.st.filter(t => sids.has(t.sid)), maps: x.maps.filter(t => ms.has(t.m)).map(t => [t.level, t.color, t.neg, t.style, t.vis])}, acKey);
   return [pick(a), pick({...b, st: b.st.filter(t => a.st.some(u => u.sid === t.sid)), maps: b.maps.filter(t => a.maps.some(u => u.m === t.m))})];
 }
 function undoRecord() {
@@ -11004,7 +11020,7 @@ function undoApplyStruct(t) {
     $('#ligColor').dataset.v = t.het.ligColor; $('#ligColor').style.background = t.het.ligColor;
   }
   applyHet();
-  if (JSON.stringify(extras.map(extraToJSON)) !== JSON.stringify(t.extras)) {
+  if (JSON.stringify(extras.map(extraToJSON), acKey) !== JSON.stringify(t.extras, acKey)) {
     extras.forEach(x => { try { comp.removeRepresentation(x.rep); } catch (e) {} }); extras = [];
     t.extras.forEach(x => { try { addExtra(x.s, x.t, x.col, x.elem, x.atomColors); } catch (e) {} });
     renderExtras();
@@ -12726,7 +12742,7 @@ function ctxAct(e) {
   if (a === 'clear') return unfocus();
   if (a === 'chhide') { if (!cs.length) return; cs.forEach(ch => ch.visible = false); return chDone(`Chain ${cName} を隠しました（Chain の表の ☑ で戻せます）`); }
   if (a === 'chshow') { cs.forEach(ch => ch.visible = true); return chDone(`Chain ${cName} を表示しました`); }
-  if (a === 'chtype') { const t = TYPES.find(x => x[0] === b.dataset.s); cs.forEach(ch => { ch.type = b.dataset.s; ch.visible = true; }); return chDone(`Chain ${cName} を${t ? t[1] : ''}で表示しました`); }
+  if (a === 'chtype') { const t = TYPES.find(x => x[0] === b.dataset.s); cs.forEach(ch => { ch.type = b.dataset.s; ch.visible = true; }); if (isImported(S)) releaseImported(S, cs.map(ch => ch.name)); return chDone(`Chain ${cName} を${t ? t[1] : ''}で表示しました`); }
   if (a === 'chsurf') { const on = !cs.every(c => c.surf); cs.forEach(ch => ch.surf = on); return chDone(on ? `Chain ${cName} に分子表面を付けました` : `Chain ${cName} の分子表面を消しました`); }
   if (a === 'fit') return resetView();
 }
