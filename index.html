@@ -2445,7 +2445,12 @@ function setStructVisible(i, on) {
   const st = structs[i]; st.visible = on;
   st.comp.setVisibility(on);
   if (st.sym) st.sym.comps.forEach(c => c.setVisibility(on));
-  if (st.ifc && st.ifc.shape) st.ifc.shape.setVisibility(on && st.ui.ifShow);
+  if (st.ifc) {              // the interface sticks, lines and labels follow the structure (and the 3D switch)
+    const v = on && st.ui.ifShow;
+    st.ifc.reps.forEach(r => r.setVisibility(v));
+    if (st.ifc.shape) st.ifc.shape.setVisibility(v);
+    labelSetVisible('ifc', st.comp, v);
+  }
   if (st.focusShape) st.focusShape.setVisibility(on);
   if (linkOn && lastFocus && i !== active) focusOn(lastFocus, false);   // linked display follows which structures are shown
   renderSeq();
@@ -4151,6 +4156,7 @@ $('#chains').addEventListener('input', e => {
       chainReps(c);
     });
     renderChains(); drawSym(); renderSeq();
+    if (k === 'allvis' && ifc) drawIfc();
     return;
   }
   const row = e.target.closest('.chain'); if (!row || row.dataset.i === undefined) return;
@@ -4159,6 +4165,7 @@ $('#chains').addEventListener('input', e => {
   if (k === 'type') ch.type = e.target.value;
   if (k === 'surf') ch.surf = e.target.checked;
   chainReps(ch); drawSym(); renderSeq();
+  if (k === 'vis' && ifc) drawIfc();
   renderChains();   // refresh the bulk row (checked / partly checked)
 });
 function setPlddt(on, quiet) {
@@ -4988,7 +4995,9 @@ function drawIfc() {
   ifc.reps.forEach(r => comp.removeRepresentation(r)); ifc.reps = [];
   setLabelSet('ifc', comp, []);
   if (ifc.shape) { stage.removeComponent(ifc.shape); ifc.shape = null; }
-  const shown = ifc.pairs.filter(pairShown);
+  // pairs on a chain switched off in the Structure panel are not drawn (they stay in the result list)
+  const hiddenCh = new Set(chains.filter(c => !c.visible).map(c => c.name));
+  const shown = ifc.pairs.filter(p => pairShown(p) && !hiddenCh.has(p.ra.ch) && !hiddenCh.has(p.rb.ch));
   // residues to show as sticks
   const bbRes = new Set(), resKeys = new Set();
   shown.forEach(p => {
@@ -5011,7 +5020,7 @@ function drawIfc() {
   // labels: the residues of the shown interactions on the chains switched on, plus or minus the residues ticked in the
   // buried-area table (ifcLblOn)
   for (const m of ifc.resMaps) for (const [key, atoms] of m) {
-    if (!ifcLblOn(ifc, key, atoms, resKeys)) continue;
+    if (!ifcLblOn(ifc, key, atoms, resKeys) || (atoms[0] && hiddenCh.has(atoms[0].ch))) continue;
     const la = atoms.find(a => a.an === 'CA') || atoms.find(a => a.an === "C1'") || atoms.find(a => a.an === 'N1') || atoms[0];
     labelIdx.push(la.i);
   }
@@ -5020,7 +5029,7 @@ function drawIfc() {
   ifc.shape = lineShape(shown.flatMap(visibleItems), $('#ifDist').checked);
   ifc.zoneSele = null;
   if (ifcZoneOn() && zoneIdx.length) try { ifcZoneDraw(zoneIdx); } catch (e) { log('界面の周りの表示に失敗: ' + (e.message || e)); }
-  if (!$('#ifShow').checked) setIfcVisible(false);
+  if (!$('#ifShow').checked || (structs[active] && structs[active].visible === false)) setIfcVisible(false);
 }
 // the chains' own drawing (cartoon etc.) for residues within ifcEmph.zr Å of the interface residues, over the faded or
 // hidden full drawing (emphChain); the surface is left out, a cut-out patch of it would be misleading
@@ -5139,6 +5148,7 @@ function withStruct(st, fn) {
 }
 function setIfcVisible(on) {
   const e = ifcShown; if (!e) return;
+  on = on && e.st.visible !== false;       // a structure switched off keeps its interface drawing hidden too
   e.reps.forEach(r => r.setVisibility(on));
   if (e.shape) e.shape.setVisibility(on);
   if (e.st.comp) labelSetVisible('ifc', e.st.comp, on);
@@ -10907,6 +10917,7 @@ async function undoApply(snap) {
       if (!!m.visible !== t.vis) { m.visible = t.vis; m.reps.forEach(r => r.setVisibility(t.vis)); if (t.vis && m.srv) srvFetch(m.srv); mc = true; }
     }
     if (mc) renderMaps();
+    if (ifc) drawIfc();           // chains shown or hidden again: the interface drawing follows
     stash(); renderAllPanels(); renderSeq();
   } catch (e) { log('元に戻す操作に失敗: ' + (e.message || e)); }
   finally { undoCur = undoSnap(); undoBusy = false; undoUI(); }
@@ -12465,7 +12476,7 @@ function ctxAct(e) {
   }
   const STY = {licorice: 'スティック', 'ball+stick': 'ボール＆スティック', spacefill: 'CPK', surface: '表面'};
   const cs = T.chs || [], cName = cs.map(c => c.name).join(', ');
-  const chDone = msg => { cs.forEach(chainReps); drawSym(); renderSeq(); renderChains(); status(msg); };
+  const chDone = msg => { cs.forEach(chainReps); drawSym(); renderSeq(); renderChains(); if (ifc) drawIfc(); status(msg); };
   if (a === 'color' || a === 'colorc' || a === 'chcolor') {
     const cur = a === 'chcolor' ? chainColorChoice(cs) : '#ffd54a';
     setTimeout(() => {      // put the palette beside the menu instead of over it
