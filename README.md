@@ -99,6 +99,10 @@ In the "Display & export" tab, open "⑤ Save & share" and press "🔗 Share thi
   - Scope: only interactions of the clicked residue, or all interactions among the residues shown within 5 Å
   - Distance criteria can be changed in the "Analysis" tab (default hydrogen-bond limit: 3.5 Å donor–acceptor, +0.6 Å when sulfur is involved)
 - Interface analysis between chains: residue pairs at the interface, buried surface area (BSA), and interface area (results in the "Chain interactions and interface area" tab under the viewer)
+  - Each analysis is kept in that tab as a folding entry, newest first; running the same chains with the same cut-off replaces the old entry. Entries can be removed one by one, and are saved in sessions
+  - Clicking an entry's heading shows that interface (sticks and interaction lines) in the viewer and fits the view to it; only one entry is drawn at a time. Double-clicking the background removes the drawing and zooms out
+  - Inside an entry: the buried surface area, a per-residue table with the interaction types of each residue, and the list of interactions. Residue labels are off by default
+  - "Copy comparison table" copies one row per entry (interface area, buried areas, numbers of each interaction type) for a spreadsheet
 - Conservation (ConSurf-style): calculate from a multiple sequence alignment (MSA), or load a ConSurf result file
 - Mutations (Analysis tab; one input box, results in the "Mutations" tab under the viewer)
   - **Build on the structure** (similar to PyMOL's Mutagenesis): click a residue or type one line such as "A:R51A", then press the button to replace it with another amino acid, try every side-chain rotamer, and compare clashes, hydrogen bonds, salt bridges and burial
