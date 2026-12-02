@@ -107,6 +107,11 @@ In the "Display & export" tab, open "⑤ Save & share" and press "🔗 Share thi
   - "Shown: around the interface only" draws the chains normally only within 6–15 Å of the interface residues and fades or hides the rest; faded parts get a faint outline. This setting and its radius sit in the tab's top row with the 3D, label and distance switches, which stays in view while the results scroll
   - "Labels" labels the residues of the shown interactions; buttons next to it switch labels per chain (e.g. protein only), and a column in the per-residue buried-area table adds or removes single residues. The choices are kept per result and in sessions
   - "Copy comparison table" copies one row per entry (interface area, buried areas, numbers of each interaction type) for a spreadsheet
+- 2D map of DNA–protein interactions ("2D map of DNA interactions" in the Analysis tab; opens `map.html` in a new tab)
+  - The DNA is drawn as a ladder (phosphate, sugar, base for each nucleotide; Watson–Crick pairs found from purine N1 – pyrimidine N3 ≤ 3.5 Å). Unpaired bases keep their column and get a dashed outline
+  - Residues within the chosen distance (5 Å by default) are placed next to what they touch. A line goes to the phosphate, sugar or base, with a colour and dash pattern for each interaction type (salt bridge, H-bond, water-mediated, other contact, …). The criteria are ShikaMol's. Hovering a line shows the atoms and distance (major or minor groove side for base atoms)
+  - Numbering from the centre (−1, +1, with ′ for the other strand) or the residue numbers in the file. Labels in chain colours, with an optional chain tag and display names. Drag labels and legends; positions are kept in the browser and reused after a new analysis
+  - Save as SVG (editable in Illustrator, Inkscape or PowerPoint) or PNG (4×), or as JSON to continue later. Everything stays in the browser
 - Conservation (ConSurf-style): calculate from a multiple sequence alignment (MSA), or load a ConSurf result file
 - Mutations (Analysis tab; one input box, results in the "Mutations" tab under the viewer)
   - **Build on the structure** (similar to PyMOL's Mutagenesis): click a residue or type one line such as "A:R51A", then press the button to replace it with another amino acid, try every side-chain rotamer, and compare clashes, hydrogen bonds, salt bridges and burial

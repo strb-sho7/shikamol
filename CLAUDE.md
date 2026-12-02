@@ -25,6 +25,7 @@ It is published with GitHub Pages at https://strb-sho7.github.io/shikamol/ from 
 |---|---|
 | `index.html` | The whole app: HTML, CSS and one big `<script>` (about 10,800 lines, 950 KB). All features live here. |
 | `ngl.js` | NGL Viewer, minified, unchanged. Read it only with `grep -o ".\{200\}name.\{200\}" ngl.js`. |
+| `map.html` | DNA–protein 2D map (ladder diagram, SVG/PNG export). Standalone page; ShikaMol's `dnaMapData()` passes the analysis through localStorage (`shikamol_dnamap`). |
 | `README.md`, `README.ja.md` | Feature list (English, Japanese). **Update both** when a feature is added or changed. |
 | `manifest.webmanifest`, icons | PWA files. |
 | `THIRD_PARTY_LICENSES.txt` | Licences (NGL, PeptideBuilder data, …). |

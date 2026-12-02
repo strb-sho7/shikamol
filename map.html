@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShikaMol DNA map</title>
+<style>
+:root { --bg: #f4f5f7; --panel: #ffffff; --line: #d6d9de; --text: #1d2228; --sub: #5d6670; --acc: #2a6fdb; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 13px/1.45 system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; color: var(--text); background: var(--bg); height: 100vh; display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+header h1 { font-size: 15px; margin: 0 8px 0 0; }
+header .name { color: var(--sub); margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40vw; }
+button, select, input { font: inherit; }
+button { padding: 4px 10px; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer; }
+button:hover { border-color: var(--acc); }
+button.pri { background: var(--acc); color: #fff; border-color: var(--acc); }
+main { flex: 1; display: flex; min-height: 0; }
+aside { width: 320px; flex: none; overflow: auto; background: var(--panel); border-right: 1px solid var(--line); padding: 6px 10px 20px; }
+aside details { border-bottom: 1px solid var(--line); padding: 6px 0; }
+aside summary { font-weight: 600; cursor: pointer; }
+.r { display: flex; align-items: center; gap: 6px; margin: 5px 0; flex-wrap: wrap; }
+.r > span.l { width: 92px; color: var(--sub); flex: none; }
+.small { font-size: 12px; color: var(--sub); }
+table.ty { border-collapse: collapse; width: 100%; margin-top: 4px; }
+table.ty td { padding: 2px 3px; }
+input[type=color] { width: 28px; height: 22px; padding: 0; border: 1px solid var(--line); border-radius: 4px; background: none; }
+.chh { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-weight: 600; }
+.chh input[type=text] { width: 64px; }
+.rl { display: flex; flex-wrap: wrap; gap: 2px 8px; margin: 3px 0 0 22px; }
+.rl label { white-space: nowrap; }
+.rl .n { color: var(--sub); font-size: 11px; }
+#wrap { flex: 1; overflow: auto; position: relative; background: #fff; }
+#map { display: block; touch-action: none; user-select: none; }
+#map [data-drag] { cursor: grab; }
+#map [data-drag]:active { cursor: grabbing; }
+#empty { padding: 40px; color: var(--sub); max-width: 640px; }
+#msg { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 6px 14px; border-radius: 6px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+#msg.on { opacity: .92; }
+@media (max-width: 760px) { main { flex-direction: column; } aside { width: auto; max-height: 40vh; border-right: 0; border-bottom: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>DNA 2D map</h1>
+  <span class="name" id="name"></span>
+  <button id="bReset" data-t="配置を自動に戻す|Auto layout" title="">配置を自動に戻す</button>
+  <button id="bSave" data-t="保存（JSON）|Save (JSON)">保存（JSON）</button>
+  <button id="bOpen" data-t="開く|Open">開く</button>
+  <button id="bPng" data-t="PNG 保存|Save PNG">PNG 保存</button>
+  <button id="bSvg" class="pri" data-t="SVG 保存|Save SVG">SVG 保存</button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</header>
+<main>
+  <aside id="side"></aside>
+  <div id="wrap"><div id="empty"></div><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg></div>
+</main>
+<div id="msg"></div>
+<script>
+'use strict';
+{
+const $ = s => document.querySelector(s);
+const EN = (() => { try { return localStorage.getItem('pdv_lang') === 'en'; } catch (e) { return false; } })();
+const L = (ja, en) => EN ? en : ja;
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const NS = 'http://www.w3.org/2000/svg';
+const MAP_KEY = 'shikamol_dnamap';
+document.documentElement.lang = EN ? 'en' : 'ja';
+document.querySelectorAll('[data-t]').forEach(b => { b.textContent = L(...b.dataset.t.split('|')); });
+
+/* interaction types: the keys match ShikaMol's; colours are chosen for a white page (ShikaMol's are for a dark viewer) */
+const TYPES = {
+  salt:    {ja: '塩橋', en: 'Salt bridge', c: '#d1342c', dash: 'dash', w: 1.6},
+  hb:      {ja: '水素結合', en: 'Hydrogen bond', c: '#1f5fbf', dash: 'dot', w: 1.6},
+  water:   {ja: '水を介した水素結合', en: 'Water-mediated H-bond', c: '#169bb0', dash: 'dashdot', w: 1.4},
+  metal:   {ja: '金属配位', en: 'Metal coordination', c: '#8a4fd1', dash: 'solid', w: 1.4},
+  pi:      {ja: 'πスタッキング', en: 'π-stacking', c: '#2a9d3c', dash: 'solid', w: 1.6},
+  catpi:   {ja: 'カチオン-π', en: 'Cation–π', c: '#e07b00', dash: 'dashdot', w: 1.4},
+  halogen: {ja: 'ハロゲン結合', en: 'Halogen bond', c: '#13a89e', dash: 'dot', w: 1.4},
+  hyd:     {ja: '疎水性', en: 'Hydrophobic', c: '#8c8c8c', dash: 'dot', w: 1.2},
+  cont:    {ja: 'その他の接触', en: 'Other contact', c: '#b5b5b5', dash: 'solid', w: 0.9},
+};
+const TORDER = Object.keys(TYPES);
+const DASH = {solid: '', dot: '1.5 3', dash: '6 3.5', dashdot: '7 3 1.5 3', long: '10 4'};
+const DASH_N = {solid: ['実線', 'Solid'], dot: ['点線', 'Dotted'], dash: ['破線', 'Dashed'], dashdot: ['一点鎖線', 'Dash-dot'], long: ['長い破線', 'Long dash']};
+const PART_N = {P: ['リン酸', 'phosphate'], S: ['糖', 'sugar'], B: ['塩基', 'base']};
+const GROOVE_N = {M: ['主溝側', 'major groove'], m: ['副溝側', 'minor groove']};
+const THREE = r => r ? r.charAt(0) + r.slice(1).toLowerCase() : '';
+
+/* geometry of the ladder: one column per base pair (or unpaired nucleotide) */
+const W = 46, Y = {tP: 0, tS: 36, tB: 58, bB: 96, bS: 140, bP: 176}, BH = 22, RAD = {P: 8, S: 12, B: 11};
+
+let D = null, S = null, G = null;     // the data from ShikaMol, the user's layout and options, the derived ladder
+const DEF_OPT = () => ({num: 'rel', plus1: -1, top: '', mid: true, letters: true, fmt: '1', chainTag: 'none', style: 'box', font: 11,
+  legend: true, legendEn: true, chLegend: true, onlyCont: true, zoom: 1,
+  types: Object.fromEntries(TORDER.map(t => [t, {on: true, c: TYPES[t].c, dash: TYPES[t].dash, w: TYPES[t].w}]))});
+
+function msg(t) { const m = $('#msg'); m.textContent = t; m.classList.add('on'); clearTimeout(msg.t); msg.t = setTimeout(() => m.classList.remove('on'), 2200); }
+const layoutKey = () => 'shikamol_dnamap_layout:' + (D ? D.name : '');
+function saveLayout() { try { localStorage.setItem(layoutKey(), JSON.stringify(S)); } catch (e) {} }
+function freshLayout(old) {
+  const s = {opt: DEF_OPT(), pos: {}, hidden: [], hiddenCh: [], colors: {}, names: {}};
+  if (old) {
+    // keep what the user set, but let options added later take their defaults
+    Object.assign(s, old);
+    s.opt = Object.assign(DEF_OPT(), old.opt || {});
+    s.opt.types = Object.assign(DEF_OPT().types, (old.opt && old.opt.types) || {});
+  }
+  return s;
+}
+
+/* ---------- the ladder: which strand goes on top, and the columns ---------- */
+function buildLadder() {
+  const nts = D.nts, partner = new Array(nts.length).fill(-1);
+  D.pairs.forEach(([i, j]) => { partner[i] = j; partner[j] = i; });
+  const byCh = new Map();
+  nts.forEach((n, i) => { if (!byCh.has(n.ch)) byCh.set(n.ch, []); byCh.get(n.ch).push(i); });
+  const chs = [...byCh.keys()];
+  if (!chs.includes(S.opt.top)) S.opt.top = chs[0];
+  // rows by pairing: the strand on top, the strands paired with it below, and so on
+  const row = {[S.opt.top]: 0}, queue = [S.opt.top];
+  while (queue.length) {
+    const c = queue.shift();
+    for (const i of byCh.get(c)) {
+      const j = partner[i]; if (j < 0) continue;
+      const c2 = nts[j].ch;
+      if (!(c2 in row)) { row[c2] = 1 - row[c]; queue.push(c2); }
+    }
+  }
+  chs.forEach(c => { if (!(c in row)) row[c] = 0; });
+  const top = chs.filter(c => row[c] === 0).flatMap(c => byCh.get(c));
+  const bot = chs.filter(c => row[c] === 1).flatMap(c => byCh.get(c)).reverse();     // drawn 3'→5', left to right
+  const cols = top.map(i => ({t: i, b: -1}));
+  const colObj = new Map(top.map((i, k) => [i, cols[k]]));
+  for (const i of bot) { const j = partner[i]; if (j >= 0 && colObj.has(j) && colObj.get(j).b < 0) { colObj.get(j).b = i; colObj.set(i, colObj.get(j)); } }
+  // unpaired bottom nucleotides go, in order, into the empty bottom places between the same paired neighbours
+  // (a frayed end or a mismatch then stays in one column); any left over get columns of their own
+  const runs = []; let run = [], prev = null;
+  for (const i of bot) {
+    if (colObj.has(i)) { runs.push({prev, next: colObj.get(i), list: run}); run = []; prev = colObj.get(i); }
+    else run.push(i);
+  }
+  runs.push({prev, next: null, list: run});
+  for (const {prev, next, list} of runs) {
+    if (!list.length) continue;
+    const a = prev ? cols.indexOf(prev) : -1, b = next ? cols.indexOf(next) : cols.length;
+    const free = cols.slice(a + 1, b).filter(o => o.b < 0 && o.t >= 0), m = Math.min(free.length, list.length);
+    if (!prev && next) {
+      // a leading overhang lines up against the first pair
+      const used = free.slice(free.length - m), rest = list.slice(0, list.length - m);
+      used.forEach((o, q) => { o.b = list[list.length - m + q]; });
+      const at = m ? cols.indexOf(used[0]) : b;
+      cols.splice(at, 0, ...rest.map(i => ({t: -1, b: i})));
+    } else {
+      const used = free.slice(0, m), rest = list.slice(m);
+      used.forEach((o, q) => { o.b = list[q]; });
+      const at = m ? cols.indexOf(used[m - 1]) + 1 : a + 1;
+      cols.splice(at, 0, ...rest.map(i => ({t: -1, b: i})));
+    }
+  }
+  const where = new Array(nts.length);
+  cols.forEach((o, c) => { if (o.t >= 0) where[o.t] = {c, row: 0}; if (o.b >= 0) where[o.b] = {c, row: 1}; });
+  if (S.opt.plus1 < 0 || S.opt.plus1 >= cols.length) S.opt.plus1 = Math.ceil(cols.length / 2);
+  G = {cols, where, partner, byCh, row, chs};
+}
+const colX = c => c * W;
+function ntPoint(n, part) {
+  const w = G.where[n]; if (!w) return null;
+  const x = colX(w.c);
+  if (w.row === 0) return part === 'P' ? [x - W / 2, Y.tP] : part === 'S' ? [x, Y.tS] : [x, Y.tB + BH / 2];
+  return part === 'P' ? [x + W / 2, Y.bP] : part === 'S' ? [x, Y.bS] : [x, Y.bB + BH / 2];
+}
+function ntNumber(n) {
+  const w = G.where[n], nt = D.nts[n];
+  if (S.opt.num !== 'rel') return `${nt.rs}${nt.ic}`;
+  const k = w.c - S.opt.plus1, v = k >= 0 ? k + 1 : k;
+  return (v > 0 ? '+' : '') + v + (w.row === 1 ? '′' : '');
+}
+
+/* ---------- residues, their contacts and labels ---------- */
+const resByKey = () => new Map(D.res.map(r => [r.key, r]));
+function shownContacts() {
+  const hid = new Set(S.hidden), hidCh = new Set(S.hiddenCh), on = S.opt.types;
+  const typed = new Set(D.contacts.filter(c => c.t !== 'cont').map(c => c.r));
+  return D.contacts.filter(c => on[c.t] && on[c.t].on && !hid.has(c.r) && !hidCh.has(c.r.split('|')[0]) && G.where[c.n]
+    && (S.opt.onlyCont || typed.has(c.r)));
+}
+function chainName(ch) { return S.names[ch] || ch; }
+function chainColor(ch) { return S.colors[ch] || (D.colors && D.colors[ch]) || '#9aa3ad'; }
+// a light tint of a colour, opaque, so lines passing under a label do not show through it
+function tint(hex, k) {
+  const n = parseInt(hex.slice(1), 16), f = v => Math.round(v + (255 - v) * k).toString(16).padStart(2, '0');
+  return '#' + f(n >> 16) + f((n >> 8) & 255) + f(n & 255);
+}
+function resText(r) {
+  const base = r.kind === 'lig' ? r.rn + r.rs : (S.opt.fmt === '3' ? THREE(r.rn) : r.one) + r.rs + r.ic;
+  return base;
+}
+const measure = (() => { const cv = document.createElement('canvas').getContext('2d'); return (t, px, bold) => { cv.font = `${bold ? 'bold ' : ''}${px}px Arial, Helvetica, sans-serif`; return cv.measureText(t).width; }; })();
+function labelSize(r) {
+  const f = S.opt.font, tag = S.opt.chainTag !== 'none' ? chainName(r.ch) : '';
+  let w = measure(resText(r), f, false) + (tag ? measure(S.opt.chainTag === 'sup' ? tag : ` (${tag})`, S.opt.chainTag === 'sup' ? f * 0.72 : f, false) + 1 : 0);
+  return [w + (S.opt.style === 'box' ? 10 : 4), f + (S.opt.style === 'box' ? 7 : 3)];
+}
+/* first layout: each residue next to what it touches, on the side of the strand it touches most, stacked to avoid overlaps */
+function autoPlace(cs, keep) {
+  const R = resByKey(), by = new Map();
+  cs.forEach(c => { if (!by.has(c.r)) by.set(c.r, []); by.get(c.r).push(c); });
+  const items = [];
+  for (const [k, list] of by) {
+    if (keep && S.pos[k]) continue;
+    const pts = list.map(c => ntPoint(c.n, c.part));
+    const x = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+    const nTop = list.filter(c => G.where[c.n].row === 0).length;
+    items.push({k, x, side: nTop * 2 >= list.length ? 0 : 1, size: labelSize(R.get(k))});
+  }
+  items.sort((a, b) => a.x - b.x);
+  const levels = [[], []], gap = 4;
+  // labels already placed by the user are obstacles too
+  if (keep) for (const [k, p] of Object.entries(S.pos)) {
+    if (!by.has(k) || !R.get(k)) continue;
+    const sz = labelSize(R.get(k)), side = p[1] < (Y.tP + Y.bP) / 2 ? 0 : 1;
+    const lv = Math.max(0, Math.round(side === 0 ? (Y.tP - 34 - p[1]) / (S.opt.font + 12) : (p[1] - Y.bP - 34) / (S.opt.font + 12)));
+    (levels[side][lv] ||= []).push([p[0] - sz[0] / 2, p[0] + sz[0] / 2]);
+  }
+  for (const it of items) {
+    const lv = levels[it.side], a = it.x - it.size[0] / 2 - gap, b = it.x + it.size[0] / 2 + gap;
+    let n = 0;
+    while ((lv[n] || []).some(([p, q]) => a < q && b > p)) n++;
+    (lv[n] ||= []).push([a, b]);
+    const dy = 34 + n * (S.opt.font + 12);
+    S.pos[it.k] = [it.x, it.side === 0 ? Y.tP - dy : Y.bP + dy];
+  }
+}
+
+/* ---------- drawing ---------- */
+const el = (tag, attrs, parent, text) => {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v !== undefined && v !== null && v !== '') e.setAttribute(k, v);
+  if (text !== undefined) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+};
+const FONT = 'Arial, Helvetica, sans-serif';
+function pentagon(cx, cy, r, up) {
+  const pts = [];
+  for (let k = 0; k < 5; k++) { const a = (up ? -90 : 90) + k * 72; pts.push((cx + r * Math.cos(a * Math.PI / 180)).toFixed(2) + ',' + (cy + r * Math.sin(a * Math.PI / 180)).toFixed(2)); }
+  return pts.join(' ');
+}
+let lineIndex = new Map(), root = null;
+function lineEnds(p, sz, T, rad, off) {
+  const [cx, cy] = p, hw = sz[0] / 2 + 1.5, hh = sz[1] / 2 + 1.5;
+  let dx = T[0] - cx, dy = T[1] - cy; const len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+  const s = Math.min(Math.abs(dx) > 1e-6 ? hw / Math.abs(dx) : Infinity, Math.abs(dy) > 1e-6 ? hh / Math.abs(dy) : Infinity, 1);
+  const ox = -uy * off, oy = ux * off;
+  return [cx + dx * s + ox, cy + dy * s + oy, T[0] - ux * rad + ox, T[1] - uy * rad + oy];
+}
+function draw() {
+  const svg = $('#map');
+  svg.innerHTML = '';
+  if (!D) return;
+  root = el('g', {'font-family': FONT}, svg);
+  const R = resByKey(), cs = shownContacts();
+  autoPlace(cs, true);
+  const gLines = el('g', {}, root), gDNA = el('g', {}, root), gLab = el('g', {}, root);
+  // contacted parts are drawn a little darker, so a reader sees where the protein touches
+  const touched = new Set(cs.map(c => c.n + c.part));
+  const nts = D.nts;
+  // backbone: P_i – sugar_i – P_(i+1) along each chain, broken where residue numbers jump
+  for (const [ch, list] of G.byCh) list.forEach((n, k) => {
+    if (!G.where[n]) return;
+    const sP = ntPoint(n, 'S'), next = list[k + 1];
+    if (nts[n].hasP || touched.has(n + 'P')) { const pp = ntPoint(n, 'P'); el('line', {x1: pp[0], y1: pp[1], x2: sP[0], y2: sP[1], stroke: '#9aa0a6', 'stroke-width': 1.4}, gDNA); }
+    if (next !== undefined && G.where[next] && nts[next].rs - nts[n].rs === 1) {
+      const pn = ntPoint(next, 'P'); el('line', {x1: sP[0], y1: sP[1], x2: pn[0], y2: pn[1], stroke: '#9aa0a6', 'stroke-width': 1.4}, gDNA);
+    }
+  });
+  G.cols.forEach((o, c) => {
+    if (o.t >= 0 && o.b >= 0 && G.partner[o.t] === o.b) el('line', {x1: colX(c), y1: Y.tB + BH, x2: colX(c), y2: Y.bB, stroke: '#9aa0a6', 'stroke-width': 1.2}, gDNA);
+  });
+  nts.forEach((nt, n) => {
+    const w = G.where[n]; if (!w) return;
+    const top = w.row === 0, x = colX(w.c), unpaired = G.partner[n] < 0;
+    if (nt.hasP || touched.has(n + 'P')) {
+      const [px, py] = ntPoint(n, 'P');
+      el('circle', {cx: px, cy: py, r: RAD.P, fill: touched.has(n + 'P') ? '#e9ecef' : '#fff', stroke: '#6b7280', 'stroke-width': 1.1}, gDNA);
+      el('text', {x: px, y: py + 3, 'font-size': 8.5, 'text-anchor': 'middle', fill: '#4b5563'}, gDNA, 'P');
+    }
+    const [sx, sy] = ntPoint(n, 'S');
+    el('polygon', {points: pentagon(sx, sy, RAD.S + 1.5, top), fill: touched.has(n + 'S') ? '#e9ecef' : '#fff', stroke: '#6b7280', 'stroke-width': 1.1}, gDNA);
+    const num = ntNumber(n);
+    el('text', {x: sx, y: sy + 3.2, 'font-size': num.length > 3 ? 8 : 9, 'text-anchor': 'middle', fill: '#1f2937', 'font-weight': 'bold'}, gDNA, num);
+    const by = top ? Y.tB : Y.bB;
+    el('line', {x1: x, y1: top ? sy + RAD.S : by + BH, x2: x, y2: top ? by : sy - RAD.S, stroke: '#9aa0a6', 'stroke-width': 1.2}, gDNA);
+    el('rect', {x: x - 11, y: by, width: 22, height: BH, rx: 3, fill: touched.has(n + 'B') ? '#e9ecef' : '#fff', stroke: '#6b7280', 'stroke-width': 1.1,
+      'stroke-dasharray': unpaired ? '3 2' : ''}, gDNA);
+    if (S.opt.letters) el('text', {x, y: by + BH / 2 + 4, 'font-size': 11, 'text-anchor': 'middle', fill: '#111827'}, gDNA, nt.b !== 'N' ? nt.b : nt.rn);
+    el('title', {}, gDNA.lastChild || gDNA, `${nt.ch}:${nt.rn}${nt.rs}${nt.ic}${unpaired ? L('（対になる塩基なし）', ' (unpaired)') : ''}`);
+  });
+  // 5′/3′ ends and the chain names of the strands
+  for (const [ch, list] of G.byCh) {
+    const ws = list.filter(n => G.where[n]); if (!ws.length) continue;
+    const a = ws[0], b = ws[ws.length - 1], top = G.where[a].row === 0;
+    const pa = ntPoint(a, 'S'), pb = ntPoint(b, 'S');
+    const left = top ? pa : pb, right = top ? pb : pa;
+    el('text', {x: left[0] - 26, y: left[1] + 4, 'font-size': 11, 'text-anchor': 'end', fill: '#374151'}, gDNA, top ? `${chainName(ch)}  5′` : `${chainName(ch)}  3′`);
+    el('text', {x: right[0] + 26, y: right[1] + 4, 'font-size': 11, fill: '#374151'}, gDNA, top ? '3′' : '5′');
+  }
+  // lines: one per residue, nucleotide part and type; the closest atom pair is kept for the tooltip
+  lineIndex = new Map();
+  const groups = new Map();
+  for (const c of cs) {
+    const k = `${c.r}#${c.n}#${c.part}`;
+    if (!groups.has(k)) groups.set(k, new Map());
+    const m = groups.get(k), cur = m.get(c.t);
+    if (!cur) m.set(c.t, [c]); else cur.push(c);
+  }
+  for (const [k, m] of groups) {
+    const [rk, n, part] = k.split('#'), T = ntPoint(+n, part), r = R.get(rk), sz = labelSize(r);
+    const types = [...m.keys()].sort((a, b) => TORDER.indexOf(a) - TORDER.indexOf(b));
+    types.forEach((t, i) => {
+      const o = S.opt.types[t], off = (i - (types.length - 1) / 2) * 3;
+      const e = lineEnds(S.pos[rk], sz, T, RAD[part] + 1, off);
+      const ln = el('line', {x1: e[0], y1: e[1], x2: e[2], y2: e[3], stroke: o.c, 'stroke-width': o.w, 'stroke-dasharray': DASH[o.dash], 'stroke-linecap': 'round'}, gLines);
+      const nt = D.nts[+n], list = m.get(t).sort((a, b) => a.d - b.d);
+      el('title', {}, ln, `${r.ch}:${r.rn}${r.rs}${r.ic} – ${nt.ch}:${nt.rn}${nt.rs}${nt.ic} ${L(...PART_N[part])}\n` +
+        list.map(c => `${L(TYPES[t].ja, TYPES[t].en)}${c.sub ? ' (' + c.sub + ')' : ''}  ${c.ra}–${c.na}${c.g ? ' ' + L(...GROOVE_N[c.g]) : ''}  ${c.d.toFixed(2)} Å${c.w ? ' via ' + c.w : ''}`).join('\n'));
+      if (!lineIndex.has(rk)) lineIndex.set(rk, []);
+      lineIndex.get(rk).push({ln, T, rad: RAD[part] + 1, off});
+    });
+  }
+  // residue labels
+  const shownRes = [...new Set(cs.map(c => c.r))];
+  for (const k of shownRes) {
+    const r = R.get(k), [x, y] = S.pos[k], sz = labelSize(r), col = chainColor(r.ch);
+    const g = el('g', {transform: `translate(${x.toFixed(1)},${y.toFixed(1)})`, 'data-drag': k}, gLab);
+    if (S.opt.style === 'box') el('rect', {x: -sz[0] / 2, y: -sz[1] / 2, width: sz[0], height: sz[1], rx: 4, fill: tint(col, 0.72), stroke: col, 'stroke-width': 1.2}, g);
+    const t = el('text', {x: 0, y: S.opt.font * 0.36, 'font-size': S.opt.font, 'text-anchor': 'middle', fill: S.opt.style === 'box' ? '#111827' : col, 'font-weight': S.opt.style === 'box' ? '' : 'bold'}, g, resText(r));
+    if (S.opt.chainTag === 'sup') el('tspan', {'font-size': S.opt.font * 0.72, dy: -S.opt.font * 0.38}, t, chainName(r.ch));
+    else if (S.opt.chainTag === 'paren') el('tspan', {}, t, ` (${chainName(r.ch)})`);
+    el('title', {}, g, `${r.ch}:${r.rn}${r.rs}${r.ic} — ${L('ドラッグで移動', 'drag to move')}`);
+  }
+  // the centre line between −1 and +1
+  const ys = Object.values(S.pos).map(p => p[1]);
+  const y0 = Math.min(Y.tP - 30, ...ys) - 6, y1 = Math.max(Y.bP + 30, ...ys) + 6;
+  if (S.opt.num === 'rel' && S.opt.mid) el('line', {x1: colX(S.opt.plus1) - W / 2, x2: colX(S.opt.plus1) - W / 2, y1: y0, y2: y1, stroke: '#6b7280', 'stroke-width': 1, 'stroke-dasharray': '5 4'}, gDNA);
+  // legends
+  const xs = G.cols.length ? [colX(0), colX(G.cols.length - 1)] : [0, 0];
+  if (S.opt.legend) {
+    const present = TORDER.filter(t => cs.some(c => c.t === t));
+    if (!S.pos.__legend) S.pos.__legend = [xs[0], y1 + 24];
+    const g = el('g', {transform: `translate(${S.pos.__legend})`, 'data-drag': '__legend'}, root);
+    el('rect', {x: -6, y: -12, width: 10, height: 10, fill: 'transparent'}, g);
+    present.forEach((t, i) => {
+      const o = S.opt.types[t], yy = i * 17;
+      el('line', {x1: 0, y1: yy, x2: 30, y2: yy, stroke: o.c, 'stroke-width': o.w, 'stroke-dasharray': DASH[o.dash], 'stroke-linecap': 'round'}, g);
+      const name = S.opt.legendEn ? TYPES[t].en : TYPES[t].ja;
+      el('text', {x: 38, y: yy + 4, 'font-size': 11, fill: '#111827'}, g, name + (t === 'cont' ? ` (≤ ${D.cut} Å)` : ''));
+    });
+    const bb = g.getBBox(); el('rect', {x: bb.x - 4, y: bb.y - 4, width: bb.width + 8, height: bb.height + 8, fill: 'transparent'}, g).parentNode.insertBefore(g.lastChild, g.firstChild);
+  }
+  if (S.opt.chLegend) {
+    const chs = [...new Set(shownRes.map(k => R.get(k).ch))].sort();
+    if (!S.pos.__chains) S.pos.__chains = [xs[0] + 260, y1 + 24];
+    const g = el('g', {transform: `translate(${S.pos.__chains})`, 'data-drag': '__chains'}, root);
+    let x = 0;
+    chs.forEach(ch => {
+      const nm = chainName(ch), col = chainColor(ch), w = measure(nm, 11) + 12;
+      el('rect', {x, y: -9, width: w, height: 18, rx: 3, fill: tint(col, 0.72), stroke: col, 'stroke-width': 1.2}, g);
+      el('text', {x: x + w / 2, y: 4, 'font-size': 11, 'text-anchor': 'middle', fill: '#111827'}, g, nm);
+      x += w + 6;
+    });
+    const bb = g.getBBox(); el('rect', {x: bb.x - 4, y: bb.y - 4, width: bb.width + 8, height: bb.height + 8, fill: 'transparent'}, g).parentNode.insertBefore(g.lastChild, g.firstChild);
+  }
+  fit();
+}
+function fit() {
+  const svg = $('#map'), bb = root.getBBox(), m = 24;
+  const vb = [bb.x - m, bb.y - m, bb.width + 2 * m, bb.height + 2 * m];
+  svg.setAttribute('viewBox', vb.map(v => v.toFixed(1)).join(' '));
+  svg.setAttribute('width', (vb[2] * S.opt.zoom).toFixed(0));
+  svg.setAttribute('height', (vb[3] * S.opt.zoom).toFixed(0));
+}
+
+/* ---------- dragging labels and legends ---------- */
+let drag = null;
+const toSvg = e => { const svg = $('#map'), p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+$('#map').addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-drag]'); if (!g) return;
+  const k = g.dataset.drag, p = toSvg(e);
+  drag = {k, g, p0: [p.x, p.y], start: [...S.pos[k]], size: k.startsWith('__') ? null : labelSize(resByKey().get(k))};
+  g.setPointerCapture(e.pointerId); e.preventDefault();
+});
+$('#map').addEventListener('pointermove', e => {
+  if (!drag) return;
+  const p = toSvg(e), np = [drag.start[0] + p.x - drag.p0[0], drag.start[1] + p.y - drag.p0[1]];
+  S.pos[drag.k] = np;
+  drag.g.setAttribute('transform', `translate(${np[0].toFixed(1)},${np[1].toFixed(1)})`);
+  for (const o of lineIndex.get(drag.k) || []) {
+    const e2 = lineEnds(np, drag.size, o.T, o.rad, o.off);
+    o.ln.setAttribute('x1', e2[0]); o.ln.setAttribute('y1', e2[1]); o.ln.setAttribute('x2', e2[2]); o.ln.setAttribute('y2', e2[3]);
+  }
+});
+const endDrag = () => { if (!drag) return; drag = null; saveLayout(); draw(); };
+$('#map').addEventListener('pointerup', endDrag);
+$('#map').addEventListener('pointercancel', endDrag);
+
+/* ---------- side panel ---------- */
+function panel() {
+  const side = $('#side');
+  if (!D) { side.innerHTML = ''; return; }
+  const o = S.opt, R = resByKey();
+  const topOpts = G.chs.map(c => `<option value="${esc(c)}"${c === o.top ? ' selected' : ''}>${esc(c)}</option>`).join('');
+  const p1 = G.cols.map((col, c) => { const n = col.t >= 0 ? col.t : col.b, nt = D.nts[n]; return `<option value="${c}"${c === o.plus1 ? ' selected' : ''}>${esc(nt.ch)}:${esc(nt.rn)}${nt.rs}${esc(nt.ic)}</option>`; }).join('');
+  const counts = {}; D.contacts.forEach(c => { counts[c.t] = (counts[c.t] || 0) + 1; });
+  const typeRows = TORDER.filter(t => counts[t]).map(t => {
+    const s = o.types[t];
+    return `<tr><td><label><input type="checkbox" data-ty="${t}" data-f="on"${s.on ? ' checked' : ''}> ${L(TYPES[t].ja, TYPES[t].en)} <span class="small">${counts[t]}</span></label></td>
+      <td><input type="color" data-ty="${t}" data-f="c" value="${s.c}"></td>
+      <td><select data-ty="${t}" data-f="dash">${Object.keys(DASH).map(d => `<option value="${d}"${d === s.dash ? ' selected' : ''}>${L(...DASH_N[d])}</option>`).join('')}</select></td>
+      <td><select data-ty="${t}" data-f="w">${[0.6, 0.9, 1.2, 1.4, 1.6, 2, 2.5].map(w => `<option value="${w}"${w === +s.w ? ' selected' : ''}>${w}</option>`).join('')}</select></td></tr>`;
+  }).join('');
+  // residues by chain, with how many contacts each has
+  const per = new Map();
+  D.contacts.forEach(c => { if (!per.has(c.r)) per.set(c.r, new Set()); per.get(c.r).add(c.t); });
+  const byCh = new Map();
+  D.res.forEach(r => { if (!byCh.has(r.ch)) byCh.set(r.ch, []); byCh.get(r.ch).push(r); });
+  const hid = new Set(S.hidden), hidCh = new Set(S.hiddenCh);
+  const chHtml = [...byCh.keys()].sort().map(ch => {
+    const list = byCh.get(ch).sort((a, b) => a.rs - b.rs);
+    return `<div class="chh"><input type="checkbox" data-ch="${esc(ch)}"${hidCh.has(ch) ? '' : ' checked'}><input type="color" data-chc="${esc(ch)}" value="${chainColor(ch)}">
+      Chain ${esc(ch)} <input type="text" data-chn="${esc(ch)}" value="${esc(S.names[ch] || '')}" placeholder="${L('表示名', 'Label')}" title="${L('凡例と「Chain を付ける」で使う名前（例：S^A ではなく SA など）', 'Name used in the legend and chain tags')}"></div>
+      <div class="rl">${list.map(r => { const ts = per.get(r.key) || new Set(), onlyC = ts.size === 1 && ts.has('cont');
+        return `<label title="${esc([...ts].map(t => L(TYPES[t].ja, TYPES[t].en)).join(', '))}"><input type="checkbox" data-res="${esc(r.key)}"${hid.has(r.key) ? '' : ' checked'}>${esc(resText(r))}${onlyC ? '<span class="n">*</span>' : ''}</label>`; }).join('')}</div>`;
+  }).join('');
+  side.innerHTML = `
+  <details open><summary>${L('DNA', 'DNA')}</summary>
+    <div class="r"><span class="l">${L('上に置く鎖', 'Top strand')}</span><select id="oTop">${topOpts}</select></div>
+    <div class="r"><span class="l">${L('番号', 'Numbering')}</span><select id="oNum"><option value="rel"${o.num === 'rel' ? ' selected' : ''}>${L('中心からの番号（−1, +1）', 'From the centre (−1, +1)')}</option><option value="file"${o.num === 'file' ? ' selected' : ''}>${L('ファイルの残基番号', 'Residue numbers in the file')}</option></select></div>
+    <div class="r"><span class="l">${L('+1 にする塩基', '+1 nucleotide')}</span><select id="oPlus1"${o.num === 'rel' ? '' : ' disabled'}>${p1}</select></div>
+    <div class="r"><label><input type="checkbox" id="oMid"${o.mid ? ' checked' : ''}> ${L('−1 と +1 の間に中心線', 'Centre line between −1 and +1')}</label></div>
+    <div class="r"><label><input type="checkbox" id="oLet"${o.letters ? ' checked' : ''}> ${L('塩基の文字', 'Base letters')}</label></div>
+    <div class="small">${L('塩基対はワトソン・クリック型（プリン N1–ピリミジン N3 ≤ 3.5 Å）だけを判定します。対のない塩基は点線の枠で描きます。', 'Only Watson–Crick pairs are detected (purine N1 – pyrimidine N3 ≤ 3.5 Å). Unpaired bases have a dashed outline.')}</div>
+  </details>
+  <details open><summary>${L('相互作用の線', 'Interaction lines')}</summary>
+    <table class="ty">${typeRows}</table>
+    <div class="r"><label><input type="checkbox" id="oCont"${o.onlyCont ? ' checked' : ''}> ${L(`種類の決まった相互作用のない残基も描く（${D.cut} Å 以内の接触）`, `Also draw residues with only contacts (within ${D.cut} Å)`)}</label></div>
+    <div class="small">${L(`判定は ShikaMol の「判定条件」と同じ（水素結合 ≤ ${D.crit.hb} Å など）。線にマウスを重ねると原子と距離が出ます。`, `Criteria as in ShikaMol (H-bond ≤ ${D.crit.hb} Å etc.). Hover a line for its atoms and distance.`)}</div>
+  </details>
+  <details open><summary>${L('残基ラベル', 'Residue labels')}</summary>
+    <div class="r"><span class="l">${L('表記', 'Format')}</span><select id="oFmt"><option value="1"${o.fmt === '1' ? ' selected' : ''}>K70</option><option value="3"${o.fmt === '3' ? ' selected' : ''}>Lys70</option></select>
+      <select id="oTag"><option value="none"${o.chainTag === 'none' ? ' selected' : ''}>${L('Chain なし', 'No chain')}</option><option value="sup"${o.chainTag === 'sup' ? ' selected' : ''}>${L('Chain を右肩に', 'Chain as superscript')}</option><option value="paren"${o.chainTag === 'paren' ? ' selected' : ''}>${L('Chain を括弧で', 'Chain in brackets')}</option></select></div>
+    <div class="r"><span class="l">${L('形', 'Style')}</span><select id="oSty"><option value="box"${o.style === 'box' ? ' selected' : ''}>${L('Chain の色の枠', 'Box in chain colour')}</option><option value="text"${o.style === 'text' ? ' selected' : ''}>${L('Chain の色の文字', 'Text in chain colour')}</option></select>
+      <select id="oFont">${[9, 10, 11, 12, 14, 16].map(f => `<option value="${f}"${f === o.font ? ' selected' : ''}>${f} pt</option>`).join('')}</select></div>
+    <div class="r"><label><input type="checkbox" id="oLeg"${o.legend ? ' checked' : ''}> ${L('線の凡例', 'Line legend')}</label><label><input type="checkbox" id="oLegEn"${o.legendEn ? ' checked' : ''}> ${L('英語で', 'in English')}</label><label><input type="checkbox" id="oChLeg"${o.chLegend ? ' checked' : ''}> ${L('Chain の凡例', 'Chain legend')}</label></div>
+    <div class="r"><span class="l">${L('画面の倍率', 'Zoom')}</span><input type="range" id="oZoom" min="0.5" max="3" step="0.1" value="${o.zoom}"></div>
+    <div class="small">${L('ラベルと凡例はドラッグで動かせます。動かした位置はこのブラウザに残り、ShikaMol で解析し直しても同じ残基は同じ位置に出ます。', 'Drag labels and legends. Positions are kept in this browser and reused when the analysis is redone in ShikaMol.')}</div>
+  </details>
+  <details open><summary>${L('残基', 'Residues')} <span class="small">${D.res.length}</span></summary>
+    <div class="small">${L('チェックを外すと図から外します。* は「その他の接触」だけの残基。', 'Untick to leave out. * marks residues with contacts only.')}</div>
+    ${chHtml}
+  </details>
+  <div class="small" style="margin-top:8px">${esc(D.name)} · ${L('解析', 'analysed')} ${esc(new Date(D.made).toLocaleString())}</div>`;
+}
+const redraw = () => { saveLayout(); draw(); };
+$('#side').addEventListener('change', e => {
+  const t = e.target, o = S.opt;
+  if (t.dataset.ty) { const s = o.types[t.dataset.ty], f = t.dataset.f; s[f] = f === 'on' ? t.checked : f === 'w' ? +t.value : t.value; return redraw(); }
+  if (t.dataset.res) { const k = t.dataset.res; S.hidden = S.hidden.filter(x => x !== k); if (!t.checked) S.hidden.push(k); return redraw(); }
+  if (t.dataset.ch) { const k = t.dataset.ch; S.hiddenCh = S.hiddenCh.filter(x => x !== k); if (!t.checked) S.hiddenCh.push(k); return redraw(); }
+  if (t.dataset.chc) { S.colors[t.dataset.chc] = t.value; return redraw(); }
+  if (t.dataset.chn !== undefined) { S.names[t.dataset.chn] = t.value.trim(); return redraw(); }
+  switch (t.id) {
+    case 'oTop': o.top = t.value; o.plus1 = -1; S.pos = {}; buildLadder(); panel(); return redraw();
+    case 'oNum': o.num = t.value; panel(); return redraw();
+    case 'oPlus1': o.plus1 = +t.value; return redraw();
+    case 'oMid': o.mid = t.checked; return redraw();
+    case 'oLet': o.letters = t.checked; return redraw();
+    case 'oCont': o.onlyCont = t.checked; return redraw();
+    case 'oFmt': o.fmt = t.value; panel(); return redraw();
+    case 'oTag': o.chainTag = t.value; return redraw();
+    case 'oSty': o.style = t.value; return redraw();
+    case 'oFont': o.font = +t.value; return redraw();
+    case 'oLeg': o.legend = t.checked; return redraw();
+    case 'oLegEn': o.legendEn = t.checked; return redraw();
+    case 'oChLeg': o.chLegend = t.checked; return redraw();
+  }
+});
+$('#side').addEventListener('input', e => { if (e.target.id === 'oZoom') { S.opt.zoom = +e.target.value; fit(); saveLayout(); } });
+
+/* ---------- saving ---------- */
+const stem = () => (D ? D.name : 'map').replace(/\.[a-z]+$/i, '').replace(/[^\w.-]+/g, '_') + '_dnamap';
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+function svgText() {
+  const svg = $('#map').cloneNode(true);
+  svg.querySelectorAll('title').forEach(t => t.remove());
+  svg.querySelectorAll('[data-drag]').forEach(g => g.removeAttribute('data-drag'));
+  svg.querySelectorAll('rect[fill="transparent"]').forEach(r => r.remove());
+  const vb = svg.getAttribute('viewBox').split(' ').map(Number);
+  svg.setAttribute('width', vb[2]); svg.setAttribute('height', vb[3]);
+  const bg = document.createElementNS(NS, 'rect');
+  Object.entries({x: vb[0], y: vb[1], width: vb[2], height: vb[3], fill: '#ffffff'}).forEach(([k, v]) => bg.setAttribute(k, v));
+  svg.insertBefore(bg, svg.firstChild);
+  return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(svg);
+}
+$('#bSvg').onclick = () => { if (!D) return; download(new Blob([svgText()], {type: 'image/svg+xml'}), stem() + '.svg'); msg(L('SVG を保存しました', 'SVG saved')); };
+$('#bPng').onclick = () => {
+  if (!D) return;
+  // 4× the SVG size: about 300 dpi when the SVG is placed at its natural size (72 pt per inch)
+  const img = new Image(), url = URL.createObjectURL(new Blob([svgText()], {type: 'image/svg+xml'})), k = 4;
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    c.toBlob(b => { download(b, stem() + '.png'); msg(L('PNG を保存しました', 'PNG saved')); }, 'image/png');
+  };
+  img.src = url;
+};
+$('#bSave').onclick = () => { if (!D) return; download(new Blob([JSON.stringify({shikamolDnaMap: 1, data: D, layout: S})], {type: 'application/json'}), stem() + '.json'); };
+$('#bOpen').onclick = () => $('#file').click();
+$('#file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (j.shikamolDnaMap) start(j.data, j.layout); else if (j.nts && j.contacts) start(j, null); else throw new Error('format');
+  } catch (err) { msg(L('このファイルは読めませんでした', 'Could not read this file')); }
+};
+$('#bReset').onclick = () => { if (!D) return; S.pos = {}; redraw(); msg(L('配置を自動に戻しました', 'Layout reset')); };
+
+function start(data, layout) {
+  D = data;
+  let old = layout;
+  if (!old) try { old = JSON.parse(localStorage.getItem(layoutKey()) || 'null'); } catch (e) {}
+  S = freshLayout(old);
+  $('#name').textContent = `${D.name} — ${L('相互作用', 'interactions')} ${D.contacts.length}`;
+  $('#empty').style.display = 'none';
+  buildLadder(); panel(); draw(); saveLayout();
+}
+function boot() {
+  let data = null;
+  try { data = JSON.parse(localStorage.getItem(MAP_KEY) || 'null'); } catch (e) {}
+  if (data && data.nts) return start(data, null);
+  $('#empty').innerHTML = L('ShikaMol の「解析」タブで <b>「DNA との相互作用を2Dマップに」</b> を押すと、ここに図が出ます。保存した JSON は「開く」から読み込めます。',
+    'Press <b>"2D map of DNA interactions"</b> in the Analysis tab of ShikaMol to draw the map here. A saved JSON can be loaded with "Open".');
+}
+// a new analysis from ShikaMol while this page is open
+window.addEventListener('storage', e => { if (e.key === MAP_KEY && e.newValue) { try { start(JSON.parse(e.newValue), null); msg(L('新しい解析結果を読み込みました', 'New analysis loaded')); } catch (err) {} } });
+boot();
+}
+</script>
+</body>
+</html>
