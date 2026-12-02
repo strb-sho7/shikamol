@@ -1508,7 +1508,6 @@ const EXACT = new Map(Object.entries({
   '※動かした構造は電子密度マップとは位置が合わなくなります。': 'Note: moved structures no longer match the electron-density maps.',
   'を基準に一括重ね合わせ:': '= reference. Batch superposition:',
   '表面': 'Surface', '表面を重ねて表示': 'Overlay a surface', '全Chainに表示': 'Show on all chains', 'すべて消す': 'Remove all',
-  'なし（表面だけ）': 'None (surface only)',
   '質感: 標準（少し光沢）': 'Look: standard (slight gloss)', '質感: マット（光沢なし）': 'Look: matte (no gloss)',
   '質感: フラット（イラスト風）': 'Look: flat (illustration-like)', '質感: 光沢あり': 'Look: glossy',
   'クリックで色・表示形式の設定を開く／閉じる': 'Click to open / close colour & style settings',
@@ -1956,7 +1955,7 @@ const PALETTES = {
   pastel:  ['#8dd3c7','#bebada','#fb8072','#80b1d3','#fdb462','#b3de69','#fccde5','#d9d9d9','#bc80bd','#ccebc5','#ffed6f','#ffffb3'],
   gray:    ['#c8c8c8']
 };
-const TYPES = [['cartoon','カートゥーン'],['cartoon+sc','カートゥーン＋側鎖'],['licorice','スティック'],['line','ライン'],['spacefill','球（CPK）'],['trace','トレース（Cα）'],['none','なし（表面だけ）']];
+const TYPES = [['cartoon','カートゥーン'],['cartoon+sc','カートゥーン＋側鎖'],['licorice','スティック'],['line','ライン'],['spacefill','球（CPK）'],['trace','トレース（Cα）'],['none','なし']];
 const SURF_DEPTH = 'surf-depth';
 const isSurf = r => r.name !== SURF_DEPTH && ((r.repr && r.repr.type === 'surface') || r.t === 'surface');
 /* See-through chain surfaces. WebGL blends see-through faces in the order they are drawn, and the triangles of one
