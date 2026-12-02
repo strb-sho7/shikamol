@@ -577,7 +577,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </div>
   <div class="row" id="globalTools" style="display:none" title="この行の操作は、開いているすべての構造に効きます">
     <span class="small">全構造：</span>
-    <select id="colorBy" style="flex:1;min-width:0"><option value="chain">色: Chainごと</option><option value="struct">色: 構造ごとに単色</option><option value="rainbowcb" title="色覚の多様性に配慮した配色（viridis）">色: N末→C末（紫→緑→黄）</option><option value="aatype" title="アミノ酸を性質の種類ごとに塗ります（疎水性・芳香族・正電荷・負電荷・極性・Cys・Gly・Pro）">色: アミノ酸の種類</option><option value="charge" title="正電荷（Lys・Arg）を青、負電荷（Asp・Glu）を赤、His を水色（側鎖の pKa が約 6 で、環境によって正電荷をもつため）、それ以外を灰色で塗ります">色: 電荷（＋青・−赤）</option><option value="chargex" title="電荷の色分けに加えて、Cys を黄色で塗ります（Zn フィンガー・Fe-S クラスター・ジスルフィド結合を見つけやすくするため）">色: 電荷＋His・Cys</option><option value="hydro" title="非極性（疎水性）を橙、極性（親水性）を青緑で塗ります">色: 極性（疎水性・親水性）</option><option value="ss" title="ヘリックス（αヘリックス・3₁₀ヘリックス）を赤、βストランドを水色、それ以外を薄い灰色で塗ります。二次構造の判定方法は構造パネルで切り替えられます">色: 二次構造（ヘリックス赤・β水色）</option><option value="plddt" title="AlphaFold などの予測構造の信頼度。B 因子の欄に入っている値で、AlphaFold Database と同じ4段階の色で塗ります（ColabFold などで予測した手元のファイルにも使えます）">色: pLDDT（予測の信頼度）</option></select>
+    <select id="colorBy" style="flex:1;min-width:0" title="開いているすべての構造の色分けをまとめて変えます。構造ごとに変えるときは、下の構造パネルの「色・表示形式」で選びます"><option value="mixed" hidden>色: 構造ごとに異なる</option><option value="chain">色: Chainごと（標準）</option><option value="chain-okabe" title="色覚の多様性に配慮した Okabe-Ito の8色">色: Chainごと（Okabe-Ito・色覚配慮）</option><option value="chain-pastel">色: Chainごと（パステル）</option><option value="chain-gray">色: 全部グレー</option><option value="struct">色: 構造ごとに単色</option><option value="rainbowcb" title="色覚の多様性に配慮した配色（viridis）">色: N末→C末（紫→緑→黄）</option><option value="aatype" title="アミノ酸を性質の種類ごとに塗ります（疎水性・芳香族・正電荷・負電荷・極性・Cys・Gly・Pro）">色: アミノ酸の種類</option><option value="charge" title="正電荷（Lys・Arg）を青、負電荷（Asp・Glu）を赤、His を水色（側鎖の pKa が約 6 で、環境によって正電荷をもつため）、それ以外を灰色で塗ります">色: 電荷（＋青・−赤）</option><option value="chargex" title="電荷の色分けに加えて、Cys を黄色で塗ります（Zn フィンガー・Fe-S クラスター・ジスルフィド結合を見つけやすくするため）">色: 電荷＋His・Cys</option><option value="hydro" title="非極性（疎水性）を橙、極性（親水性）を青緑で塗ります">色: 極性（疎水性・親水性）</option><option value="ss" title="ヘリックス（αヘリックス・3₁₀ヘリックス）を赤、βストランドを水色、それ以外を薄い灰色で塗ります。二次構造の判定方法は構造パネルで切り替えられます">色: 二次構造（ヘリックス赤・β水色）</option><option value="plddt" title="AlphaFold などの予測構造の信頼度。B 因子の欄に入っている値で、AlphaFold Database と同じ4段階の色で塗ります（ColabFold などで予測した手元のファイルにも使えます）">色: pLDDT（予測の信頼度）</option></select>
     <button id="closeAll" style="flex:none" title="開いている構造とマップをすべて閉じます（確認が出ます）">すべて閉じる</button>
   </div>
   <div id="structs"></div>
@@ -601,12 +601,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div id="chainPanel">
   <div class="row" style="justify-content:space-between;margin-top:2px">
     <b style="font-size:13px">色・表示形式</b>
-    <select id="palette">
-      <option value="default">配色: 標準</option>
-      <option value="okabe">配色: Okabe-Ito（色覚配慮）</option>
-      <option value="pastel">配色: パステル</option>
-      <option value="gray">配色: 全部グレー</option>
-    </select>
+    <!-- filled from #colorBy at start-up, so the two lists always offer the same colourings -->
+    <select id="stColor" style="min-width:0;max-width:60%" title="この構造だけの色分け。全構造をまとめて変えるときは、上の「全構造：」で選びます"></select>
   </div>
   <div class="row"><label>二次構造の判定
     <select id="ssAssignment"><option value="dssp">複合体全体を DSSP で再判定</option><option value="input">元の割り当て（ファイル優先）</option></select>
@@ -1489,7 +1485,12 @@ const EXACT = new Map(Object.entries({
   '特定の相互作用なし': 'no specific interactions',
   '応答に密度データのブロックがありません': 'The response contains no density data block',
   '全構造をこの基準に一括で重ね合わせ': 'Superpose all structures onto this reference',
-  '色: Chainごと': 'Colour: by chain', '色: N末→C末（青→緑→赤）': 'Colour: N→C (blue→green→red)', '色: N末→C末（紫→緑→黄）': 'Colour: N→C (purple→green→yellow)', '色: 構造ごとに単色': 'Colour: one per structure',
+  '色: Chainごと': 'Colour: by chain', '色: Chainごと（標準）': 'Colour: by chain (standard)', '色: Chainごと（Okabe-Ito・色覚配慮）': 'Colour: by chain (Okabe-Ito, colour-blind safe)',
+  '色: Chainごと（パステル）': 'Colour: by chain (pastel)', '色: 全部グレー': 'Colour: all grey', '色: 構造ごとに異なる': 'Colour: (differs between structures)',
+  '色覚の多様性に配慮した Okabe-Ito の8色': 'The eight Okabe-Ito colours, safe for colour-blind viewers',
+  '開いているすべての構造の色分けをまとめて変えます。構造ごとに変えるときは、下の構造パネルの「色・表示形式」で選びます': 'Changes the colouring of every open structure. To colour one structure, use "Colours & style" in the structure panel below',
+  'この構造だけの色分け。全構造をまとめて変えるときは、上の「全構造：」で選びます': 'Colouring of this structure only. To change every structure, use "All structures:" above',
+  'すべての構造を灰色で表示しています': 'All structures are shown in grey', 'Chainごとの色で表示しています': 'Coloured by chain', '色: N末→C末（青→緑→赤）': 'Colour: N→C (blue→green→red)', '色: N末→C末（紫→緑→黄）': 'Colour: N→C (purple→green→yellow)', '色: 構造ごとに単色': 'Colour: one per structure',
   '表面の色': 'Surface colour', 'Chainの色': 'Chain colour',
   '電荷をもつ残基（Lys/Arg 青・Asp/Glu/リン酸 赤）': 'Charged residues (Lys/Arg blue, Asp/Glu/phosphate red)',
   '静電ポテンシャル（近似）': 'Electrostatic potential (approx.)', '疎水性（Kyte–Doolittle）': 'Hydrophobicity (Kyte–Doolittle)',
@@ -1666,6 +1667,7 @@ const PATTERNS = [
   P(/^開いている構造 (\d+) 個(?:とマップ (\d+) 個)?をすべて閉じます。色・選択・解析などの設定も消えます（必要ならセッションを保存してから閉じてください）。閉じてよいですか？$/, (m, n, k) => `Close all ${n} structure(s)${k ? ` and ${k} map(s)` : ''}? Colours, selections and analysis settings will be lost too (save a session first if you need them).`),
   P(/^(.+) を予測の信頼度（pLDDT）で色分けしました：(.+)$/, (m, n, b) => `${n} coloured by prediction confidence (pLDDT): ${b.replace(/ 以上（非常に高い）/, ' and above (very high)').replace(/（高い）/, ' (high)').replace(/（低い）/, ' (low)').replace(/ 未満（非常に低い）/, ' and below (very low)').replace(/・/g, ', ')}`),
   P(/^(.+) を Chain ごとの色に戻しました$/, (m, n) => `${n}: back to chain colours`),
+  P(/^(.+) だけを「(.+)」で塗りました（全構造をまとめて変えるときは上の「全構造：」）$/, (m, n, c) => `Coloured ${n} only: ${tr('色: ' + c).replace(/^Colour: /, '')} (to change every structure, use "All structures:" above)`),
   P(/^AlphaFold の予測構造 (.+?)(?:（(.+)）)?を読み込みました。予測の信頼度（pLDDT）で色分けしています（Chain の色に戻すには、Chain の表の「一括」の色ボタンを押します）$/, (m, n, d) => `Loaded the AlphaFold model ${n}${d ? ' (' + d + ')' : ''}, coloured by prediction confidence (pLDDT). To return to chain colours, use the colour button in the "All" row of the chain table`),
   P(/^AlphaFold の予測構造 (.+) を探しています…$/, (m, a) => `Looking for the AlphaFold model of ${a}…`),
   P(/^(.+) の予測構造は AlphaFold Database にありません（UniProt ID を確かめてください）$/, (m, a) => `No AlphaFold Database model for ${a} (check the UniProt ID)`),
@@ -2391,7 +2393,8 @@ async function loadStructure(src, o, srcInfo, pid, prepared, ssMode) {
   }
   dropFocus(); stash(); symJob++;
   const name = pid || (o.name || c.structure.name || 'structure').replace(/\.(cif|mmcif|pdb|ent|bcif)(\.gz)?$/i, '');
-  const st = {sid: nextSid++, name, visible: true, orig: null, xf: null, ...emptyState(), comp: c, structSrc: srcInfo || null, pdbId: pid || '', ui: defaultUI()};
+  const st = {sid: nextSid++, name, visible: true, orig: null, xf: null, ...emptyState(), comp: c, structSrc: srcInfo || null, pdbId: pid || '', ui: defaultUI(), palette: topPal};
+  c.structure.__cmode = rainbowMode;   // a new structure takes the colouring last chosen for all structures
   st.defaultName = name;
   Object.assign(st, {ssMode, ssOriginal, ssDssp});
   structs.push(st);
@@ -3070,7 +3073,7 @@ function setupChains() {
     const o = seen.get(n), ent = st.entityList && st.entityList[c.entityIndex];
     if (ent && !o.desc && ent.description && (!ent.isPolymer || ent.isPolymer())) o.desc = ent.description;
   });
-  const pal = PALETTES[$('#palette').value];
+  const pal = PALETTES[palOf(structs[active])];
   let i = structs.filter((x, k) => k !== active).reduce((a, x) => a + x.chains.length, 0);
   chains = [];
   for (const o of seen.values()) {
@@ -3678,7 +3681,10 @@ const consKey = (ch, rs, ic) => `${ch}|${rs}|${ic || ''}`;
 const consLookup = a => { const st = a.structure; return st.__cons || (st.structure && st.structure.__cons) || null; };
 /* ---------- N- to C-terminus colouring (5' to 3' for nucleic acids), each chain on its own ----------
    rainbow: blue → red (as PyMOL spectrum / ChimeraX rainbow); rainbowcb: viridis (purple → yellow), readable with colour-vision deficiency */
-let rainbowMode = '';                         // '' | 'rainbow' | 'rainbowcb'
+/* the colouring given to structures opened from now on (the last choice in the "All structures" list); each structure
+   keeps its own mode in structure.__cmode, so one can be coloured by charge while another keeps its chain colours */
+let rainbowMode = '';                         // '' | 'rainbowcb' | 'plddt' | 'ss' | one of RES_MODES
+let topPal = 'default';                       // the chain palette given to structures opened from now on
 const RAMP_RB = [[0, 0x2050ff], [0.25, 0x00c8ff], [0.5, 0x30e040], [0.75, 0xffd000], [1, 0xff2020]];
 const RAMP_CB = [[0, 0x440154], [0.25, 0x3b528b], [0.5, 0x21918c], [0.75, 0x5ec962], [1, 0xfde725]];
 function rampColor(ramp, t) {
@@ -3704,15 +3710,17 @@ function rbT(a) {
   return r ? (r[1] > r[0] ? (a.residueIndex - r[0]) / (r[1] - r[0]) : 0) : -1;
 }
 /* N→C or pLDDT colouring: for every structure from the colour menu, or pLDDT for one structure (its "All" row) */
-const stFlag = (s, k) => !!(s && (s[k] || (s.structure && s.structure[k])));
-const rbFor = st => rainbowMode || (stFlag(st, '__plddt') ? 'plddt' : '');
+/* `s` may be an NGL structure, a structure view or an entry of structs[] */
+const stFlag = (s, k) => !!(s && (s[k] || (s.structure && s.structure[k]) || (s.comp && s.comp.structure && s.comp.structure[k])));
+const cmOf = s => (s && (s.__cmode ?? s.structure?.__cmode ?? s.comp?.structure?.__cmode)) || '';
+const rbFor = st => stFlag(st, '__plddt') ? 'plddt' : cmOf(st);
 const rbColor = a => {
-  const s = a.structure;
+  const s = a.structure, mode = cmOf(s);
   if (stFlag(s, '__plddt')) return plddtColor(a.bfactor);
-  if (rainbowMode === 'plddt') return stFlag(s, '__exp') ? 0xc8c8c8 : plddtColor(a.bfactor);   // entries opened by PDB ID (experimental) stay grey
-  if (rainbowMode === 'ss') return ssColor(a);
-  if (RES_MODES.has(rainbowMode)) return resModeColor(rainbowMode, a.resname);
-  const t = rbT(a); return t < 0 ? 0xc8c8c8 : rampColor(rainbowMode === 'rainbowcb' ? RAMP_CB : RAMP_RB, t);
+  if (mode === 'plddt') return stFlag(s, '__exp') ? 0xc8c8c8 : plddtColor(a.bfactor);   // entries opened by PDB ID (experimental) stay grey
+  if (mode === 'ss') return ssColor(a);
+  if (RES_MODES.has(mode)) return resModeColor(mode, a.resname);
+  const t = rbT(a); return t < 0 ? 0xc8c8c8 : rampColor(mode === 'rainbowcb' ? RAMP_CB : RAMP_RB, t);
 };
 /* colour by the kind of amino acid (one colour per residue, also used for the letters of the sequence strip)
    aatype: chemical class (in the spirit of the Clustal X colours); charge: + blue, − red; hydro: non-polar orange, polar teal */
@@ -4073,27 +4081,95 @@ $('#surfOp').oninput = e => {
 };
 $('#surfOp').onchange = () => { drawSym(); stash(); };
 
-/* ---------- colour by structure (one colour per structure) ---------- */
+/* ---------- colouring: the same list for every structure ("All structures") and for one structure ----------
+   A list value is 'chain' or 'chain-<palette>' (chain colours from a palette), 'struct' (one colour per structure,
+   "All structures" only) or a mode (rainbowcb, aatype, charge, chargex, hydro, ss, plddt). */
+const CMODES = new Set(['rainbow', 'rainbowcb', 'plddt', 'ss', ...RES_MODES]);
+const palOfValue = v => (v.split('-')[1] || 'default');
+const palOf = S => (S && PALETTES[S.palette]) ? S.palette : topPal;
+/* the palette colours continue across structures (as when they were opened), so chain A of two structures differs */
+function paintPalette(S, pal) {
+  const colors = PALETTES[pal], i0 = structs.slice(0, structs.indexOf(S)).reduce((n, x) => n + x.chains.length, 0);
+  S.chains.forEach((c, k) => { c.color = colors[(i0 + k) % colors.length]; });
+  S.palette = pal;
+}
+/* the value the lists show for one structure */
+function stColorValue(S) {
+  if (!S || !S.comp) return 'chain';
+  if (S.comp.structure.__plddt) return 'plddt';
+  const m = cmOf(S);
+  if (m) return m === 'rainbow' ? 'rainbowcb' : m;
+  if (S.prevColors) return 'struct';
+  const pal = palOf(S);
+  return pal === 'default' ? 'chain' : 'chain-' + pal;
+}
+/* show each structure's colouring in its list, and in "All structures" the common one, or "differs" */
+function syncColorUI() {
+  const top = $('#colorBy'), one = $('#stColor');
+  const vals = [...new Set(structs.filter(S => S.comp).map(stColorValue))];
+  if (vals.length === 1) top.value = vals[0];
+  else if (vals.length > 1) top.value = 'mixed';
+  const S = structs[active];
+  const pl = one.querySelector('option[value=plddt]');
+  if (pl) pl.hidden = !!(S && S.comp && S.comp.structure.__exp && !S.comp.structure.__plddt && cmOf(S) !== 'plddt');   // B factors of an experimental structure are not pLDDT
+  if (S) one.value = stColorValue(S);
+}
+/* put one structure into the colouring `v` (works on any structure: the caller redraws) */
+function applyColorValue(S, v) {
+  const st = S.comp.structure;
+  const restore = () => { if (S.prevColors) { S.chains.forEach((c, k) => { if (S.prevColors[k]) c.color = S.prevColors[k]; }); S.prevColors = null; } };
+  if (v === 'struct') return;   // done by setColorBy, which knows the order of the structures
+  if (/^chain/.test(v)) {
+    st.__cmode = ''; st.__plddt = false;
+    restore();
+    const pal = palOfValue(v);
+    if (pal !== palOf(S)) paintPalette(S, pal);   // the same palette keeps colours that were picked by hand
+    else S.palette = pal;
+    return;
+  }
+  restore();
+  if (v === 'plddt' && !st.__exp) { st.__plddt = true; st.__cmode = ''; }
+  else { st.__cmode = v; st.__plddt = false; }
+}
+function redrawColors() {
+  chains.forEach(chainReps); refreshChainColored(); drawSym();
+}
+/* the Japanese text of an entry of "All structures" (in English mode the page shows a translation of it) */
+const colorLabelJa = v => {
+  const o = [...$('#colorBy').options].find(x => x.value === v); if (!o) return v;
+  const t = o.firstChild, orig = t && TORIG.get(t);
+  return orig && t.data === orig.en ? orig.ja : o.textContent;
+};
+/* the per-structure list: the same entries as "All structures", built from the Japanese text so that the language
+   switch translates it like the rest of the page; "one colour per structure" only shows while it is in use */
+(() => {
+  const one = $('#stColor');
+  one.innerHTML = [...$('#colorBy').options].filter(o => o.value !== 'mixed').map(o => {
+    const t = AORIG.get(o)?.title, title = t && o.getAttribute('title') === t.en ? t.ja : o.getAttribute('title');
+    return `<option value="${o.value}"${o.value === 'struct' ? ' hidden' : ''}${title ? ` title="${esc(title)}"` : ''}>${esc(colorLabelJa(o.value))}</option>`;
+  }).join('');
+})();
 /* `quiet`: called by undo or a scene, which report for themselves */
 function setColorBy(v, quiet) {
+  if (v === 'mixed') return;
   $('#colorBy').value = v;
-  rainbowMode = v === 'rainbow' || v === 'rainbowcb' || v === 'plddt' || v === 'ss' || RES_MODES.has(v) ? v : '';
+  rainbowMode = CMODES.has(v) ? v : '';
+  if (/^chain/.test(v)) topPal = palOfValue(v);
   if (!structs.length) return;
   const byStruct = v === 'struct', back = active;
-  const pal = PALETTES[$('#palette').value];
+  const pal = PALETTES[topPal];
   structs.forEach((st, i) => {
     activate(i, true);
     if (byStruct) {
+      comp.structure.__cmode = ''; comp.structure.__plddt = false;
       if (!st.prevColors) st.prevColors = chains.map(c => c.color);
       chains.forEach(c => c.color = pal[i % pal.length]);
-    } else if (st.prevColors) {
-      chains.forEach((c, k) => { if (st.prevColors[k]) c.color = st.prevColors[k]; });
-      st.prevColors = null;
-    }
-    chains.forEach(chainReps); refreshChainColored(); drawSym();
+    } else applyColorValue(st, v);
+    redrawColors();
   });
   activate(back, true);
   renderChains(); renderSeq();
+  try { if (lblPref.color === 'chain') lblStyle(); } catch (e) {}
   if (quiet) return;
   status(rainbowMode === 'plddt' ? '予測の信頼度（pLDDT）で色分けしています：' + PLDDT_BANDS.map(b => b[2]).join('・') + '。PDB ID で開いた実験構造は灰色です（手元のファイルは B 因子の欄の値で塗ります）'
     : rainbowMode === 'aatype' ? 'アミノ酸の種類で色分けしています：疎水性（Ala・Val・Leu・Ile・Met）＝青、芳香族（Phe・Trp・Tyr・His）＝水色、正電荷（Lys・Arg）＝赤、負電荷（Asp・Glu）＝紫、極性（Ser・Thr・Asn・Gln）＝緑、Cys＝桃、Gly＝橙、Pro＝黄。画面下の配列の文字も同じ色です'
@@ -4102,9 +4178,18 @@ function setColorBy(v, quiet) {
     : rainbowMode === 'hydro' ? '極性で色分けしています：非極性・疎水性（Ala・Val・Leu・Ile・Met・Phe・Trp・Pro・Gly）＝橙、極性・親水性（それ以外のアミノ酸）＝青緑。画面下の配列の文字も同じ色です'
     : rainbowMode === 'ss' ? '二次構造で色分けしています：ヘリックス＝赤、βストランド＝水色、それ以外＝薄い灰色'
     : rainbowMode ? `N末から C末（核酸は 5'から 3'）に向かって、Chainごとに紫→緑→黄で塗っています。クリックした残基のスティックの炭素も同じ色です`
-    : byStruct ? '構造ごとに単色で表示しています（Chainの色パネルで個別に変えることもできます）' : 'Chainごとの色に戻しました');
+    : byStruct ? '構造ごとに単色で表示しています（Chainの色パネルで個別に変えることもできます）' : v === 'chain-gray' ? 'すべての構造を灰色で表示しています' : 'Chainごとの色で表示しています');
 }
 $('#colorBy').onchange = e => setColorBy(e.target.value);
+/* the colouring of the structure being edited only */
+function setStructColor(v) {
+  const S = structs[active]; if (!S || !comp) return;
+  applyColorValue(S, v);
+  redrawColors(); renderSeq(); renderChains();
+  try { if (lblPref.color === 'chain') lblStyle(); } catch (e) {}
+  status(`${S.name} だけを「${colorLabelJa(v).replace(/^色: /, '')}」で塗りました（全構造をまとめて変えるときは上の「全構造：」）`);
+}
+$('#stColor').onchange = e => setStructColor(e.target.value);
 
 function chainColorChoice(targets) {
   const color = targets[0]?.color;
@@ -4133,10 +4218,11 @@ const isImported = S => !!(S && (S.extras || []).some(x => x.atomColors));
 function applyChainColor(targets, color) {
   const S0 = structs[active];
   if (isImported(S0)) { targets.forEach(ch => { if (ch.type === 'none' && !S0.importReleased?.has(ch.name)) ch.type = 'cartoon'; }); releaseImported(S0, targets.map(ch => ch.name)); }
-  const wasPlddt = comp.structure.__plddt;
-  comp.structure.__plddt = false;
+  // a colour picked by hand is meant to be seen, so the structure leaves pLDDT or a residue colouring
+  const wasMode = comp.structure.__plddt || comp.structure.__cmode;
+  comp.structure.__plddt = false; comp.structure.__cmode = '';
   targets.forEach(ch => { ch.color = color; });
-  (wasPlddt ? chains : targets).forEach(chainReps);
+  (wasMode ? chains : targets).forEach(chainReps);
   refreshChainColored(); drawSym(); renderSeq(); renderChains();
 }
 function renderChains() {
@@ -4147,6 +4233,7 @@ function renderChains() {
   try { renderHet(); } catch (e) {}
   stash();
   try { if (lblPref.color === 'chain') lblStyle(); } catch (e) {}   // labels in chain colours follow colour changes
+  syncColorUI();
   const box = $('#chains');
   if (!chains.length) { box.innerHTML = '<span class="small">構造を読み込むとChainが表示されます</span>'; return; }
   const typeOpts = sel => TYPES.map(([v,t]) => `<option value="${v}" ${v === sel ? 'selected' : ''}>${t}</option>`).join('');
@@ -4208,6 +4295,7 @@ $('#chains').addEventListener('input', e => {
 function setPlddt(on, quiet) {
   if (!comp) return;
   comp.structure.__plddt = !!on;
+  comp.structure.__cmode = '';
   chains.forEach(chainReps); refreshChainColored(); drawSym(); renderSeq(); renderChains();
   try { if (lblPref.color === 'chain') lblStyle(); } catch (e) {}
   if (!quiet) status(on ? `${structs[active].name} を予測の信頼度（pLDDT）で色分けしました：` + PLDDT_BANDS.map(b => b[2]).join('・') : `${structs[active].name} を Chain ごとの色に戻しました`);
@@ -4243,11 +4331,6 @@ $('#chains').addEventListener('click', e => {
   if (e.target.dataset.k !== 'zoom') return;
   const ch = chains[+e.target.closest('.chain').dataset.i];
   comp.autoView(`:${ch.name}`, 600);
-});
-$('#palette').addEventListener('change', e => {
-  const pal = PALETTES[e.target.value];
-  chains.forEach((c, i) => { c.color = pal[i % pal.length]; if (comp) chainReps(c); });
-  renderChains(); if (comp) { refreshChainColored(); drawSym(); renderSeq(); }
 });
 
 /* ---------- ligand / ion / water ---------- */
@@ -6862,7 +6945,7 @@ async function structToJSON(st) {
     focus: st.lastFocus,
     ...(st.lastFocus?.chainSel ? {focusChain: true} : {}), ...(st.lastFocus?.chainSur ? {focusSur: true} : {}),
     groups: (st.groups || []).map(g => ({name: g.name, res: g.res, on: !!g.on, color: g.color, style: g.style, w: g.w || 1, ...(g.cart ? {cart: 1} : {})})),
-    cons: st.cons || null, plddt: !!(st.comp && st.comp.structure.__plddt),
+    cons: st.cons || null, plddt: !!(st.comp && st.comp.structure.__plddt), cmode: cmOf(st), pal: palOf(st),
     mutHist: (st.mutHist || []).slice(0, 10),
     hetKinds: st.het || null, hetKeys: hetCopyKeysJSON(st),
     ...(st.hetHidden?.size ? {hetHidden: [...st.hetHidden]} : {}),
@@ -6870,7 +6953,7 @@ async function structToJSON(st) {
   };
 }
 async function buildSession(saved = new Date().toISOString()) {
-    const s = {app: 'pdb-density-viewer', version: 2, saved, active, palette: $('#palette').value, colorBy: $('#colorBy').value};
+    const s = {app: 'pdb-density-viewer', version: 2, saved, active, palette: topPal, colorBy: $('#colorBy').value};
     s.structs = [];
     for (const st of structs) s.structs.push(await structToJSON(st));
     s.maps = [];
@@ -7086,6 +7169,9 @@ async function restoreStruct(j, prepared) {
   if (j.prevColors) S.prevColors = j.prevColors;
   if (j.cons) { S.cons = j.cons; consRebuild(S); renderCons(); }
   if (j.plddt !== undefined && !!j.plddt !== !!S.comp.structure.__plddt) setPlddt(!!j.plddt, true);
+  // sessions from before each structure had its own colouring leave the one of the whole session (given at loading)
+  if (typeof j.cmode === 'string' && !S.comp.structure.__plddt) S.comp.structure.__cmode = j.cmode === 'rainbow' ? 'rainbowcb' : j.cmode;
+  if (j.pal && PALETTES[j.pal]) S.palette = j.pal;
   if (j.pymolImport) {
     chains.forEach(c => { c.type = 'none'; chainReps(c); });
     $('#showWat').checked = false;
@@ -7267,8 +7353,8 @@ async function restoreSession(s, auto) {
   if (!prepared.length) return sessionResult('構造を復元できませんでした。開いていた作業は保持しました', issues, true);
   clearAll();
   if (Array.isArray(s.colors)) recent = s.colors.slice(0, 8);
-  if (s.palette) $('#palette').value = s.palette;
-  if (s.colorBy) { const cb = /^rainbow/.test(s.colorBy) ? 'rainbowcb' : s.colorBy; if ([...$('#colorBy').options].some(o => o.value === cb)) { $('#colorBy').value = cb; rainbowMode = cb === 'rainbowcb' || cb === 'plddt' || cb === 'ss' || RES_MODES.has(cb) ? cb : ''; } }
+  if (s.palette && PALETTES[s.palette]) topPal = s.palette;
+  if (s.colorBy) { const cb = /^rainbow/.test(s.colorBy) ? 'rainbowcb' : s.colorBy; if ([...$('#colorBy').options].some(o => o.value === cb)) { $('#colorBy').value = cb; rainbowMode = CMODES.has(cb) ? cb : ''; } }
   const v = s.view || {};
   if (v.bg) { $('#bg').value = v.bg; stage.setParameters({backgroundColor: v.bg}); }
   if (v.cam) { $('#cam').value = v.cam; stage.setParameters({cameraType: v.cam}); }
@@ -7893,6 +7979,8 @@ function applyCopiedAppearance(copy, source, mapped) {
     lig: u.lig, ion: u.ion, wat: u.wat, ligColor: u.ligColor});
   if (source.apbs) copy.apbs = {...source.apbs};
   target.__plddt = !!st.__plddt;
+  target.__cmode = st.__cmode || '';
+  copy.palette = source.palette;
   if (source.cons) {
     copy.cons = structuredClone(source.cons);
     consRebuild(copy);
@@ -10842,7 +10930,7 @@ async function unpackLink(t) {
 }
 /* colours and styles of every structure, plus maps that can be fetched again from a server or URL */
 function shareStyle(ok) {
-  const d = {p: $('#palette').value, cb: $('#colorBy').value, s: ok.map(st => ({
+  const d = {p: topPal, cb: $('#colorBy').value, s: ok.map(st => ({
     v: st.visible === false ? 0 : 1,
     c: st.chains.map(c => [c.name, c.color, c.type, (c.surf ? 1 : 0) | (c.visible === false ? 2 : 0)]),
     h: st.ui ? [st.ui.lig ? 1 : 0, st.ui.ion ? 1 : 0, st.ui.wat ? 1 : 0, st.ui.ligColor] : null,
@@ -10852,6 +10940,7 @@ function shareStyle(ok) {
     ...(st.hetHidden?.size ? {hi: [...st.hetHidden]} : {}),
     g: (st.groups || []).map(g => [g.name, g.res.map(f => [f.chainname, f.resno, f.inscode || '', f.modelIndex || 0, f.resname || '']), g.on ? 1 : 0, g.color, g.style, g.w || 1, g.cart ? 1 : 0]),
     ...(st.comp && st.comp.structure.__plddt ? {pl: 1} : st.structSrc && st.structSrc.type === 'af' ? {pl: 0} : {}),
+    cm: cmOf(st), pp: palOf(st),
     ...(st.mut && st.mut.txt ? {u: [st.mut.txt, st.mut.ch || '', st.mut.off || 0, st.mut.hide ? 1 : 0, st.mut.num === 'unp' ? 1 : 0, st.mut.cb === 'value' ? 1 : 0, st.mut.rev ? 1 : 0]} : {})
   })), m: []};
   let skipped = 0;
@@ -10914,10 +11003,11 @@ async function openShared(q) {
   let sty = null;
   if (q.get('st')) { try { sty = await unpackLink(q.get('st')); } catch (e) { log('リンクの色・表示形式を読めませんでした: ' + (e.message || e)); } }
   if (sty) {
-    if (sty.p && PALETTES[sty.p]) $('#palette').value = sty.p;
-    if (/^rainbow/.test(sty.cb || '')) { $('#colorBy').value = 'rainbowcb'; rainbowMode = 'rainbowcb'; }
-    if (sty.cb === 'plddt') { $('#colorBy').value = 'plddt'; rainbowMode = 'plddt'; }
-    if (sty.cb === 'ss' || RES_MODES.has(sty.cb)) { $('#colorBy').value = sty.cb; rainbowMode = sty.cb; }
+    if (sty.p && PALETTES[sty.p]) topPal = sty.p;
+    const cb = /^rainbow/.test(sty.cb || '') ? 'rainbowcb' : sty.cb;
+    if (CMODES.has(cb)) rainbowMode = cb;
+    // links from before each structure had its own colouring: the link's colouring is given to every structure
+    structs.forEach(S => { if (S.comp) { if (rainbowMode && !S.comp.structure.__plddt) S.comp.structure.__cmode = rainbowMode; S.palette = topPal; } });
     (sty.s || []).forEach((t, i) => {
       if (!structs[i] || !t) return;
       if (i !== active) activate(i);
@@ -10925,7 +11015,7 @@ async function openShared(q) {
         undoApplyStruct({
           chains: (t.c || []).map(([name, color, type, f]) => ({name, color, type, surf: !!(f & 1), visible: !(f & 2)})),
           het: t.h ? {lig: !!t.h[0], ion: !!t.h[1], wat: !!t.h[2], ligColor: t.h[3]} : null,
-          hetKinds: t.hk, hetHidden: t.hi, surface: t.sf,
+          hetKinds: t.hk, hetHidden: t.hi, surface: t.sf, cm: t.cm, pp: t.pp,
           extras: (t.e || []).map(([s, tt, col, elem]) => ({s, t: tt, col, elem: !!elem})),
           groups: (t.g || []).map(([name, res, on, color, style, w, cart], k) => ({id: 'g' + k, name, on: !!on, color, style, w, cart: !!cart,
             res: res.map(([chainname, resno, inscode, modelIndex, resname]) => ({chainname, resno, inscode, modelIndex, resname}))}))
@@ -11143,6 +11233,7 @@ function undoSnap(includeNames = true) {
     st: structs.map(st => ({sid: st.sid, vis: st.visible !== false,
       ...(includeNames ? {name: st.name, aliases: clone(st.aliases || null)} : {}),
       chains: st.chains.map(c => ({name: c.name, color: c.color, type: c.type, surf: !!c.surf, visible: c.visible})),
+      cm: cmOf(st), pl: !!(st.comp && st.comp.structure.__plddt), pp: palOf(st),
       het: st.ui ? {lig: st.ui.lig, ion: st.ui.ion, wat: st.ui.wat, ligColor: st.ui.ligColor} : null,
       hetKinds: clone(st.het || null), hetHidden: [...(st.hetHidden || [])],
       surface: surfaceToJSON(st.ui),
@@ -11178,6 +11269,10 @@ function undoUI() { $('#undoBtn').disabled = !undoStack.length; $('#redoBtn').di
 function undoApplyStruct(t) {
   // works on the globals of the active structure
   if (t.surface) writeSurfaceUI(t.surface);
+  // the structure's own colouring before its chains are redrawn (snapshots and links from before it have none)
+  if (typeof t.cm === 'string') comp.structure.__cmode = t.cm;
+  if (t.pl !== undefined) comp.structure.__plddt = !!t.pl;
+  if (t.pp && PALETTES[t.pp]) structs[active].palette = t.pp;
   t.chains.forEach(sc => { const c = chains.find(x => x.name === sc.name); if (c) { Object.assign(c, sc); chainReps(c); } });
   const S = structs[active];
   restoreHetDisplay(S, t);
@@ -11203,7 +11298,7 @@ async function undoApply(snap) {
     // the colouring mode first: it repaints the chains, and the snapshot's own chain colours are applied after it
     // (snapshots from before the mode was recorded have no `cb` and leave it alone)
     const cb = snap.g.cb;
-    if (cb !== undefined && cb !== $('#colorBy').value && [...$('#colorBy').options].some(o => o.value === cb)) setColorBy(cb, true);
+    if (cb !== undefined && cb !== 'mixed' && cb !== $('#colorBy').value && [...$('#colorBy').options].some(o => o.value === cb)) setColorBy(cb, true);
     const cur = undoSnap(), back = structs[active] ? structs[active].sid : null;
     // global look
     const g = snap.g, cg = cur.g;
@@ -11224,7 +11319,7 @@ async function undoApply(snap) {
         if (JSON.stringify(t.aliases) !== JSON.stringify(c.aliases)) S.aliases = t.aliases ? clone(t.aliases) : undefined;
       }
       if (t.vis !== c.vis) setStructVisible(i, t.vis);
-      const diff = ['chains', 'het', 'hetKinds', 'hetHidden', 'surface', 'extras', 'groups'].some(k => JSON.stringify(t[k]) !== JSON.stringify(c[k]));
+      const diff = ['chains', 'cm', 'pl', 'pp', 'het', 'hetKinds', 'hetHidden', 'surface', 'extras', 'groups'].some(k => JSON.stringify(t[k]) !== JSON.stringify(c[k]));
       if (!diff) continue;
       if (i !== active) activate(i, true);
       undoApplyStruct(t);
