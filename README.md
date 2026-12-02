@@ -125,7 +125,7 @@ In the "Display & export" tab, open "⑤ Save & share" and press "🔗 Share thi
   - Copy the list; kept in sessions and exported images
 - Scale bar (Å) (under "Measurements" in the Analysis tab)
 - Molecular dimensions (maximum diameter and lengths along the principal axes): choose the whole structure or a chain under "Measurements" in the Analysis tab ("Off" removes them)
-- PNG export for papers: set the width (mm / inch / px) and resolution (dpi); 600 dpi and above is supported (labels included)
+- PNG export for papers: set the width (mm / inch / px) and resolution (dpi); 600 dpi and above is supported (labels included), with 300 / 600 / 900 dpi presets. When the image is ready, "Save…" opens a save dialog (Chrome, Edge); other browsers download the file
 - Copy the interaction list (paste into a spreadsheet)
 - Save and open sessions: the display and analysis state is saved as a `.json` file The Save & share panel lists missing items and items that require re-download or the original file. If your browser supports choosing a destination directly, Save session opens a save dialog. Otherwise it uses the browser’s normal download. Opening a session when structures or maps are already displayed opens it in a new tab.
 - Import PyMOL `.pse` or `.pse.gz` via “Open session…” or drag and drop. Imports molecular coordinates, relative model positions, visibility, atom colours, cartoon, sticks, lines, spheres and the current camera view. Save the result as ShikaMol `.json`. One coordinate state per object is imported. Maps, labels, measurements, saved scenes, and PyMOL-specific rendering settings are omitted. For packed atom data, run `set pse_binary_dump, off` in PyMOL and save a new session.

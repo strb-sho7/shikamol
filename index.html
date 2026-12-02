@@ -123,6 +123,8 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 #ctxMenu .ctxSwatch{display:inline-block;vertical-align:middle;width:18px;height:14px;border:1px solid #ffffff55;border-radius:3px;margin-right:6px}
 #deerRun{position:absolute;left:10px;bottom:10px;width:84px;height:58px;padding:2px 4px;border-radius:10px;background:rgba(20,24,30,.72);z-index:5;pointer-events:none;display:none}
 #deerRun.on{display:block}
+#saveOffer{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:8;display:none;background:rgba(20,24,30,.94);color:#eef;border:1px solid #5b8cff;border-radius:10px;padding:10px 14px;font-size:13px;box-shadow:0 4px 18px #0008;max-width:90%}
+#saveOffer.on{display:block}#saveOffer .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 #deerRun svg{width:100%;height:100%;overflow:visible}
 @keyframes dGround{from{stroke-dashoffset:0}to{stroke-dashoffset:16}}
 #deerRun .ground{animation:dGround .26s linear infinite}
@@ -937,7 +939,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="frow"><span class="fl">幅</span><div class="fc"><input type="number" id="imgW" value="85" min="1" step="1" style="width:70px"><select id="imgUnit"><option value="mm">mm</option><option value="in">inch</option><option value="px">px</option></select></div></div>
   <div class="frow"><span class="fl">幅の目安<small>論文の段組</small></span><div class="fc btns"><button class="imgPre" data-w="85" title="85 mm">1段</button><button class="imgPre" data-w="114" title="114 mm">1.5段</button><button class="imgPre" data-w="174" title="174 mm">2段</button></div></div>
   <div class="frow"><span class="fl">解像度</span><div class="fc"><input type="number" id="imgDpi" value="600" min="72" max="2400" step="50" style="width:70px"><span class="small">dpi</span></div></div>
-  <div class="frow"><span class="fl">解像度の目安</span><div class="fc btns"><button class="imgDpiPre" data-d="300">300</button><button class="imgDpiPre" data-d="600">600</button><button class="imgDpiPre" data-d="1200">1200</button></div></div>
+  <div class="frow"><span class="fl">解像度の目安</span><div class="fc btns"><button class="imgDpiPre" data-d="300">300</button><button class="imgDpiPre" data-d="600">600</button><button class="imgDpiPre" data-d="900">900</button></div></div>
   <div class="frow"><span class="fl">縦横比</span><select id="imgAspect"><option value="view">画面と同じ</option><option value="1">1:1</option><option value="1.3333">4:3</option><option value="0.75">3:4</option><option value="1.7778">16:9</option></select></div>
     <div class="small" id="imgInfo"></div>
     <div class="row"><button class="pri" id="snap">PNGを書き出す</button><label class="small"><input type="checkbox" id="transp"> 透過背景</label></div>
@@ -993,6 +995,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div id="vtools"><div class="vrow"><button id="undoBtn" disabled title="1つ前の表示に戻す（Ctrl／⌘＋Z）">↶ 戻す</button><button id="redoBtn" disabled title="戻した操作をやり直す（Ctrl／⌘＋Shift＋Z）">↷</button><button id="boxBtn" title="オンの間は、分子ウィンドウ上でドラッグした四角の中の残基をまとめて選択します（Alt／Option を押しながらドラッグでも同じ）。Ctrl／⌘／Shift を押しながら、または「＋ 追加選択」がオンのときは選択に追加します">▭ 範囲選択</button></div><div class="vrow"><select id="measKind" style="display:none" title="測るもの"><option value="2">距離（2原子）</option><option value="3">角度（3原子）</option><option value="4">二面角（4原子）</option></select><button id="measBtn" title="オンの間は、タップ（クリック）した原子どうしの距離・角度・二面角を測ります（Esc でオフ）">📏 測定</button><button id="fullBtn" title="分子ウィンドウだけを画面いっぱいに表示します（F キー。もう一度押すか Esc で戻る）">⛶ 全画面</button></div><div class="vrow"><button id="sceneBtn" title="今の表示（視点・色・表示形式・選択・ラベル）に名前を付けてシーンとして残します。画面下の「シーン」タブから切り替えられます">🎬 シーンを追加</button></div><div class="vrow"><div id="turnPad" title="矢印の向きに、真ん中の角度だけ分子を回します（真ん中を押すと 30°・45°・90°・180° を切り替え）"><button data-t="u" title="上へ回す">▲</button><button data-t="l" title="左へ回す">◀</button><button id="turnDeg" title="回す角度（押すたびに 30° → 45° → 90° → 180°）">90°</button><button data-t="r" title="右へ回す">▶</button><button data-t="d" title="下へ回す">▼</button></div></div><div id="measPanel"></div></div>
     <div id="info"><span id="infoT"></span><button id="selSave" title="いまの選択に名前を付けて保存します（画面下の「保存した選択」に入ります）">★ 選択を保存</button><button id="scBtn" title="選んだ残基の周囲もスティック表示するかどうか（「表示・出力」タブの「③ クリックしたときの表示」と同じ設定）">周囲 5 Å</button><button id="ifSelection" style="display:none" title="選んだチェーン全体と、表示中の相互作用の相手チェーンとの界面を計算します">界面面積を計算</button><button id="ixOpen" style="display:none" title="画面下の「相互作用」タブを開いて、選んだ残基の相互作用の一覧を表示します"><span>⇄ 相互作用</span> <span id="ixOpenN"></span></button><button id="ctxBtn" title="右クリックと同じメニューを開きます（タブレットでは分子ウィンドウの長押しでも開けます）">⋯ メニュー</button><button id="addMode" title="オンの間は、タップ（クリック）した残基を選択に追加します。キーボードの Ctrl／⌘ と同じ働きです。タブレット向け">＋ 追加選択</button><button id="keepBtn" style="display:none" title="ほかの構造の残基をクリックしても、この構造の選択（スティックと相互作用）を残します">📌 残す</button><button id="linkBtn" style="display:none" title="ほかの構造でも、同じ Chain 名・残基番号の残基をスティック表示します（相互作用も構造ごとに計算）">🔗 連動</button></div>
     <div id="status" class="show">PDB IDを入力して「読込」</div>
+    <div id="saveOffer" role="dialog" aria-live="polite"><div class="t"></div><div class="row"><button class="pri" data-k="save">保存…</button><button data-k="cancel">やめる</button></div></div>
     <div id="deerRun" title="処理中"><svg viewBox="0 -4 60 44">
  <defs>
   <radialGradient id="runC" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f1f3f5"/><stop offset="1" stop-color="#7d8793"/></radialGradient>
@@ -1515,7 +1518,7 @@ const EXACT = new Map(Object.entries({
   '界面面積を計算': 'Calculate interface area',
   '選んだチェーン全体と、表示中の相互作用の相手チェーンとの界面を計算します': 'Calculate the interface between the selected chains and their displayed interaction partners',
   '埋没表面積': 'Buried surface area', '残基': 'Residue', '埋没 Å²': 'Buried Å²', '埋没率': 'Buried %',
-  '相互作用の詳細': 'Interaction details', '種類で絞り込む': 'Filter by type', '表示範囲': 'Shown', '全体': 'Whole', '半径': 'Radius',
+  '相互作用の詳細': 'Interaction details', '保存…': 'Save…', 'やめる': 'Cancel', 'PNGの保存をやめました': 'PNG not saved', '種類で絞り込む': 'Filter by type', '表示範囲': 'Shown', '全体': 'Whole', '半径': 'Radius',
   '界面の周りだけ（ほかは薄く）': 'Around the interface only (fade the rest)', '界面の周りだけ（ほかは隠す）': 'Around the interface only (hide the rest)',
   '界面の残基から決めた距離の範囲だけをふつうに描き、ほかを薄くするか隠します': 'Draw only what lies within the chosen distance of the interface residues normally; fade or hide the rest',
   '「表示範囲」が界面の周りだけのときは使いません': 'Not used while "Shown" is set to around the interface only', '比較表をコピー': 'Copy comparison table', 'すべて消す': 'Clear all', '開くと再計算': 'recalculated when opened',
@@ -1785,6 +1788,10 @@ const PATTERNS = [
   P(/^選択中 (\d+) 残基: (.*)$/, (m, n, l) => `${n} residues selected: ${l}`),
   P(/^(\d+) Å²（(.+?)側 (\d+) ／ (.+?)側 (\d+)）$/, (m, t, a, x, b, y) => `${t} Å² (${a}: ${x} / ${b === 'それ以外' ? 'everything else' : b}: ${y})`),
   P(/^界面面積（PISAと同じ定義：埋没表面積の合計の1\/2） (\d+) Å²$/, (m, x) => `Interface area (as in PISA: half the total buried area) ${x} Å²`),
+  P(/^(PNG|図の情報)ができました: (.+)（(.+)）$/, (m, w, n, z) => `${w === 'PNG' ? 'PNG' : 'Figure information'} ready: ${n} (${z})`),
+  P(/^PNGができました: ([\d,]+) × ([\d,]+) px（(\d+) dpi、([\d.]+) × ([\d.]+) mm）。「保存…」で保存先を選んでください$/, (m, w, h, d, a, b) => `PNG ready: ${w} × ${h} px (${d} dpi, ${a} × ${b} mm). Press "Save…" to choose where to save it`),
+  P(/^PNGを保存しました: ([\d,]+) × ([\d,]+) px（(\d+) dpi、([\d.]+) × ([\d.]+) mm）$/, (m, w, h, d, a, b) => `PNG saved: ${w} × ${h} px (${d} dpi, ${a} × ${b} mm)`),
+  P(/^保存に失敗: (.*)$/, (m, e) => `Saving failed: ${e}`),
   P(/^界面 (\d+) Å²$/, (m, x) => `Interface ${x} Å²`),
   P(/^残基の組 (\d+)$/, (m, n) => `Residue pairs ${n}`),
   P(/^残基の組 (\d+)（関与する残基 (\d+)）$/, (m, n, r) => `${n} residue pairs (${r} residues)`),
@@ -10116,6 +10123,43 @@ $('#imgUnit').addEventListener('change', e => {
 document.querySelectorAll('.imgPre').forEach(b => b.onclick = () => { $('#imgUnit').value = 'mm'; $('#imgUnit').dataset.prev = 'mm'; $('#imgW').value = b.dataset.w; renderImgInfo(); });
 document.querySelectorAll('.imgDpiPre').forEach(b => b.onclick = () => { $('#imgDpi').value = b.dataset.d; renderImgInfo(); });
 window.addEventListener('resize', () => setTimeout(renderImgInfo, 100));
+/* A finished file is offered with a button: after a long render the click that started it no longer counts as a user
+   action, and browsers refuse to open a Save-as dialog without one. The button's own click opens the dialog. Browsers
+   without the File System Access API (Safari, Firefox, iPad) download the files directly, as before. */
+function offerSave(files) {
+  if (typeof window.showSaveFilePicker !== 'function') {
+    files.forEach((f, i) => setTimeout(() => downloadSession(f.blob, f.name), i * 400));
+    return Promise.resolve('download');
+  }
+  const box = $('#saveOffer');
+  return new Promise(resolve => {
+    let i = 0, saved = 0;
+    const done = r => { box.classList.remove('on'); box.onclick = null; resolve(r); };
+    const show = () => {
+      const f = files[i];
+      box.querySelector('.t').textContent = `${f.label}ができました: ${f.name}（${sessionFileSize(f.blob.size)}）`;
+      box.classList.add('on');
+    };
+    box.onclick = async e => {
+      const k = e.target.dataset.k; if (!k) return;
+      if (k === 'cancel') return done(saved ? 'saved' : 'cancel');
+      const f = files[i];
+      try {
+        const h = await window.showSaveFilePicker({suggestedName: f.name, types: [{description: f.desc, accept: f.accept}]});
+        const w = await h.createWritable();
+        try { await w.write(f.blob); await w.close(); } catch (er) { await w.abort().catch(() => {}); throw er; }
+        saved++;
+      } catch (er) {
+        if (er.name === 'AbortError') return;                     // the dialog was closed: the offer stays
+        if (er.name === 'SecurityError' || er.name === 'NotSupportedError') downloadSession(f.blob, f.name);
+        else { status('保存に失敗: ' + (er.message || er), true); return; }
+        saved++;
+      }
+      if (++i < files.length) show(); else done('saved');
+    };
+    show();
+  });
+}
 async function exportImage() {
   const {W, H, dpi, asp} = imgTarget();
   if (W > 16000 || H > 16000 || W * H > 200e6 || (IOS && W * H > 16.7e6)) return status(`画像が大きすぎます（${IOS ? 'iPad・iPhone では約 1,670 万画素まで' : '一辺 16,000 px まで'}）。幅か dpi を下げてください`, true);
@@ -10157,10 +10201,14 @@ async function exportImage() {
     legDraw(ctx, W, H, lgSnap);
     const png = await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('PNGを作れませんでした（メモリ不足の可能性）')), 'image/png'));
     const u8 = pngSetDpi(new Uint8Array(await png.arrayBuffer()), dpi);
-    const nm = (structs[active] && structs[active].name) || pdbId || 'structure';
-    NGL.download(new Blob([u8], {type: 'image/png'}), `${nm}_${W}x${H}_${dpi}dpi.png`);
-    if ($('#figInfoSave').checked) { await new Promise(r => setTimeout(r, 300)); NGL.download(new Blob([figInfo({W, H, dpi})], {type: 'text/plain'}), `${nm}_${W}x${H}_${dpi}dpi.txt`); }
-    status(`PNGを書き出しました: ${W.toLocaleString()} × ${H.toLocaleString()} px（${dpi} dpi、${(W / dpi * 25.4).toFixed(1)} × ${(H / dpi * 25.4).toFixed(1)} mm）`);
+    const nm = (structs[active] && structs[active].name) || pdbId || 'structure', base = `${nm}_${W}x${H}_${dpi}dpi`;
+    const files = [{blob: new Blob([u8], {type: 'image/png'}), name: base + '.png', label: 'PNG', desc: 'PNG image', accept: {'image/png': ['.png']}}];
+    if ($('#figInfoSave').checked) files.push({blob: new Blob([figInfo({W, H, dpi})], {type: 'text/plain'}), name: base + '.txt', label: '図の情報', desc: 'Figure information', accept: {'text/plain': ['.txt']}});
+    if (resized) { cont.style.width = keep.w; cont.style.height = keep.h; stage.handleResize(); resized = false; }
+    const size = `${W.toLocaleString()} × ${H.toLocaleString()} px（${dpi} dpi、${(W / dpi * 25.4).toFixed(1)} × ${(H / dpi * 25.4).toFixed(1)} mm）`;
+    if (typeof window.showSaveFilePicker === 'function') status(`PNGができました: ${size}。「保存…」で保存先を選んでください`);
+    const r = await offerSave(files);
+    status(r === 'cancel' ? 'PNGの保存をやめました' : r === 'download' ? `PNGを書き出しました: ${size}` : `PNGを保存しました: ${size}`);
   } catch (e) { status('画像の書き出しに失敗: ' + (e.message || e), true); }
   finally { if (resized) { cont.style.width = keep.w; cont.style.height = keep.h; stage.handleResize(); } }
 }
