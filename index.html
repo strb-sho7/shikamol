@@ -5630,7 +5630,8 @@ function dnaMapData(cut) {
   const r = analyseSel(selN, selP, cut);
   const res = new Map(), contacts = [];
   const resOf = a => {
-    if (!res.has(a.key)) res.set(a.key, {key: a.key, ch: a.ch, rn: a.rn, rs: a.rs, ic: a.ic, kind: a.kind, one: ONE[a.rn] || a.rn});
+    // a single-atom metal (residue named after its element, FE2 and CU1 included) is marked, so ShikaPlot can draw it as an ion
+    if (!res.has(a.key)) res.set(a.key, {key: a.key, ch: a.ch, rn: a.rn, rs: a.rs, ic: a.ic, kind: a.kind, one: ONE[a.rn] || a.rn, ion: a.kind === 'lig' && METALS.has(a.el) && a.rn.replace(/\d+$/, '') === a.el ? a.el : undefined});
     return a.key;
   };
   for (const p of r.pairs) {
@@ -5644,10 +5645,18 @@ function dnaMapData(cut) {
         na: an, ra: it.b.an || 'ring', sub: it.sub || '', w: it.w ? it.w.rn + it.w.rs : '', xr: rnd3([it.b.x, it.b.y, it.b.z])});
     }
   }
+  // metals touching the nucleic acid and the protein residues coordinating them (PLIP's ≤ 3.0 Å, as set in the
+  // criteria), so the map can draw protein – metal – nucleic acid bridges, as in the active sites of nucleases
+  const mlinks = [];
+  for (const m of [...res.values()].filter(x => x.ion)) {
+    const one = `[${m.rn}] and ${m.rs}${m.ic ? '^' + m.ic : ''}:${m.ch} and /0`;
+    for (const p of analyseSel(one, 'protein' + base, HBSET.metal).pairs)
+      for (const it of p.items) if (it.t === 'metal') mlinks.push({m: m.key, r: resOf(p.rb), d: +it.d.toFixed(2), ra: it.b.an, ma: it.a.an});
+  }
   mapSS(res, selP);
   const colors = {};
   chains.forEach(c => { colors[c.name] = c.color; });
-  return {v: 2, name: (S && S.name) || pdbId || 'structure', cut, made: new Date().toISOString(),
+  return {v: 2, name: (S && S.name) || pdbId || 'structure', cut, made: new Date().toISOString(), mlinks,
     crit: {hb: HBSET.max, salt: HBSET.salt, merge: HBSET.merge}, colors, nts, pairs, res: [...res.values()], contacts};
 }
 // the map asks to look down the DNA helix axis with its 0° direction upwards, so the 3D view can be laid over the
@@ -5745,7 +5754,8 @@ function ligMapData(comps, cut) {
   const r = analyseSel(selAll + ' and not hydrogen', selP, cut);
   const res = new Map(), contacts = [];
   const resOf = a => {
-    if (!res.has(a.key)) res.set(a.key, {key: a.key, ch: a.ch, rn: a.rn, rs: a.rs, ic: a.ic, kind: a.kind, one: ONE[a.rn] || a.rn});
+    // a single-atom metal (residue named after its element, FE2 and CU1 included) is marked, so ShikaPlot can draw it as an ion
+    if (!res.has(a.key)) res.set(a.key, {key: a.key, ch: a.ch, rn: a.rn, rs: a.rs, ic: a.ic, kind: a.kind, one: ONE[a.rn] || a.rn, ion: a.kind === 'lig' && METALS.has(a.el) && a.rn.replace(/\d+$/, '') === a.el ? a.el : undefined});
     return a.key;
   };
   for (const p of r.pairs) {
