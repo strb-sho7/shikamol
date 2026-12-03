@@ -102,6 +102,10 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   - Figure text: `figInfo` (structures, maps and levels, smoothing, a draft legend and Methods sentence).
 - **Other.**
   - Superposition (TM-align-like); symmetry mates (`computeSym`).
+    Interfaces with symmetry copies: `symIfaceRun` (rows in `sym.ifs`, drawn by `renderSymIf`; geometric counts and
+    `sasaOf` on transformed coordinates; "加えて解析" calls `buildSymStruct([{i, ch}])`, then `queueIfc`). Added copies keep
+    their operator matrix in `S.symBuilt[].m`; `symTwoFold` / `markTwins` mark the turned-round pairs of a 2-fold
+    interface (`e.sym2`, shown once with `e.ui.fold2`), and `ifcSymNote` names the operators.
   - Mutations: `mutRun`, mutagenesis.
   - Measurements; the right-click menu ("the menu"); share links (`packLink`).
   - 2D interaction diagrams: the section "2D 相互作用図（ShikaPlot）" (`#dnaMapTarget`, filled by `fillMapTargets`)

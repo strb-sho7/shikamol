@@ -322,6 +322,17 @@ kbd{background:#2b3240;border-radius:3px;padding:0 4px;font-size:11px}
 .bsa td{padding:2px 4px;border-bottom:1px solid #22262e;cursor:pointer}
 .bsa td:nth-child(n+2),.bsa th:nth-child(n+2){text-align:right}
 .bsa td.iflb,.bsa th:last-child{text-align:center}
+.symif{margin-top:4px}
+.symif .sir{border-top:1px solid #22262e;padding:4px 0}
+.symif .sir1{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.symif .sia{font-weight:600}
+.symif .sir.big .sia{color:#7fd1ff}
+.symif .sir2{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}
+.symif .sir2 .sp{flex:1}
+.symif code{font-size:11px}
+.symif button{padding:1px 6px;font-size:11px}
+.symif .badge.bad{background:#6b2f2f;color:#ffd6d6}
+.symif .badge{display:inline-block;font-size:10px;padding:0 4px;border-radius:3px;background:#3a4b6b;color:#cfe0ff;font-weight:400}
 .bsa tr[data-k]:hover td{background:#1a1e26}
 #log{max-height:160px;overflow:auto;font-family:ui-monospace,monospace;font-size:11px;color:var(--warn);white-space:pre-wrap}
 details summary{cursor:pointer;color:var(--mute);font-size:12px}
@@ -696,6 +707,11 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div class="small" style="margin-top:6px">解析に加える対称分子（Chain単位）。分子ウィンドウで対称分子をクリックしても選べます。</div>
     <div id="symList"></div>
     <div class="row"><button id="symBuild" disabled>選んだ対称分子を加えた構造を作る</button></div>
+  </div>
+  <div class="row" style="margin-top:6px"><button id="symIfRun" title="まわりの対称分子それぞれとの接触面を計算し、界面面積の大きい順に並べます（PISA の界面一覧と同じ考え方の当たり付け）">対称分子との界面を一覧</button></div>
+  <div id="symIfBox" style="display:none">
+    <div class="small" id="symIfInfo" style="margin:4px 0"></div>
+    <div class="symif" id="symIfTable"></div>
   </div>
 
   <h2>チェーン間の相互作用と界面面積 <span class="small an"></span></h2>
@@ -1541,6 +1557,32 @@ const EXACT = new Map(Object.entries({
   'Kyte–Doolittle の残基単位の値。核酸・リガンドは白。': 'Per-residue Kyte–Doolittle values. Nucleic acids and ligands are white.',
   '構造ごとに単色で表示しています（Chainの色パネルで個別に変えることもできます）': 'One colour per structure (you can still change individual chains in the Chain panel)',
   'Chainごとの色に戻しました': 'Back to colours by chain',
+  '接触している残基の数（こちら／相手）、N・O どうしの近い組（水素結合の候補）、正と負の電荷をもつ原子の近い組（塩橋の候補）': 'Residues in contact (this side / partner), close N/O pairs (H-bond candidates), close positive–negative atom pairs (salt-bridge candidates)',
+  '対称分子との界面を一覧': 'List interfaces with symmetry copies',
+  'まわりの対称分子それぞれとの接触面を計算し、界面面積の大きい順に並べます（PISA の界面一覧と同じ考え方の当たり付け）': 'Computes the contact with each nearby symmetry copy and lists them by interface area (a first look, in the spirit of the PISA interface list)',
+  '相手': 'Partner',
+  '対称操作': 'Operator',
+  '界面 Å²': 'Interface Å²',
+  '残基': 'Residues',
+  '極性': 'Polar',
+  '電荷': 'Charged',
+  '界面面積（PISA と同じ定義）': 'Interface area (as defined in PISA)',
+  '接触している残基の数（こちら／相手）': 'Residues in contact (this side / partner)',
+  'N・O どうしの近い組（水素結合の候補）': 'Close N/O pairs (hydrogen-bond candidates)',
+  '正と負の電荷をもつ原子の近い組（塩橋の候補）': 'Close pairs of positive and negative atoms (salt-bridge candidates)',
+  '非対称単位の中': 'Within the asymmetric unit',
+  '2 回軸': '2-fold',
+  '重なり': 'Overlap',
+  'この対称操作を 2 回行うと元に戻ります（2 回軸）。同じ残基どうしの組が向きを変えて 2 回出ます': 'Applying this operator twice gives the original (a 2-fold axis). Each residue pair appears twice, turned round',
+  '見る': 'Show',
+  '加えて解析': 'Add and analyse',
+  'この界面へ移動': 'Go to this interface',
+  'この 2 つの Chain の相互作用と埋没表面積を計算して表に載せます': 'Computes the interactions and buried area of these two chains and adds them to the table',
+  'この対称分子を本物の Chain として加えた構造を作り、相互作用と埋没表面積を計算して表に載せます': 'Builds a structure with this copy as a real chain, then computes the interactions and buried area and adds them to the table',
+  '対称分子との界面を計算中…': 'Computing interfaces with symmetry copies…',
+  '対称分子を加えた構造では使えません。「元の構造に切り替える」を押してから一覧を作ってください': 'Not available for a structure built with symmetry copies. Switch to the original structure first',
+  '1 回だけ表示': 'Show once',
+  '論文の表などで、組の種類を 1 回ずつ並べたいときに': 'For tables in a paper, to list each kind of pair once',
   '5 Å 以内で対応したペアなし': 'No matched pairs within 5 Å',
   '※動かした構造は電子密度マップとは位置が合わなくなります。': 'Note: moved structures no longer match the electron-density maps.',
   'を基準に一括重ね合わせ:': '= reference. Batch superposition:',
@@ -1606,6 +1648,12 @@ const PATTERNS = [
   P(/^まとまり (.+)（(\d+) 残基）$/, (m, a, n) => `Group ${a} (${n} residues)`),
   P(/^2Dマップ用の解析に失敗: (.*)$/, (m, e) => `Analysis for the 2D map failed: ${e}`),
   P(/^その他の接触：([\d.]+) Å 以内（「判定条件」で変更。すべての解析で共通）$/, (m, d) => `Other contacts: within ${d} Å (set in the criteria; shared by every analysis)`),
+  P(/^界面面積（埋没表面積の合計の 1\/2）の大きい順。接触 ([\d.]+) Å 以内、極性の接触は N\/O 間 ([\d.]+) Å 以内、電荷の組は 4 Å 以内の目安です。正確な相互作用は「加えて解析」で表に出ます(。⚠.*)?$/, (m, c, h, w) => `By interface area (half the total buried area). Rough counts: contacts within ${c} Å, polar N/O pairs within ${h} Å, charged pairs within 4 Å. "Add and analyse" puts the exact interactions in the table` + (w ? '. ⚠ Some copies overlap the molecule: when an entry (often an old one) uses a non-standard axis convention, the copies are misplaced. Do not use the numbers of rows marked "Overlap"' : '')),
+  P(/^残基 (\d+)／(\d+)・極性 (\d+)・電荷 (\d+)$/, (m, a, c, p, q) => `Residues ${a}/${c} · polar ${p} · charged ${q}`),
+  P(/^対称分子との界面を (\d+) 個見つけました（非対称単位の中の界面 (\d+) 個も並べています）$/, (m, a, b) => `Found ${a} interfaces with symmetry copies (${b} within the asymmetric unit are listed too)`),
+  P(/^対称分子との界面の計算に失敗: (.+)$/, (m, e) => `Could not compute the interfaces with symmetry copies: ${e}`),
+  P(/^2 Å より近い原子の組が (\d+) あります。対称操作と座標が合っていない可能性があります$/, (m, n) => `${n} atom pairs closer than 2 Å: the operator may not fit the coordinates`),
+  P(/^対称分子：(.+?)(。2 回軸の関係なので、同じ残基の組が向きを変えて 2 回出ます（どちらも実在する接触です）)?\s*$/, (m, a, two) => `Symmetry copies: ${a.replace(/（/g, ' (').replace(/）/g, ')').replace(/、/g, ', ')}` + (two ? '. They face each other across a 2-fold axis, so each residue pair appears twice, turned round (both are real contacts)' : '')),
   P(/^計算済み：解析 (\d+)「(.+)」（(?:界面 (\d+) Å²、)?相互作用 (\d+) 件）。「ShikaPlot で図にする」でこの結果を図にします$/, (m, n, t, a, k) => `Computed: analysis ${n} "${t.replace(/以外すべて$/, ' – everything else')}" (${a ? `interface ${a} Å², ` : ''}${k} interactions). "Draw in ShikaPlot" draws this result`),
   P(/^計算しました：解析 (\d+)「(.+)」。結果は画面下の表に出ています$/, (m, n, t) => `Computed: analysis ${n} "${t.replace(/以外すべて$/, ' – everything else')}". The result is in the table at the bottom`),
   P(/^(.+): (.+) から取得できませんでした（30 秒間データが届かなかったため打ち切り）$/, (m, id, u) => `${id}: could not fetch from ${u} (no data for 30 s, given up)`),
@@ -5072,7 +5120,10 @@ function analyseInterface(chA, chB, cut, groups) {
   const r = analyseSel(selA, selB, cut);
   let bsa = null;
   try { bsa = buriedArea(r.all[0], r.all[1], selA, selB); } catch (e) { log('埋没表面積の計算に失敗: ' + (e.message || e)); }
-  return {chA, chB, cut, pairs: r.pairs, resMaps: r.resMaps, bsa, groups, reps: [], shape: null};
+  // a chain and its own copy across a 2-fold axis: each residue pair also appears turned round; mark the second one
+  const sym2 = !groups && chB !== '*' && symTwoFold(Sh, chA, chB);
+  if (sym2) markTwins(r.pairs);
+  return {chA, chB, cut, pairs: r.pairs, resMaps: r.resMaps, bsa, groups, sym2, reps: [], shape: null};
 }
 function analyseSel(selA, selB, cut) {
   const st = comp.structure;
@@ -5236,7 +5287,8 @@ const atomLabel = a => a.an ? `${a.ch}:${a.rn}${a.rs}${a.ic} ${a.an}` : '環の�
 const IFC_KEY = 'pdv_ifc_cats';
 const ifCat = (() => { const d = {bb: false, other: true}; try { Object.assign(d, JSON.parse(localStorage.getItem(IFC_KEY) || '{}')); } catch (e) {} return d; })();
 const visibleItems = p => p.items.filter(it => ifOn[it.t] && (isBBBB(it) ? ifCat.bb : ifCat.other));
-const pairShown = (p, e = ifc) => visibleItems(p).length > 0 || (ifOn.cont && p.min <= e.cut);
+// with "once" ticked on a 2-fold interface, the turned-round copy of each residue pair is left out
+const pairShown = (p, e = ifc) => !(p.twin && e && e.sym2 && e.ui && e.ui.fold2) && (visibleItems(p).length > 0 || (ifOn.cont && p.min <= e.cut));
 
 function ifcLblOn(e, key, atoms, resKeys) {
   const o = e.lblRes && e.lblRes.get(key);
@@ -5435,7 +5487,7 @@ function ifcRerun(e) {
     e.cut = contCut();
     if (e.sel) { e.sel = {...e.sel, cut: e.cut}; Object.assign(e, mapCompute(e.sel, e.st), {stale: false}); if (ifc === e) drawIfc(); return; }
     const r = analyseInterface(e.chA, e.chB, e.cut, e.groups);
-    Object.assign(e, {pairs: r.pairs, resMaps: r.resMaps, bsa: r.bsa, stale: false});
+    Object.assign(e, {pairs: r.pairs, resMaps: r.resMaps, bsa: r.bsa, sym2: r.sym2, stale: false});
     if (ifc === e) drawIfc();
   });
 }
@@ -5494,6 +5546,7 @@ function ifcBody(e, C) {
   // the same layout as the interaction tab of clicked residues: header, a folding filter row, rows by type then distance
   const rows = [];
   e.pairs.forEach((p, pi) => {
+    if (p.twin && e.sym2 && e.ui.fold2) return;
     if (p.items.length) p.items.forEach((it, ii) => rows.push({it, pi, ii, on: ifOn[it.t] && (isBBBB(it) ? ifCat.bb : ifCat.other)}));
     else rows.push({it: {t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min}, pi, ii: -1, on: !!ifOn.cont && p.min <= e.cut});
   });
@@ -5511,7 +5564,8 @@ ${e.sel ? '<button data-k="ifplot" class="pri" title="この結果をそのま�
   const isNuc = ch => chains.some(c => c.name === ch && c.nucleic);
   const hint = !e.sel && (isNuc(e.chA) || isNuc(e.chB) || (e.groups || []).flat().some(isNuc))
     ? '<div class="small ifhint">これは Chain どうしの解析です。核酸やリガンドの 2D 図は、「解析」タブの「2D 相互作用図」で相手を選んで計算すると、表と同じ結果で描けます</div>' : '';
-  return hint + bsaHtml + `<details class="ifsub" data-sub="ix"${e.ui.ix ? ' open' : ''}><summary><b>相互作用の詳細</b></summary><div class="ifix">${head}${table}</div></details>`;
+  const sn = ifcSymNote(e), symHtml = sn ? `<div class="small ifhint">対称分子：${esc(sn)}${e.sym2 ? `。2 回軸の関係なので、同じ残基の組が向きを変えて 2 回出ます（どちらも実在する接触です）　<label title="論文の表などで、組の種類を 1 回ずつ並べたいときに"><input type="checkbox" data-fold="1"${e.ui.fold2 ? ' checked' : ''}> 1 回だけ表示</label>` : ''}</div>` : '';
+  return hint + symHtml + bsaHtml + `<details class="ifsub" data-sub="ix"${e.ui.ix ? ' open' : ''}><summary><b>相互作用の詳細</b></summary><div class="ifix">${head}${table}</div></details>`;
 }
 function renderIfc() {
   const listEl = $('#ifList');
@@ -6016,6 +6070,13 @@ $('#critBox').addEventListener('input', e => { if (!e.target.classList.contains(
 
 const saveIfCat = () => { try { localStorage.setItem(IFC_KEY, JSON.stringify(ifCat)); } catch (e) {} };
 $('#ifList').addEventListener('input', e => {
+  if (e.target.dataset.fold) {
+    const card = e.target.closest('details.ifcard'), r = card && ifcHist.find(x => x.id === +card.dataset.id);
+    if (!r) return;
+    r.ui.fold2 = e.target.checked;
+    if (r === ifcShown) drawIfc();
+    renderIfc(); return;
+  }
   const lk = e.target.dataset.lbl;
   if (lk !== undefined) {
     const card = e.target.closest('details.ifcard'), r = card && ifcHist.find(x => x.id === +card.dataset.id);
@@ -6124,7 +6185,8 @@ async function copyTSV(rows, msg) {
 }
 function ifcCopy(e) {
   if (e.stale) ifcRerun(e);
-  const rows = [['Interface', ifcTitle(e), 'Structure', e.st.name || '', 'Cutoff_A', e.cut], [],
+  const sn = ifcSymNote(e);
+  const rows = [['Interface', ifcTitle(e), 'Structure', e.st.name || '', 'Cutoff_A', e.cut], ...(sn ? [['Symmetry', sn + (e.sym2 ? '（2 回軸）' : '')]] : []), [],
     ['ChainA','ResidueA','AtomA','ChainB','ResidueB','AtomB','Type','Distance_A']];
   e.pairs.filter(p => pairShown(p, e)).forEach(p => {
     const its = visibleItems(p);
@@ -8194,6 +8256,7 @@ function symOrigOf(S) {
   return i;
 }
 function renderSymList() {
+  renderSymIf();
   const S = structs[active], note = $('#symBuiltNote');
   if (S && S.symBuilt) {
     const oi = symOrigOf(S);
@@ -8541,16 +8604,16 @@ function buildSymCif(picks, title) {
   L.push('#', '');
   return {text: L.join('\n'), map};
 }
-async function buildSymStruct() {
-  if (!sym || !sym.pick || !sym.pick.size) return;
+async function buildSymStruct(only) {
+  const picks = only || (sym && sym.pick ? [...sym.pick].map(k => ({i: +k.split('|')[0], ch: k.slice(k.indexOf('|') + 1)})) : []);
+  if (!sym || !picks.length) return null;
   const orig = structs[active];
-  const picks = [...sym.pick].map(k => ({i: +k.split('|')[0], ch: k.slice(k.indexOf('|') + 1)}));
   const name = `${orig.name}+対称`;
   const {text, map} = buildSymCif(picks, name);
   const f = new File([text], name.replace(/[^\w+-]+/g, '_') + '.cif');
   const S = await loadStructure(f, {ext: 'cif', name}, {type: 'file', file: f, name: f.name, ext: 'cif', gz: false}, '');
-  if (!S) return;
-  S.name = S.defaultName = name; S.pdbId = orig.pdbId || ''; S.symBuilt = map.map(x => ({chain: x.nn, from: x.ch, op: x.text}));
+  if (!S) return null;
+  S.name = S.defaultName = name; S.pdbId = orig.pdbId || ''; S.symBuilt = map.map(x => ({chain: x.nn, from: x.ch, op: x.text, m: Array.from(x.m.elements)}));
   S.symFrom = orig.sid; S.symFromName = orig.name;
   const oi = structs.indexOf(orig);
   if (oi >= 0 && orig.visible) setStructVisible(oi, false);     // the copy contains the same atoms: hide the original so they do not overlap
@@ -8561,8 +8624,9 @@ async function buildSymStruct() {
   S.comp.rebuildRepresentations();
   renderAllPanels();
   status(`「${name}」を作りました：` + map.map(x => `${x.nn} = ${x.ch}（${x.text}）`).join('、') + '。元の構造は非表示にして残しています');
+  return {S, map};
 }
-$('#symBuild').onclick = buildSymStruct;
+$('#symBuild').onclick = () => buildSymStruct();
 function symBackToOrig(remove) {
   const S = structs[active]; if (!S || !S.symBuilt) return;
   const sid = (structs[symOrigOf(S)] || {}).sid;
@@ -8576,6 +8640,174 @@ function symBackToOrig(remove) {
 }
 $('#symBack').onclick = () => symBackToOrig(true);
 $('#symShowOrig').onclick = () => symBackToOrig(false);
+
+/* ---------- interfaces with symmetry copies (a PISA-like overview) ---------- */
+/* A crystal of a monomer can hide its dimer interface between symmetry copies. This lists every copy that touches
+   the asymmetric unit, one row per distinct interface (A with B by m is the same interface as B with A by m⁻¹),
+   with its buried area and a quick count of polar contacts, so the large interfaces stand out. The counts here are
+   geometric (N/O pairs, charged pairs); "加えて解析" builds the copy as a real chain and runs the full analysis,
+   whose numbers go to the interface table. Interfaces inside the asymmetric unit are listed too, for comparison. */
+const SYM_ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+const matNear = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < (i >= 12 ? 0.05 : 1e-3));
+const matKey = e => Array.from(e).map((v, i) => (i >= 12 ? Math.round(v * 20) / 20 : Math.round(v * 1000) / 1000).toFixed(3)).join(',');
+const matMul = (a, b) => Array.from(new NGL.Matrix4().multiplyMatrices(new NGL.Matrix4().fromArray(a), new NGL.Matrix4().fromArray(b)).elements);
+const matInv = a => Array.from(new NGL.Matrix4().fromArray(a).invert().elements);
+// a copy related by a 2-fold axis: applying the operator twice gives back the original
+const isTwoFold = m => !!m && matNear(matMul(m, m), SYM_ID);
+// the symmetry copies among the chains of a structure that was built with them
+const symCopyOf = (S, ch) => (S && S.symBuilt || []).find(x => x.chain === ch) || null;
+// do two chains of a result face each other across a 2-fold axis? (A and its copy A1, made by a 2-fold operator)
+function symTwoFold(S, a, b) {
+  const x = symCopyOf(S, b), y = symCopyOf(S, a);
+  if (x && x.from === a && !y) return isTwoFold(x.m);
+  if (y && y.from === b && !x) return isTwoFold(y.m);
+  return false;
+}
+// "A1 = Chain A (-x,y,-z+1/2)" for the copies a result involves
+function ifcSymNote(e) {
+  const S = e.st || structs[active], names = e.groups ? e.groups.flat() : [e.chA, e.chB];
+  return names.map(n => symCopyOf(S, n)).filter(Boolean).map(x => `${x.chain} = Chain ${x.from}（${x.op}）`).join('、');
+}
+// the second of two pairs that a 2-fold axis maps onto each other (Arg10–Glu20′ and Glu20–Arg10′)
+function markTwins(pairs) {
+  const id = a => `${a.rn}${a.rs}${a.ic}`, seen = new Set();
+  for (const p of pairs) {
+    const k = id(p.ra) + '|' + id(p.rb), kr = id(p.rb) + '|' + id(p.ra);
+    p.twin = k !== kr && seen.has(kr);
+    if (!p.twin) seen.add(k);
+  }
+}
+const SYM_POS = {ARG: ['NE', 'NH1', 'NH2'], LYS: ['NZ'], HIS: ['ND1', 'NE2']}, SYM_NEG = {ASP: ['OD1', 'OD2'], GLU: ['OE1', 'OE2']};
+const symCharge = a => (SYM_POS[a.rn] || []).includes(a.an) ? 1 : (SYM_NEG[a.rn] || []).includes(a.an) || a.an === 'OP1' || a.an === 'OP2' ? -1 : 0;
+async function symIfaceRun() {
+  if (!comp) return status('先に構造を読み込んでください', true);
+  const S = structs[active];
+  if (S.symBuilt) return status('対称分子を加えた構造では使えません。「元の構造に切り替える」を押してから一覧を作ってください', true);
+  const cut = contCut();
+  if (+$('#symCut').value < cut) $('#symCut').value = Math.ceil(cut);
+  if (!$('#symOn').checked) $('#symOn').checked = true;
+  await updateSym();
+  if (!sym || !sym.list || structs[active] !== S) return;
+  $('#symIfRun').disabled = true;
+  status('対称分子との界面を計算中…');
+  await tick();
+  try {
+    const st = comp.structure, base = ' and /0 and not water and not hydrogen' + (S.hetHiddenSele ? ' and not ' + S.hetHiddenSele : '');
+    const cache = new Map();
+    const atomsOf = ch => {
+      if (!cache.has(ch)) {
+        const out = [];
+        st.eachAtom(a => out.push({x: a.x, y: a.y, z: a.z, el: a.element, an: a.atomname, rn: a.resname, rs: a.resno, ic: a.inscode || '', ch, i: a.index}), new NGL.Selection(`:${ch}` + base));
+        out.forEach(a => { a.key = `${a.ch}|${a.rs}|${a.ic}`; a.q = symCharge(a); a.polar = a.el === 'N' || a.el === 'O'; });
+        cache.set(ch, out);
+      }
+      return cache.get(ch);
+    };
+    const reach = 2 * (2.0 + PROBE), hbMax = HBSET.max;
+    // one interface: chain a as it is, chain b moved by m (or as it is, inside the asymmetric unit)
+    const iface = (a, b, m) => {
+      const A = atomsOf(a), e = m ? m.elements : null;
+      const B = atomsOf(b).map(q => !e ? {...q, i: q.i + 1e7} : {...q, i: q.i + 1e7,
+        x: e[0] * q.x + e[4] * q.y + e[8] * q.z + e[12], y: e[1] * q.x + e[5] * q.y + e[9] * q.z + e[13], z: e[2] * q.x + e[6] * q.y + e[10] * q.z + e[14]});
+      const grid = new Map(), K = 4096, O = 2048, key = (i, j, k) => ((i + O) * K + (j + O)) * K + (k + O), cell = reach;
+      B.forEach(q => { const k = key(Math.floor(q.x / cell), Math.floor(q.y / cell), Math.floor(q.z / cell)); let g = grid.get(k); if (!g) grid.set(k, g = []); g.push(q); });
+      const touchA = new Set(), touchB = new Set(), resPairs = new Set(), resA = new Set(), resB = new Set(), saltPairs = new Set(), cen = [0, 0, 0];
+      let polar = 0, nc = 0, clash = 0;
+      for (const p of A) {
+        const ci = Math.floor(p.x / cell), cj = Math.floor(p.y / cell), ck = Math.floor(p.z / cell);
+        for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) for (let w = -1; w <= 1; w++) {
+          const g = grid.get(key(ci + u, cj + v, ck + w)); if (!g) continue;
+          for (const q of g) {
+            const d = Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z);
+            if (d > reach) continue;
+            touchA.add(p.key); touchB.add(q.key);
+            if (d < 2.0) clash++;
+            if (d > Math.max(cut, 4.0)) continue;
+            if (p.q && q.q && p.q !== q.q) saltPairs.add(p.key + '#' + q.key);
+            if (d > cut) continue;
+            resPairs.add(p.key + '#' + q.key); resA.add(p.key); resB.add(q.key);
+            cen[0] += p.x + q.x; cen[1] += p.y + q.y; cen[2] += p.z + q.z; nc += 2;
+            if (p.polar && q.polar && d >= 2.2 && d <= hbMax) polar++;
+          }
+        }
+      }
+      if (!resPairs.size) return null;
+      const tA = A.filter(x => touchA.has(x.key)), tB = B.filter(x => touchB.has(x.key));
+      const alone = new Map([...sasaOf(tA, A), ...sasaOf(tB, B)]), cplx = sasaOf(tA.concat(tB), A.concat(B));
+      let bA = 0, bB = 0;
+      tA.forEach(x => { bA += Math.max(0, (alone.get(x.i) || 0) - (cplx.get(x.i) || 0)); });
+      tB.forEach(x => { bB += Math.max(0, (alone.get(x.i) || 0) - (cplx.get(x.i) || 0)); });
+      return {iface: (bA + bB) / 2, bA, bB, nA: resA.size, nB: resB.size, pairs: resPairs.size, polar, salt: saltPairs.size, clash, c: cen.map(v => v / nc)};
+    };
+    const names = chains.map(c => c.name).filter(n => atomsOf(n).length), rows = [], seen = new Map();
+    // inside the asymmetric unit
+    for (let x = 0; x < names.length; x++) for (let y = x + 1; y < names.length; y++) {
+      const r = iface(names[x], names[y], null);
+      if (r) rows.push({...r, a: names[x], b: names[y], au: true, text: 'x,y,z'});
+    }
+    let last = performance.now();
+    for (let si = 0; si < sym.list.length; si++) {
+      const s = sym.list[si], M = Array.from(s.m.elements);
+      for (const b of s.chains) for (const a of names) {
+        if (performance.now() - last > 40) { await tick(); last = performance.now(); if (structs[active] !== S) return; }
+        const k = `${a}|${b}|${matKey(M)}`, kInv = `${b}|${a}|${matKey(matInv(M))}`;
+        if (seen.has(kInv)) { seen.get(kInv).n++; continue; }      // the same interface seen from the other side
+        if (seen.has(k)) continue;
+        const r = iface(a, b, s.m);
+        if (!r) continue;
+        const row = {...r, a, b, si, text: s.text || (s.text = symOpText(s.m)), two: a === b && isTwoFold(M), n: 1};
+        seen.set(k, row); rows.push(row);
+      }
+    }
+    rows.sort((x, y) => y.iface - x.iface);
+    sym.ifs = {rows, cut, at: Date.now()};
+    renderSymIf();
+    status(`対称分子との界面を ${rows.filter(r => !r.au).length} 個見つけました（非対称単位の中の界面 ${rows.filter(r => r.au).length} 個も並べています）`);
+  } catch (err) {
+    status('対称分子との界面の計算に失敗: ' + (err.message || err), true);
+  } finally { $('#symIfRun').disabled = false; }
+}
+function renderSymIf() {
+  const box = $('#symIfBox'), S = structs[active];
+  if (!box) return;
+  if (!sym || !sym.ifs || !S || S.symBuilt) { box.style.display = 'none'; return; }
+  box.style.display = '';
+  const {rows, cut} = sym.ifs, top = rows.length ? rows[0].iface : 0;
+  // copies whose atoms run into the molecule: the operators do not fit the coordinates (old entries with a non-standard orthogonalisation)
+  const bad = rows.some(r => !r.au && r.clash > 5);
+  $('#symIfInfo').textContent = `界面面積（埋没表面積の合計の 1/2）の大きい順。接触 ${cut.toFixed(1)} Å 以内、極性の接触は N/O 間 ${HBSET.max.toFixed(1)} Å 以内、電荷の組は 4 Å 以内の目安です。正確な相互作用は「加えて解析」で表に出ます` +
+    (bad ? '。⚠ 原子が重なる対称分子があります。古いエントリなどで座標軸の取り方が標準と違うと、対称分子の位置がずれます。「重なり」の行の数値は使えません' : '');
+  $('#symIfTable').innerHTML = rows.map((r, i) => `<div class="sir${r.iface >= 0.5 * top ? ' big' : ''}" data-i="${i}">` +
+    `<div class="sir1"><b>${i + 1}</b> ${esc(r.a)} ⇄ ${esc(r.b)}${r.au ? '' : '′'}<span class="sia" title="界面面積（PISA と同じ定義）">${Math.round(r.iface)} Å²</span>` +
+    `<span class="small" title="接触している残基の数（こちら／相手）、N・O どうしの近い組（水素結合の候補）、正と負の電荷をもつ原子の近い組（塩橋の候補）">残基 ${r.nA}／${r.nB}・極性 ${r.polar}・電荷 ${r.salt}</span></div>` +
+    `<div class="sir2">${r.au ? '<span class="small">非対称単位の中</span>' : `<code>${esc(r.text)}</code>`}` +
+    `${r.two ? '<span class="badge" title="この対称操作を 2 回行うと元に戻ります（2 回軸）。同じ残基どうしの組が向きを変えて 2 回出ます">2 回軸</span>' : ''}` +
+    `${!r.au && r.clash > 5 ? `<span class="badge bad" title="2 Å より近い原子の組が ${r.clash} あります。対称操作と座標が合っていない可能性があります">重なり</span>` : ''}` +
+    `<span class="sp"></span><button data-a="go" title="この界面へ移動">見る</button><button data-a="ana" class="pri" title="${r.au ? 'この 2 つの Chain の相互作用と埋没表面積を計算して表に載せます' : 'この対称分子を本物の Chain として加えた構造を作り、相互作用と埋没表面積を計算して表に載せます'}">加えて解析</button></div></div>`).join('');
+}
+$('#symIfRun').onclick = () => symIfaceRun();
+$('#symIfTable').addEventListener('click', async ev => {
+  const b = ev.target.closest('button[data-a]'), tr = ev.target.closest('[data-i]');
+  if (!b || !tr || !sym || !sym.ifs) return;
+  const r = sym.ifs.rows[+tr.dataset.i]; if (!r) return;
+  if (b.dataset.a === 'go') { stage.animationControls.move(r.c, 500); return; }
+  if (r.au) { queueIfc(r.a, r.b, true); return; }
+  // a structure already built with just this copy is reused, so pressing twice does not make duplicates
+  const orig = structs[active], text = r.text;
+  let S = structs.find(x => x.symBuilt && x.symFrom === orig.sid && x.symBuilt.length === 1 && x.symBuilt[0].from === r.b && x.symBuilt[0].op === text);
+  let nn = S && S.symBuilt[0].chain;
+  if (S) {
+    if (!S.visible) setStructVisible(structs.indexOf(S), true);
+    if (orig.visible) setStructVisible(structs.indexOf(orig), false);
+    activate(structs.indexOf(S)); renderAllPanels();
+  } else {
+    const made = await buildSymStruct([{i: r.si, ch: r.b}]);
+    if (!made) return;
+    S = made.S; nn = made.map[0].nn;
+  }
+  if (structs[active] !== S) return;
+  queueIfc(r.a, nn, true);
+});
 
 /* ---------- click: centre + neighbourhood ---------- */
 function clearFocusDraw() {
@@ -11219,6 +11451,8 @@ function figInfo(img) {
     const src = S.structSrc || {}, what = src.type === 'pdb' ? `PDB ${String(src.id).toUpperCase()}${src.asm ? `, biological assembly ${src.asm}` : ', asymmetric unit'}` : src.type === 'af' ? `AlphaFold DB ${src.id}` : `file ${src.name || S.name}`;
     const extra = [S.method, S.resolution ? `${(+S.resolution).toFixed(2)} Å` : '', S.emdb && S.emdb.length ? S.emdb.join(', ') : ''].filter(Boolean).join(', ');
     L.push(`- ${S.name} (${what}${extra ? '; ' + extra : ''})`);
+    // copies generated from the crystal symmetry, with their operators, for the legend and Methods
+    if (S.symBuilt && S.symBuilt.length) L.push(`    symmetry copies (crystal symmetry of ${S.symFromName || 'the original entry'}): ${S.symBuilt.map(x => `${x.chain} = chain ${x.from} (${x.op})`).join(', ')}`);
     (S.chains || []).filter(c => c.visible !== false && !(c.type === 'none' && !c.surf)).forEach(c => {
       const nm = legend.on ? lgNames.get(`${S.name}:${c.name}`) : null;
       L.push(`    chain ${c.name}: ${c.type === 'none' ? '' : c.type}${c.surf ? (c.type === 'none' ? '' : ' + ') + 'surface' : ''}, ${c.color}${nm ? ` ("${nm}")` : ''}`);
