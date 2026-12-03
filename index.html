@@ -22,7 +22,7 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 "Noto Sans JP",system-ui,sans-serif}
 /* no rubber-band bounce (iPad): the page and each scrolling panel stay put when dragged past their ends or when there is
    nothing to scroll; scrolling itself is unchanged */
-html,body,#side,#bpane,#seq,#flist,#ipane,#gpane,#upane,#spane,#mpane,#opane{overscroll-behavior:none}
+html,body,#side,#bpane,#seq,#flist,#ipane,#gpane,#upane,#spane,#mpane,#opane,#tpane{overscroll-behavior:none}
 #app{display:grid;grid-template-columns:var(--sw,380px) 7px minmax(0,1fr);height:100vh}
 #side{overflow-y:auto;overflow-x:hidden;background:var(--panel);border-right:1px solid var(--line);padding:12px 14px 40px}   /* no sideways scrolling: a pixel of rounding let the panel wobble sideways under a finger */
 main{position:relative;display:flex;flex-direction:column;min-height:0}
@@ -449,6 +449,11 @@ details.sec{margin-bottom:12px}
 #mpane .oph{display:flex;gap:6px;align-items:center;margin:-4px 0 4px;position:sticky;top:-4px;background:#0b0d11;padding:5px 0 3px;z-index:1}
 #mpane .oph button{font-size:11px;padding:1px 8px;white-space:nowrap;flex:none}
 #mpane .oph .small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#tpane{height:100%;box-sizing:border-box;background:#0b0d11;color:#e8eaee;font-size:13px;padding:4px 10px 6px;display:none;flex-direction:column}
+#tpane .oph{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:2px 0 4px;flex:none}
+#tpane .oph select,#tpane .oph button{font-size:12px}
+#tpane .oph .small{color:#9aa2b1}
+#txtBox{flex:1;min-height:60px;width:100%;box-sizing:border-box;resize:none;background:#14171d;color:#e8eaee;border:1px solid #2c313b;border-radius:6px;padding:6px 8px;font:13px/1.5 system-ui,sans-serif}
 #opane{height:100%;box-sizing:border-box;overflow:auto;background:#0b0d11;color:#cfd3da;font-size:12px;padding:4px 10px 6px;display:none}
 #opane .oph{display:flex;gap:6px;align-items:center;margin:-4px 0 4px;position:sticky;top:-4px;background:#0b0d11;padding:5px 0 3px;z-index:1}
 #opane .oph button{font-size:11px;padding:1px 8px;white-space:nowrap;flex:none}
@@ -1067,12 +1072,12 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div id="drop">ここにドロップ（構造・マップ・MTZ・マップ係数・セッション）</div>
   </div>
   <div id="seqbar" title="ドラッグで下の欄の高さを変更（ダブルクリックで元の高さ）"></div>
-  <div id="btabs"><button data-b="p-struct" class="pb">構造</button><button data-b="p-ana" class="pb">解析</button><button data-b="p-map" class="pb">電子密度</button><button data-b="p-view" class="pb pl">表示・出力</button><button data-b="seq">配列</button><button data-b="ix">相互作用<span id="btIxN"></span></button><button data-b="ifc" title="チェーン間の相互作用と界面面積の解析結果">チェーン間の相互作用と界面面積</button><button data-b="grp" title="保存した選択と最近の選択の履歴">保存した選択<span id="btGrN"></span></button><button data-b="scn" title="保存したシーンの一覧（押すとその表示に移ります）">シーン<span id="btScN"></span></button><button data-b="mut" title="「解析」タブの「変異の位置」と「構造上で置き換えてみる」の結果">変異</button><button data-b="meas" title="測った距離・角度・二面角の一覧">測定<span id="btMeN"></span></button><button data-b="log" title="これまでの操作とその結果の記録（新しいものが下）">操作の記録</button></div>
+  <div id="btabs"><button data-b="p-struct" class="pb">構造</button><button data-b="p-ana" class="pb">解析</button><button data-b="p-map" class="pb">電子密度</button><button data-b="p-view" class="pb pl">表示・出力</button><button data-b="seq">配列</button><button data-b="ix">相互作用<span id="btIxN"></span></button><button data-b="ifc" title="チェーン間の相互作用と界面面積の解析結果">チェーン間の相互作用と界面面積</button><button data-b="grp" title="保存した選択と最近の選択の履歴">保存した選択<span id="btGrN"></span></button><button data-b="scn" title="保存したシーンの一覧（押すとその表示に移ります）">シーン<span id="btScN"></span></button><button data-b="mut" title="「解析」タブの「変異の位置」と「構造上で置き換えてみる」の結果">変異</button><button data-b="meas" title="測った距離・角度・二面角の一覧">測定<span id="btMeN"></span></button><button data-b="txt" title="解析の結果と表示中の図から、図の説明文（Figure legend）・本文（Results）・Methods の下書きを作ります">図の説明文</button><button data-b="log" title="これまでの操作とその結果の記録（新しいものが下）">操作の記録</button></div>
   <div id="bpane"><div id="seq"></div><div id="flist"></div><div id="ipane"><div class="row" id="ifTools" style="display:none">    <label><input type="checkbox" id="ifShow" checked> 3D表示</label><label class="small" title="界面の残基にラベル（残基名）を付けます。表記・大きさ・Chain名を付けるかは「表示・出力」タブのラベル設定で変えます"><input type="checkbox" id="ifLabels"> ラベル</label><span id="ifLblCh" title="ラベルを付ける Chain（押すと切り替え）"></span><label class="small"><input type="checkbox" id="ifDist"> 距離</label><label class="small" title="界面の残基から決めた距離の範囲だけをふつうに描き、ほかを薄くするか隠します">表示範囲 <select data-emph="zone"><option value="off">全体</option><option value="fade">界面の周りだけ（ほかは薄く）</option><option value="hide">界面の周りだけ（ほかは隠す）</option></select></label><label class="small" id="ifZr">半径 <select data-emph="zr"><option value="6">6 Å</option><option value="8">8 Å</option><option value="10">10 Å</option><option value="12">12 Å</option><option value="15">15 Å</option></select></label><button id="ifOpts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button>        <button id="ifCopy" title="残した結果を1行ずつ並べた比較表（界面面積・埋没表面積・相互作用の数）をコピー（TSV）">比較表をコピー</button>    <button id="ifClear" title="残した結果をすべて消し、種類のチェックなどを初期値に戻します">すべて消す</button>  </div><div id="ifList"></div></div><div id="gpane"><div class="small" id="gdesc">残基を選んで分子ウィンドウ左上の「★ 選択を保存」を押すと、名前を付けてここに残せます。左のチェックを入れると、その残基を選んだ色で常に表示します。セッションにも入ります。</div><div id="groups"></div></div><div id="upane"><div id="upMm" style="display:none"><div class="uph">構造上で置き換えた結果</div><div id="mmRes"></div></div><div id="upMut" style="display:none"><div class="uph">変異の位置</div><div id="mutHist"></div><div class="row" id="mutTools" style="display:none">
     <label><input type="checkbox" id="mutShow" checked> 3D表示</label>
     <button id="mutSelAll" title="変異の位置をまとめて選択し、それぞれの相互作用を分子ウィンドウに出します">まとめて選択</button>
     <button id="mutCopy">表をコピー（TSV）</button>
-  </div><div id="mutList"></div></div></div><div id="spane"><div class="oph"><button id="scnAdd">＋ 今の表示を追加</button><button id="scnSpin" title="その場で回転するだけのシーンを追加します（角度・秒数・向きは行の中で変えられます）">＋ 回転を追加</button><button id="scnClear">すべて消す</button><span class="small">名前を押すとその表示に移ります（PgUp／PgDn で前後のシーン）</span></div><div id="vidBar"><b>🎥 動画</b><span class="small">チェックしたシーンを上から順に</span><label title="次のシーンへ移るのにかける時間">移動 <input type="number" id="vidMove" value="2" min="0.2" max="20" step="0.5"> 秒</label><label title="各シーンで止まっている時間">停止 <input type="number" id="vidHold" value="1.5" min="0" max="30" step="0.5"> 秒</label><label title="動画の大きさ。16:9 は分子ウィンドウの中に横長の枠をとって録画します">サイズ <select id="vidSize"><option value="1920x1080">1920×1080（16:9）</option><option value="1280x720">1280×720（16:9）</option><option value="view">画面のまま</option></select></label><label title="図用ラベル・測定値・スケールバーを動画に入れます"><input type="checkbox" id="vidLbl" checked> ラベルも入れる</label><span class="small" id="vidTotal" title="移動・停止・回転の時間の合計（表面などの計算を待つと少し長くなります）"></span><button id="vidPlay" title="録画せずに、動画と同じ流れで再生します">▶ 通して再生</button><button id="vidRec" class="pri" title="チェックしたシーンを順に再生しながら録画し、動画ファイルとして保存します（Esc で中止）">● 動画に書き出す</button></div><div id="scnList"></div></div><div id="mpane"><div class="oph"><button id="measCopy">一覧をコピー</button><button id="measAll">すべて隠す</button><button id="measClear">すべて消す</button><span class="small">分子ウィンドウ右上の「📏 測定」を押して原子をタップすると、ここに並びます</span></div><div id="measList"></div></div><div id="opane"><div class="oph"><button data-k="opcopy">コピー</button><button data-k="opclear">消去</button><span class="small">このページを開いてからの操作の記録です（新しいものが下）</span></div><div id="oplog" data-notr></div></div></div>
+  </div><div id="mutList"></div></div></div><div id="spane"><div class="oph"><button id="scnAdd">＋ 今の表示を追加</button><button id="scnSpin" title="その場で回転するだけのシーンを追加します（角度・秒数・向きは行の中で変えられます）">＋ 回転を追加</button><button id="scnClear">すべて消す</button><span class="small">名前を押すとその表示に移ります（PgUp／PgDn で前後のシーン）</span></div><div id="vidBar"><b>🎥 動画</b><span class="small">チェックしたシーンを上から順に</span><label title="次のシーンへ移るのにかける時間">移動 <input type="number" id="vidMove" value="2" min="0.2" max="20" step="0.5"> 秒</label><label title="各シーンで止まっている時間">停止 <input type="number" id="vidHold" value="1.5" min="0" max="30" step="0.5"> 秒</label><label title="動画の大きさ。16:9 は分子ウィンドウの中に横長の枠をとって録画します">サイズ <select id="vidSize"><option value="1920x1080">1920×1080（16:9）</option><option value="1280x720">1280×720（16:9）</option><option value="view">画面のまま</option></select></label><label title="図用ラベル・測定値・スケールバーを動画に入れます"><input type="checkbox" id="vidLbl" checked> ラベルも入れる</label><span class="small" id="vidTotal" title="移動・停止・回転の時間の合計（表面などの計算を待つと少し長くなります）"></span><button id="vidPlay" title="録画せずに、動画と同じ流れで再生します">▶ 通して再生</button><button id="vidRec" class="pri" title="チェックしたシーンを順に再生しながら録画し、動画ファイルとして保存します（Esc で中止）">● 動画に書き出す</button></div><div id="scnList"></div></div><div id="mpane"><div class="oph"><button id="measCopy">一覧をコピー</button><button id="measAll">すべて隠す</button><button id="measClear">すべて消す</button><span class="small">分子ウィンドウ右上の「📏 測定」を押して原子をタップすると、ここに並びます</span></div><div id="measList"></div></div><div id="tpane"><div class="oph"><select id="txtSrc" title="何についての文か：表示中の図、または「チェーン間の相互作用と界面面積」の表の解析"></select><select id="txtDoc"><option value="leg">図の説明文（Legend）</option><option value="res">本文（Results）</option><option value="met">Methods と引用文献</option></select><select id="txtLang"><option value="en">English</option><option value="ja">日本語</option></select><button data-k="txtcopy">コピー</button><button data-k="txtall" title="説明文・本文・Methods・引用文献をまとめてコピーします">全部コピー</button><span class="small" id="txtNote"></span></div><textarea id="txtBox" spellcheck="false" data-notr title="下書きです。ここで書き直してからコピーできます（書き直した文は保存されません）"></textarea></div><div id="opane"><div class="oph"><button data-k="opcopy">コピー</button><button data-k="opclear">消去</button><span class="small">このページを開いてからの操作の記録です（新しいものが下）</span></div><div id="oplog" data-notr></div></div></div>
 </main>
 </div>
 <div id="pop"></div>
@@ -1311,6 +1316,18 @@ const EXACT = new Map(Object.entries({
   "チェーン間の相互作用と界面面積の解析結果": "Chain interaction and interface area results", "結果は画面下の「チェーン間の相互作用と界面面積」タブに出ます。": "Results appear in the \"Chain interactions and interface area\" tab under the viewer.",
   "Å（共通）": "Å (shared)", "重原子どうしがこの距離以内で、ほかの種類に当たらない残基の組を「その他の接触」とします。Chain 間の解析・2D 相互作用図・クリックした残基・変異の解析・ShikaPlot のすべてでこの値を使います": "Residue pairs with heavy atoms within this distance and no typed interaction count as \"Other contact\". Chain–chain analysis, 2D diagrams, clicked residues, mutations and ShikaPlot all use this value", "距離は「判定条件」の「その他の接触」で変えられます。すべての解析で同じ値を使います": "Change the distance under \"Other contacts\" in the criteria; every analysis uses the same value",
   "3D表示に付ける:": "Show in 3D:", "水を介した水素結合": "Water bridge", "水素結合と同じ上限": "same limit as H-bonds", "重原子間": "heavy atoms", "Å（Chain間の解析だけ）": "Å (chain–chain analysis only)", "左の ☑ は Chain 間の解析で表示する種類、右の数字は見つかった数です。": "☑ on the left: types shown in the chain–chain analysis; the number on the right: how many were found.", "Chain間の解析で表示する": "Show in the chain–chain analysis", 
+  "図の説明文": "Figure text", "解析の結果と表示中の図から、図の説明文（Figure legend）・本文（Results）・Methods の下書きを作ります": "Drafts a figure legend, a Results paragraph and Methods from an analysis or the figure on screen",
+  "何についての文か：表示中の図、または「チェーン間の相互作用と界面面積」の表の解析": "What the text is about: the figure on screen, or an analysis in the \"Chain interactions and interface area\" table",
+  "図の説明文（Legend）": "Figure legend", "本文（Results）": "Results paragraph", "Methods と引用文献": "Methods and references",
+  "全部コピー": "Copy all", "説明文・本文・Methods・引用文献をまとめてコピーします": "Copies the legend, Results, Methods and references together",
+  "下書きです。ここで書き直してからコピーできます（書き直した文は保存されません）": "A draft: you can edit it here before copying (edits are not saved)",
+  "表示中の図（図の情報）": "Figure on screen (figure information)",
+  "見つかった相互作用（その他の接触を除く）を並べた下書きです。解釈を加えて文章にしてください": "Lists the interactions found (other contacts left out); add the interpretation",
+  "下書きです。図に合わせて直してください": "A draft: edit it to fit the figure",
+  "表示中の図の文は英語だけです": "The text for the figure on screen is in English only",
+  "本文の下書きは、解析（下の表の行）を選ぶと作れます。": "A Results draft needs an analysis (a row of the interface table).",
+  "下書きをコピーしました": "Draft copied", "コピーできませんでした。欄から選んでコピーしてください": "Could not copy; select the text in the box",
+  "説明文・本文・Methods をまとめてコピーしました": "Legend, Results and Methods copied",
   "操作の記録": "Log", "これまでの操作とその結果の記録（新しいものが下）": "Record of operations and their results (newest at the bottom)", "このページを開いてからの操作の記録です（新しいものが下）": "Operations since this page was opened (newest at the bottom)", "操作の記録をコピーしました": "Log copied", "選択を解除": 'Clear selection',
   "保存した選択": "Saved selections", "保存した選択と最近の選択の履歴": "Saved selections and recent history", "残基を選んで分子ウィンドウ左上の「★ 選択を保存」を押すと、名前を付けてここに残せます。左のチェックを入れると、その残基を選んだ色で常に表示します。セッションにも入ります。": "Select residues and press \"★ Save selection\" at the top left of the viewer to keep them here under a name. Tick the box on the left to keep them always shown in their colour. They are kept in sessions too.",
   "配列": "Sequence",
@@ -1644,6 +1661,8 @@ const P = (re, f) => [re, f];
 const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベース': 'structure-based', '残基番号': 'residue numbers', '自動': 'auto'};
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
 const PATTERNS = [
+  P(/^解析 (\d+)「(.+)」( — .+)?$/, (m, n, t, r) => `Analysis ${n} "${t.replace(/(\S+)以外すべて$/, '$1 – everything else')}"${r || ''}`),
+  P(/^文を作れませんでした: (.*)$/, (m, e) => `Could not write the text: ${tr(e)}`),
   P(/^2Dマップを開きました（相互作用 (\d+) 件、残基 (\d+)）$/, (m, a, b) => `Opened the 2D map (${a} interactions, ${b} residues)`),
   P(/^界面の2D図を開きました（相互作用 (\d+) 件、残基 (\d+)）$/, (m, a, b) => `Opened the interface 2D diagram (${a} interactions, ${b} residues)`),
   P(/^リガンド (\S+) の2D図を開きました（相互作用 (\d+) 件、残基 (\d+)）$/, (m, l, a, b) => `Opened the 2D diagram of ligand ${l} (${a} interactions, ${b} residues)`),
@@ -9147,6 +9166,7 @@ function bottomUpdate() {
   if (eff === 'ix' && !hasIx && !lastFocus) eff = btab = 'seq';
   if (eff === 'grp' && !hasGrp) eff = 'seq';
   if (eff === 'ifc' && !hasIfc) eff = 'seq';
+  if (eff === 'txt' && !hasGrp) eff = 'seq';
   if (!mobOn && eff.startsWith('p-')) eff = btab = 'seq';
   if (eff === 'seq' && !hasSeq) eff = hasGrp || !mobOn ? 'grp' : 'p-' + curTab();
   if (eff === 'grp' && !hasGrp && mobOn) eff = 'p-' + curTab();
@@ -9165,6 +9185,7 @@ function bottomUpdate() {
   $('#btabs button[data-b=ifc]').style.display = hasIfc ? '' : 'none';
   $('#ifWhere').style.display = hasIfc ? '' : 'none';
   $('#opane').style.display = any && eff === 'log' ? 'block' : 'none';
+  $('#tpane').style.display = any && eff === 'txt' ? 'flex' : 'none';
   $('#mpane').style.display = any && eff === 'meas' ? 'block' : 'none';
   $('#spane').style.display = any && eff === 'scn' ? 'block' : 'none';
   $('#btabs button[data-b=scn]').style.display = nSc ? '' : 'none';
@@ -9188,6 +9209,7 @@ function bottomUpdate() {
   const S = structs[active], ng = S && S.groups ? S.groups.length : 0;
   $('#btGrN').textContent = ng ? ` ${ng}` : '';
   $('#btIxN').textContent = hasIx ? ` ${ixHas}` : lastFocus && lastFocus.length && $('#focusIx').checked ? ' 0' : '';
+  try { txtRender(); } catch (e) {}
   if ((was === 'block') !== any) stage.handleResize();
 }
 $('#flist').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('fdet')) fOpenSet = e.target.open; }, true);
@@ -9208,7 +9230,7 @@ function btabsEdges(reveal) {
 }
 $('#btabs').addEventListener('scroll', () => btabsEdges(false), {passive: true});
 addEventListener('resize', () => btabsEdges(true));
-$('#btabs').addEventListener('click', e => { const b = e.target.closest('button[data-b]'); if (!b || b.disabled) return; btab = b.dataset.b; bottomUpdate(); });
+$('#btabs').addEventListener('click', e => { const b = e.target.closest('button[data-b]'); if (!b || b.disabled) return; btab = b.dataset.b; bottomUpdate(); if (btab === 'txt') txtRender(true); });
 $('#flist').addEventListener('input', e => {
   const t = e.target.dataset.t;
   if (t) { focusTypeOn[t] = e.target.checked; saveFocusPrefs(); drawFocusShape(); renderFlist(); return; }
@@ -11619,6 +11641,164 @@ $('#figInfoBtn').onclick = async () => {
   box.value = t; box.style.display = 'block';
   status(await copyText(t) ? '図の情報をコピーしました（下の欄にも表示しています）。図の説明文や Methods の下書きに使えます' : '図の情報を下の欄に表示しました（コピーできなかったので、欄から選んでコピーしてください）');
 };
+/* ---------- the "図の説明文" tab: a draft figure legend, a Results paragraph and Methods ----------
+   For a row of the interface table the text is written from the same data ShikaPlot receives (mapPayload), so the
+   two pages describe one analysis in the same words; for the figure on screen it is figInfo's legend and Methods.
+   These are drafts the owner rewrites: they list what was found and how, and leave the interpretation out. */
+let txtSrc = 'fig', txtDoc = 'leg', txtLang = 'en';
+try { txtLang = localStorage.getItem('shikamol_txtLang') || 'en'; txtDoc = localStorage.getItem('shikamol_txtDoc') || 'leg'; } catch (e) {}
+const TX_EN = {salt: 'salt bridges', hb: 'hydrogen bonds', water: 'water-mediated hydrogen bonds', metal: 'metal coordination', pi: 'π-stacking',
+  catpi: 'cation–π interactions', halogen: 'halogen bonds', hyd: 'hydrophobic contacts'};
+const TX_EN1 = {salt: 'a salt bridge', hb: 'a hydrogen bond', water: 'a water-mediated hydrogen bond', metal: 'metal coordination', pi: 'π-stacking',
+  catpi: 'a cation–π interaction', halogen: 'a halogen bond', hyd: 'hydrophobic contacts'};
+const TX_JA = {salt: '塩橋', hb: '水素結合', water: '水を介した水素結合', metal: '金属配位', pi: 'πスタッキング', catpi: 'カチオン–π 相互作用', halogen: 'ハロゲン結合', hyd: '疎水性相互作用'};
+const TX_ORDER = ['salt', 'hb', 'water', 'metal', 'pi', 'catpi', 'halogen', 'hyd'];
+const TX_SALT = {molstar: ['電荷をもつ原子間 < 5.0 Å（Mol*）', 'charged atoms < 5.0 Å apart (as in Mol*)'],
+  bt: ['電荷をもつ N–O < 4.0 Å（Barlow & Thornton 1983）', 'charged N–O < 4.0 Å (Barlow & Thornton, 1983)'],
+  kn: ['電荷中心 ≤ 4.0 Å かつ N–O ≤ 4.0 Å（Kumar & Nussinov 2002）', 'charge centres ≤ 4.0 Å and N–O ≤ 4.0 Å (Kumar & Nussinov, 2002)'],
+  plip: ['電荷中心 ≤ 5.5 Å（PLIP）', 'charge centres ≤ 5.5 Å (as in PLIP)']};
+const TX_REFS = {
+  plip: 'Salentin S, Schreiber S, Haupt VJ, Adasme MF, Schroeder M (2015) PLIP: fully automated protein–ligand interaction profiler. Nucleic Acids Res 43:W443–W447. doi:10.1093/nar/gkv315',
+  sr: 'Shrake A, Rupley JA (1973) Environment and exposure to solvent of protein atoms. Lysozyme and insulin. J Mol Biol 79:351–371. doi:10.1016/0022-2836(73)90011-9',
+  ngl: 'Rose AS, Bradley AR, Valasatava Y, Duarte JM, Prlić A, Rose PW (2018) NGL viewer: web-based molecular graphics for large complexes. Bioinformatics 34:3755–3758. doi:10.1093/bioinformatics/bty419'};
+function txCrit(c, t, en) {
+  const num = v => v != null && isFinite(+v) && +v > 0 ? (+v).toFixed(1) : null, X = (ja, e) => en ? e : ja;
+  switch (t) {
+    case 'hb': return num(c.hb) && X(`供与体–受容体 ≤ ${num(c.hb)} Å${c.sExtra ? '（S は +0.6 Å）' : ''}`, `donor–acceptor ≤ ${num(c.hb)} Å${c.sExtra ? ' (+0.6 Å with S)' : ''}`);
+    case 'water': return num(c.hb) && X(`水の O と両側の極性原子 2.5–${num(c.hb)} Å`, `water O to the polar atoms on both sides 2.5–${num(c.hb)} Å`);
+    case 'salt': return TX_SALT[c.salt] && TX_SALT[c.salt][en ? 1 : 0];
+    case 'metal': return num(c.metal) && X(`金属–N/O/S ≤ ${num(c.metal)} Å`, `metal–N/O/S ≤ ${num(c.metal)} Å`);
+    case 'pi': return num(c.pi) && X(`環の重心間 ≤ ${num(c.pi)} Å`, `ring centroids ≤ ${num(c.pi)} Å`);
+    case 'catpi': return num(c.catpi) && X(`正電荷中心–環の重心 ≤ ${num(c.catpi)} Å`, `cation–ring centroid ≤ ${num(c.catpi)} Å`);
+    case 'halogen': return num(c.hal) && X(`ハロゲン–受容体 ≤ ${num(c.hal)} Å`, `halogen–acceptor ≤ ${num(c.hal)} Å`);
+    case 'hyd': return num(c.hyd) && X(`炭素どうし ≤ ${num(c.hyd)} Å`, `carbon–carbon ≤ ${num(c.hyd)} Å`);
+  }
+  return null;
+}
+// the three texts for one interface-table row
+function anaText(e, en) {
+  const d = mapPayload(e), a = d.ana, X = (ja, s) => en ? s : ja, R = new Map(d.res.map(r => [r.key, r]));
+  const uniq = l => [...new Set(l)], cap = t => /^[a-z]/.test(t) ? t[0].toUpperCase() + t.slice(1) : t;
+  const and = l => !l.length ? '' : en ? (l.length < 3 ? l.join(' and ') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1]) : l.join('、');
+  const tn = (t, many) => en ? (many ? TX_EN[t] : TX_EN1[t]) : TX_JA[t];
+  const src = e.st && e.st.structSrc, struct = src && src.type === 'pdb' ? `PDB ${String(src.id).toUpperCase()}` : d.name;
+  const kind = d.kind === 'pp' ? 'pp' : d.kind === 'lig' ? 'lig' : 'na';
+  const cs = d.contacts.filter(c => c.t !== 'cont' && !c.twin), all = d.contacts.filter(c => !c.twin);
+  const rKeys = c => c.a !== undefined ? [c.a, c.b] : [c.r];
+  const protChs = uniq(d.res.filter(r => r.kind === 'prot').map(r => r.ch));
+  const ionName = r => r.ion ? r.ion[0] + r.ion.slice(1).toLowerCase() + r.rs : null;
+  const rName = key => { const r = R.get(key); if (!r) return key; return ionName(r) || (r.kind === 'prot' ? (r.one || r.rn) : r.rn) + r.rs + (r.ic || '') + (protChs.length > 1 && kind !== 'pp' && r.kind === 'prot' ? `(${r.ch})` : ''); };
+  const order = (x, y) => { const p = R.get(x), q = R.get(y); return p && q ? (p.ch < q.ch ? -1 : p.ch > q.ch ? 1 : p.rs - q.rs) : 0; };
+  const shown = uniq(all.flatMap(rKeys)), typed = new Set(cs.flatMap(rKeys)), types = TX_ORDER.filter(t => cs.some(c => c.t === t));
+  const area = a.iface != null ? X(`（界面面積 ${a.iface} Å²、埋没表面積 ${a.total} Å²）`, ` (interface area ${a.iface} Å²; buried surface area ${a.total} Å²)`) : '';
+  let what, results = [];
+  if (kind === 'pp') {
+    const A = d.pp.chA, B = d.pp.chB === '*' ? null : d.pp.chB, nA = shown.filter(k => R.get(k) && !R.get(k).side).length, nB = shown.length - nA;
+    what = X(`Chain ${A} と ${B ? 'Chain ' + B : 'それ以外'} の界面${d.pp.sym ? `（${d.pp.sym}）` : ''}`, `the interface between chain ${A} and ${B ? 'chain ' + B : 'the rest of the structure'}${d.pp.sym ? ` (${d.pp.sym})` : ''}`);
+    results.push(X(`${what}${area}には、Chain ${A} 側の ${nA} 残基と${B ? ' Chain ' + B + ' 側' : '相手側'}の ${nB} 残基が関わる。`,
+      `${cap(what)}${area} involves ${nA} residues of chain ${A} and ${nB} of ${B ? 'chain ' + B : 'the partner'}.`));
+    for (const t of types) results.push(X(`${TX_JA[t]}：${and(uniq(cs.filter(c => c.t === t).map(c => `${rName(c.a)}–${rName(c.b)}`)))}。`,
+      `${cap(TX_EN[t])}: ${and(uniq(cs.filter(c => c.t === t).map(c => `${rName(c.a)}–${rName(c.b)}`)))}.`));
+    const sse = side => uniq(shown.map(k => R.get(k)).filter(r => r && (r.side ? 1 : 0) === side && r.sse && r.sse[0] !== 'L').sort((p, q) => p.rs - q.rs).map(r => (r.sse[0] === 'H' ? 'α' : 'β') + r.sse.slice(1)));
+    const s0 = sse(0), s1 = sse(1);
+    if (s0.length || s1.length) results.push(X(`界面の二次構造要素：${[s0.length ? `Chain ${A} の ${and(s0)}` : '', s1.length ? `${B ? 'Chain ' + B : '相手側'} の ${and(s1)}` : ''].filter(Boolean).join('、')}。`,
+      `Secondary-structure elements at the interface: ${[s0.length ? `${and(s0)} of chain ${A}` : '', s1.length ? `${and(s1)} of ${B ? 'chain ' + B : 'the partner'}` : ''].filter(Boolean).join('; ')}.`));
+  } else if (kind === 'lig') {
+    const ps = d.lig.parts || [d.lig], lig = ps.map(p => `${p.rn} ${p.ch}${p.rs}${p.ic || ''}`).join(', ') + (d.lig.desc ? ` (${d.lig.desc})` : '');
+    what = X(`リガンド ${lig} と周囲の残基の相互作用`, `the interactions of ${lig} with the surrounding residues`);
+    results.push(X(`${lig} の周囲には ${shown.length} 残基があり、そのうち ${typed.size} 残基が特異的な相互作用を形成する。`, `${lig} is surrounded by ${shown.length} residues, ${typed.size} of which form specific interactions.`));
+    for (const t of types) {
+      const by = new Map(); cs.filter(c => c.t === t).forEach(c => { if (!by.has(c.r)) by.set(c.r, []); by.get(c.r).push(...(c.la || []).map(i => d.atoms[i] && d.atoms[i].n).filter(Boolean)); });
+      const items = [...by].sort((p, q) => order(p[0], q[0])).map(([k, at]) => `${rName(k)}${t !== 'hyd' && at.length ? ` (${uniq(at).join(', ')})` : ''}`);
+      results.push(X(`${TX_JA[t]}：${and(items)}。`, `${cap(TX_EN[t])}: ${and(items)}.`));
+    }
+    if (cs.some(c => c.t !== 'hyd' && c.la && c.la.length)) results.push(X('（括弧内はリガンド側の原子）', '(Ligand atoms in parentheses.)'));
+  } else {
+    const nts = d.nts, used = uniq(all.map(c => c.n)), chN = uniq(used.map(n => nts[n].ch));
+    const rn = used.map(n => nts[n].rn || ''), dna = rn.some(r => /^D[ACGTUI]$/.test(r)), rna = rn.some(r => /^[ACGUI]$/.test(r));
+    const na = dna && rna ? 'DNA/RNA' : rna ? 'RNA' : dna ? 'DNA' : X('核酸', 'nucleic acid');
+    const ntN = n => { const nt = nts[n]; return (nt.b && nt.b !== 'N' ? nt.b : nt.rn) + nt.rs + (nt.ic || '') + (chN.length > 1 ? `(${nt.ch})` : ''); };
+    const prot = protChs.length ? X(`Chain ${protChs.join(', ')}`, `chain${protChs.length > 1 ? 's' : ''} ${and(protChs)}`) : X('タンパク質', 'the protein');
+    what = X(`${prot} と ${na}（Chain ${chN.join(', ')}）の相互作用`, `the interactions of ${prot} with the ${na} (chain${chN.length > 1 ? 's' : ''} ${and(chN)})`);
+    const PN = {P: ['リン酸', 'phosphate'], P3: ['3′ 末端リン酸', '3′-terminal phosphate'], S: ['糖', 'sugar'], O2: ['2′-OH', '2′-OH']};
+    const target = (part, ns, pl) => part === 'B' ? and(ns.map(n => { const at = uniq(pl.filter(c => c.n === n).map(c => c.na).filter(Boolean)); return ntN(n) + (at.length ? ` (${at.join(', ')})` : ''); }))
+      : en ? `the ${PN[part][1]}${ns.length > 1 ? 's' : ''} of ${and(ns.map(ntN))}` : `${and(ns.map(ntN))} の${PN[part][0]}`;
+    const phrase = list => TX_ORDER.filter(t => list.some(c => c.t === t)).map(t => {
+      const tl = list.filter(c => c.t === t), tg = ['B', 'P', 'P3', 'S', 'O2'].map(part => { const pl = tl.filter(c => c.part === part); return pl.length ? target(part, uniq(pl.map(c => c.n)).sort((x, y) => x - y), pl) : null; }).filter(Boolean);
+      return en ? `${tn(t, tl.length > 1)} with ${and(tg)}` : `${and(tg)}と${TX_JA[t]}`;
+    }).join(en ? '; ' : '、');
+    const by = new Map(); cs.forEach(c => { if (!by.has(c.r)) by.set(c.r, []); by.get(c.r).push(c); });
+    const keys = [...by.keys()].sort(order), grp = {M: [], m: [], B: [], bb: []};
+    for (const k of keys) { const b = by.get(k).filter(c => c.part === 'B'); if (!b.length) { grp.bb.push(k); continue; } const gs = uniq(b.map(c => c.g).filter(Boolean)); grp[gs.length === 1 ? gs[0] : 'B'].push(k); }
+    const item = k => en ? `${rName(k)} (${phrase(by.get(k))})` : `${rName(k)}（${phrase(by.get(k))}）`, v = l => l.length > 1 ? 'contact' : 'contacts';
+    results.push(X(`${prot} は ${shown.length} 残基で${na}に接し${area}、そのうち ${typed.size} 残基が特異的な相互作用を形成する。`, `${cap(prot)} contact${protChs.length > 1 ? '' : 's'} the ${na} through ${shown.length} residues${area}, ${typed.size} of which form specific interactions.`));
+    if (grp.M.length) results.push(X(`主溝側では、${and(grp.M.map(item))}が塩基に接する。`, `In the major groove, ${and(grp.M.map(item))} ${v(grp.M)} the bases.`));
+    if (grp.m.length) results.push(X(`副溝側では、${and(grp.m.map(item))}が塩基に接する。`, `In the minor groove, ${and(grp.m.map(item))} ${v(grp.m)} the bases.`));
+    if (grp.B.length) results.push(X(`ほかに、${and(grp.B.map(item))}が塩基に接する。`, `Other base contacts are made by ${and(grp.B.map(item))}.`));
+    if (grp.bb.length) {
+      const tl = TX_ORDER.filter(t => grp.bb.some(k => by.get(k).some(c => c.t === t))).map(t => [t, grp.bb.filter(k => by.get(k).some(c => c.t === t)).map(rName)]);
+      results.push(X(`糖–リン酸骨格には、${tl.map(([t, l]) => `${and(l)}が${TX_JA[t]}で`).join('、')}結合する。`, `The sugar–phosphate backbone is held by ${and(tl.map(([t, l]) => `${TX_EN[t]} from ${and(l)}`))}.`));
+    }
+  }
+  if (!cs.length) results.push(X('特異的な相互作用はありません（接触だけ）。', 'No specific interactions were found (contacts only).'));
+  const cut = (+d.cut).toFixed(1), crit = types.map(t => [t, txCrit(d.crit || {}, t, en)]).filter(x => x[1]);
+  const legend = X(`${struct} における ${what}。${types.map(t => TX_JA[t]).join('・') || '相互作用'}を形成する残基と、${cut} Å 以内で接触する残基を対象とした${area}。`,
+    `${cap(what)} in ${struct}. Residues forming ${and(types.map(t => TX_EN[t])) || 'interactions'} and residues in contact within ${cut} Å were analysed${area}.`);
+  const methods = X(`相互作用は ShikaMol（https://strb-sho7.github.io/shikamol/）で、PLIP（Salentin et al., 2015）に準じた基準で判定した${crit.length ? '（' + crit.map(([t, c]) => `${TX_JA[t]}：${c}`).join('、') + '）' : ''}。接触は重原子間 ${cut} Å 以内とした。`
+      + (a.iface != null ? '埋没表面積は Shrake–Rupley 法（プローブ半径 1.4 Å；Shrake & Rupley, 1973）で求め、界面面積はその合計の 1/2 とした。' : ''),
+    `Interactions were identified with ShikaMol (https://strb-sho7.github.io/shikamol/) using criteria adapted from PLIP (Salentin et al., 2015)${crit.length ? ': ' + crit.map(([t, c]) => `${TX_EN[t]}, ${c}`).join('; ') : ''}. Contacts were defined as heavy atoms within ${cut} Å.`
+      + (a.iface != null ? ' Buried surface area was calculated by the Shrake–Rupley method (probe radius 1.4 Å; Shrake & Rupley, 1973), and the interface area was taken as half of the total buried surface area.' : ''));
+  return {legend, results: results.join(en ? ' ' : ''), methods, refs: [TX_REFS.plip].concat(a.iface != null ? [TX_REFS.sr] : [])};
+}
+// the figure on screen: figInfo's draft legend and Methods (written in English only)
+function figTexts() {
+  const t = figInfo($('#imgW') ? imgTarget() : null), part = h => { const m = t.split('\n\n').find(b => b.startsWith(h + '\n')); return m ? m.slice(h.length + 1) : ''; };
+  return {legend: part('Draft legend'), results: '', methods: part('Draft methods'), refs: [TX_REFS.ngl]};
+}
+let txtKey = '';
+function txtRender(force) {
+  const box = $('#tpane'); if (!box || box.style.display === 'none') return;
+  // bottomUpdate runs often; the texts are rebuilt only when what they depend on changed (or the tab was opened)
+  const key = [txtSrc, txtDoc, txtLang, LANG, ifcHist.map(e => e.id + (e.stale ? 's' : '')).join(',')].join('|');
+  if (!force && key === txtKey) return;
+  txtKey = key;
+  const sel = $('#txtSrc'), ok = new Set(['fig', ...ifcHist.map(e => 'i' + e.id)]);
+  if (!ok.has(txtSrc)) txtSrc = ifcHist.length ? 'i' + ifcHist[0].id : 'fig';
+  sel.innerHTML = `<option value="fig">表示中の図（図の情報）</option>` + ifcHist.map(e => `<option value="i${e.id}">解析 ${e.n}「${esc(ifcTitle(e))}」${structs.length > 1 ? ' — ' + esc(e.st.name) : ''}</option>`).join('');
+  sel.value = txtSrc; $('#txtDoc').value = txtDoc; $('#txtLang').value = txtLang;
+  if (LANG === 'en') sel.querySelectorAll('option').forEach(o => { o.textContent = tr(o.textContent); });
+  const en = txtLang === 'en', e = ifcHist.find(x => 'i' + x.id === txtSrc);
+  let T, note = '';
+  try { T = e ? anaText(e, en) : figTexts(); } catch (err) { T = {legend: '', results: '', methods: '', refs: []}; note = '文を作れませんでした: ' + (err.message || err); }
+  if (!e && en === false) note = '表示中の図の文は英語だけです';
+  const body = txtDoc === 'res' ? (T.results || (e ? '' : '本文の下書きは、解析（下の表の行）を選ぶと作れます。'))
+    : txtDoc === 'met' ? T.methods + '\n\n' + T.refs.join('\n') : T.legend;
+  $('#txtBox').value = body;
+  $('#txtNote').textContent = note || (txtDoc === 'res' ? '見つかった相互作用（その他の接触を除く）を並べた下書きです。解釈を加えて文章にしてください' : '下書きです。図に合わせて直してください');
+  $('#txtNote').textContent = tr2($('#txtNote').textContent);
+}
+$('#tpane').addEventListener('change', ev => {
+  const id = ev.target.id;
+  if (id === 'txtSrc') txtSrc = ev.target.value;
+  else if (id === 'txtDoc') { txtDoc = ev.target.value; try { localStorage.setItem('shikamol_txtDoc', txtDoc); } catch (er) {} }
+  else if (id === 'txtLang') { txtLang = ev.target.value; try { localStorage.setItem('shikamol_txtLang', txtLang); } catch (er) {} }
+  else return;
+  txtRender(true);
+});
+$('#tpane').addEventListener('click', async ev => {
+  const k = ev.target.dataset.k;
+  if (k === 'txtcopy') status(await copyText($('#txtBox').value) ? '下書きをコピーしました' : 'コピーできませんでした。欄から選んでコピーしてください', !1);
+  else if (k === 'txtall') {
+    const e = ifcHist.find(x => 'i' + x.id === txtSrc), out = [];
+    for (const en of [true, false]) {
+      if (!e && !en) continue;
+      const T = e ? anaText(e, en) : figTexts();
+      out.push(en ? 'Draft legend' : '図の説明文（下書き）', T.legend, '', en ? 'Draft results' : '本文（下書き）', T.results || '–', '', en ? 'Draft methods' : 'Methods（下書き）', T.methods, '');
+    }
+    out.push('References', ...(e ? anaText(e, true) : figTexts()).refs);
+    status(await copyText(out.join('\n')) ? '説明文・本文・Methods をまとめてコピーしました' : 'コピーできませんでした', !1);
+  }
+});
 renderImgInfo();
 /* ---------- demo structure on first open ----------
    DEMO_ID (if set) is loaded when the page opens. A URL can choose one:
