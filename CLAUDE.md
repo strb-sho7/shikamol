@@ -112,6 +112,9 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     touch the nucleic acid) and hands the result (localStorage `shikamol_dnamap`) to ShikaPlot,
     a separate repository (strb-sho7/shikaplot) opened at `../shikaplot/`. ShikaPlot can ask ShikaMol to turn the
     view down the DNA axis (`shikamol_dnamap_view`). Changing the data format means changing ShikaPlot too.
+  - ShikaPlot can also load this page hidden (`?embed=shikaplot`, `EMBED`: no auto-save, restore banner or history
+    entries). It sends `sp: load | with | analyze` messages; the reply runs `mapBuild()` (shared with `#dnaMapBtn`).
+    A structure file for ShikaPlot's 3D button arrives at `#shikaplot-open-structure` (`structTabOpener`).
 - **Devices.** `IOS` and the user-agent checks: tablets favour speed, and whole EM maps are for a PC only.
 
 ## Testing
