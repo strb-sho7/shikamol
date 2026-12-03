@@ -4991,6 +4991,10 @@ const CRIT_DEFAULT = {max: 3.5, sExtra: true, merge: true, salt: 'molstar', hyd:
 // mutations, ShikaPlot), so a table and a figure made from the same structure always count the same contacts
 const contCut = () => Math.min(6, Math.max(3, +HBSET.cont || 4));
 const HBSET = (() => { const d = {...CRIT_DEFAULT}; try { Object.assign(d, JSON.parse(localStorage.getItem(HB_KEY) || '{}')); } catch (e) {} return d; })();
+// every criterion goes with a 2D-map analysis, so ShikaPlot can state under the figure what was counted
+// (older ShikaPlot versions read only hb, salt and merge)
+const mapCrit = () => ({hb: HBSET.max, salt: HBSET.salt, merge: HBSET.merge, sExtra: !!HBSET.sExtra, hyd: +HBSET.hyd, pi: +HBSET.pi,
+  catpi: +HBSET.catpi, metal: +HBSET.metal, hal: +HBSET.hal});
 const hbLimit = (a, b) => HBSET.max + (HBSET.sExtra && (a.el === 'S' || b.el === 'S') ? 0.6 : 0);
 
 function collectAtoms(seleStr) {
@@ -5759,7 +5763,7 @@ function dnaMapData(cut, pre) {
   const colors = {};
   chains.forEach(c => { colors[c.name] = c.color; });
   return {v: 2, name: (S && S.name) || pdbId || 'structure', cut, made: new Date().toISOString(), mlinks,
-    crit: {hb: HBSET.max, salt: HBSET.salt, merge: HBSET.merge}, colors, nts, pairs, res: [...res.values()], contacts};
+    crit: mapCrit(), colors, nts, pairs, res: [...res.values()], contacts};
 }
 // the map asks to look down the DNA helix axis with its 0° direction upwards, so the 3D view can be laid over the
 // axial plot. The axis comes in the structure's own coordinates; a superposed structure's transform is applied.
@@ -5902,7 +5906,7 @@ function ligMapData(comps, cut, pre) {
   const t0 = all[0], lig = {rn: t0.rn, ch: t0.ch, rs: t0.rs, ic: t0.ic, desc: desc(t0.rn)};
   if (multi) lig.parts = all.map(t => ({rn: t.rn, ch: t.ch, rs: t.rs, ic: t.ic, tag: tagOf.get(`${t.ch}|${t.rs}|${t.ic}|${t.rn}`), c: compOf.get(`${t.ch}|${t.rs}|${t.ic}|${t.rn}`), desc: desc(t.rn)}));
   return {v: 2, kind: 'lig', name: (S && S.name) || pdbId || 'structure', cut, made: new Date().toISOString(), lig,
-    crit: {hb: HBSET.max, salt: HBSET.salt, merge: HBSET.merge}, colors, atoms, bonds, res: [...res.values()], contacts, inner};
+    crit: mapCrit(), colors, atoms, bonds, res: [...res.values()], contacts, inner};
 }
 const parseRes = s => { const [ch, rs, ic, rn] = s.split(','); return {ch, rs: +rs, ic, rn}; };
 const resCode = t => [t.ch, t.rs, t.ic, t.rn].join(',');
@@ -6011,7 +6015,7 @@ function ppMapData(e) {
   const S = e.st, sn = ifcSymNote(e);
   return {v: 2, kind: 'pp', name: (S && S.name) || pdbId || 'structure', cut: e.cut, made: new Date().toISOString(),
     pp: {chA: e.groups ? e.groups[0].join('+') : e.chA, chB: e.groups ? e.groups[1].join('+') : e.chB === '*' ? '*' : e.chB, sym: sn || '', sym2: !!e.sym2},
-    crit: {hb: HBSET.max, salt: HBSET.salt, merge: HBSET.merge}, colors, res: [...res.values()], contacts};
+    crit: mapCrit(), colors, res: [...res.values()], contacts};
 }
 // what ShikaPlot receives: the row's data, with the row's number, title and areas so the figure can name its source
 function mapPayload(e) {
