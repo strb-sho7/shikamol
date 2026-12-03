@@ -751,6 +751,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <h2>2D 相互作用図（ShikaPlot） <span class="small an"></span></h2>
   <div class="small" style="margin:2px 0 4px">相手を選ぶと、そのまわりの相互作用を別ページ（ShikaPlot）で論文用の 2D 図に描きます。判定は上の「判定条件」と同じです。</div>
   <div class="row"><select id="dnaMapTarget" style="max-width:100%" title="核酸を選ぶと DNA・RNA の模式図に、リガンドを選ぶとその化学構造のまわりに残基を並べた図になります"></select></div>
+  <div class="small" id="dnaMapWith" style="margin:2px 0 4px;display:flex;flex-wrap:wrap;gap:2px 10px" title="チェックしたリガンド・イオンも、同じ図に構造式で描きます。それらどうしの相互作用（金属の配位など）も線で描きます"></div>
   <div class="row" title="どの種類の相互作用でもない残基も、この距離以内なら「その他の接触」として載せます"><button class="pri" id="dnaMapBtn">ShikaPlot で図にする</button><span class="small">接触</span><input type="number" id="dnaMapCut" value="5.0" step="0.5" min="3" max="8" style="width:56px"><span class="small">Å 以内</span></div>
 
   <h2>保存度（ConSurf風） <span class="small an"></span></h2>
@@ -1363,6 +1364,8 @@ const EXACT = new Map(Object.entries({
   'どの種類の相互作用でもない残基も、この距離以内なら「その他の接触」として載せます': 'Residues with no typed interaction are listed as "other contacts" when within this distance',
   'ShikaPlot で図にする': 'Draw in ShikaPlot', '核酸（DNA・RNA）': 'Nucleic acids (DNA, RNA)', '（核酸もリガンドもありません）': '(no nucleic acids or ligands)',
   'リガンドの原子が見つかりません': 'No atoms found for the ligand',
+  '一緒に構造式で描く：': 'Also draw as structures:', '（近くにほかのリガンド・イオンはありません）': '(no other ligands or ions nearby)',
+  'チェックしたリガンド・イオンも、同じ図に構造式で描きます。それらどうしの相互作用（金属の配位など）も線で描きます': 'Ticked ligands and ions are drawn as structures in the same figure, with the interactions between them (metal coordination etc.)',
   
   '接触とみなす距離': 'Contact distance',
   '残基名': 'Residue labels',
@@ -1579,6 +1582,7 @@ const PATTERNS = [
   P(/^2Dマップを開きました（相互作用 (\d+) 件、残基 (\d+)）$/, (m, a, b) => `Opened the 2D map (${a} interactions, ${b} residues)`),
   P(/^リガンド (\S+) の2D図を開きました（相互作用 (\d+) 件、残基 (\d+)）$/, (m, l, a, b) => `Opened the 2D diagram of ligand ${l} (${a} interactions, ${b} residues)`),
   P(/^リガンド (\S+ \S+)( — .*)?$/, (m, a, b) => `Ligand ${a}${b || ''}`),
+  P(/^まとまり (.+)（(\d+) 残基）$/, (m, a, n) => `Group ${a} (${n} residues)`),
   P(/^2Dマップ用の解析に失敗: (.*)$/, (m, e) => `Analysis for the 2D map failed: ${e}`),
   P(/^(.+): (.+) から取得できませんでした（30 秒間データが届かなかったため打ち切り）$/, (m, id, u) => `${id}: could not fetch from ${u} (no data for 30 s, given up)`),
   P(/^(EMD-\d+) のマップファイルを取得中 ([\d.]+)(?: \/ ([\d.]+) MB（(\d+)%）| MB)（Esc で中止）$/, (m, id, a, b, pc) => `Fetching the map file of ${id}: ${a}${b ? ` / ${b} MB (${pc}%)` : ' MB'} (Esc to stop)`),
@@ -4964,7 +4968,7 @@ function ringsOf(resMap) {
       const u = [pts[0].x - c.x, pts[0].y - c.y, pts[0].z - c.z], v = [pts[2].x - c.x, pts[2].y - c.y, pts[2].z - c.z];
       let n = [u[1]*v[2] - u[2]*v[1], u[2]*v[0] - u[0]*v[2], u[0]*v[1] - u[1]*v[0]];
       const L = Math.hypot(...n); n = n.map(q => q / L);
-      c.names = names;          // the ring's atoms, for the 2D ligand diagram
+      c.names = names; c.key = key;          // the ring's atoms and residue, for the 2D ligand diagram
       out.push({key, c, n, atom: a0});
     }
   }
@@ -5626,7 +5630,8 @@ function dnaMapData(cut) {
   const r = analyseSel(selN, selP, cut);
   const res = new Map(), contacts = [];
   const resOf = a => {
-    if (!res.has(a.key)) res.set(a.key, {key: a.key, ch: a.ch, rn: a.rn, rs: a.rs, ic: a.ic, kind: a.kind, one: ONE[a.rn] || a.rn});
+    // a single-atom metal (residue named after its element, FE2 and CU1 included) is marked, so ShikaPlot can draw it as an ion
+    if (!res.has(a.key)) res.set(a.key, {key: a.key, ch: a.ch, rn: a.rn, rs: a.rs, ic: a.ic, kind: a.kind, one: ONE[a.rn] || a.rn, ion: a.kind === 'lig' && METALS.has(a.el) && a.rn.replace(/\d+$/, '') === a.el ? a.el : undefined});
     return a.key;
   };
   for (const p of r.pairs) {
@@ -5640,10 +5645,18 @@ function dnaMapData(cut) {
         na: an, ra: it.b.an || 'ring', sub: it.sub || '', w: it.w ? it.w.rn + it.w.rs : '', xr: rnd3([it.b.x, it.b.y, it.b.z])});
     }
   }
+  // metals touching the nucleic acid and the protein residues coordinating them (PLIP's ≤ 3.0 Å, as set in the
+  // criteria), so the map can draw protein – metal – nucleic acid bridges, as in the active sites of nucleases
+  const mlinks = [];
+  for (const m of [...res.values()].filter(x => x.ion)) {
+    const one = `[${m.rn}] and ${m.rs}${m.ic ? '^' + m.ic : ''}:${m.ch} and /0`;
+    for (const p of analyseSel(one, 'protein' + base, HBSET.metal).pairs)
+      for (const it of p.items) if (it.t === 'metal') mlinks.push({m: m.key, r: resOf(p.rb), d: +it.d.toFixed(2), ra: it.b.an, ma: it.a.an});
+  }
   mapSS(res, selP);
   const colors = {};
   chains.forEach(c => { colors[c.name] = c.color; });
-  return {v: 2, name: (S && S.name) || pdbId || 'structure', cut, made: new Date().toISOString(),
+  return {v: 2, name: (S && S.name) || pdbId || 'structure', cut, made: new Date().toISOString(), mlinks,
     crit: {hb: HBSET.max, salt: HBSET.salt, merge: HBSET.merge}, colors, nts, pairs, res: [...res.values()], contacts};
 }
 // the map asks to look down the DNA helix axis with its 0° direction upwards, so the 3D view can be laid over the
@@ -5661,53 +5674,107 @@ window.addEventListener('storage', e => {
     status('2Dマップの軸方向の図と同じ向きにしました（DNA の軸を手前から奥へ、0° を上）');
   } catch (err) { log(err); }
 });
-/* one ligand copy and what surrounds it, for ShikaPlot's ligand diagram: the ligand's atoms (3D, ShikaPlot lays them
-   out flat) and bonds with their orders, and its contacts with everything else (protein, nucleic acids, other ligands,
-   ions). Each contact names the ligand atoms it starts from: one atom, or the atoms of a ring or a charged group */
-function ligMapData(t, cut) {
-  const S = structs[active];
+/* ligand residues joined by covalent bonds (heavy atoms ≤ 1.9 Å apart, metals left out): a glycan, or a compound the
+   file splits into several residues, can then be drawn as one ligand. Groups of two or more, in file order */
+function ligGroups(S) {
+  if (!S || !S.comp) return [];
+  if (S.__ligG && S.__ligGc === S.comp) return S.__ligG;
+  const res = new Map(), cell = 2, grid = new Map();
+  S.comp.structure.eachAtom(a => {
+    if (METALS.has(a.element)) return;
+    const k = a.residueIndex;
+    if (!res.has(k)) res.set(k, {ch: a.chainname, rs: a.resno, ic: a.inscode || '', rn: a.resname, up: k});
+    const g = [Math.floor(a.x / cell), Math.floor(a.y / cell), Math.floor(a.z / cell)].join();
+    if (!grid.has(g)) grid.set(g, []); grid.get(g).push([a.x, a.y, a.z, k]);
+  }, new NGL.Selection('/0 and ligand and not water and not hydrogen'));
+  const up = new Map([...res.keys()].map(k => [k, k]));
+  const find = k => { while (up.get(k) !== k) { up.set(k, up.get(up.get(k))); k = up.get(k); } return k; };
+  for (const [g, list] of grid) {
+    const [x, y, z] = g.split(',').map(Number);
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+      const other = grid.get([x + dx, y + dy, z + dz].join()); if (!other) continue;
+      for (const p of list) for (const q of other) {
+        if (p[3] >= q[3] || Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > 1.9) continue;
+        const a = find(p[3]), b = find(q[3]); if (a !== b) up.set(a, b);
+      }
+    }
+  }
+  const by = new Map();
+  for (const k of res.keys()) { const r = find(k); if (!by.has(r)) by.set(r, []); by.get(r).push(k); }
+  S.__ligGc = S.comp;
+  return (S.__ligG = [...by.values()].filter(g => g.length > 1).map(g => g.sort((a, b) => a - b).map(k => res.get(k))));
+}
+const ligOne = t => `[${t.rn}] and ${t.rs}${t.ic ? '^' + t.ic : ''}:${t.ch} and /0`;
+const ligSel = list => '(' + list.map(t => '(' + ligOne(t) + ')').join(' or ') + ')';
+const ligTag = t => `${t.rn}${t.rs}${t.ic}`;
+/* the ligand for ShikaPlot's diagram, its atoms (3D, ShikaPlot lays them out flat) and bonds with their orders, and its
+   contacts with everything else (protein, nucleic acids, other ligands, ions). comps lists the parts drawn as
+   structures: the chosen ligand (one residue, or a group of bonded residues) first, then anything added to draw with
+   it. Each contact names the ligand atoms it starts from: one atom, or the atoms of a ring or a charged group. With
+   more than one residue every atom carries its residue (r), since atom names repeat between residues */
+function ligMapData(comps, cut) {
+  const S = structs[active], all = comps.flat(), multi = all.length > 1;
   const hid = S && S.hetHiddenSele ? ' and not ' + S.hetHiddenSele : '';
-  const one = `[${t.rn}] and ${t.rs}${t.ic ? '^' + t.ic : ''}:${t.ch} and /0`;
-  const selL = one + ' and not hydrogen', selP = `not (${one}) and /0 and not water and not hydrogen` + hid;
+  const selAll = ligSel(all), selP = `not ${selAll} and /0 and not water and not hydrogen` + hid;
+  // residue tags, with the chain when the same name and number occur in two chains
+  const dupTag = new Set(all.map(ligTag).filter((t, i, a) => a.indexOf(t) !== i));
+  const tagOf = new Map(all.map(t => [`${t.ch}|${t.rs}|${t.ic}|${t.rn}`, dupTag.has(ligTag(t)) ? `${t.ch}:${ligTag(t)}` : ligTag(t)]));
+  const compOf = new Map(); comps.forEach((c, i) => c.forEach(t => compOf.set(`${t.ch}|${t.rs}|${t.ic}|${t.rn}`, i)));
   const atoms = [], idx = new Map(), byName = new Map();
   comp.structure.eachAtom(a => {
-    if (byName.has(a.atomname)) return;            // alternate conformations: the first one, as in the analysis
-    idx.set(a.index, atoms.length); byName.set(a.atomname, atoms.length);
-    atoms.push({n: a.atomname, el: a.element, x: rnd3([a.x, a.y, a.z])});
-  }, new NGL.Selection(selL));
+    const rk = `${a.chainname}|${a.resno}|${a.inscode || ''}|${a.resname}`, tag = tagOf.get(rk);
+    if (tag === undefined || byName.has(tag + '|' + a.atomname)) return;      // alternate conformations: the first one
+    idx.set(a.index, atoms.length); byName.set(tag + '|' + a.atomname, atoms.length);
+    const at = {n: a.atomname, el: a.element, x: rnd3([a.x, a.y, a.z])};
+    if (multi) { at.r = tag; at.c = compOf.get(rk); }
+    atoms.push(at);
+  }, new NGL.Selection(selAll + ' and not hydrogen'));
   if (!atoms.length) throw new Error('リガンドの原子が見つかりません');
   const bonds = [], seen = new Set();
+  const addBond = (i, j, o) => { const k = Math.min(i, j) * 1e5 + Math.max(i, j); if (i === j || seen.has(k)) return; seen.add(k); bonds.push([Math.min(i, j), Math.max(i, j), o]); };
   comp.structure.eachAtom(a => {
     const i = idx.get(a.index); if (i === undefined) return;
-    a.eachBond(b => {
-      const j = idx.get(b.atomIndex1 === a.index ? b.atomIndex2 : b.atomIndex1);
-      if (j === undefined || j === i) return;
-      const k = Math.min(i, j) * 1e4 + Math.max(i, j); if (seen.has(k)) return; seen.add(k);
-      bonds.push([Math.min(i, j), Math.max(i, j), b.bondOrder || 1]);
-    });
-  }, new NGL.Selection(selL));
-  const r = analyseSel(selL, selP, cut);
-  const res = new Map(), contacts = [];
-  const resOf = a => {
-    if (!res.has(a.key)) res.set(a.key, {key: a.key, ch: a.ch, rn: a.rn, rs: a.rs, ic: a.ic, kind: a.kind, one: ONE[a.rn] || a.rn});
-    return a.key;
-  };
-  // the ligand end of a contact: the named atoms, or for a centre without names the nearest ligand atom
+    a.eachBond(b => { const j = idx.get(b.atomIndex1 === a.index ? b.atomIndex2 : b.atomIndex1); if (j !== undefined) addBond(i, j, b.bondOrder || 1); });
+  }, new NGL.Selection(selAll + ' and not hydrogen'));
+  // bonds between the residues of a group (glycosidic and other links), which NGL may not have made
+  if (multi) atoms.forEach((p, i) => atoms.forEach((q, j) => {
+    if (j <= i || p.r === q.r || p.c !== q.c || METALS.has(p.el.toUpperCase()) || METALS.has(q.el.toUpperCase())) return;
+    if (Math.hypot(p.x[0] - q.x[0], p.x[1] - q.x[1], p.x[2] - q.x[2]) <= 1.9) addBond(i, j, 1);
+  }));
+  // the ligand end of a contact: the named atoms of its residue, or for a centre without names the nearest atom
   const ligEnd = a => {
-    const names = a.names || String(a.an || '').split('/');
-    const ix = names.map(n => byName.get(n)).filter(v => v !== undefined);
+    const tag = a.key ? tagOf.get(a.key) : undefined, names = a.names || String(a.an || '').split('/');
+    let ix = names.map(n => tag !== undefined ? byName.get(tag + '|' + n) : atoms.findIndex(x => x.n === n)).filter(v => v !== undefined && v >= 0);
     if (ix.length) return ix;
     let best = 0, bd = Infinity;
     atoms.forEach((x, i) => { const d = Math.hypot(x.x[0] - a.x, x.x[1] - a.y, x.x[2] - a.z); if (d < bd) { bd = d; best = i; } });
     return [best];
   };
+  const nameOf = la => la.map(i => (atoms[i].r ? atoms[i].r + ' ' : '') + atoms[i].n).join('/');
+  const r = analyseSel(selAll + ' and not hydrogen', selP, cut);
+  const res = new Map(), contacts = [];
+  const resOf = a => {
+    // a single-atom metal (residue named after its element, FE2 and CU1 included) is marked, so ShikaPlot can draw it as an ion
+    if (!res.has(a.key)) res.set(a.key, {key: a.key, ch: a.ch, rn: a.rn, rs: a.rs, ic: a.ic, kind: a.kind, one: ONE[a.rn] || a.rn, ion: a.kind === 'lig' && METALS.has(a.el) && a.rn.replace(/\d+$/, '') === a.el ? a.el : undefined});
+    return a.key;
+  };
   for (const p of r.pairs) {
     const items = p.items.length ? p.items : p.min <= cut ? [{t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min}] : [];
     for (const it of items) {
       const la = ligEnd(it.a);
-      contacts.push({r: resOf(p.rb), la, t: it.t, d: +it.d.toFixed(2), na: la.map(i => atoms[i].n).join('/'), ra: it.b.an || 'ring',
+      contacts.push({r: resOf(p.rb), la, t: it.t, d: +it.d.toFixed(2), na: nameOf(la), ra: it.b.an || 'ring',
         sub: it.sub || '', w: it.w ? it.w.rn + it.w.rs : '', xr: rnd3([it.b.x, it.b.y, it.b.z])});
     }
+  }
+  // interactions between the parts drawn together (a metal on the phosphates, a substrate on a cofactor); plain
+  // contacts are left out, they would only clutter the middle of the drawing
+  const inner = [];
+  for (let i = 0; i < comps.length; i++) for (let j = i + 1; j < comps.length; j++) {
+    for (const p of analyseSel(ligSel(comps[i]) + ' and not hydrogen', ligSel(comps[j]) + ' and not hydrogen', cut).pairs)
+      for (const it of p.items) {
+        const la = ligEnd(it.a), lb = ligEnd(it.b);
+        inner.push({la, lb, t: it.t, d: +it.d.toFixed(2), na: nameOf(la), nb: nameOf(lb), sub: it.sub || '', w: it.w ? it.w.rn + it.w.rs : ''});
+      }
   }
   mapSS(res, selP);
   // the heavy atoms and bonds of each amino acid, so ShikaPlot can draw its side chain as a chemical structure
@@ -5726,34 +5793,64 @@ function ligMapData(t, cut) {
   }
   const colors = {};
   chains.forEach(c => { colors[c.name] = c.color; });
-  const g = hetGroups(S).find(x => x.rn === t.rn);
-  return {v: 2, kind: 'lig', name: (S && S.name) || pdbId || 'structure', cut, made: new Date().toISOString(),
-    lig: {rn: t.rn, ch: t.ch, rs: t.rs, ic: t.ic, desc: (g && g.name) || ''},
-    crit: {hb: HBSET.max, salt: HBSET.salt, merge: HBSET.merge}, colors, atoms, bonds, res: [...res.values()], contacts};
+  const desc = rn => { const g = hetGroups(S).find(x => x.rn === rn); return (g && g.name) || ''; };
+  const t0 = all[0], lig = {rn: t0.rn, ch: t0.ch, rs: t0.rs, ic: t0.ic, desc: desc(t0.rn)};
+  if (multi) lig.parts = all.map(t => ({rn: t.rn, ch: t.ch, rs: t.rs, ic: t.ic, tag: tagOf.get(`${t.ch}|${t.rs}|${t.ic}|${t.rn}`), c: compOf.get(`${t.ch}|${t.rs}|${t.ic}|${t.rn}`), desc: desc(t.rn)}));
+  return {v: 2, kind: 'lig', name: (S && S.name) || pdbId || 'structure', cut, made: new Date().toISOString(), lig,
+    crit: {hb: HBSET.max, salt: HBSET.salt, merge: HBSET.merge}, colors, atoms, bonds, res: [...res.values()], contacts, inner};
 }
-/* what the 2D diagram is drawn around: the nucleic acids, or one copy of a ligand (ions are single atoms: left out) */
+const parseRes = s => { const [ch, rs, ic, rn] = s.split(','); return {ch, rs: +rs, ic, rn}; };
+const resCode = t => [t.ch, t.rs, t.ic, t.rn].join(',');
+/* what the 2D diagram is drawn around: the nucleic acids, one ligand copy, or a group of bonded ligand residues
+   (single-atom ions are left out as centres; they can be drawn with a ligand) */
 function fillMapTargets() {
   const sel = $('#dnaMapTarget'); if (!sel) return;
   const v = sel.value, S = structs[active], list = [];
   if (chains.some(c => c.nucleic)) list.push(['nuc', '核酸（DNA・RNA）']);
+  for (const g of ligGroups(S))
+    list.push(['grp|' + g.map(resCode).join(';'), esc(`まとまり ${g.map(t => `${t.rn} ${t.ch}${t.rs}${t.ic}`).join(' – ')}（${g.length} 残基）`)]);
   for (const g of hetGroups(S)) if (g.kind === 'lig') for (const c of g.copies)
-    list.push([['lig', c.chain, c.resno, c.ins, g.rn].join('|'), esc(`リガンド ${g.rn} ${c.chain}${c.resno}${c.ins}${g.name ? ' — ' + g.name.slice(0, 28) : ''}`)]);
+    list.push(['lig|' + resCode({ch: c.chain, rs: c.resno, ic: c.ins, rn: g.rn}), esc(`リガンド ${g.rn} ${c.chain}${c.resno}${c.ins}${g.name ? ' — ' + g.name.slice(0, 28) : ''}`)]);
   opts(sel, list.length ? list : [['', '（核酸もリガンドもありません）']]);
   if (list.some(x => x[0] === v)) sel.value = v;
   $('#dnaMapBtn').disabled = !list.length;
+  fillMapWith();
 }
+const mapMain = () => { const v = $('#dnaMapTarget').value || ''; return v.startsWith('lig|') || v.startsWith('grp|') ? v.slice(4).split(';').map(parseRes) : null; };
+/* other ligands and ions near the chosen ligand, to tick and draw in the same figure as structures */
+function fillMapWith() {
+  const box = $('#dnaMapWith'); if (!box) return;
+  const main = mapMain(), S = structs[active];
+  if (!main || !comp) { box.innerHTML = ''; return; }
+  const was = new Set([...box.querySelectorAll('input:checked')].map(x => x.value));
+  const cut = Math.min(8, Math.max(3, +$('#dnaMapCut').value || 5)), mine = new Set(main.map(resCode));
+  const near = comp.structure.getAtomSetWithinSelection(new NGL.Selection(ligSel(main)), cut), found = new Map();
+  comp.structure.eachAtom(a => {
+    if (!near.isSet(a.index)) return;
+    const t = {ch: a.chainname, rs: a.resno, ic: a.inscode || '', rn: a.resname}, k = resCode(t);
+    if (!mine.has(k) && !found.has(k)) found.set(k, t);
+  }, new NGL.Selection('/0 and (ligand or ion) and not water and not hydrogen' + (S && S.hetHiddenSele ? ' and not ' + S.hetHiddenSele : '')));
+  box.innerHTML = found.size ? '<span>一緒に構造式で描く：</span>' + [...found].map(([k, t]) => `<label><input type="checkbox" value="${esc(k)}"${was.has(k) ? ' checked' : ''}> ${esc(`${t.rn} ${t.ch}${t.rs}${t.ic}`)}</label>`).join(' ')
+    : '<span>（近くにほかのリガンド・イオンはありません）</span>';
+}
+$('#dnaMapTarget').addEventListener('change', fillMapWith);
+$('#dnaMapCut').addEventListener('change', fillMapWith);
 $('#dnaMapBtn').onclick = () => {
   if (!comp) return status('先に構造を読み込んでください', true);
   const cut = Math.min(8, Math.max(3, +$('#dnaMapCut').value || 5)), tv = $('#dnaMapTarget').value || 'nuc';
   let data;
   try {
     if (tv === 'nuc') data = dnaMapData(cut);
-    else { const [, ch, rs, ic, rn] = tv.split('|'); data = ligMapData({ch, rs: +rs, ic, rn}, cut); }
+    else {
+      const comps = [mapMain(), ...[...document.querySelectorAll('#dnaMapWith input:checked')].map(x => [parseRes(x.value)])];
+      data = ligMapData(comps, cut);
+    }
   } catch (e) { return status('2Dマップ用の解析に失敗: ' + (e.message || e), true); }
   try { localStorage.setItem(MAP_KEY, JSON.stringify(data)); } catch (e) { return status('2Dマップにデータを渡せませんでした（ブラウザの保存領域）', true); }
   const w = window.open('../shikaplot/', 'shikamol_map');
   if (!w) return status('ポップアップがブロックされました。許可してからもう一度押してください', true);
-  status(data.kind === 'lig' ? `リガンド ${data.lig.rn} の2D図を開きました（相互作用 ${data.contacts.length} 件、残基 ${data.res.length}）`
+  const nm = data.kind === 'lig' ? (data.lig.parts ? data.lig.parts.reduce((s, p, i) => s + (i ? (p.c === data.lig.parts[i - 1].c ? '–' : '+') : '') + p.rn, '') : data.lig.rn) : '';
+  status(data.kind === 'lig' ? `リガンド ${nm} の2D図を開きました（相互作用 ${data.contacts.length} 件、残基 ${data.res.length}）`
     : `2Dマップを開きました（相互作用 ${data.contacts.length} 件、残基 ${data.res.length}）`);
 };
 function queueIfc(A, B, zoom, groups) {

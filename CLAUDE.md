@@ -105,9 +105,11 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   - Mutations: `mutRun`, mutagenesis.
   - Measurements; the right-click menu ("the menu"); share links (`packLink`).
   - 2D interaction diagrams: the section "2D 相互作用図（ShikaPlot）" (`#dnaMapTarget`, filled by `fillMapTargets`)
-    picks the partner. `ligMapData` analyses one ligand copy and sends the atoms and bonds of each amino acid around it (ligand rings come from `ligRings`, its charged groups
+    picks the partner. `ligMapData(comps, cut)` analyses one ligand copy or a group of bonded ligand residues (`ligGroups`), plus
+    any ligands or ions ticked to draw with it (`#dnaMapWith`, `fillMapWith`), and sends the atoms and bonds of each amino acid around it (ligand rings come from `ligRings`, its charged groups
     from `ligCharges`, both used by every analysis).
-  - DNA 2D map: `dnaMapData` analyses and hands the result (localStorage `shikamol_dnamap`) to ShikaPlot,
+  - DNA 2D map: `dnaMapData` analyses (metal ions get `ion`; `mlinks` lists protein residues coordinating metals that
+    touch the nucleic acid) and hands the result (localStorage `shikamol_dnamap`) to ShikaPlot,
     a separate repository (strb-sho7/shikaplot) opened at `../shikaplot/`. ShikaPlot can ask ShikaMol to turn the
     view down the DNA axis (`shikamol_dnamap_view`). Changing the data format means changing ShikaPlot too.
 - **Devices.** `IOS` and the user-agent checks: tablets favour speed, and whole EM maps are for a PC only.
