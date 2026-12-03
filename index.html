@@ -766,6 +766,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
 
   <h2>2D 相互作用図（ShikaPlot） <span class="small an"></span></h2>
   <div class="small" style="margin:2px 0 4px">相手を選んで「相互作用と界面面積を計算」を押すと、結果が画面下の表に出ます。その同じ結果を「ShikaPlot で図にする」で論文用の 2D 図にします。判定は上の「判定条件」と同じです。</div>
+  <div class="small" style="margin:0 0 4px">タンパク質どうし（Chain 間・対称分子との界面）の図は、画面下の表の各行の「ShikaPlot で図にする」から作れます。</div>
   <div class="row"><select id="dnaMapTarget" style="max-width:100%" title="核酸を選ぶと DNA・RNA の模式図に、リガンドを選ぶとその化学構造のまわりに残基を並べた図になります"></select></div>
   <div class="small" id="dnaMapWith" style="margin:2px 0 4px;display:flex;flex-wrap:wrap;gap:2px 10px" title="チェックしたリガンド・イオンも、同じ図に構造式で描きます。それらどうしの相互作用（金属の配位など）も線で描きます"></div>
   <div class="small" id="dnaMapCutNote" style="margin:2px 0 4px" title="距離は「判定条件」の「その他の接触」で変えられます。すべての解析で同じ値を使います"></div>
@@ -1390,7 +1391,8 @@ const EXACT = new Map(Object.entries({
   '相手を選ぶと、そのまわりの相互作用を別ページ（ShikaPlot）で論文用の 2D 図に描きます。判定は上の「判定条件」と同じです。': 'Choose a partner to draw the interactions around it as a 2D figure for papers on a separate page (ShikaPlot). The criteria are those above.',
   '核酸を選ぶと DNA・RNA の模式図に、リガンドを選ぶとその化学構造のまわりに残基を並べた図になります': 'Nucleic acids give a schematic of the DNA or RNA; a ligand gives its chemical structure with the residues around it',
   'どの種類の相互作用でもない残基も、この距離以内なら「その他の接触」として載せます': 'Residues with no typed interaction are listed as "other contacts" when within this distance',
-  'ShikaPlot で図にする': 'Draw in ShikaPlot', '相互作用と界面面積を計算': 'Compute interactions and interface area',
+  'ShikaPlot で図にする': 'Draw in ShikaPlot',
+  'タンパク質どうし（Chain 間・対称分子との界面）の図は、画面下の表の各行の「ShikaPlot で図にする」から作れます。': 'Protein–protein figures (between chains, or with a symmetry copy) are made with "Draw in ShikaPlot" on each row of the table at the bottom.', '相互作用と界面面積を計算': 'Compute interactions and interface area',
   '相手を選んで「相互作用と界面面積を計算」を押すと、結果が画面下の表に出ます。その同じ結果を「ShikaPlot で図にする」で論文用の 2D 図にします。判定は上の「判定条件」と同じです。': 'Choose a partner and press "Compute interactions and interface area": the result appears in the table at the bottom, and "Draw in ShikaPlot" turns that same result into a 2D figure for papers. The criteria are those above.',
   '選んだ相手とそのまわりの相互作用と埋没表面積を計算し、画面下の「チェーン間の相互作用と界面面積」の表に載せます': 'Computes the interactions and buried surface area around the chosen partner and lists them in the "Chain interactions and interface area" table at the bottom',
   '計算した結果を、そのまま ShikaPlot で図にします（計算し直しはしません）': 'Draws the computed result in ShikaPlot as it is (nothing is computed again)',
@@ -1643,6 +1645,7 @@ const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベー�
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
 const PATTERNS = [
   P(/^2Dマップを開きました（相互作用 (\d+) 件、残基 (\d+)）$/, (m, a, b) => `Opened the 2D map (${a} interactions, ${b} residues)`),
+  P(/^界面の2D図を開きました（相互作用 (\d+) 件、残基 (\d+)）$/, (m, a, b) => `Opened the interface 2D diagram (${a} interactions, ${b} residues)`),
   P(/^リガンド (\S+) の2D図を開きました（相互作用 (\d+) 件、残基 (\d+)）$/, (m, l, a, b) => `Opened the 2D diagram of ligand ${l} (${a} interactions, ${b} residues)`),
   P(/^リガンド (\S+ \S+)( — .*)?$/, (m, a, b) => `Ligand ${a}${b || ''}`),
   P(/^まとまり (.+)（(\d+) 残基）$/, (m, a, n) => `Group ${a} (${n} residues)`),
@@ -5557,7 +5560,7 @@ function ifcBody(e, C) {
   rows.sort((x, y) => order.indexOf(x.it.t) - order.indexOf(y.it.t) || (x.it.d ?? x.it.d1) - (y.it.d ?? y.it.d1));
   const all = e.pairs.flatMap(p => p.items), nbb = all.filter(isBBBB).length, nOn = rows.filter(x => x.on).length;
   const head = `<div class="fh"><b>相互作用 ${rows.length} 件</b><span>（表示 ${nOn}）</span><span class="sechint">残基の組 ${shown.length}（関与する残基 ${nRes}）</span>
-${e.sel ? '<button data-k="ifplot" class="pri" title="この結果をそのまま ShikaPlot で図にします">ShikaPlot で図にする</button>' : ''}<button data-k="ifcopy" title="この結果の表をコピー（TSV）">コピー</button><button data-k="ifopts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button></div>
+<button data-k="ifplot" class="pri" title="この結果をそのまま ShikaPlot で図にします">ShikaPlot で図にする</button><button data-k="ifcopy" title="この結果の表をコピー（TSV）">コピー</button><button data-k="ifopts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button></div>
     <details class="fdet ifsub" data-sub="flt"${e.ui.flt !== false ? ' open' : ''}><summary>種類で絞り込む</summary><div class="ft">${order.map(t => `<label><input type="checkbox" data-t="${t}" ${ifOn[t] ? 'checked' : ''}><span class="sw" style="background:${IT[t].c}"></span>${IT[t].n} ${cnt[t]}</label>`).join('')}<span class="fsep"></span><label title="タンパク質の主鎖原子（N・CA・C・O）どうし"><input type="checkbox" data-c="bb" ${ifCat.bb ? 'checked' : ''}>主鎖どうし ${nbb}</label>
       <label title="側鎖・核酸・リガンド・水・金属が関わるもの（主鎖とDNAリン酸の水素結合なども含む）"><input type="checkbox" data-c="other" ${ifCat.other ? 'checked' : ''}>それ以外 ${all.length - nbb}</label>
       <button data-k="ifall">全表示</button><button data-k="ifnone">全非表示</button></div></details>`;
@@ -5976,11 +5979,45 @@ function mapState() {
   box.textContent = e ? `計算済み：解析 ${e.n}「${ifcTitle(e)}」（${e.bsa ? `界面 ${Math.round(e.bsa.iface)} Å²、` : ''}相互作用 ${e.mapData.contacts.length} 件）。「ShikaPlot で図にする」でこの結果を図にします`
     : had ? '相手や条件が変わりました。「相互作用と界面面積を計算」を押し直してください' : '「相互作用と界面面積を計算」を押すと、結果が画面下の表に出て、その結果を ShikaPlot で図にできます';
 }
+/* a protein–protein row of the interface table (two chains, a chain and its symmetry copy, or two groups of chains) for
+   ShikaPlot's two-column diagram: the residues of each side with their secondary-structure element, buried area and
+   side, and one contact per interaction (or a plain contact for pairs that are only close). Pairs that are the turned-
+   round copy across a 2-fold axis keep a twin flag, so ShikaPlot can show each pair once */
+function ppMapData(e) {
+  const res = new Map(), contacts = [], B = e.bsa, per = new Map(B ? B.perRes.map(r => [r.key, r]) : []);
+  const side = (a, si) => {
+    if (!res.has(a.key)) {
+      const pr = per.get(a.key);
+      res.set(a.key, {key: a.key, ch: a.ch, rn: a.rn, rs: a.rs, ic: a.ic, kind: a.kind, one: ONE[a.rn] || a.rn, side: si,
+        bsa: pr ? +pr.bsa.toFixed(1) : 0, sasa: pr ? +pr.sasa.toFixed(1) : 0});
+    }
+    return a.key;
+  };
+  const nm = x => !x ? '' : x.names ? x.names.join('/') : x.an || 'ring';
+  for (const p of e.pairs) {
+    const items = p.items.length ? p.items : p.min <= e.cut ? [{t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min}] : [];
+    if (!items.length) continue;
+    const a = side(p.ra, 0), b = side(p.rb, 1);
+    for (const it of items) contacts.push({a, b, t: it.t, d: +(it.d ?? it.d1).toFixed(2), aa: nm(it.a), ba: nm(it.b), sub: it.sub || '',
+      w: it.w ? it.w.rn + it.w.rs : '', twin: p.twin ? 1 : 0});
+  }
+  // buried residues without a listed interaction still belong to the interface (shown when the figure asks for them)
+  if (B) for (const r of B.perRes) if (!res.has(r.key) && r.bsa >= 1) {
+    const m = e.resMaps.findIndex(x => x.has(r.key)), a0 = m >= 0 && e.resMaps[m].get(r.key)[0];
+    if (a0) side(a0, m);
+  }
+  mapSS(res, '/0 and not water');
+  const colors = {}; chains.forEach(c => { colors[c.name] = c.color; });
+  const S = e.st, sn = ifcSymNote(e);
+  return {v: 2, kind: 'pp', name: (S && S.name) || pdbId || 'structure', cut: e.cut, made: new Date().toISOString(),
+    pp: {chA: e.groups ? e.groups[0].join('+') : e.chA, chB: e.groups ? e.groups[1].join('+') : e.chB === '*' ? '*' : e.chB, sym: sn || '', sym2: !!e.sym2},
+    crit: {hb: HBSET.max, salt: HBSET.salt, merge: HBSET.merge}, colors, res: [...res.values()], contacts};
+}
 // what ShikaPlot receives: the row's data, with the row's number, title and areas so the figure can name its source
 function mapPayload(e) {
   if (e.stale) ifcRerun(e);
   const B = e.bsa;
-  return {...e.mapData, ana: {n: e.n, title: ifcTitle(e), cut: e.cut, iface: B ? Math.round(B.iface) : null, total: B ? Math.round(B.total) : null,
+  return {...(e.sel ? e.mapData : withStruct(e.st, () => ppMapData(e))), ana: {n: e.n, title: ifcTitle(e), cut: e.cut, iface: B ? Math.round(B.iface) : null, total: B ? Math.round(B.total) : null,
     sideA: B ? Math.round(B.totA) : null, sideB: B ? Math.round(B.totB) : null}};
 }
 $('#dnaMapRun').onclick = () => {
@@ -6008,6 +6045,7 @@ function mapSend(e) {
   const w = window.open('../shikaplot/', 'shikamol_map');
   if (!w) return status('ポップアップがブロックされました。許可してからもう一度押してください', true);
   const nm = data.kind === 'lig' ? (data.lig.parts ? data.lig.parts.reduce((s, p, i) => s + (i ? (p.c === data.lig.parts[i - 1].c ? '–' : '+') : '') + p.rn, '') : data.lig.rn) : '';
+  if (data.kind === 'pp') return status(`界面の2D図を開きました（相互作用 ${data.contacts.length} 件、残基 ${data.res.length}）`);
   status(data.kind === 'lig' ? `リガンド ${nm} の2D図を開きました（相互作用 ${data.contacts.length} 件、残基 ${data.res.length}）`
     : `2Dマップを開きました（相互作用 ${data.contacts.length} 件、残基 ${data.res.length}）`);
 };
