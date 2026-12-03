@@ -113,7 +113,13 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     a separate repository (strb-sho7/shikaplot) opened at `../shikaplot/`. ShikaPlot can ask ShikaMol to turn the
     view down the DNA axis (`shikamol_dnamap_view`). Changing the data format means changing ShikaPlot too.
   - ShikaPlot can also load this page hidden (`?embed=shikaplot`, `EMBED`: no auto-save, restore banner or history
-    entries). It sends `sp: load | with | analyze` messages; the reply runs `mapBuild()` (shared with `#dnaMapBtn`).
+    entries). It sends `sp: load | with | analyze` messages; the reply (`analyze`) sends `mapPayload(mapReady() || mapRunNow())`.
+  - Analysis first, then the figure: `#dnaMapRun` runs `mapRunNow()` (`mapSpec`, `mapCompute`: `analyseSel` + `buriedArea`)
+    and adds a row with `sel` to `ifcHist`; `#dnaMapBtn` is enabled only when `mapReady()` finds a fresh row with the same
+    `mapSig` (structure, partner, with, cut, `HBSET`), and `mapSend` hands `mapPayload(e)` (data + `ana`: row number, title,
+    cut, areas) to ShikaPlot. Such rows have a "ShikaPlot で図にする" button in the table. The contact distance is the
+    criterion `HBSET.cont` (`contCut()`, field `#ifCut`, default 4.0 Å), used by every analysis; ShikaPlot reads and sets
+    it through localStorage `pdv_crit2` (a `storage` listener keeps open tabs in step).
     A structure file for ShikaPlot's 3D button arrives at `#shikaplot-open-structure` (`structTabOpener`).
 - **Devices.** `IOS` and the user-agent checks: tablets favour speed, and whole EM maps are for a PC only.
 

@@ -725,7 +725,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="frow"><span class="fl">金属配位</span><select data-crit="metal"><option value="2.6">2.6 Å</option><option value="2.8">2.8 Å</option><option value="3">3.0 Å（PLIP・Mol*）</option></select></div>
   <div class="frow"><span class="fl">ハロゲン結合</span><select data-crit="hal"><option value="3.5">3.5 Å</option><option value="4">4.0 Å（PLIP・Mol*）</option></select></div>
   <div class="frow"><span class="fl">水を介した水素結合</span><span class="small">水素結合と同じ上限</span></div>
-  <div class="frow"><span class="fl">その他の接触<small>重原子間</small></span><div class="fc" style="white-space:nowrap;flex-wrap:nowrap;align-items:center;gap:4px" title="Chain 間の解析で、重原子どうしがこの距離以内なら「その他の接触」とします"><input type="number" id="ifCut" value="4.0" step="0.1" min="3" max="6" style="width:64px"> <span class="small">Å（Chain間のみ）</span></div></div>
+  <div class="frow"><span class="fl">その他の接触<small>重原子間</small></span><div class="fc" style="white-space:nowrap;flex-wrap:nowrap;align-items:center;gap:4px" title="重原子どうしがこの距離以内で、ほかの種類に当たらない残基の組を「その他の接触」とします。Chain 間の解析・2D 相互作用図・クリックした残基・変異の解析・ShikaPlot のすべてでこの値を使います"><input type="number" id="ifCut" value="4.0" step="0.1" min="3" max="6" style="width:64px"> <span class="small">Å（共通）</span></div></div>
     <div class="row small"><label title="Lys・Arg・His と Asp・Glu・リン酸のように、電荷をもつ基どうしの水素結合は塩橋と同じ相互作用です。オフにすると「水素結合」と「塩橋」の2行で表示します"><input type="checkbox" id="critMerge"> 塩橋と重なる水素結合は「塩橋（水素結合あり）」の1行にまとめる</label></div>
     <div class="row small"><button id="critReset">初期値に戻す</button><span>水を介した水素結合は水素結合と同じ上限です。設定はセッションにも保存されます。</span></div>
   </details>
@@ -749,10 +749,12 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </details>
 
   <h2>2D 相互作用図（ShikaPlot） <span class="small an"></span></h2>
-  <div class="small" style="margin:2px 0 4px">相手を選ぶと、そのまわりの相互作用を別ページ（ShikaPlot）で論文用の 2D 図に描きます。判定は上の「判定条件」と同じです。</div>
+  <div class="small" style="margin:2px 0 4px">相手を選んで「相互作用と界面面積を計算」を押すと、結果が画面下の表に出ます。その同じ結果を「ShikaPlot で図にする」で論文用の 2D 図にします。判定は上の「判定条件」と同じです。</div>
   <div class="row"><select id="dnaMapTarget" style="max-width:100%" title="核酸を選ぶと DNA・RNA の模式図に、リガンドを選ぶとその化学構造のまわりに残基を並べた図になります"></select></div>
   <div class="small" id="dnaMapWith" style="margin:2px 0 4px;display:flex;flex-wrap:wrap;gap:2px 10px" title="チェックしたリガンド・イオンも、同じ図に構造式で描きます。それらどうしの相互作用（金属の配位など）も線で描きます"></div>
-  <div class="row" title="どの種類の相互作用でもない残基も、この距離以内なら「その他の接触」として載せます"><button class="pri" id="dnaMapBtn">ShikaPlot で図にする</button><span class="small">接触</span><input type="number" id="dnaMapCut" value="5.0" step="0.5" min="3" max="8" style="width:56px"><span class="small">Å 以内</span></div>
+  <div class="small" id="dnaMapCutNote" style="margin:2px 0 4px" title="距離は「判定条件」の「その他の接触」で変えられます。すべての解析で同じ値を使います"></div>
+  <div class="row"><button class="pri" id="dnaMapRun" title="選んだ相手とそのまわりの相互作用と埋没表面積を計算し、画面下の「チェーン間の相互作用と界面面積」の表に載せます">相互作用と界面面積を計算</button><button id="dnaMapBtn" disabled title="計算した結果を、そのまま ShikaPlot で図にします（計算し直しはしません）">ShikaPlot で図にする</button></div>
+  <div class="small" id="dnaMapState" style="margin:2px 0 4px"></div>
 
   <h2>保存度（ConSurf風） <span class="small an"></span></h2>
   <div class="row"><span class="small">Chain</span><select id="consChain"></select></div>
@@ -920,7 +922,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <label><input type="checkbox" id="focusSc" checked> 選んだ残基の周囲もスティック表示</label>
     <label><input type="checkbox" id="focusZoom" checked> 選んだ場所にズーム</label>
   </div>
-  <div class="frow"><span class="fl">周囲の範囲<small>スティック表示</small></span><div class="fc"><input type="range" id="focusR" min="3" max="6" step="0.5" value="5" title="選んだ残基から、どこまでの距離にある残基をスティックで表示するか（原子どうしの距離）"><span class="lv">5.0 Å</span></div></div>
+  <div class="frow"><span class="fl">周囲の範囲<small>表示のみ</small></span><div class="fc"><input type="range" id="focusR" min="3" max="6" step="0.5" value="5" title="選んだ残基から、どこまでの距離にある残基をスティックで表示するか（原子どうしの距離）。表示だけの範囲で、相互作用の判定には「解析」タブの「判定条件」の距離を使います"><span class="lv">5.0 Å</span></div></div>
   <div class="small">「周囲」をオフにすると、選んだ残基だけを表示します（分子ウィンドウ左下の「周囲」ボタンでも切り替えられます）。「ズーム」をオフにすると、選んでも視点は動きません（背景クリックで解除しても視点はそのままです）。</div>
   <div class="subh">スティック</div>
   <div class="frow"><span class="fl">表示形式</span><select id="focusStyle"></select></div>
@@ -1274,7 +1276,7 @@ const EXACT = new Map(Object.entries({
   "ここにドロップ（構造・マップ・MTZ・マップ係数・セッション）": "Drop here (structure, map, MTZ, map coefficients, session)",
   "「二次構造をはっきり」は PyMOL の Flat Sheets ＋ Fancy Sheets に近い描き方です。ヘリックスは端で切り、βストランドは平たい矢印、ループ・ターンは細い筒にします": "\"Clear secondary structure\" is close to PyMOL's Flat Sheets + Fancy Sheets: helices cut at their ends, β strands as flat arrows, loops and turns as thin tubes", "ヘリックスとβストランドをはっきり描き、ループ・ターンを細い筒にしています（βストランドの矢印の先が C 末側）": "Helices and β strands drawn clearly, loops and turns as thin tubes (strand arrows point to the C-terminus)",
   "描き方": 'Style', "βストランドを矢印に": "β strands as arrows", "二次構造をはっきり": "Clear secondary structure", "「二次構造をはっきり」は PyMOL の Flat Sheets ＋ Fancy Sheets に近い描き方です": "\"Clear secondary structure\" is close to PyMOL's Flat Sheets + Fancy Sheets", "ヘリックスとβストランドをはっきり描き、ループ・ターンを細くしています（βストランドの矢印の先が C 末側）": "Helices and β strands drawn clearly with thin loops and turns (strand arrows point to the C-terminus)", "カートゥーンを標準の描き方に戻しました": "Cartoon back to the standard style",
-  "βストランド": "β strands", "帯（今までの描き方）": "Ribbons (as before)", "矢印": "Arrows", "矢印にすると、ストランドの向き（平行・逆平行）がひと目で分かります": "With arrows, the direction of each strand (parallel or antiparallel) is clear at a glance", "βストランドを矢印で描いています（矢印の先が C 末側）": "β strands drawn as arrows (pointing to the C-terminus)", "βストランドを帯で描いています": "β strands drawn as ribbons", "選んだ残基の周囲もスティック表示": "Also show the surrounding residues as sticks", "周囲の範囲": "Surroundings", "スティック表示": "shown as sticks", "選んだ残基から、どこまでの距離にある残基をスティックで表示するか（原子どうしの距離）": "How far from the selected residues other residues are shown as sticks (atom–atom distance)", "選んだ残基の周囲もスティック表示するかどうか（「表示・出力」タブの「③ クリックしたときの表示」と同じ設定）": "Whether the surrounding residues are also shown as sticks (the same setting as \"③ On click\" in the Display & export tab)", "色: 二次構造（ヘリックス赤・β水色）": "Colour: secondary structure (helix red, β sky blue)", "ヘリックス（αヘリックス・3₁₀ヘリックス）を赤、βストランドを水色、それ以外を薄い灰色で塗ります。二次構造の判定方法は構造パネルで切り替えられます": "Helices (α and 3₁₀) red, β strands sky blue, everything else light grey. Change the secondary structure assignment in the Structure panel", "二次構造で色分けしています：ヘリックス＝赤、βストランド＝水色、それ以外＝薄い灰色": "Coloured by secondary structure: helix red, β strand sky blue, others light grey",
+  "βストランド": "β strands", "帯（今までの描き方）": "Ribbons (as before)", "矢印": "Arrows", "矢印にすると、ストランドの向き（平行・逆平行）がひと目で分かります": "With arrows, the direction of each strand (parallel or antiparallel) is clear at a glance", "βストランドを矢印で描いています（矢印の先が C 末側）": "β strands drawn as arrows (pointing to the C-terminus)", "βストランドを帯で描いています": "β strands drawn as ribbons", "選んだ残基の周囲もスティック表示": "Also show the surrounding residues as sticks", "周囲の範囲": "Surroundings", "スティック表示": "shown as sticks", "表示のみ": "display only", "選んだ残基から、どこまでの距離にある残基をスティックで表示するか（原子どうしの距離）。表示だけの範囲で、相互作用の判定には「解析」タブの「判定条件」の距離を使います": "How far from the selected residues other residues are shown as sticks (atom–atom distance). Display only: interactions are judged with the distance in the criteria (Analysis tab)", "選んだ残基の周囲もスティック表示するかどうか（「表示・出力」タブの「③ クリックしたときの表示」と同じ設定）": "Whether the surrounding residues are also shown as sticks (the same setting as \"③ On click\" in the Display & export tab)", "色: 二次構造（ヘリックス赤・β水色）": "Colour: secondary structure (helix red, β sky blue)", "ヘリックス（αヘリックス・3₁₀ヘリックス）を赤、βストランドを水色、それ以外を薄い灰色で塗ります。二次構造の判定方法は構造パネルで切り替えられます": "Helices (α and 3₁₀) red, β strands sky blue, everything else light grey. Change the secondary structure assignment in the Structure panel", "二次構造で色分けしています：ヘリックス＝赤、βストランド＝水色、それ以外＝薄い灰色": "Coloured by secondary structure: helix red, β strand sky blue, others light grey",
   "精密化の MTZ（Phenix の 2FOFCWT / FOFCWT、Refmac の FWT / DELFWT など）から、ブラウザの中で密度を計算します。PDB ID のない構造でも使えます。RCSB PDB のエントリーのページの「Download Files」から取った wwPDB のマップ係数（2fo-fc と fo-fc の map coefficients の CIF。2つ同時に選べます。.gz のままで可）も読み込めます。ボタンを使わず、ファイルを画面のどこにでもドラッグ＆ドロップしても読み込めます。ファイルはどこにも送信されません。": "Computes density in your browser from a refinement MTZ (Phenix 2FOFCWT / FOFCWT, Refmac FWT / DELFWT, etc.). Works for structures without a PDB ID. wwPDB map coefficients from \"Download Files\" on an RCSB PDB entry page (the 2fo-fc and fo-fc map-coefficient CIFs; both can be chosen at once, .gz is fine) can be read too. Files can also be dragged and dropped anywhere on the page instead of using the button. The files are not sent anywhere.",
   "このブラウザは .gz を展開できません。展開してから読み込んでください": "This browser cannot unpack .gz; unpack it first",
   "空間群が分かりません。先に構造を読み込んでください": "Unknown space group. Open the structure first",
@@ -1290,7 +1292,7 @@ const EXACT = new Map(Object.entries({
   "表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）": "Style (sticks, CPK), thickness, side chain only and so on are set in the display settings of the Display & export tab (shared with clicked residues)", 
   "2Dマップの軸方向の図と同じ向きにしました（DNA の軸を手前から奥へ、0° を上）": "Turned to match the axial view of the 2D map (DNA axis pointing away, 0° up)", "Å 以内": "Å or closer", "核酸の Chain がありません": "No nucleic-acid chain", "2Dマップにデータを渡せませんでした（ブラウザの保存領域）": "Could not pass the data to the 2D map (browser storage)", "ポップアップがブロックされました。許可してからもう一度押してください": "The pop-up was blocked. Allow it and press again",
   "チェーン間の相互作用と界面面積の解析結果": "Chain interaction and interface area results", "結果は画面下の「チェーン間の相互作用と界面面積」タブに出ます。": "Results appear in the \"Chain interactions and interface area\" tab under the viewer.",
-  "Å（Chain間のみ）": "Å (chain–chain only)", "Chain 間の解析で、重原子どうしがこの距離以内なら「その他の接触」とします": "In the chain–chain analysis, heavy atoms within this distance count as \"Other contact\"",
+  "Å（共通）": "Å (shared)", "重原子どうしがこの距離以内で、ほかの種類に当たらない残基の組を「その他の接触」とします。Chain 間の解析・2D 相互作用図・クリックした残基・変異の解析・ShikaPlot のすべてでこの値を使います": "Residue pairs with heavy atoms within this distance and no typed interaction count as \"Other contact\". Chain–chain analysis, 2D diagrams, clicked residues, mutations and ShikaPlot all use this value", "距離は「判定条件」の「その他の接触」で変えられます。すべての解析で同じ値を使います": "Change the distance under \"Other contacts\" in the criteria; every analysis uses the same value",
   "3D表示に付ける:": "Show in 3D:", "水を介した水素結合": "Water bridge", "水素結合と同じ上限": "same limit as H-bonds", "重原子間": "heavy atoms", "Å（Chain間の解析だけ）": "Å (chain–chain analysis only)", "左の ☑ は Chain 間の解析で表示する種類、右の数字は見つかった数です。": "☑ on the left: types shown in the chain–chain analysis; the number on the right: how many were found.", "Chain間の解析で表示する": "Show in the chain–chain analysis", 
   "操作の記録": "Log", "これまでの操作とその結果の記録（新しいものが下）": "Record of operations and their results (newest at the bottom)", "このページを開いてからの操作の記録です（新しいものが下）": "Operations since this page was opened (newest at the bottom)", "操作の記録をコピーしました": "Log copied", "選択を解除": 'Clear selection',
   "保存した選択": "Saved selections", "保存した選択と最近の選択の履歴": "Saved selections and recent history", "残基を選んで分子ウィンドウ左上の「★ 選択を保存」を押すと、名前を付けてここに残せます。左のチェックを入れると、その残基を選んだ色で常に表示します。セッションにも入ります。": "Select residues and press \"★ Save selection\" at the top left of the viewer to keep them here under a name. Tick the box on the left to keep them always shown in their colour. They are kept in sessions too.",
@@ -1372,7 +1374,16 @@ const EXACT = new Map(Object.entries({
   '相手を選ぶと、そのまわりの相互作用を別ページ（ShikaPlot）で論文用の 2D 図に描きます。判定は上の「判定条件」と同じです。': 'Choose a partner to draw the interactions around it as a 2D figure for papers on a separate page (ShikaPlot). The criteria are those above.',
   '核酸を選ぶと DNA・RNA の模式図に、リガンドを選ぶとその化学構造のまわりに残基を並べた図になります': 'Nucleic acids give a schematic of the DNA or RNA; a ligand gives its chemical structure with the residues around it',
   'どの種類の相互作用でもない残基も、この距離以内なら「その他の接触」として載せます': 'Residues with no typed interaction are listed as "other contacts" when within this distance',
-  'ShikaPlot で図にする': 'Draw in ShikaPlot', '核酸（DNA・RNA）': 'Nucleic acids (DNA, RNA)', '（核酸もリガンドもありません）': '(no nucleic acids or ligands)',
+  'ShikaPlot で図にする': 'Draw in ShikaPlot', '相互作用と界面面積を計算': 'Compute interactions and interface area',
+  '相手を選んで「相互作用と界面面積を計算」を押すと、結果が画面下の表に出ます。その同じ結果を「ShikaPlot で図にする」で論文用の 2D 図にします。判定は上の「判定条件」と同じです。': 'Choose a partner and press "Compute interactions and interface area": the result appears in the table at the bottom, and "Draw in ShikaPlot" turns that same result into a 2D figure for papers. The criteria are those above.',
+  '選んだ相手とそのまわりの相互作用と埋没表面積を計算し、画面下の「チェーン間の相互作用と界面面積」の表に載せます': 'Computes the interactions and buried surface area around the chosen partner and lists them in the "Chain interactions and interface area" table at the bottom',
+  '計算した結果を、そのまま ShikaPlot で図にします（計算し直しはしません）': 'Draws the computed result in ShikaPlot as it is (nothing is computed again)',
+  '「相互作用と界面面積を計算」を押すと、結果が画面下の表に出て、その結果を ShikaPlot で図にできます': 'Press "Compute interactions and interface area": the result appears in the table at the bottom and can then be drawn in ShikaPlot',
+  '相手や条件が変わりました。「相互作用と界面面積を計算」を押し直してください': 'The partner or the criteria changed. Press "Compute interactions and interface area" again',
+  '先に「相互作用と界面面積を計算」を押してください': 'Press "Compute interactions and interface area" first',
+  '相互作用と界面面積を計算中…': 'Computing interactions and interface area…',
+  'この結果をそのまま ShikaPlot で図にします': 'Draws this result in ShikaPlot as it is',
+  'これは Chain どうしの解析です。核酸やリガンドの 2D 図は、「解析」タブの「2D 相互作用図」で相手を選んで計算すると、表と同じ結果で描けます': 'This is a chain–chain analysis. For a 2D figure of nucleic acids or a ligand, choose the partner under "2D interaction diagram" in the Analysis tab and compute it there: the figure then uses the same result as the table', '核酸（DNA・RNA）': 'Nucleic acids (DNA, RNA)', '（核酸もリガンドもありません）': '(no nucleic acids or ligands)',
   'リガンドの原子が見つかりません': 'No atoms found for the ligand',
   '一緒に構造式で描く：': 'Also draw as structures:', '（近くにほかのリガンド・イオンはありません）': '(no other ligands or ions nearby)',
   'チェックしたリガンド・イオンも、同じ図に構造式で描きます。それらどうしの相互作用（金属の配位など）も線で描きます': 'Ticked ligands and ions are drawn as structures in the same figure, with the interactions between them (metal coordination etc.)',
@@ -1594,6 +1605,9 @@ const PATTERNS = [
   P(/^リガンド (\S+ \S+)( — .*)?$/, (m, a, b) => `Ligand ${a}${b || ''}`),
   P(/^まとまり (.+)（(\d+) 残基）$/, (m, a, n) => `Group ${a} (${n} residues)`),
   P(/^2Dマップ用の解析に失敗: (.*)$/, (m, e) => `Analysis for the 2D map failed: ${e}`),
+  P(/^その他の接触：([\d.]+) Å 以内（「判定条件」で変更。すべての解析で共通）$/, (m, d) => `Other contacts: within ${d} Å (set in the criteria; shared by every analysis)`),
+  P(/^計算済み：解析 (\d+)「(.+)」（(?:界面 (\d+) Å²、)?相互作用 (\d+) 件）。「ShikaPlot で図にする」でこの結果を図にします$/, (m, n, t, a, k) => `Computed: analysis ${n} "${t.replace(/以外すべて$/, ' – everything else')}" (${a ? `interface ${a} Å², ` : ''}${k} interactions). "Draw in ShikaPlot" draws this result`),
+  P(/^計算しました：解析 (\d+)「(.+)」。結果は画面下の表に出ています$/, (m, n, t) => `Computed: analysis ${n} "${t.replace(/以外すべて$/, ' – everything else')}". The result is in the table at the bottom`),
   P(/^(.+): (.+) から取得できませんでした（30 秒間データが届かなかったため打ち切り）$/, (m, id, u) => `${id}: could not fetch from ${u} (no data for 30 s, given up)`),
   P(/^(EMD-\d+) のマップファイルを取得中 ([\d.]+)(?: \/ ([\d.]+) MB（(\d+)%）| MB)（Esc で中止）$/, (m, id, a, b, pc) => `Fetching the map file of ${id}: ${a}${b ? ` / ${b} MB (${pc}%)` : ' MB'} (Esc to stop)`),
   P(/^(EMD-\d+) のマップファイルの取得を中止しました$/, (m, id) => `Stopped fetching the map file of ${id}`),
@@ -2092,12 +2106,12 @@ let ifcHist = [], ifcShown = null, ifcSeq = 0, ifcN = 0;   // kept interface res
 let selMark = null, selMarkHidden = false, selMarkList = null, rimSuspend = 0, imgExporting = false;   // the cyan rim of the clicked selection (see selRimLayers)
 const SYM_INFO = '結晶構造で使えます。色と表示形式は元のChainに合わせ、半透明で表示します。対称分子をクリックすると、解析に加える候補として選べます。';
 const defaultUI = () => ({surfColor: 'chain', surfStyle: 'solid', surfType: 'ms', surfRes: 2, surfOp: 0.6, elec: 50, apbsR: 5, lig: true, ion: true, wat: false, ligColor: '#ffcc80', symOn: false, symCut: 5, symOp: 0.35, symInfo: SYM_INFO,
-  ifA: '', ifB: '', ifCut: '4.0', ifLabels: false, ifDist: false, ifShow: true, ifOn: {hb: true, salt: true, pi: true, catpi: true, metal: true, water: true, halogen: true, hyd: true, cont: false}});
+  ifA: '', ifB: '', ifLabels: false, ifDist: false, ifShow: true, ifOn: {hb: true, salt: true, pi: true, catpi: true, metal: true, water: true, halogen: true, hyd: true, cont: false}});
 function uiRead() {
   return {surfColor: $('#surfColor').value, surfStyle: $('#surfStyle').value, surfType: $('#surfType').value, surfRes: +$('#surfRes').value, surfOp: +$('#surfOp').value, elec: +$('#elecRange').value, apbsR: +$('#apbsRange').value,
     lig: $('#showLig').checked, ion: $('#showIon').checked, wat: $('#showWat').checked, ligColor: $('#ligColor').dataset.v,
     symOn: $('#symOn').checked, symCut: +$('#symCut').value, symOp: +$('#symOp').value, symInfo: $('#symInfo').textContent,
-    ifA: $('#ifA').value, ifB: $('#ifB').value, ifCut: $('#ifCut').value, ifLabels: $('#ifLabels').checked, ifDist: $('#ifDist').checked,
+    ifA: $('#ifA').value, ifB: $('#ifB').value, ifLabels: $('#ifLabels').checked, ifDist: $('#ifDist').checked,
     ifShow: $('#ifShow').checked, ifOn: {...ifOn}};
 }
 const surfaceToJSON = u => ({color: u.surfColor, style: u.surfStyle, type: u.surfType, res: u.surfRes, opacity: u.surfOp, elec: u.elec, apbsR: u.apbsR});
@@ -2122,7 +2136,7 @@ function uiWrite(u) {
   $('#ligColor').dataset.v = u.ligColor; $('#ligColor').style.background = u.ligColor;
   $('#symOn').checked = u.symOn; $('#symCut').value = u.symCut; $('#symOp').value = u.symOp; $('#symOpV').textContent = (+u.symOp).toFixed(2);
   $('#symInfo').textContent = u.symInfo;
-  $('#ifCut').value = u.ifCut; $('#ifLabels').checked = u.ifLabels; $('#ifDist').checked = u.ifDist; $('#ifShow').checked = u.ifShow;
+  $('#ifLabels').checked = u.ifLabels; $('#ifDist').checked = u.ifDist; $('#ifShow').checked = u.ifShow;
   Object.assign(ifOn, u.ifOn);
   fillIfSelects();
   if (u.ifA) $('#ifA').value = u.ifA;
@@ -4919,7 +4933,10 @@ const hbGeom = (D, A) => donorAngle(D, A) >= 100;     // PLIP HBOND_DON_ANGLE_MI
 /* donor–acceptor distance limit, user-selectable (PLIP 4.1 Å is generous; 3.5 Å as in Mol* / WHAT IF by default).
    Optionally +0.6 Å when S is involved (Mol* uses 4.1 Å for sulfur). Water bridges use the same limit. */
 const HB_KEY = 'pdv_crit2';
-const CRIT_DEFAULT = {max: 3.5, sExtra: true, merge: true, salt: 'molstar', hyd: 4.0, pi: 5.5, catpi: 6.0, metal: 3.0, hal: 4.0};
+const CRIT_DEFAULT = {max: 3.5, sExtra: true, merge: true, salt: 'molstar', hyd: 4.0, pi: 5.5, catpi: 6.0, metal: 3.0, hal: 4.0, cont: 4.0};
+// the distance for "other contacts" is one criterion for every analysis (chain interfaces, the 2D section, clicked residues,
+// mutations, ShikaPlot), so a table and a figure made from the same structure always count the same contacts
+const contCut = () => Math.min(6, Math.max(3, +HBSET.cont || 4));
 const HBSET = (() => { const d = {...CRIT_DEFAULT}; try { Object.assign(d, JSON.parse(localStorage.getItem(HB_KEY) || '{}')); } catch (e) {} return d; })();
 const hbLimit = (a, b) => HBSET.max + (HBSET.sExtra && (a.el === 'S' || b.el === 'S') ? 0.6 : 0);
 
@@ -5378,7 +5395,7 @@ function ifcEmphRedraw() { if (comp) { chains.forEach(chainReps); applyHet(); dr
    drawn in the viewer at a time (`ifcShown`); every structure's `ifc` is the result drawn on it, or null. */
 const IFC_TYPES = ['hb', 'salt', 'pi', 'catpi', 'metal', 'water', 'halogen', 'hyd'];
 const ifcTitle = e => `${e.chA} ⇄ ${e.chB === '*' ? e.chA + '以外すべて' : e.chB}`;
-const ifcKey = e => (e.groups ? e.groups.map(g => [...g].sort().join('+')).join('|') : e.chA + '|' + e.chB) + '|' + e.cut;
+const ifcKey = e => e.sel ? `map|${e.sel.tv}|${(e.sel.with || []).join(';')}|${e.cut}` : (e.groups ? e.groups.map(g => [...g].sort().join('+')).join('|') : e.chA + '|' + e.chB) + '|' + e.cut;
 // run fn with another structure's globals loaded (analyseInterface and drawIfc work on the active structure's globals)
 function withStruct(st, fn) {
   const cur = structs[active];
@@ -5414,6 +5431,9 @@ function undrawIfc(e) {
 }
 function ifcRerun(e) {
   withStruct(e.st, () => {
+    // a stale row is computed again with the current criteria, the contact distance included
+    e.cut = contCut();
+    if (e.sel) { e.sel = {...e.sel, cut: e.cut}; Object.assign(e, mapCompute(e.sel, e.st), {stale: false}); if (ifc === e) drawIfc(); return; }
     const r = analyseInterface(e.chA, e.chB, e.cut, e.groups);
     Object.assign(e, {pairs: r.pairs, resMaps: r.resMaps, bsa: r.bsa, stale: false});
     if (ifc === e) drawIfc();
@@ -5482,13 +5502,16 @@ function ifcBody(e, C) {
   rows.sort((x, y) => order.indexOf(x.it.t) - order.indexOf(y.it.t) || (x.it.d ?? x.it.d1) - (y.it.d ?? y.it.d1));
   const all = e.pairs.flatMap(p => p.items), nbb = all.filter(isBBBB).length, nOn = rows.filter(x => x.on).length;
   const head = `<div class="fh"><b>相互作用 ${rows.length} 件</b><span>（表示 ${nOn}）</span><span class="sechint">残基の組 ${shown.length}（関与する残基 ${nRes}）</span>
-<button data-k="ifcopy" title="この結果の表をコピー（TSV）">コピー</button><button data-k="ifopts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button></div>
+${e.sel ? '<button data-k="ifplot" class="pri" title="この結果をそのまま ShikaPlot で図にします">ShikaPlot で図にする</button>' : ''}<button data-k="ifcopy" title="この結果の表をコピー（TSV）">コピー</button><button data-k="ifopts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button></div>
     <details class="fdet ifsub" data-sub="flt"${e.ui.flt !== false ? ' open' : ''}><summary>種類で絞り込む</summary><div class="ft">${order.map(t => `<label><input type="checkbox" data-t="${t}" ${ifOn[t] ? 'checked' : ''}><span class="sw" style="background:${IT[t].c}"></span>${IT[t].n} ${cnt[t]}</label>`).join('')}<span class="fsep"></span><label title="タンパク質の主鎖原子（N・CA・C・O）どうし"><input type="checkbox" data-c="bb" ${ifCat.bb ? 'checked' : ''}>主鎖どうし ${nbb}</label>
       <label title="側鎖・核酸・リガンド・水・金属が関わるもの（主鎖とDNAリン酸の水素結合なども含む）"><input type="checkbox" data-c="other" ${ifCat.other ? 'checked' : ''}>それ以外 ${all.length - nbb}</label>
       <button data-k="ifall">全表示</button><button data-k="ifnone">全非表示</button></div></details>`;
   const table = rows.length ? `<table class="interaction-table">${rows.map(x => `<tr data-pair="${x.pi}"${x.ii >= 0 ? ` data-item="${x.ii}"` : ''} style="${x.on ? '' : 'opacity:.35'}">${interactionCells(x.it)}</tr>`).join('')}</table>`
     : '<div class="small">表示対象の相互作用がありません。種類のチェックや距離を変えてみてください。</div>';
-  return bsaHtml + `<details class="ifsub" data-sub="ix"${e.ui.ix ? ' open' : ''}><summary><b>相互作用の詳細</b></summary><div class="ifix">${head}${table}</div></details>`;
+  const isNuc = ch => chains.some(c => c.name === ch && c.nucleic);
+  const hint = !e.sel && (isNuc(e.chA) || isNuc(e.chB) || (e.groups || []).flat().some(isNuc))
+    ? '<div class="small ifhint">これは Chain どうしの解析です。核酸やリガンドの 2D 図は、「解析」タブの「2D 相互作用図」で相手を選んで計算すると、表と同じ結果で描けます</div>' : '';
+  return hint + bsaHtml + `<details class="ifsub" data-sub="ix"${e.ui.ix ? ' open' : ''}><summary><b>相互作用の詳細</b></summary><div class="ifix">${head}${table}</div></details>`;
 }
 function renderIfc() {
   const listEl = $('#ifList');
@@ -5501,6 +5524,7 @@ function renderIfc() {
   const lc = $('#ifLblCh');
   lc.innerHTML = ifcShown && $('#ifLabels').checked ? ifcChains(ifcShown).map(ch => `<button data-lch="${esc(ch)}" class="${ifcShown.lblOffCh && ifcShown.lblOffCh.has(ch) ? '' : 'on'}" title="Chain ${esc(ch)} の残基にラベルを付ける／付けない">${esc(ch)}</button>`).join('') : '';
   critTypesSync(ifcShown ? ifcCounts(ifcShown).all : null);
+  try { mapState(); } catch (e) {}
   if (!has) { listEl.innerHTML = ''; return; }
   const multi = structs.length > 1;
   listEl.innerHTML = (ifcShown ? '' : '<div class="small ifhint">見出しを押すと、その結果を分子ウィンドウに表示して界面に視点を合わせます</div>') + ifcHist.map(e => {
@@ -5560,12 +5584,18 @@ function mapSS(res, selP) {
   }, new NGL.Selection(selP));
   for (const x of res.values()) { x.ss = x.kind === 'prot' ? ssOf.get(x.key) || 'L' : ''; if (sseOf.has(x.key)) x.sse = sseOf.get(x.key); }
 }
-function dnaMapData(cut) {
+// the two sides of a nucleic-acid analysis: nucleotides of the nucleic-acid chains, and everything else that is not nucleic
+function nucSels() {
   const S = structs[active];
   const base = ' and /0 and not water and not hydrogen' + (S && S.hetHiddenSele ? ' and not ' + S.hetHiddenSele : '');
   const nucCh = chains.filter(c => c.nucleic).map(c => c.name);
   if (!nucCh.length) throw new Error('核酸の Chain がありません');
-  const selN = '(' + nucCh.map(n => ':' + n).join(' or ') + ') and nucleic' + base, selP = 'not nucleic' + base;
+  return {base, selN: '(' + nucCh.map(n => ':' + n).join(' or ') + ') and nucleic' + base, selP: 'not nucleic' + base};
+}
+// pre: the analysis already made for the interface table, so the figure shows exactly what the table lists
+function dnaMapData(cut, pre) {
+  const S = structs[active];
+  const {base, selN, selP} = nucSels();
   // nucleotides in file order, with the atoms used to find Watson–Crick pairs. A residue holding only a phosphate
   // (no C1′) is not a nucleotide: it becomes the 3′-terminal phosphate of the nucleotide before it or the 5′ phosphate
   // of the one after it (below)
@@ -5640,7 +5670,7 @@ function dnaMapData(cut) {
     return k >= 2 ? m : null;
   });
   nts.forEach(x => { delete x.wc; delete x.hg; delete x.pur; delete x.bo; delete x.o3; delete x.o5; delete x.key; });
-  const r = analyseSel(selN, selP, cut);
+  const r = pre || analyseSel(selN, selP, cut);
   const res = new Map(), contacts = [];
   const resOf = a => {
     // a single-atom metal (residue named after its element, FE2 and CU1 included) is marked, so ShikaPlot can draw it as an ion
@@ -5725,10 +5755,13 @@ const ligTag = t => `${t.rn}${t.rs}${t.ic}`;
    structures: the chosen ligand (one residue, or a group of bonded residues) first, then anything added to draw with
    it. Each contact names the ligand atoms it starts from: one atom, or the atoms of a ring or a charged group. With
    more than one residue every atom carries its residue (r), since atom names repeat between residues */
-function ligMapData(comps, cut) {
+function ligSels(comps) {
+  const S = structs[active], hid = S && S.hetHiddenSele ? ' and not ' + S.hetHiddenSele : '', selAll = ligSel(comps.flat());
+  return {selAll, selP: `not ${selAll} and /0 and not water and not hydrogen` + hid};
+}
+function ligMapData(comps, cut, pre) {
   const S = structs[active], all = comps.flat(), multi = all.length > 1;
-  const hid = S && S.hetHiddenSele ? ' and not ' + S.hetHiddenSele : '';
-  const selAll = ligSel(all), selP = `not ${selAll} and /0 and not water and not hydrogen` + hid;
+  const {selAll, selP} = ligSels(comps);
   // residue tags, with the chain when the same name and number occur in two chains
   const dupTag = new Set(all.map(ligTag).filter((t, i, a) => a.indexOf(t) !== i));
   const tagOf = new Map(all.map(t => [`${t.ch}|${t.rs}|${t.ic}|${t.rn}`, dupTag.has(ligTag(t)) ? `${t.ch}:${ligTag(t)}` : ligTag(t)]));
@@ -5764,7 +5797,7 @@ function ligMapData(comps, cut) {
     return [best];
   };
   const nameOf = la => la.map(i => (atoms[i].r ? atoms[i].r + ' ' : '') + atoms[i].n).join('/');
-  const r = analyseSel(selAll + ' and not hydrogen', selP, cut);
+  const r = pre || analyseSel(selAll + ' and not hydrogen', selP, cut);
   const res = new Map(), contacts = [];
   const resOf = a => {
     // a single-atom metal (residue named after its element, FE2 and CU1 included) is marked, so ShikaPlot can draw it as an ion
@@ -5826,8 +5859,7 @@ function fillMapTargets() {
     list.push(['lig|' + resCode({ch: c.chain, rs: c.resno, ic: c.ins, rn: g.rn}), esc(`リガンド ${g.rn} ${c.chain}${c.resno}${c.ins}${g.name ? ' — ' + g.name.slice(0, 28) : ''}`)]);
   opts(sel, list.length ? list : [['', '（核酸もリガンドもありません）']]);
   if (list.some(x => x[0] === v)) sel.value = v;
-  $('#dnaMapBtn').disabled = !list.length;
-  fillMapWith();
+  fillMapWith(); mapState();
 }
 const mapMain = () => { const v = $('#dnaMapTarget').value || ''; return v.startsWith('lig|') || v.startsWith('grp|') ? v.slice(4).split(';').map(parseRes) : null; };
 /* other ligands and ions near the chosen ligand, to tick and draw in the same figure as structures */
@@ -5836,7 +5868,7 @@ function fillMapWith() {
   const main = mapMain(), S = structs[active];
   if (!main || !comp) { box.innerHTML = ''; return; }
   const was = new Set([...box.querySelectorAll('input:checked')].map(x => x.value));
-  const cut = Math.min(8, Math.max(3, +$('#dnaMapCut').value || 5)), mine = new Set(main.map(resCode));
+  const cut = 5, mine = new Set(main.map(resCode));
   const near = comp.structure.getAtomSetWithinSelection(new NGL.Selection(ligSel(main)), cut), found = new Map();
   comp.structure.eachAtom(a => {
     if (!near.isSet(a.index)) return;
@@ -5846,19 +5878,76 @@ function fillMapWith() {
   box.innerHTML = found.size ? '<span>一緒に構造式で描く：</span>' + [...found].map(([k, t]) => `<label><input type="checkbox" value="${esc(k)}"${was.has(k) ? ' checked' : ''}> ${esc(`${t.rn} ${t.ch}${t.rs}${t.ic}`)}</label>`).join(' ')
     : '<span>（近くにほかのリガンド・イオンはありません）</span>';
 }
-$('#dnaMapTarget').addEventListener('change', fillMapWith);
-$('#dnaMapCut').addEventListener('change', fillMapWith);
-// the analysis for the chosen partner, shared by the button below and by ShikaPlot's hidden copy of this page
-function mapBuild() {
-  const cut = Math.min(8, Math.max(3, +$('#dnaMapCut').value || 5)), tv = $('#dnaMapTarget').value || 'nuc';
-  if (tv === 'nuc') return dnaMapData(cut);
-  const comps = [mapMain(), ...[...document.querySelectorAll('#dnaMapWith input:checked')].map(x => [parseRes(x.value)])];
-  return ligMapData(comps, cut);
+$('#dnaMapTarget').addEventListener('change', () => { fillMapWith(); mapState(); });
+$('#dnaMapWith').addEventListener('change', mapState);
+/* The 2D diagram is drawn from one computation: "相互作用と界面面積を計算" runs it and keeps it as a row of the interface
+   table (counts, buried area), and "ShikaPlot で図にする" sends that same row's data. The figure therefore always matches
+   the table, and the button stays grey until the shown partner and criteria have been computed. A row keeps only what
+   was chosen (target, ticked ligands, distance), so it can be computed again after hiding copies or changing criteria. */
+const mapCut = contCut;
+const mapWithUI = () => [...document.querySelectorAll('#dnaMapWith input:checked')].map(x => x.value).sort();
+function mapSpec(sel) {
+  const {tv, cut} = sel, w = sel.with || [];
+  if (tv === 'nuc') { const {selN, selP} = nucSels(); return {kind: 'nuc', A: selN, B: selP, label: '核酸'}; }
+  const main = tv.slice(4).split(';').map(parseRes), comps = [main, ...w.map(v => [parseRes(v)])];
+  const {selAll, selP} = ligSels(comps);
+  return {kind: 'lig', comps, A: selAll + ' and not hydrogen', B: selP, label: comps.flat().map(t => `${t.rn} ${t.ch}${t.rs}${t.ic}`).join(' + '), cut};
 }
+const mapSig = (sel, st) => [st ? st.sid : '', sel.tv, (sel.with || []).join(';'), sel.cut, JSON.stringify(HBSET)].join('#');
+// the analysis and the ShikaPlot data from it, for a row of the interface table (run on the active structure)
+function mapCompute(sel, st) {
+  const sp = mapSpec(sel), r = analyseSel(sp.A, sp.B, sel.cut);
+  let bsa = null;
+  try { bsa = buriedArea(r.all[0], r.all[1], sp.A, sp.B); } catch (e) { log('埋没表面積の計算に失敗: ' + (e.message || e)); }
+  const mapData = sp.kind === 'nuc' ? dnaMapData(sel.cut, r) : ligMapData(sp.comps, sel.cut, r);
+  return {pairs: r.pairs, resMaps: r.resMaps, bsa, mapData, sig: mapSig(sel, st)};
+}
+function mapRunNow() {
+  const st = structs[active], sel = {tv: $('#dnaMapTarget').value || 'nuc', with: mapWithUI(), cut: mapCut()};
+  return ifcAdd(Object.assign({chA: mapSpec(sel).label, chB: '*', cut: sel.cut, sel, reps: [], shape: null}, mapCompute(sel, st)), st);
+}
+// the row computed for what the section shows now, if any
+function mapReady() {
+  if (!comp || !$('#dnaMapTarget').value) return null;
+  const sig = mapSig({tv: $('#dnaMapTarget').value, with: mapWithUI(), cut: mapCut()}, structs[active]);
+  return ifcHist.find(e => e.sel && e.st === structs[active] && !e.stale && e.sig === sig) || null;
+}
+function mapState() {
+  const run = $('#dnaMapRun'), btn = $('#dnaMapBtn'), box = $('#dnaMapState'); if (!run || !btn) return;
+  const e = mapReady(), had = ifcHist.some(x => x.sel && x.st === structs[active]);
+  btn.disabled = !e; btn.classList.toggle('pri', !!e); run.classList.toggle('pri', !e);
+  run.disabled = !comp || !$('#dnaMapTarget').value;
+  box.textContent = e ? `計算済み：解析 ${e.n}「${ifcTitle(e)}」（${e.bsa ? `界面 ${Math.round(e.bsa.iface)} Å²、` : ''}相互作用 ${e.mapData.contacts.length} 件）。「ShikaPlot で図にする」でこの結果を図にします`
+    : had ? '相手や条件が変わりました。「相互作用と界面面積を計算」を押し直してください' : '「相互作用と界面面積を計算」を押すと、結果が画面下の表に出て、その結果を ShikaPlot で図にできます';
+}
+// what ShikaPlot receives: the row's data, with the row's number, title and areas so the figure can name its source
+function mapPayload(e) {
+  if (e.stale) ifcRerun(e);
+  const B = e.bsa;
+  return {...e.mapData, ana: {n: e.n, title: ifcTitle(e), cut: e.cut, iface: B ? Math.round(B.iface) : null, total: B ? Math.round(B.total) : null,
+    sideA: B ? Math.round(B.totA) : null, sideB: B ? Math.round(B.totB) : null}};
+}
+$('#dnaMapRun').onclick = () => {
+  if (!comp) return status('先に構造を読み込んでください', true);
+  status('相互作用と界面面積を計算中…');
+  setTimeout(() => {
+    let e;
+    try { e = mapRunNow(); } catch (err) { mapState(); return status('2Dマップ用の解析に失敗: ' + (err.message || err), true); }
+    showIfc(e, true); mapState();
+    status(`計算しました：解析 ${e.n}「${ifcTitle(e)}」。結果は画面下の表に出ています`);
+  }, 20);
+};
 $('#dnaMapBtn').onclick = () => {
   if (!comp) return status('先に構造を読み込んでください', true);
+  const e = mapReady();
+  if (!e) { mapState(); return status('先に「相互作用と界面面積を計算」を押してください', true); }
+  mapSend(e);
+};
+function mapSend(e) {
+  const i = structs.indexOf(e.st); if (i < 0) return;
+  if (i !== active) activate(i, true);
   let data;
-  try { data = mapBuild(); } catch (e) { return status('2Dマップ用の解析に失敗: ' + (e.message || e), true); }
+  try { data = mapPayload(e); } catch (err) { return status('2Dマップ用の解析に失敗: ' + (err.message || err), true); }
   try { localStorage.setItem(MAP_KEY, JSON.stringify(data)); } catch (e) { return status('2Dマップにデータを渡せませんでした（ブラウザの保存領域）', true); }
   const w = window.open('../shikaplot/', 'shikamol_map');
   if (!w) return status('ポップアップがブロックされました。許可してからもう一度押してください', true);
@@ -5867,7 +5956,7 @@ $('#dnaMapBtn').onclick = () => {
     : `2Dマップを開きました（相互作用 ${data.contacts.length} 件、残基 ${data.res.length}）`);
 };
 function queueIfc(A, B, zoom, groups) {
-  const target = comp, cut = Math.min(6, Math.max(3, +$('#ifCut').value || 4));
+  const target = comp, cut = contCut();
   status('相互作用を解析中…');
   setTimeout(() => { if (comp === target) runIfc(A, B, cut, zoom, groups); }, 20);
 }
@@ -5900,7 +5989,7 @@ $('#ifClear').onclick = () => {
   ifcHist = [];
   Object.assign(ifOn, {hb: true, salt: true, pi: true, catpi: true, metal: true, water: true, halogen: true, hyd: true, cont: false});
   ifCat.bb = false; ifCat.other = true; saveIfCat();
-  $('#ifCut').value = '4.0'; $('#ifLabels').checked = false; $('#ifDist').checked = false; $('#ifShow').checked = true;
+  $('#ifLabels').checked = false; $('#ifDist').checked = false; $('#ifShow').checked = true;
   fillIfSelects(); renderIfc();
   if (comp) comp.autoView(600);
   status('界面解析の結果をすべて消しました');
@@ -5952,12 +6041,21 @@ function applyHbSetting() {
 function writeCritUI() {
   $('#hbMax').value = String(HBSET.max); $('#hbS').checked = !!HBSET.sExtra; $('#critMerge').checked = HBSET.merge !== false;
   document.querySelectorAll('[data-crit]').forEach(el => { const k = el.dataset.crit; el.value = k === 'salt' ? HBSET.salt : String(+HBSET[k]); });
+  $('#ifCut').value = contCut().toFixed(1);
+  const n = $('#dnaMapCutNote'); if (n) n.textContent = `その他の接触：${contCut().toFixed(1)} Å 以内（「判定条件」で変更。すべての解析で共通）`;
 }
 writeCritUI();
 $('#hbMax').onchange = e => { HBSET.max = +e.target.value; applyHbSetting(); };
 $('#hbS').onchange = e => { HBSET.sExtra = e.target.checked; applyHbSetting(); };
 $('#critMerge').onchange = e => { HBSET.merge = e.target.checked; applyHbSetting(); };
 document.querySelectorAll('[data-crit]').forEach(el => el.onchange = () => { const k = el.dataset.crit; HBSET[k] = k === 'salt' ? el.value : +el.value; applyHbSetting(); });
+$('#ifCut').onchange = () => { HBSET.cont = Math.min(6, Math.max(3, +$('#ifCut').value || 4)); writeCritUI(); applyHbSetting(); fillMapWith(); mapState(); };
+// another ShikaMol tab or ShikaPlot changed the criteria: they are one shared setting
+window.addEventListener('storage', ev => {
+  if (ev.key !== HB_KEY || !ev.newValue) return;
+  try { Object.assign(HBSET, CRIT_DEFAULT, JSON.parse(ev.newValue)); } catch (e) { return; }
+  writeCritUI(); applyHbSetting(); mapState();
+});
 $('#critReset').onclick = () => { Object.assign(HBSET, CRIT_DEFAULT); writeCritUI(); applyHbSetting(); status('判定条件を初期値に戻しました'); };
 $('#ifLabels').oninput = () => { drawIfc(); renderIfc(); };
 $('#ifLblCh').addEventListener('click', ev => {
@@ -5992,6 +6090,7 @@ $('#ifList').addEventListener('click', ev => {
   const sm = ev.target.closest('summary');
   const k = ev.target.dataset.k;
   if (k === 'ifcopy') return ifcCopy(e);
+  if (k === 'ifplot') return mapSend(e);
   if (k === 'ifopts') return openDisplayOpts();
   if (k === 'ifall' || k === 'ifnone') {
     const on = k === 'ifall';
@@ -7207,7 +7306,7 @@ async function structToJSON(st) {
     apbs: st.apbs ? {name: st.apbs.name, data: st.apbs.file.size <= MAX_EMBED ? await fileToDataURL(st.apbs.file) : null} : null,
     extras: st.extras.map(extraToJSON),
     ifc: {on: {...u.ifOn}, labels: u.ifLabels, dist: u.ifDist, show: u.ifShow},
-    ifcs: ifcHist.filter(e => e.st === st).map(e => ({A: e.chA, B: e.chB, cut: e.cut, groups: e.groups, n: e.n, ui: e.ui, open: e === ifcShown,
+    ifcs: ifcHist.filter(e => e.st === st).map(e => ({A: e.chA, B: e.chB, cut: e.cut, groups: e.groups, ...(e.sel ? {sel: e.sel} : {}), n: e.n, ui: e.ui, open: e === ifcShown,
       lblOffCh: e.lblOffCh ? [...e.lblOffCh] : undefined, lblRes: e.lblRes && e.lblRes.size ? [...e.lblRes] : undefined})),
     sym: {on: u.symOn && !st.xf, cut: u.symCut, opacity: u.symOp},
     ...(st.cellRep ? {cell: true} : {}),
@@ -7477,10 +7576,11 @@ async function restoreStruct(j, prepared) {
     fillIfSelects();
     // sessions before the result history held one analysis in j.ifc
     const list = j.ifcs || (o.A ? [{A: o.A, B: o.B, cut: o.cut, groups: o.groups, n: 0, open: true}] : []);
-    if (!o.groups && o.A) { $('#ifA').value = o.A; $('#ifB').value = o.B; $('#ifCut').value = o.cut; }
+    if (!o.groups && o.A) { $('#ifA').value = o.A; $('#ifB').value = o.B; }
     for (const x of list) {
       try {
-        const e = ifcAdd(analyseInterface(x.A, x.B, x.cut, x.groups), S);
+        const e = ifcAdd(x.sel ? Object.assign({chA: mapSpec(x.sel).label, chB: '*', cut: x.sel.cut, sel: x.sel, reps: [], shape: null}, mapCompute(x.sel, S))
+          : analyseInterface(x.A, x.B, x.cut, x.groups), S);
         e.n = x.n || 0; if (x.ui) e.ui = {...e.ui, ...x.ui};
         if (x.lblOffCh) e.lblOffCh = new Set(x.lblOffCh);
         if (x.lblRes) e.lblRes = new Map(x.lblRes);
@@ -8895,7 +8995,7 @@ function focusInteractions(st, ap, list, idx) {
           if (!self && !adjacent) partner.push(i);
         });
         if (!partner.length) continue;
-        const r = analyseSel(focusSele(f) + ' and not hydrogen and not water', '@' + partner.join(','), 4.0);
+        const r = analyseSel(focusSele(f) + ' and not hydrogen and not water', '@' + partner.join(','), contCut());
         r.pairs.flatMap(p => p.items).forEach(it => {
           const k = it.t + '|' + [ck(it.a), ck(it.b)].sort().join('|') + (it.w ? '|w' + ck(it.w) : '');
           if (!seen.has(k)) { seen.add(k); items.push(it); }      // two selected residues facing each other: count once
@@ -12639,7 +12739,7 @@ function mutAnalyse(st, r) {
   });
   info.ix = []; info.contacts = new Set();
   if (partner.length) {
-    const res = analyseSel(sel + ' and not hydrogen and not water', '@' + partner.join(','), 4.0);
+    const res = analyseSel(sel + ' and not hydrogen and not water', '@' + partner.join(','), contCut());
     for (const p of res.pairs) {
       const b = p.rb, who = mutPartnerName(b, r.ch);
       if (b.ch !== r.ch || b.kind !== 'prot') info.contacts.add(b.kind === 'nuc' ? `Chain ${b.ch}（核酸）` : b.kind === 'lig' ? `${b.rn}（リガンド・イオン）` : `Chain ${b.ch}`);
@@ -13807,12 +13907,14 @@ if (EMBED) {
           reply({sp: 'loaded', req: q.req, name: st.name, title: comp.structure.title || '', targets: listOf($('#dnaMapTarget'))});
         } else if (q.sp === 'with' || q.sp === 'analyze') {
           if (!comp) throw new Error(tx('先に構造を読み込んでください'));
-          $('#dnaMapTarget').value = q.target; $('#dnaMapCut').value = q.cut;
+          $('#dnaMapTarget').value = q.target;
+          if (q.cut && Math.abs(+q.cut - contCut()) > 1e-6) { HBSET.cont = Math.min(6, Math.max(3, +q.cut)); writeCritUI(); applyHbSetting(); }
           fillMapWith();
           if (q.sp === 'with') return reply({sp: 'with', req: q.req, list: withList()});
           const want = new Set(q.with || []);
           document.querySelectorAll('#dnaMapWith input').forEach(x => { x.checked = want.has(x.value); });
-          reply({sp: 'data', req: q.req, data: mapBuild()});
+          // the same path as the two buttons: a row of the interface table, then its data
+          reply({sp: 'data', req: q.req, data: mapPayload(mapReady() || mapRunNow())});
         }
       } catch (e) { reply({sp: 'error', req: q.req, msg: String(e.message || e)}); }
     });
