@@ -1648,7 +1648,8 @@ const PATTERNS = [
   P(/^まとまり (.+)（(\d+) 残基）$/, (m, a, n) => `Group ${a} (${n} residues)`),
   P(/^2Dマップ用の解析に失敗: (.*)$/, (m, e) => `Analysis for the 2D map failed: ${e}`),
   P(/^その他の接触：([\d.]+) Å 以内（「判定条件」で変更。すべての解析で共通）$/, (m, d) => `Other contacts: within ${d} Å (set in the criteria; shared by every analysis)`),
-  P(/^界面面積（埋没表面積の合計の 1\/2）の大きい順。接触 ([\d.]+) Å 以内、極性の接触は N\/O 間 ([\d.]+) Å 以内、電荷の組は 4 Å 以内の目安です。正確な相互作用は「加えて解析」で表に出ます(。⚠.*)?$/, (m, c, h, w) => `By interface area (half the total buried area). Rough counts: contacts within ${c} Å, polar N/O pairs within ${h} Å, charged pairs within 4 Å. "Add and analyse" puts the exact interactions in the table` + (w ? '. ⚠ Some copies overlap the molecule: when an entry (often an old one) uses a non-standard axis convention, the copies are misplaced. Do not use the numbers of rows marked "Overlap"' : '')),
+  P(/^界面面積（埋没表面積の合計の 1\/2）の大きい順。接触 ([\d.]+) Å 以内、極性の接触は N\/O 間 ([\d.]+) Å 以内、電荷の組は 4 Å 以内の目安です。正確な相互作用は「加えて解析」で表に出ます(。⚠.*)?$/, (m, c, h, w) => `By interface area (half the total buried area). Rough counts: contacts within ${c} Å, polar N/O pairs within ${h} Å, charged pairs within 4 Å. "Add and analyse" puts the exact interactions in the table` + (w ? '. ⚠ Some copies overlap the molecule: the deposited coordinates themselves may overlap (an old model, for instance), or the operators may not fit them. Treat the rows marked "Overlap" with care' : '')),
+  P(/^(.+): 座標軸の取り方が標準と違うため、ファイルの変換行列（SCALE）で単位胞と対称分子を置きます$/, (m, n) => `${n}: the file uses a non-standard axis convention, so the unit cell and symmetry copies are placed with its SCALE matrix`),
   P(/^残基 (\d+)／(\d+)・極性 (\d+)・電荷 (\d+)$/, (m, a, c, p, q) => `Residues ${a}/${c} · polar ${p} · charged ${q}`),
   P(/^対称分子との界面を (\d+) 個見つけました（非対称単位の中の界面 (\d+) 個も並べています）$/, (m, a, b) => `Found ${a} interfaces with symmetry copies (${b} within the asymmetric unit are listed too)`),
   P(/^対称分子との界面の計算に失敗: (.+)$/, (m, e) => `Could not compute the interfaces with symmetry copies: ${e}`),
@@ -2492,6 +2493,7 @@ async function loadStructure(src, o, srcInfo, pid, prepared, ssMode) {
   st.defaultName = name;
   Object.assign(st, {ssMode, ssOriginal, ssDssp});
   structs.push(st);
+  if (c.structure.unitcell && src) st.scaleReady = applyFileScale(st, src, o).catch(e => log('SCALE: ' + (e.message || e)));
   active = structs.length - 1;
   loadGlobals(st); uiWrite(st.ui);
   setupChains(); applyHet();
@@ -7050,7 +7052,7 @@ async function loadCoef(texts, name, restore) {
     if (!cell && uc) cell = [uc.a, uc.b, uc.c, uc.alpha, uc.beta, uc.gamma];
     if (!cell) throw new Error('格子定数が分かりません。先に構造を読み込んでください');
     let ops = symm && symm.length ? symm.map(parseSymm) : null;
-    if (!ops && uc && asm && asm.partList.length && (!spg || norm(spg) === norm(uc.spacegroup))) { ops = opsFromNgl(uc, asm.partList[0].matrixList); spg = spg || uc.spacegroup; }
+    if (!ops && uc && asm && asm.partList.length && (!spg || norm(spg) === norm(uc.spacegroup))) { ops = opsFromNgl(S && S.symStd ? {cartToFrac: S.symStd, fracToCart: S.symStd.clone().invert()} : uc, asm.partList[0].matrixList); spg = spg || uc.spacegroup; }
     if (!ops && spg) ops = await symOpsFor(spg, cell);
     if (!ops) throw new Error('空間群が分かりません。先に構造を読み込んでください');
     // one table: H K L, then F/phase for each map that is present
@@ -8073,14 +8075,73 @@ document.addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefa
    ===================================================================== */
 let sym = null, symJob = 0, symOwner = null;
 const tick = () => new Promise(r => setTimeout(r, 0));
+/* Crystal axes. NGL places the unit cell with the standard convention (a along x, b in the xy plane) and does not use the
+   file's own orthogonalisation (mmCIF _atom_sites.fract_transf_matrix, PDB SCALEn). Some entries, mostly old ones,
+   use another convention; their symmetry copies then land on top of the molecule. Read that matrix from the file and,
+   when it differs, make it the structure's unit cell, keeping NGL's standard one (S.symStd) because NGL built its
+   symmetry operators with it. */
+async function fileText(src, o) {
+  let blob;
+  if (typeof src === 'string') { const r = await fetch(src); if (!r.ok) return ''; blob = await r.blob(); }
+  else if (src instanceof Blob) blob = src;
+  else return '';
+  const gz = (o && o.compressed) || /\.gz$/i.test(typeof src === 'string' ? src : src.name || '');
+  if (gz && typeof DecompressionStream !== 'undefined') {
+    const head = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
+    if (head[0] === 0x1f && head[1] === 0x8b) blob = await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
+  }
+  return blob.text();
+}
+function parseScale(text) {
+  const M = [[NaN, NaN, NaN], [NaN, NaN, NaN], [NaN, NaN, NaN]], v = [0, 0, 0];
+  let n = 0;
+  const re = /^_atom_sites\.fract_transf_(matrix\[(\d)\]\[(\d)\]|vector\[(\d)\])\s+(\S+)/gm;
+  for (let m; (m = re.exec(text));) {
+    const x = parseFloat(m[5]); if (!isFinite(x)) continue;
+    if (m[2]) { M[+m[2] - 1][+m[3] - 1] = x; n++; } else v[+m[4] - 1] = x;
+  }
+  if (n < 9) {
+    n = 0;
+    for (const line of text.split('\n', 4000)) {
+      const m = /^SCALE([123])/.exec(line); if (!m) continue;
+      const r = +m[1] - 1, f = [line.slice(10, 20), line.slice(20, 30), line.slice(30, 40), line.slice(45, 55)].map(parseFloat);
+      if (f.slice(0, 3).some(x => !isFinite(x))) continue;
+      M[r] = f.slice(0, 3); v[r] = isFinite(f[3]) ? f[3] : 0; n += 3;
+    }
+  }
+  if (n < 9 || M.flat().some(x => !isFinite(x))) return null;
+  return new NGL.Matrix4().set(M[0][0], M[0][1], M[0][2], v[0], M[1][0], M[1][1], M[1][2], v[1], M[2][0], M[2][1], M[2][2], v[2], 0, 0, 0, 1);
+}
+async function applyFileScale(S, src, o) {
+  const uc = S.comp && S.comp.structure.unitcell; if (!uc) return;
+  if (o && /bcif/i.test(o.ext || '')) return;                // binary CIF: not read here
+  const Sf = parseScale(await fileText(src, o)); if (!Sf) return;
+  const a = Sf.elements, b = uc.cartToFrac.elements;
+  // the same axes within rounding (files give 6 decimals): nothing to change
+  if (a.every((x, i) => Math.abs(x - b[i]) <= 1e-5 + 1e-3 * Math.abs(b[i]))) return;
+  S.symStd = uc.cartToFrac.clone();
+  uc.cartToFrac.copy(Sf); uc.fracToCart.copy(Sf).invert();
+  S.scaleFixed = true;
+  log(`${S.name}: 座標軸の取り方が標準と違うため、ファイルの変換行列（SCALE）で単位胞と対称分子を置きます`);
+  if (S.cellRep && S === structs[active]) setCell(true);
+}
 async function computeSym(cut, job, onProgress) {
   const own = structs[active];
   if (own && own.structSrc && own.structSrc.asm) throw new Error('生物学的集合体には対称分子を使えません（非対称単位で読み込んでください）');
   if (own && own.symBuilt) throw new Error('対称分子を加えた構造には使えません（元の構造で表示してください）');
   const st = comp.structure, uc = st.unitcell, asm = st.biomolDict && st.biomolDict.UNITCELL;
   if (!uc || !asm || !asm.partList.length) throw new Error('この構造には結晶の格子・空間群の情報がありません（クライオEM・NMR構造など）');
-  const ops = asm.partList[0].matrixList;
-  const fe = uc.fracToCart.elements, L = [[fe[0], fe[1], fe[2]], [fe[4], fe[5], fe[6]], [fe[8], fe[9], fe[10]]];
+  if (own && own.scaleReady) await own.scaleReady;
+  // NGL builds the operators with the standard axes (a along x); turn them into fractional operators and place them
+  // with the structure's own axes (the file's SCALE matrix, which old entries set differently)
+  const Cs = (own && own.symStd) || uc.cartToFrac, CsInv = Cs.clone().invert();
+  // NGL's matrices carry rounding errors of about 1e-3, so snap the fractional operators to their exact values
+  // (rotations are integers, translations multiples of 1/12)
+  const fracOps = asm.partList[0].matrixList.map(M => {
+    const F = new NGL.Matrix4().multiplyMatrices(Cs, new NGL.Matrix4().multiplyMatrices(M, CsInv)), e = F.elements;
+    for (let i = 0; i < 16; i++) e[i] = i >= 12 && i < 15 ? Math.round(e[i] * 12) / 12 : Math.round(e[i]);
+    return F;
+  });
   const pts = sel => { const out = []; st.eachAtom(a => out.push([a.x, a.y, a.z]), new NGL.Selection(sel)); return out; };
   const au = pts('/0 and not water and not hydrogen');
   if (!au.length) throw new Error('原子がありません');
@@ -8113,13 +8174,13 @@ async function computeSym(cut, job, onProgress) {
   const ap = (e, p) => [e[0]*p[0] + e[4]*p[1] + e[8]*p[2] + e[12], e[1]*p[0] + e[5]*p[1] + e[9]*p[2] + e[13], e[2]*p[0] + e[6]*p[1] + e[10]*p[2] + e[14]];
   const isIdentity = e => [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1].every((v, i) => Math.abs(e[i] - v) < 1e-3);
   const list = [];
-  const total = ops.length * 125;
+  const total = fracOps.length * 125;
   let done = 0, last = performance.now();
-  for (let oi = 0; oi < ops.length; oi++) for (let ti = -2; ti <= 2; ti++) for (let tj = -2; tj <= 2; tj++) for (let tk = -2; tk <= 2; tk++) {
+  for (let oi = 0; oi < fracOps.length; oi++) for (let ti = -2; ti <= 2; ti++) for (let tj = -2; tj <= 2; tj++) for (let tk = -2; tk <= 2; tk++) {
     done++;
     if (performance.now() - last > 40) { onProgress && onProgress(done / total); await tick(); last = performance.now(); if (job !== symJob) return null; }
-    const m = ops[oi].clone(), e = m.elements;
-    for (let q = 0; q < 3; q++) e[12 + q] += ti * L[0][q] + tj * L[1][q] + tk * L[2][q];
+    const F = fracOps[oi].clone(); F.elements[12] += ti; F.elements[13] += tj; F.elements[14] += tk;
+    const m = new NGL.Matrix4().multiplyMatrices(uc.fracToCart, new NGL.Matrix4().multiplyMatrices(F, uc.cartToFrac)), e = m.elements;
     if (isIdentity(e)) continue;
     const hits = [];
     for (const ch of chainPts) {
@@ -8776,7 +8837,7 @@ function renderSymIf() {
   // copies whose atoms run into the molecule: the operators do not fit the coordinates (old entries with a non-standard orthogonalisation)
   const bad = rows.some(r => !r.au && r.clash > 5);
   $('#symIfInfo').textContent = `界面面積（埋没表面積の合計の 1/2）の大きい順。接触 ${cut.toFixed(1)} Å 以内、極性の接触は N/O 間 ${HBSET.max.toFixed(1)} Å 以内、電荷の組は 4 Å 以内の目安です。正確な相互作用は「加えて解析」で表に出ます` +
-    (bad ? '。⚠ 原子が重なる対称分子があります。古いエントリなどで座標軸の取り方が標準と違うと、対称分子の位置がずれます。「重なり」の行の数値は使えません' : '');
+    (bad ? '。⚠ 原子が重なる対称分子があります。登録された座標そのもの（古いモデルなど）に重なりがあるか、対称操作が座標に合っていない可能性があります。「重なり」の行の数値は慎重に扱ってください' : '');
   $('#symIfTable').innerHTML = rows.map((r, i) => `<div class="sir${r.iface >= 0.5 * top ? ' big' : ''}" data-i="${i}">` +
     `<div class="sir1"><b>${i + 1}</b> ${esc(r.a)} ⇄ ${esc(r.b)}${r.au ? '' : '′'}<span class="sia" title="界面面積（PISA と同じ定義）">${Math.round(r.iface)} Å²</span>` +
     `<span class="small" title="接触している残基の数（こちら／相手）、N・O どうしの近い組（水素結合の候補）、正と負の電荷をもつ原子の近い組（塩橋の候補）">残基 ${r.nA}／${r.nB}・極性 ${r.polar}・電荷 ${r.salt}</span></div>` +
