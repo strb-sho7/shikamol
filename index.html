@@ -1658,7 +1658,7 @@ const PATTERNS = [
   P(/^([\d.]+)×$/, (m, v) => `${v}×`),
   P(/^×([\d.]+)$/, (m, v) => `×${v}`),
   P(/^「(.+)」の太さを(.+)にしました（画面下の「保存した選択」で変更・解除できます）$/, (m, n, w) => `"${n}" thickness set to ${w === '全体と同じ' ? 'the same as the rest' : w} (change or remove it in the "Saved selections" tab)`),
-  P(/^(.+): リガンド (\d+) 個の結合を化合物辞書（wwPDB CCD）の定義に合わせて描き直しました（座標から距離で決めた結合が辞書と違っていたため）$/, (m, n, k) => `${n}: bonds of ${k} ligand${k > 1 ? 's' : ''} redrawn from the wwPDB Chemical Component Dictionary (the bonds found from distances differed from the dictionary)`),
+  P(/^(.+): リガンド (\d+) 個の結合を化合物辞書（wwPDB CCD）の定義に合わせて描き直しました（座標から距離で決めた結合のつながりか結合次数が辞書と違っていたため）$/, (m, n, k) => `${n}: bonds of ${k} ligand${k > 1 ? 's' : ''} redrawn from the wwPDB Chemical Component Dictionary (the bonds found from distances differed from the dictionary in connections or bond orders)`),
   P(/^(.+): (\S+) は化合物辞書の (\d+) 原子のうち (?:(\S+) )?(\d+) 原子の座標がファイルにありません（(\d+)\/(\d+) 個）。ない原子は描いていません$/, (m, n, rn, t, list, k, a, b) => `${n}: ${rn} — ${k} of the ${t} dictionary atoms${list ? ' (' + list.split('・').join(', ') + ')' : ''} have no coordinates in the file (${a}/${b} copies); they are not drawn`),
   P(/^(.+): 金属の配位 (\d+) 本は共有結合として描かず、相互作用（配位）の点線で示します$/, (m, n, k) => `${n}: ${k} metal coordination bonds are not drawn as covalent bonds; they are shown as dashed coordination lines`),
   P(/^前回の作業を復元しました（構造 (\d+) 個、(.+) の状態）$/, (m, n, d) => `Previous work restored (${n} structure${n === '1' ? '' : 's'}, as of ${d})`),
@@ -2278,11 +2278,13 @@ function applyCcdBonds(st, lists) {
   const plans = [];              // [atom index set of the residue, [[i, j, order] ...]]
   // bonds inside each residue, collected in one pass (looking through every bond for every ligand copy froze large
   // cryo-EM structures with hundreds of ligands)
-  const ri = st.atomStore.residueIndex, inRes = new Map();
+  // Each bond is kept with its order: NGL's bonds from distances are all single, so a ligand whose connections already
+  // match the dictionary still needs its double bonds (comparing the connections alone left them single)
+  const ri = st.atomStore.residueIndex, inRes = new Map(), ord = k => (bs.bondOrder && bs.bondOrder[k]) || 1;
   for (let k = 0; k < bs.count; k++) {
     const i = bs.atomIndex1[k], j = bs.atomIndex2[k], r0 = ri[i];
     if (r0 !== ri[j]) continue;
-    let L = inRes.get(r0); if (!L) inRes.set(r0, L = []); L.push(i + ':' + j);
+    let L = inRes.get(r0); if (!L) inRes.set(r0, L = []); L.push(Math.min(i, j) + ':' + Math.max(i, j) + ':' + ord(k));
   }
   st.eachResidue(r => {
     const tpl = lists[r.resname]; if (!tpl || r.isPolymer() || r.isWater()) return;
@@ -2300,7 +2302,7 @@ function applyCcdBonds(st, lists) {
     if (!want.length) return;
     // compare with the bonds NGL made inside this residue
     const have = new Set((inRes.get(r.index) || []).filter(k => { const [i, j] = k.split(':'); return idx.has(+i) && idx.has(+j); }));
-    const wantS = new Set(want.map(([i, j]) => i + ':' + j));
+    const wantS = new Set(want.map(([i, j, o]) => i + ':' + j + ':' + o));
     if (have.size === wantS.size && [...have].every(k => wantS.has(k))) return;
     plans.push([idx, want, r.resname]);
   });
@@ -2340,7 +2342,7 @@ async function fixLigandBonds(S) {
     Object.entries(fixed.byName || {}).forEach(([rn, n]) => { S.hetNote[rn] = {...(S.hetNote[rn] || {}), fixed: n}; });
     if (fixed.count) { S.comp.rebuildRepresentations(); try { if (structs[active] === S) { applyHet(); drawSym(); } } catch (e) {} }
     try { if (structs[active] === S) renderHet(); } catch (e) {}
-    if (fixed.count) oplog(`${S.name}: リガンド ${fixed.count} 個の結合を化合物辞書（wwPDB CCD）の定義に合わせて描き直しました（座標から距離で決めた結合が辞書と違っていたため）`);
+    if (fixed.count) oplog(`${S.name}: リガンド ${fixed.count} 個の結合を化合物辞書（wwPDB CCD）の定義に合わせて描き直しました（座標から距離で決めた結合のつながりか結合次数が辞書と違っていたため）`);
     Object.entries(gaps).forEach(([rn, g]) => { if (g.some) oplog(`${S.name}: ${rn} は化合物辞書の ${g.tpl} 原子のうち ${g.missing.length ? g.missing.join('・') + ' ' : ''}${g.max} 原子の座標がファイルにありません（${g.some}/${g.n} 個）。ない原子は描いていません`); });
   } catch (e) { log('ligand bonds: ' + (e.message || e)); }
 }
