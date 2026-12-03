@@ -100,6 +100,8 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   - PNG: `exportImage` (tiles through `stage.makeImage`, then draws labels, measurements, the scale bar
     and the legend on a 2D canvas; `pngSetDpi`).
   - Figure text: `figInfo` (structures, maps and levels, smoothing, a draft legend and Methods sentence).
+  - The bottom tab 図の説明文 (`#tpane`, `data-b="txt"`): `txtRender` (cached by `txtKey`, called from `bottomUpdate`), `anaText(e, en)`
+    writes legend / Results / Methods from `mapPayload(e)` (same wording as ShikaPlot's `draftText` / `resultsText`), `figTexts()` reuses `figInfo`.
 - **Other.**
   - Superposition (TM-align-like); symmetry mates (`computeSym`). NGL ignores the file's SCALE matrix: `applyFileScale`
     (after loading, `S.scaleReady`) reads it (`fileText`, `parseScale`) and, when it differs, makes it the unit cell, keeping
