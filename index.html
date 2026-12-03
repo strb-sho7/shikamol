@@ -6040,13 +6040,30 @@ $('#dnaMapBtn').onclick = () => {
   if (!e) { mapState(); return status('先に「相互作用と界面面積を計算」を押してください', true); }
   mapSend(e);
 };
+/* each figure sent to ShikaPlot is stored under a key of its own (shikamol_dnamap:<id>) and opened in a new tab as
+   ?d=<id>, so a new figure never replaces one already open; the newest MAP_KEEP are kept, older ones are removed */
+const MAP_KEEP = 30;
+function mapStore(data) {
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5), txt = JSON.stringify(data);
+  const ours = () => Object.keys(localStorage).filter(k => k.startsWith(MAP_KEY + ':')).sort();
+  ours().slice(0, -(MAP_KEEP - 1)).forEach(k => localStorage.removeItem(k));
+  localStorage.removeItem(MAP_KEY);           // the single slot used before
+  for (;;) {
+    try { localStorage.setItem(MAP_KEY + ':' + id, txt); break; }
+    catch (e) { const o = ours(); if (!o.length) throw e; localStorage.removeItem(o[0]); }   // full: drop the oldest
+  }
+  localStorage.setItem(MAP_KEY + '_last', id);
+  return id;
+}
 function mapSend(e) {
   const i = structs.indexOf(e.st); if (i < 0) return;
   if (i !== active) activate(i, true);
   let data;
   try { data = mapPayload(e); } catch (err) { return status('2Dマップ用の解析に失敗: ' + (err.message || err), true); }
-  try { localStorage.setItem(MAP_KEY, JSON.stringify(data)); } catch (e) { return status('2Dマップにデータを渡せませんでした（ブラウザの保存領域）', true); }
-  const w = window.open('../shikaplot/', 'shikamol_map');
+  let id;
+  try { id = mapStore(data); } catch (e) { return status('2Dマップにデータを渡せませんでした（ブラウザの保存領域）', true); }
+  // a new ShikaPlot tab each time, so figures sent earlier stay open for comparison
+  const w = window.open('../shikaplot/?d=' + id, '_blank');
   if (!w) return status('ポップアップがブロックされました。許可してからもう一度押してください', true);
   const nm = data.kind === 'lig' ? (data.lig.parts ? data.lig.parts.reduce((s, p, i) => s + (i ? (p.c === data.lig.parts[i - 1].c ? '–' : '+') : '') + p.rn, '') : data.lig.rn) : '';
   if (data.kind === 'pp') return status(`界面の2D図を開きました（相互作用 ${data.contacts.length} 件、残基 ${data.res.length}）`);

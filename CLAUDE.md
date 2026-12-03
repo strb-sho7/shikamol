@@ -116,7 +116,8 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     any ligands or ions ticked to draw with it (`#dnaMapWith`, `fillMapWith`), and sends the atoms and bonds of each amino acid around it (ligand rings come from `ligRings`, its charged groups
     from `ligCharges`, both used by every analysis).
   - DNA 2D map: `dnaMapData` analyses (metal ions get `ion`; `mlinks` lists protein residues coordinating metals that
-    touch the nucleic acid) and hands the result (localStorage `shikamol_dnamap`) to ShikaPlot,
+    touch the nucleic acid) and hands the result to ShikaPlot (`mapStore`: localStorage `shikamol_dnamap:<id>`, newest 30 kept, `shikamol_dnamap_last`;
+    `mapSend` opens a new tab `../shikaplot/?d=<id>` each time),
     a separate repository (strb-sho7/shikaplot) opened at `../shikaplot/`. ShikaPlot can ask ShikaMol to turn the
     view down the DNA axis (`shikamol_dnamap_view`). Changing the data format means changing ShikaPlot too.
   - ShikaPlot can also load this page hidden (`?embed=shikaplot`, `EMBED`: no auto-save, restore banner or history
