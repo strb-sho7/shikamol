@@ -1061,6 +1061,13 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
 <script>
 {
 const $ = s => document.querySelector(s);
+/* Opened by ShikaPlot in a hidden frame (?embed=shikaplot) to read a structure and run the 2D-diagram analysis for it.
+   That copy must leave the user's own ShikaMol work alone: no auto-save, no restore banner, no history entries. */
+const EMBED = (() => {
+  try { return new URLSearchParams(location.search).get('embed') === 'shikaplot' && window.parent !== window && window.parent.location.origin === location.origin; }
+  catch (e) { return false; }
+})();
+if (EMBED) { window.__noAutosave = true; window.__noDemo = true; }
 
 /* ---------- error log ---------- */
 let nlog = 0;
@@ -1141,6 +1148,8 @@ function oplogRow(e) {
 function oplogRedraw() { const box = document.getElementById('oplog'); if (!box) return; box.innerHTML = ''; OPLOG.forEach(e => box.appendChild(oplogRow(e))); }
 let statusT = 0;
 function status(msg, err) {
+  // ShikaPlot shows the hidden copy's messages (loading, errors) in its own page
+  if (EMBED) try { window.parent.postMessage({sp: 'status', msg: LANG === 'en' ? tr(String(msg)) : String(msg), err: !!err}, location.origin); } catch (e) {}
   oplog(msg, err);
   { const s0 = document.getElementById('status'); if (s0) { s0.classList.add('show'); clearTimeout(statusT);
     if (!(!err && /…\s*$/.test(String(msg)))) statusT = setTimeout(() => s0.classList.remove('show'), err ? 8000 : 5000); } }
@@ -1289,6 +1298,7 @@ const EXACT = new Map(Object.entries({
   "種類・範囲で絞り込む": "Filter by type and scope",
   "pLDDT をやめて Chain の色に戻す": "Stop pLDDT colouring (back to chain colours)", "pLDDT（予測の信頼度）の4段階の色で塗る": "Colour by pLDDT (prediction confidence), four bands",
   "全構造：": "All structures:", "この行の操作は、開いているすべての構造に効きます": "This row applies to every open structure",
+  "PDB ID の形が正しくありません": "This is not a valid PDB ID", "構造ファイル（.pdb / .cif）ではありません": "This is not a structure file (.pdb / .cif)", "構造を読み込めませんでした": "The structure could not be loaded",
   "閉じる構造はありません": "Nothing to close", "すべて閉じました": "All closed", "開いている構造とマップをすべて閉じます（確認が出ます）": "Close every open structure and map (asks first)",
   "この構造を予測の信頼度（pLDDT、B 因子の欄の値）で、AlphaFold Database と同じ4段階の色に塗ります。もう一度押すと Chain の色に戻ります": "Colour this structure by prediction confidence (pLDDT, from the B-factor column) in the four bands of the AlphaFold Database. Press again to return to chain colours",
   "PDB ID は 4 文字（例 7DA1）か、pdb_ で始まる 12 文字（例 pdb_00007da1）で入力してください。AlphaFold の予測構造は UniProt ID（例 P04637）か AlphaFold の ID（例 AF-P04637-F1）で読み込めます。複数のときはスペースかカンマで区切ります": "Enter a PDB ID of 4 characters (e.g. 7DA1) or 12 characters starting with pdb_ (e.g. pdb_00007da1). AlphaFold predicted models open with a UniProt ID (e.g. P04637) or an AlphaFold ID (e.g. AF-P04637-F1). Separate several IDs with spaces or commas", "PDB ID（例 7DA1）か UniProt ID（例 P04637）": "PDB ID (e.g. 7DA1) or UniProt ID (e.g. P04637)", "例 7DA1": "e.g. 7DA1", "入力できるもの": "You can enter", "→ AlphaFold の予測構造": "→ AlphaFold predicted structure", "複数の ID": "Several IDs", "スペースかカンマで区切る": "separate with spaces or commas", "例": "e.g.", "UniProt ID を入れると、AlphaFold Database の予測構造を読み込みます。スペースかカンマで区切ると、複数の ID を順に読み込みます": "A UniProt ID opens the AlphaFold Database prediction. Separate several IDs with spaces or commas to load them one after another", "色: pLDDT（予測の信頼度）": "Colour: pLDDT (prediction confidence)", "AlphaFold などの予測構造の信頼度。B 因子の欄に入っている値で、AlphaFold Database と同じ4段階の色で塗ります（ColabFold などで予測した手元のファイルにも使えます）": "Confidence of predicted models, read from the B-factor column and coloured in the four bands of the AlphaFold Database (also works for local files from ColabFold and the like)", "AlphaFold Database のエントリーページを開く": "Open the AlphaFold Database entry", "UniProt のエントリーページを開く": "Open the UniProt entry", "番号": "Numbering", "構造の番号": "Structure numbering", "UniProt の番号": "UniProt numbering", "色分け": "Colour by", "グループごと": "Group", "数値（ΔΔG など）": "Value (ΔΔG etc.)", "小さいほど赤": "Lower is red", "入力の番号が、構造ファイルの番号か UniProt の番号か。UniProt の番号は、PDB ID で開いた構造では SIFTS の対応表で変換し、AlphaFold の予測構造ではそのまま使います": "Whether the input numbers follow the structure file or UniProt. UniProt numbers are converted with the SIFTS mapping for entries opened by PDB ID, and used as they are for AlphaFold models", "変異の位置の色。「数値」は、各行に書いた数値（FoldX などの ΔΔG、活性の値など）で青–白–赤に塗ります": "Colour of the positions. \"Value\" colours blue–white–red by the number written on each line (ΔΔG from FoldX and the like, activities, …)", "ΔΔG の符号の約束がツールによって逆のときに使います": "For tools whose ΔΔG sign convention is the other way round", "数値": "Values", "各行の後ろに数値を書くと（「R51A 1.8」「R51A 活性低下 1.8」、表計算ソフトからコピーした2列、CSV の「R51A,1.8」、FoldX の「RA51A」形式も可）、「色分け」を「数値」にしたときにその値で塗ります。0 をはさむときは 0 を白にして青（負）–赤（正）、正の値だけなら白–赤、負の値だけなら青–白です。同じ位置に複数の変異があるときは平均で塗ります。FoldX などの ΔΔG は正が不安定化ですが、ツールによって符号が逆なので、「小さいほど赤」で入れ替えられます。数字を含まない行（表の見出し）は読み飛ばします。": "Write a number after each mutation (\"R51A 1.8\", \"R51A reduced 1.8\", two columns pasted from a spreadsheet, CSV \"R51A,1.8\", or FoldX \"RA51A\") and set \"Colour by\" to \"Value\". Ranges spanning 0 use white at 0, blue for negative and red for positive; only positive values go white–red, only negative blue–white. Several mutations at one position are averaged. ΔΔG from FoldX and similar is positive for destabilising, but some tools use the opposite sign: \"Lower is red\" swaps it. Lines without digits (table headers) are skipped.", "PDB ID で開いた構造では、PDBe の SIFTS（PDB と UniProt の残基の対応表）で構造の番号に変換します。AlphaFold の予測構造は、構造の番号がそのまま UniProt の番号です。手元のファイルでは使えないので、「番号のずれ」で合わせてください。": "For entries opened by PDB ID, numbers are converted with PDBe SIFTS (the residue mapping between PDB and UniProt). AlphaFold models are numbered like UniProt already. Not available for local files; use the numbering offset instead.", "UniProt の番号との対応（SIFTS）を PDBe から取得しています…": "Fetching the UniProt mapping (SIFTS) from PDBe…", "UniProt の番号：AlphaFold の予測構造なので、構造の番号がそのまま UniProt の番号です": "UniProt numbering: an AlphaFold model, so the structure numbers are UniProt numbers", "UniProt の番号への変換は、PDB ID か UniProt ID で開いた構造だけで使えます。構造の番号で表示しています": "UniProt numbering is available only for structures opened by PDB ID or UniProt ID; structure numbers are used", "数値の付いた変異がないので、グループで色分けしています": "No mutations have values, so they are coloured by group", "SIFTS の対応表を取得できませんでした": "Could not fetch the SIFTS mapping",
@@ -2429,7 +2439,8 @@ async function loadStructure(src, o, srcInfo, pid, prepared, ssMode) {
   if (ssAdded.length) log(`${name}: 距離から追加した S–S 結合 ${ssAdded.length} 本: ${ssAdded.join('、')}`);
   if (mDrop) oplog(`${name}: 金属の配位 ${mDrop} 本は共有結合として描かず、相互作用（配位）の点線で示します`);
   if (st.pdbId) fetchEntryInfo(st);
-  if (!copied) fixLigandBonds(st);
+  // kept so that the analysis for ShikaPlot can wait for the bond orders from the CCD
+  if (!copied) st.bondsReady = fixLigandBonds(st);
   return st;
 }
 function disposeStructDrawings(st) {
@@ -5835,17 +5846,17 @@ function fillMapWith() {
 }
 $('#dnaMapTarget').addEventListener('change', fillMapWith);
 $('#dnaMapCut').addEventListener('change', fillMapWith);
+// the analysis for the chosen partner, shared by the button below and by ShikaPlot's hidden copy of this page
+function mapBuild() {
+  const cut = Math.min(8, Math.max(3, +$('#dnaMapCut').value || 5)), tv = $('#dnaMapTarget').value || 'nuc';
+  if (tv === 'nuc') return dnaMapData(cut);
+  const comps = [mapMain(), ...[...document.querySelectorAll('#dnaMapWith input:checked')].map(x => [parseRes(x.value)])];
+  return ligMapData(comps, cut);
+}
 $('#dnaMapBtn').onclick = () => {
   if (!comp) return status('先に構造を読み込んでください', true);
-  const cut = Math.min(8, Math.max(3, +$('#dnaMapCut').value || 5)), tv = $('#dnaMapTarget').value || 'nuc';
   let data;
-  try {
-    if (tv === 'nuc') data = dnaMapData(cut);
-    else {
-      const comps = [mapMain(), ...[...document.querySelectorAll('#dnaMapWith input:checked')].map(x => [parseRes(x.value)])];
-      data = ligMapData(comps, cut);
-    }
-  } catch (e) { return status('2Dマップ用の解析に失敗: ' + (e.message || e), true); }
+  try { data = mapBuild(); } catch (e) { return status('2Dマップ用の解析に失敗: ' + (e.message || e), true); }
   try { localStorage.setItem(MAP_KEY, JSON.stringify(data)); } catch (e) { return status('2Dマップにデータを渡せませんでした（ブラウザの保存領域）', true); }
   const w = window.open('../shikaplot/', 'shikamol_map');
   if (!w) return status('ポップアップがブロックされました。許可してからもう一度押してください', true);
@@ -7531,6 +7542,9 @@ async function openPymolSession(file) {
 }
 const sessionTabHash = '#shikamol-open-session';
 const sessionTabOpener = location.hash === sessionTabHash ? window.opener : null;
+// ShikaPlot's "show in 3D" for a structure file from the user's computer: the file is handed over like a session
+const structTabHash = '#shikaplot-open-structure';
+const structTabOpener = location.hash === structTabHash ? window.opener : null;
 function openSessionTab(file) {
   const url = new URL(location.href);
   url.search = '';
@@ -12032,7 +12046,7 @@ document.addEventListener('keydown', e => {
    ===================================================================== */
 let histArmed = false;
 function histArm() {
-  if (histArmed || !structs.length || !history.pushState) return;
+  if (EMBED || histArmed || !structs.length || !history.pushState) return;
   try { history.pushState({shikamol: 1}, ''); histArmed = true; } catch (e) {}
 }
 ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, histArm, true));
@@ -12043,7 +12057,7 @@ window.addEventListener('popstate', () => {
   autoSave(true);
   status('ページを離れないように止めました。ページを離れるには、もう一度「戻る」を押してください（作業は自動保存されています）');
 });
-window.addEventListener('beforeunload', e => { if (structs.length) { autoSave(true); e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e => { if (structs.length && !EMBED) { autoSave(true); e.preventDefault(); e.returnValue = ''; } });
 
 const AS_DB = 'shikamol', AS_STORE = 'autosave';
 function asDb() {
@@ -12067,7 +12081,7 @@ let asLast = '', asBusy = false, asHad = false, asWarned = false;
    reload of that tab keeps writing to it. (window.open copies sessionStorage, so the key is always made anew there.) */
 const AS_KEY = (() => {
   try {
-    if (sessionTabOpener) { const k = 'tab:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); sessionStorage.setItem('pdv_as_key', k); return k; }
+    if (sessionTabOpener || structTabOpener) { const k = 'tab:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); sessionStorage.setItem('pdv_as_key', k); return k; }
     return sessionStorage.getItem('pdv_as_key') || 'cur';
   } catch (e) { return 'cur'; }
 })();
@@ -12128,7 +12142,7 @@ function asBanner(list) {
   document.body.appendChild(b);
 }
 (async function asStartup() {
-  if (window.__noAutosave || sessionTabOpener) return;
+  if (window.__noAutosave || sessionTabOpener || structTabOpener) return;
   try {
     const keys = await asDo('readonly', st => st.getAllKeys());
     const list = [];
@@ -13742,6 +13756,67 @@ segSync();
 document.addEventListener('change', e => { if (e.target && e.target.tagName === 'SELECT') segSync(); }, true);
 window.MV = {status, get focusShownIdx() { return focusShownIdx; }, mutAnalyse, mutResIndex, get structs() { return structs; }, get maps() { return maps; }, get chains() { return chains; }, get stage() { return stage; },
   chainReps, drawGroups, symCompAt: (a, pp) => symCompAt(a, pp), selectAtom: (a, m) => selectAtom(a, m || 'set'), measPick: (c, a) => measPick(c, a), get measures() { return measures; }, pxPerA: () => pxPerA(), activate: i => activate(i), fetchEntryInfo, applyPendingAbs, renderImgInfo, exportImage};
+if (structTabOpener) {
+  window.addEventListener('DOMContentLoaded', () => {
+    function receiveStructure(event) {
+      if (event.origin !== location.origin || event.source !== structTabOpener ||
+          event.data?.type !== 'shikamol-structure-file' || !(event.data.file instanceof File)) return;
+      window.removeEventListener('message', receiveStructure);
+      history.replaceState(history.state, '', location.pathname + location.search);
+      window.opener = null;
+      handleFile(event.data.file);
+    }
+    window.addEventListener('message', receiveStructure);
+    structTabOpener.postMessage('shikamol-structure-ready', location.origin);
+  }, {once: true});
+}
+/* ShikaPlot's hidden copy: ShikaPlot sends a PDB ID or a structure file, picks the partner from the same list as the
+   "2D 相互作用図" section, and gets the same data that the button there hands over. Only the parent page is listened to. */
+if (EMBED) {
+  const reply = m => window.parent.postMessage(m, location.origin);
+  const tx = t => LANG === 'en' ? tr(t) : t;
+  const listOf = sel => [...sel.options].filter(o => o.value).map(o => [o.value, tx(o.textContent)]);
+  const withList = () => [...document.querySelectorAll('#dnaMapWith input')].map(x => [x.value, x.parentNode.textContent.trim()]);
+  let busy = Promise.resolve();
+  window.addEventListener('message', event => {
+    if (event.origin !== location.origin || event.source !== window.parent || !event.data || !event.data.sp) return;
+    const q = event.data;
+    // one request at a time, in order: a new structure must not be analysed while the previous one is still loading
+    busy = busy.then(async () => {
+      try {
+        if (q.sp === 'load') {
+          if (structs.length) clearAll();
+          let st = null;
+          if (q.id) {
+            const id = normPdbId(q.id);
+            if (!id) throw new Error(tx('PDB ID の形が正しくありません'));
+            st = await loadPdbEntry(id);
+          } else if (q.file instanceof File) {
+            let {ext, gz} = extOf(q.file.name);
+            if (!STRUCT_EXT.includes(ext) && !gz) ext = await sniffStruct(q.file) || ext;
+            if (!STRUCT_EXT.includes(ext)) throw new Error(tx('構造ファイル（.pdb / .cif）ではありません'));
+            const stem = q.file.name.split('.')[0];
+            st = await loadStructure(q.file, {ext, compressed: gz ? 'gz' : false, name: q.file.name.replace(/\.txt$/i, '')},
+              {type: 'file', file: q.file, name: q.file.name, ext, gz}, /^[0-9a-z]{4}$/i.test(stem) ? stem.toUpperCase() : '');
+          }
+          if (!st) throw new Error(tx('構造を読み込めませんでした'));
+          await st.bondsReady;
+          fillMapTargets();
+          reply({sp: 'loaded', req: q.req, name: st.name, title: comp.structure.title || '', targets: listOf($('#dnaMapTarget'))});
+        } else if (q.sp === 'with' || q.sp === 'analyze') {
+          if (!comp) throw new Error(tx('先に構造を読み込んでください'));
+          $('#dnaMapTarget').value = q.target; $('#dnaMapCut').value = q.cut;
+          fillMapWith();
+          if (q.sp === 'with') return reply({sp: 'with', req: q.req, list: withList()});
+          const want = new Set(q.with || []);
+          document.querySelectorAll('#dnaMapWith input').forEach(x => { x.checked = want.has(x.value); });
+          reply({sp: 'data', req: q.req, data: mapBuild()});
+        }
+      } catch (e) { reply({sp: 'error', req: q.req, msg: String(e.message || e)}); }
+    });
+  });
+  window.addEventListener('DOMContentLoaded', () => reply({sp: 'ready'}), {once: true});
+}
 if (sessionTabOpener) {
   window.addEventListener('DOMContentLoaded', () => {
     function receiveSession(event) {
