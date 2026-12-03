@@ -101,7 +101,10 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     and the legend on a 2D canvas; `pngSetDpi`).
   - Figure text: `figInfo` (structures, maps and levels, smoothing, a draft legend and Methods sentence).
 - **Other.**
-  - Superposition (TM-align-like); symmetry mates (`computeSym`).
+  - Superposition (TM-align-like); symmetry mates (`computeSym`). NGL ignores the file's SCALE matrix: `applyFileScale`
+    (after loading, `S.scaleReady`) reads it (`fileText`, `parseScale`) and, when it differs, makes it the unit cell, keeping
+    NGL's standard one in `S.symStd`; `computeSym` turns NGL's operators into exact fractional ones and places them with
+    the file's axes (`opsFromNgl` gets `S.symStd`).
     Interfaces with symmetry copies: `symIfaceRun` (rows in `sym.ifs`, drawn by `renderSymIf`; geometric counts and
     `sasaOf` on transformed coordinates; "加えて解析" calls `buildSymStruct([{i, ch}])`, then `queueIfc`). Added copies keep
     their operator matrix in `S.symBuilt[].m`; `symTwoFold` / `markTwins` mark the turned-round pairs of a 2-fold
