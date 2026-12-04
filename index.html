@@ -3624,7 +3624,7 @@ function repSpecs(ch) {
   }
   const add = (t, p) => out.push([t, p]);
   const el = cs ? {color: CONS_SCHEME} : rb ? {color: RB_EL_SCHEME} : {color: 'element', colorValue: hexNum(ch.color)};
-  const cartoon = () => {
+  const cartoon = noBase => {
     if (sheetArrow && comp) {
       /* "clear secondary structure" (PyMOL-like): helices as NGL ribbons cut exactly at their ends, β strands as flat arrows
          (strandArrows), everything else as a thin round tube that runs into the neighbouring helix or strand */
@@ -3633,11 +3633,13 @@ function repSpecs(ch) {
       if (A.mesh) add('__arrow', {...A.mesh, args: {n, c}});
       if (ch.nucleic) add('cartoon', {sele: `:${n} and nucleic`, color: c, ...cartOpParams()});
     } else add('cartoon', {sele: s, color: c, ...cartOpParams()});
-    if (ch.nucleic) add('base', {sele: `:${n} and nucleic`, color: c, ...cartOpParams()});
+    if (ch.nucleic && !noBase) add('base', {sele: `:${n} and nucleic`, color: c, ...cartOpParams()});
   };
   switch (ch.type) {
     case 'cartoon': cartoon(); break;
-    case 'cartoon+sc': cartoon(); add('licorice', {sele: `:${n} and protein and sidechainAttached and not hydrogen`, ...el, radiusScale: stickK}); break;
+    // NGL's sidechainAttached is, for nucleotides, the sugar and base (all but the phosphate, joined to the cartoon at
+    // C4′), so a nucleic-acid chain shows its bases as sticks; the flat base slabs are left out, as they would hide them
+    case 'cartoon+sc': cartoon(true); add('licorice', {sele: `:${n} and (protein or nucleic) and sidechainAttached and not hydrogen`, ...el, radiusScale: stickK}); break;
     case 'licorice': add('licorice', {sele: s + ' and not hydrogen', ...el, radiusScale: stickK}); break;
     case 'line': add('line', {sele: s, ...el, linewidth: 2}); break;
     case 'spacefill': add('spacefill', {sele: s, ...el}); break;
