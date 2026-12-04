@@ -1964,7 +1964,7 @@ const FRAGS = Object.entries({
   '（重ね合わせ済み）': ' (superposed)', '（非表示）': ' (hidden)', '（PDBeファイル）': ' (PDBe file)', '（RCSBファイル）': ' (RCSB file)',
   '水を介した水素結合': 'Water bridge', 'ハロゲン結合': 'Halogen bond', '金属配位': 'Metal coordination', 'πスタッキング': 'π-stacking', 'カチオン-π': 'Cation–π', 'その他の接触': 'Other contact', '水素結合': 'H-bond', '塩橋': 'Salt bridge',
   '疎水性': 'Hydrophobic', '環の重心': 'ring centroid', '平行': 'parallel', 'T字': 'T-shaped', '接触': 'contact', '最短': 'closest',
-  '半径': 'radius', '密度': 'density', '構造全体': 'whole model', 'マップ全体': 'whole map', '周囲表示': 'Neighbourhood',
+  '半径': 'radius', '密度': 'density', '構造全体': 'whole model', 'マップ全体': 'whole map', '周囲表示': 'Neighbourhood', '図の読み取り': 'Reading the figure',
   '対応するチャンネルが応答にありません': 'channel missing in the response', 'サーバーエラー': 'server error', '原子がありません': 'no atoms',
   '＋': '+', '（': ' (', '）': ')', '、': ', ', '。': '. ', '・': '·', '｜': '|', '：': ': ', '　': '  '
 }).sort((a, b) => b[0].length - a[0].length);
@@ -11577,6 +11577,199 @@ async function exportImage() {
   }
 }
 $('#snap').onclick = exportImage;
+/* ---------- reading the figure on screen ----------
+   The legend should say what the picture shows, not only how the panels are set. Every visible representation is
+   walked residue by residue (its structureView), each residue is projected to the screen, and the result says what is in
+   the frame and how it is drawn; the lines (interactions, measurements), the spotlight and the view direction relative
+   to the DNA axis are read from the same state the viewer draws. Only facts, no interpretation. */
+const FR_KIND = {cartoon: 'cartoon', backbone: 'cartoon', tube: 'cartoon', ribbon: 'cartoon', rope: 'cartoon', trace: 'cartoon', base: 'cartoon',
+  licorice: 'stick', 'ball+stick': 'stick', line: 'stick', hyperball: 'stick', spacefill: 'sphere', surface: 'surface'};
+const FR_ITCOL = {hb: 'yellow', salt: 'magenta', pi: 'green', catpi: 'orange', metal: 'purple', water: 'light blue', halogen: 'aquamarine', hyd: 'grey', cont: 'blue'};
+// a plain colour word for a hex colour (the legend wants "green", not "#33ff33")
+function frColorName(hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return '';
+  const [r, g, b] = hexRgb(hex), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, s = mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * l - 1));
+  if (s < 0.15 || mx - mn < 0.08) return l > 0.9 ? 'white' : l < 0.15 ? 'black' : l > 0.65 ? 'light grey' : l < 0.35 ? 'dark grey' : 'grey';
+  let h = mx === r ? ((g - b) / (mx - mn) + 6) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4; h *= 60;
+  const base = h < 15 || h >= 345 ? 'red' : h < 40 ? (l < 0.45 ? 'brown' : 'orange') : h < 65 ? (l < 0.4 ? 'olive' : 'yellow') : h < 160 ? 'green'
+    : h < 195 ? 'cyan' : h < 255 ? 'blue' : h < 290 ? 'purple' : h < 330 ? 'magenta' : 'pink';
+  return (l > 0.75 && base !== 'pink' ? 'light ' : l < 0.3 && base !== 'brown' ? 'dark ' : '') + base;
+}
+const frRes = r => r.kind === 'prot' ? (r.rn.length === 3 ? r.rn[0] + r.rn.slice(1).toLowerCase() : r.rn) + r.rs + r.ic : r.rn + r.rs + r.ic;
+const frJoin = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const frPl = (n, one, many) => n === 1 ? one : (many || one + 's');
+// residues grouped by chain: "Tyr45 and Arg78 of chain A, and DG7 of chain C"
+function frByChain(list, max = 12, withCh = false) {
+  const by = new Map();
+  list.forEach(r => { const k = (r.multi ? r.sname + ' ' : '') + r.ch; if (!by.has(k)) by.set(k, []); by.get(k).push(r); });
+  const parts = [];
+  let left = max, more = 0;
+  by.forEach((rs, k) => {
+    rs.sort((a, b) => a.rs - b.rs || (a.ic > b.ic ? 1 : -1));
+    const take = rs.slice(0, Math.max(0, left)); left -= take.length; more += rs.length - take.length;
+    if (take.length) parts.push(`${frJoin(take.map(frRes))}${withCh || by.size > 1 || list.some(r => r.multi) ? ` (chain ${k})` : ''}`);
+  });
+  return frJoin(parts) + (more ? ` and ${more} more` : '');
+}
+// on-screen residue runs of one chain, as "residues 20–58 and 70–75"
+function frRuns(nums) {
+  const s = [...new Set(nums)].sort((a, b) => a - b), runs = [];
+  s.forEach(n => { const r = runs[runs.length - 1]; if (r && n - r[1] <= 4) r[1] = n; else runs.push([n, n]); });
+  const big = runs.filter(r => r[1] - r[0] >= 2), use = (big.length ? big : runs).slice(0, 3);
+  return (use.length === 1 && use[0][0] === use[0][1] ? 'residue ' : 'residues ') + use.map(r => r[0] === r[1] ? `${r[0]}` : `${r[0]}–${r[1]}`).join(', ');
+}
+function figScan() {
+  const V = stage.viewer; if (!V || !V.camera) return null;
+  stash();
+  const W = V.width, H = V.height, v = new NGL.Vector3(), mw = V.modelGroup.matrixWorld;
+  const onScreen = p => { v.set(p[0], p[1], p[2]).applyMatrix4(mw).project(V.camera); if (v.z > 1 || v.z < -1) return false;
+    const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H; return x >= 0 && x <= W && y >= 0 && y <= H; };
+  const ghosts = new Set(spot.live ? spot.ghosts : []), res = new Map(), vis = structs.filter(S => S.visible !== false && S.comp && S.comp.visible !== false);
+  const multi = vis.length > 1;
+  vis.forEach(S => {
+    const c = S.comp, ap = c.structure.getAtomProxy();
+    c.reprList.forEach(r => {
+      const R = r.repr, kind = R && FR_KIND[R.type], sv = R && R.structureView;
+      if (!kind || !sv || r.__pickOnly || r.name === SURF_DEPTH || !(r.getVisibility ? r.getVisibility() : r.visible)) return;
+      sv.eachResidue(rp => {
+        const key = `${S.sid}|${rp.chainname}|${rp.resno}|${rp.inscode || ''}`;
+        let e = res.get(key);
+        if (!e) {
+          const kd = rp.isWater() ? 'wat' : rp.isProtein() ? 'prot' : rp.isNucleic() ? 'nuc' : rp.isIon() ? 'ion' : 'het';
+          ap.index = rp.traceAtomIndex >= 0 && (kd === 'prot' || kd === 'nuc') ? rp.traceAtomIndex : rp.atomOffset;
+          e = {S, sname: S.name, multi, ch: rp.chainname, rn: rp.resname, rs: rp.resno, ic: rp.inscode || '', kind: kd, how: new Set(), faded: true, on: onScreen(worldPos(c, ap))};
+          if (kd === 'het' && rp.atomCount === 1) { ap.index = rp.atomOffset; if (METAL_EL.has(String(ap.element).toUpperCase())) e.kind = 'ion'; }
+          // three base-ring atoms for the DNA axis below
+          if (kd === 'nuc') { e.ring = {}; rp.eachAtom(a => { if ((a.atomname === 'N1' || a.atomname === 'N3' || a.atomname === 'C5') && a.modelIndex === 0) e.ring[a.atomname] = worldPos(c, a); }); }
+          res.set(key, e);
+        }
+        e.how.add(kind);
+        if (!ghosts.has(r)) e.faded = false;
+      });
+    });
+  });
+  const all = [...res.values()], poly = all.filter(r => r.kind === 'prot' || r.kind === 'nuc');
+  const polyOn = poly.filter(r => r.on), frac = poly.length ? polyOn.length / poly.length : 1;
+  // DNA axis: base-ring normals of the nucleotides in the frame, summed as n nᵀ (sign-free); the main eigenvector is the
+  // mean axis, and its share of the total says whether the bases stack in one direction (no axis for bent or single strands)
+  let axis = null;
+  const nucOn = all.filter(r => r.kind === 'nuc' && r.on);
+  if (nucOn.length >= 6) {
+    const T = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; let n = 0;
+    nucOn.forEach(r => {
+      const P = r.ring || {};
+      if (!P.N1 || !P.N3 || !P.C5) return;
+      const u = vcross(vsub(P.N3, P.N1), vsub(P.C5, P.N1)), L = vlen(u); if (!L) return;
+      const q = u.map(x => x / L);
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) T[i][j] += q[i] * q[j];
+      n++;
+    });
+    if (n >= 6) {
+      const E = jacobi3(T), share = E[0].val / n;
+      if (share > 0.75) {
+        const d = new NGL.Vector3(...E[0].vec).transformDirection(mw).transformDirection(V.camera.matrixWorldInverse);
+        axis = {tilt: Math.acos(Math.min(1, Math.abs(d.z))) * 180 / Math.PI, sx: d.x, sy: d.y, share, n};
+      }
+    }
+  }
+  // lines drawn for the active structure: the click focus and the interface table
+  const lines = [];
+  let dist = false;
+  if (lastFocus && focusShape && focusShape.visible !== false) { lines.push(...focusItems.filter(it => itemShown(it) && !it._hid)); dist = dist || $('#focusDist').checked; }
+  if (ifc && ifc.shape && $('#ifShow').checked) {
+    const hiddenCh = new Set(chains.filter(c => !c.visible).map(c => c.name));
+    lines.push(...ifc.pairs.filter(p => pairShown(p) && !hiddenCh.has(p.ra.ch) && !hiddenCh.has(p.rb.ch)).flatMap(visibleItems));
+    dist = dist || $('#ifDist').checked;
+  }
+  const meas = measures.filter(m => !m.hidden);
+  return {all, poly, polyOn, frac, axis, lines, dist, meas, multi, vis, focus: lastFocus && lastFocus.length ? lastFocus : null,
+    spot: spot.live ? +$('#spotR').value : 0, scale: scaleSnapshot(), ortho: $('#cam').value === 'orthographic'};
+}
+// the legend sentences for the figure on screen
+function figRead(F) {
+  if (!F || !F.all.length) return [];
+  const out = [], lgNames = new Map(legItems(true).map(it => [it.k, it.name]));
+  const chainOf = (S, ch) => (S.chains || []).find(c => c.name === ch);
+  // 1. what the frame holds, and from where
+  let what;
+  // a close-up of a small complex still holds most residues; only a frame with (nearly) everything in it is an overall view
+  if (F.frac >= 0.97) what = `Overall view of ${F.vis.map(S => S.structSrc && S.structSrc.type === 'pdb' ? `PDB ${String(S.structSrc.id).toUpperCase()}` : S.name).join(' and ')}`;
+  else {
+    const S0 = structs[active], foc = F.focus && !F.focus.chainSel ? F.focus : null;
+    if (foc) {
+      const list = foc.map(f => ({kind: /^(D?[ACGTUI])$/.test(f.resname) ? 'nuc' : ONE[f.resname] ? 'prot' : 'het', rn: f.resname || '', rs: f.resno, ic: f.inscode || '', ch: f.chainname, sname: S0 && S0.name, multi: F.multi}));
+      what = `Close-up view around ${list.length > 4 ? selLabel(foc, 4) : frByChain(list, 4, true)}`;
+    } else if (ifc && ifc.shape && $('#ifShow').checked) what = `Close-up view of the interface between ${ifc.chB === '*' ? `chain ${ifc.chA} and the rest of the structure` : `chains ${ifc.chA} and ${ifc.chB}`}`;
+    else {
+      const ligs = F.all.filter(r => r.on && r.kind === 'het' && (r.how.has('stick') || r.how.has('sphere')));
+      if (ligs.length && ligs.length <= 2) what = `Close-up view around ${frByChain(ligs)}`;
+      else {
+        const by = new Map(), tot = new Map();
+        F.poly.forEach(r => { const k = (r.multi ? r.sname + ' ' : '') + r.ch; tot.set(k, (tot.get(k) || 0) + 1); if (!r.on) return; if (!by.has(k)) by.set(k, []); by.get(k).push(r.rs); });
+        // chains almost wholly in the frame are named without residue numbers, and listed after the cut ones
+        const rows = [...by].map(([k, ns]) => ({k, ns, whole: ns.length >= 0.9 * tot.get(k)})).sort((a, b) => a.whole - b.whole);
+        what = `Close-up view of ${frJoin(rows.slice(0, 4).map(r => r.whole ? `chain ${r.k}` : `chain ${r.k} (${frRuns(r.ns)})`))}`;
+      }
+    }
+  }
+  if (F.axis) {
+    const a = F.axis;
+    if (a.tilt <= 25) what += `, viewed down the DNA helix axis`;
+    else if (a.tilt >= 65) {
+      const ang = Math.abs(Math.atan2(a.sy, a.sx) * 180 / Math.PI), dir = ang <= 20 || ang >= 160 ? 'running horizontally' : ang >= 70 && ang <= 110 ? 'running vertically' : '';
+      what += `, viewed perpendicular to the DNA helix axis${dir ? ` (axis ${dir})` : ''}`;
+    } else what += `, viewed at about ${Math.round(a.tilt / 5) * 5}° to the DNA helix axis`;
+  }
+  out.push(what + '.');
+  // 2. how the chains in the frame are drawn
+  // a style counts for a chain when it covers at least half of the chain's residues in the frame (a surface or sticks
+  // on a few residues, e.g. around the click focus, are described below, not as the chain's style)
+  const chs = new Map(), multi2 = F.multi;
+  F.polyOn.forEach(r => { const k = r.S.sid + '|' + r.ch; if (!chs.has(k)) chs.set(k, {S: r.S, ch: r.ch, kind: r.kind, n: 0, how: {}}); const x = chs.get(k); x.n++; r.how.forEach(h => x.how[h] = (x.how[h] || 0) + 1); });
+  const groups = new Map();
+  [...chs.values()].sort((a, b) => (a.kind === 'nuc') - (b.kind === 'nuc')).forEach(x => {
+    const has = h => (x.how[h] || 0) >= x.n / 2;
+    const how = has('cartoon') ? (has('surface') ? 'cartoon with a surface' : 'cartoon') : has('surface') ? 'surface' : has('sphere') ? 'spheres' : has('stick') ? 'sticks' : x.how.cartoon ? 'cartoon' : 'sticks';
+    const g = x.kind + '|' + how; if (!groups.has(g)) groups.set(g, {kind: x.kind, how, items: []});
+    const c = chainOf(x.S, x.ch), col = c ? frColorName(c.color) : '', nm = legend.on ? lgNames.get(`${x.S.name}:${x.ch}`) : '';
+    groups.get(g).items.push({named: !!nm, t: nm ? `${nm} (chain ${x.ch}${col ? ', ' + col : ''})` : `${multi2 ? x.S.name + ' ' : ''}${x.ch}${col ? ` (${col})` : ''}`});
+  });
+  const hs = [...groups.values()].map(g => {
+    const n = g.items.length, named = g.items.some(i => i.named), noun = g.kind === 'nuc' ? 'Nucleic acid' : 'Protein';
+    return `${named ? '' : `${noun} ${frPl(n, 'chain')} `}${frJoin(g.items.map(i => i.t))} ${n > 1 ? 'are' : 'is'} shown as ${g.how === 'cartoon' ? (n > 1 ? 'cartoons' : 'a cartoon') : g.how}`;
+  });
+  hs.forEach((h, i) => { if (i && /^(Protein|Nucleic)/.test(h)) hs[i] = h[0].toLowerCase() + h.slice(1); });
+  if (hs.length) out.push(hs.join('; ') + '.');
+  // 3. what is drawn in atomic detail, in the frame only
+  const det = F.all.filter(r => r.on && !r.faded && (r.how.has('stick') || (r.how.has('sphere') && r.kind !== 'prot' && r.kind !== 'nuc')));
+  const pr = det.filter(r => r.kind === 'prot' && r.how.has('stick')), nu = det.filter(r => r.kind === 'nuc' && r.how.has('stick')),
+    lg = det.filter(r => r.kind === 'het'), io = det.filter(r => r.kind === 'ion'), wa = det.filter(r => r.kind === 'wat');
+  const sideOnly = stickPref.part === 'side';
+  const near = F.focus && !F.focus.chainSel && $('#focusSc').checked ? ` (residues within ${focusR} Å of the selection)` : '';
+  if (pr.length) out.push(pr.length > 25 ? `${pr.length} protein residues${near} are shown as sticks${sideOnly ? ' (side chains)' : ''}.`
+    : `${sideOnly ? 'Side chains of ' : ''}${frByChain(pr, 25)} ${pr.length > 1 || sideOnly ? 'are' : 'is'} shown as sticks${near}.`);
+  if (nu.length) out.push(nu.length > 12 ? `${nu.length} nucleotides are shown as sticks.` : `${frPl(nu.length, 'Nucleotide')} ${frByChain(nu)} ${nu.length > 1 ? 'are' : 'is'} shown as sticks.`);
+  if (lg.length) out.push(`${frByChain(lg, 6)} ${lg.length > 1 ? 'are' : 'is'} shown as ${lg.every(r => r.how.has('sphere') && !r.how.has('stick')) ? 'spheres' : 'sticks'}.`);
+  if (io.length) out.push(`${io.length > 6 ? io.length + ' ions' : frByChain(io)} ${io.length > 1 ? 'are shown as spheres' : 'is shown as a sphere'}.`);
+  if (wa.length) out.push(`${frPl(wa.length, 'water molecule')} ${wa.length > 1 ? 'are' : 'is'} shown as red spheres.`.replace(/^w/, 'W'));
+  // 4. lines
+  if (F.lines.length) {
+    const cnt = {}; F.lines.forEach(it => cnt[it.t] = (cnt[it.t] || 0) + 1);
+    const types = TX_ORDER.concat('cont').filter(t => cnt[t]).map(t => `${t === 'cont' ? 'other contacts' : TX_EN[t]} (${FR_ITCOL[t]}, ${cnt[t]})`);
+    out.push(`Dashed lines indicate ${frJoin(types)}${F.dist ? ', with distances in Å' : ''}.`);
+  }
+  if (F.meas.length) {
+    const d = F.meas.filter(m => m.atoms.length === 2), o = F.meas.filter(m => m.atoms.length > 2);
+    // atomTag writes residue names in title case; nucleotides (DG, DA, …) go back to capitals
+    const tag = a => a.tag.replace(/^(.*? )?([^ :]+):(\S+) (\S+)$/, (x, s, ch, r, an) => `${r.replace(/^(D[acgtiu])(?=-?\d)/, m => m.toUpperCase())} ${an} (chain ${ch})`);
+    // the measurement lines share the yellow of the hydrogen bonds, so they are named by their numbers, not their colour
+    if (d.length) out.push(`${d.length > 1 ? 'Labelled lines mark the distances' : 'The labelled line marks the distance'} ${d.length > 4 ? `measured between ${d.length} atom pairs (${d.map(m => m.val.toFixed(2)).join(', ')} Å)` : d.map(m => `between ${tag(m.atoms[0])} and ${tag(m.atoms[1])} (${measText(m)})`).join('; ')}.`);
+    if (o.length) out.push(`${o.length > 1 ? 'Angles' : 'The angle'} ${o.map(m => `${m.atoms.map(tag).join('–')} (${m.val.toFixed(0)}°${m.atoms.length === 4 ? ', dihedral' : ''})`).join('; ')} ${o.length > 1 ? 'are' : 'is'} marked.`);
+  }
+  if (F.spot) out.push(`Atoms farther than ${F.spot} Å from the selection are faded.`);
+  if (F.scale) out.push(`Scale bar, ${F.scale.L} Å${F.ortho ? '' : ' (at the depth of the centre of the view)'}.`);
+  return out;
+}
 /* ---------- figure information ----------
    How the figure on screen was made, in English for a legend or Methods: the structures and chain colours, every
    map shown with its contour (absolute and σ, against the EMDB recommendation), smoothing, colouring and range,
@@ -11601,7 +11794,9 @@ function figInfo(img) {
     });
   });
   const shown = maps.filter(m => m.visible && m.mc && m.mc.volume);
-  const lgd = [];
+  // the sentences read from the picture itself come first; a failure here must not cost the rest of the text
+  let lgd = [];
+  try { lgd = figRead(figScan()); } catch (e) { log('図の読み取り: ' + (e.message || e)); }
   if (shown.length) L.push('', 'Maps');
   shown.forEach(m => {
     const v = m.mc.volume, abs = v.getValueForSigma(m.level), em = (m.name.match(/EMD-\d+/i) || [])[0] || ((m.name.match(/emd_(\d+)/i) || [])[1] ? 'EMD-' + m.name.match(/emd_(\d+)/i)[1] : '');
@@ -11755,11 +11950,13 @@ function figTexts() {
   const t = figInfo($('#imgW') ? imgTarget() : null), part = h => { const m = t.split('\n\n').find(b => b.startsWith(h + '\n')); return m ? m.slice(h.length + 1) : ''; };
   return {legend: part('Draft legend'), results: '', methods: part('Draft methods'), refs: [TX_REFS.ngl]};
 }
-let txtKey = '';
+let txtKey = '', txtGen = '', txtViewT = 0;
 function txtRender(force) {
   const box = $('#tpane'); if (!box || box.style.display === 'none') return;
   // bottomUpdate runs often; the texts are rebuilt only when what they depend on changed (or the tab was opened)
-  const key = [txtSrc, txtDoc, txtLang, LANG, ifcHist.map(e => e.id + (e.stale ? 's' : '')).join(',')].join('|');
+  // the figure's text also depends on what is loaded and shown (the view itself is followed by the rendered hook below)
+  const figK = txtSrc === 'fig' ? structs.map(S => S.sid + (S.visible === false ? 'h' : '')).join(',') + '/' + maps.filter(m => m.visible).length : '';
+  const key = [txtSrc, txtDoc, txtLang, LANG, ifcHist.map(e => e.id + (e.stale ? 's' : '')).join(','), figK].join('|');
   if (!force && key === txtKey) return;
   txtKey = key;
   const sel = $('#txtSrc'), ok = new Set(['fig', ...ifcHist.map(e => 'i' + e.id)]);
@@ -11773,10 +11970,18 @@ function txtRender(force) {
   if (!e && en === false) note = '表示中の図の文は英語だけです';
   const body = txtDoc === 'res' ? (T.results || (e ? '' : '本文の下書きは、解析（下の表の行）を選ぶと作れます。'))
     : txtDoc === 'met' ? T.methods + '\n\n' + T.refs.join('\n') : T.legend;
-  $('#txtBox').value = body;
+  $('#txtBox').value = txtGen = body;
   $('#txtNote').textContent = note || (txtDoc === 'res' ? '見つかった相互作用（その他の接触を除く）を並べた下書きです。解釈を加えて文章にしてください' : '下書きです。図に合わせて直してください');
   $('#txtNote').textContent = tr2($('#txtNote').textContent);
 }
+// the text for the figure on screen follows the view: rebuilt once the view has been still for a moment, unless the
+// owner is editing the draft in the box (or has changed it), which a rebuild would throw away
+if (stage.viewer && stage.viewer.signals && stage.viewer.signals.rendered) stage.viewer.signals.rendered.add(() => {
+  if (txtSrc !== 'fig' || imgExporting) return;
+  const box = $('#tpane'); if (!box || box.style.display === 'none') return;
+  clearTimeout(txtViewT);
+  txtViewT = setTimeout(() => { const b = $('#txtBox'); if (b.value === txtGen && document.activeElement !== b) txtRender(true); }, 600);
+});
 $('#tpane').addEventListener('change', ev => {
   const id = ev.target.id;
   if (id === 'txtSrc') txtSrc = ev.target.value;
