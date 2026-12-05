@@ -2098,6 +2098,22 @@ if (LANG === 'en') setLang('en');
 
 // field of view 20° (NGL's default is 40°): the same as PyMOL, so close-ups of rings and side chains are not stretched by perspective
 const stage = new NGL.Stage('viewport', {backgroundColor: 'black', tooltip: true, cameraFov: 20});
+/* NGL counts displays being built in stage.tasks (the deer runs and the video waits while it is above zero), but a
+   display removed while it is still being built (a surface taken back by Undo) kept its count there for good, and
+   its queued build then ran on freed data and threw. Take the count back when a display is unlinked, and let a
+   removed display do nothing more. */
+(() => {
+  const T = stage.tasks, unlisten = T.unlisten;
+  T.unlisten = function (c) {
+    const had = c.signals.countChanged.has(this.change, this);
+    unlisten.call(this, c);
+    if (had && c.count > 0) this.change(-c.count);
+  };
+  const RP = Object.getPrototypeOf(NGL.StructureRepresentation.prototype), {dispose, make, build} = RP;
+  RP.dispose = function () { dispose.call(this); this.tasks.change = () => {}; };   // its signal is gone: later counts would throw
+  RP.make = function (what, cb) { if (!this.disposed) return make.call(this, what, cb); };
+  RP.build = function (what) { if (!this.disposed) return build.call(this, what); };
+})();
 stage.viewer.signals.rendered.add(() => surfDepthPatch());
 /* NGL counts the work still running (surfaces are built in a background worker): the deer runs while that takes over 0.4 s.
    NGL's overall count can stay above zero when a representation is removed mid-build, so the representations that
@@ -13047,6 +13063,9 @@ function sceneTimeEditor(i) {
 }
 function renderScenes() {
   const box = $('#scnList'); if (!box) return;
+  // a name being typed is taken first: replacing the list under the focused field made the browser throw
+  const typing = document.activeElement;
+  if (typing && typing.dataset && typing.dataset.k === 'name' && box.contains(typing)) typing.blur();
   if (sceneCur >= scenes.length) sceneCur = scenes.length - 1;
   const opt = (vals, cur, lab) => vals.map(v => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${lab ? lab(v) : v}</option>`).join('');
   box.innerHTML = scenes.map((sc, i) => `<div class="scn${i === sceneCur ? ' cur' : ''}" data-i="${i}"><span class="no">${i + 1}</span>`
@@ -13100,6 +13119,7 @@ $('#scnAdd').onclick = sceneAdd;
 $('#scnSpin').onclick = spinAdd;
 $('#scnList').addEventListener('change', e => {
   const k = e.target.dataset.k, row = e.target.closest('.scn, .scnT'); if (!row || !k) return;
+  if (k === 'name') return;   // the name is taken when the field loses focus; redrawing here threw the typed name away
   const sc = scenes[+row.dataset.i]; if (!sc) return;
   if (k === 'tmove' || k === 'thold') {
     const v = e.target.value.trim(), lim = k === 'tmove' ? [0.2, 20] : [0, 30];
