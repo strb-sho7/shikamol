@@ -23,7 +23,12 @@ It is published with GitHub Pages at https://strb-sho7.github.io/shikamol/ from 
 
 | File | What it is |
 |---|---|
-| `index.html` | The whole app: HTML, CSS and one big `<script>` (about 10,800 lines, 950 KB). All features live here. |
+| `index.html` | The app: HTML, CSS and one big `<script>` (about 15,100 lines, 1.25 MB), wrapped in a `{ … }` block, so its names are not globals. Nearly all features live here. |
+| `pymol-export.js` | Loaded by `index.html` with a `<script>` tag: writes the view as a PyMOL script (`pymolModel`, `pymolView`). |
+| `pymol-session.js` | A worker started by `openPymolSession`: reads PyMOL `.pse` sessions (pickle records read as data, never executed). |
+| `dssp-worker.js`, `dssp.wasm` | A worker that assigns secondary structure with DSSP (`calculateSecondaryStructure`). |
+| `dssp-source/` | Source of `dssp.wasm` (adapted from MDTraj's DSSP code, LGPL 2.1) and how to rebuild it with Zig. |
+| `paper/` | Scripts for the figures of the paper about ShikaMol (not part of the app). |
 | `ngl.js` | NGL Viewer, minified, unchanged. Read it only with `grep -o ".\{200\}name.\{200\}" ngl.js`. |
 | `README.md`, `README.ja.md` | Feature list (English, Japanese). **Update both** when a feature is added or changed. |
 | `manifest.webmanifest`, icons | PWA files. |
@@ -71,6 +76,8 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
 ### Features (search terms)
 
 - **Loading.** `loadStructure`, `loadPdbEntry`, `normPdbId`, AlphaFold `loadAfEntry`.
+  - NGL's PDB parser marks only the last model's chains as polymers; `fixModelEntities` (called in `loadStructure`)
+    repairs this for files with several models (NMR), since chains are made from `/0 and polymer`.
   - Drag and drop goes through `routeFiles` → `handleFile`.
   - A dropped `emd_N.map(.gz)` is shown whole at the EMDB recommended level.
 - **Chains and colours.** `setupChains`, `chainReps`, `renderChains`, `PALETTES`.
@@ -150,7 +157,13 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   ```bash
   sed "s/^const stage = new NGL.Stage(.*);\$/& window.__stage = stage;/" index.html > DEBUGDIR/index.html
   ```
-  Copy `ngl.js` next to it.
+  Copy `ngl.js` and the other files (`pymol-export.js`, `pymol-session.js`, `dssp-worker.js`, `dssp.wasm`) next to it.
+- The script sits in a block, so a test cannot call its functions by name. Add an eval hook to the debug copy, just
+  before the last `}` of the script, and call `__ev('…')` from `page.evaluate`:
+  ```js
+  window.__ev = s => eval(s);
+  ```
+- `buildSession()` resolves to `{s, skipped}`; pass `s` to `openSessionObj`.
 - Test data:
   - Use small local PDB files; download them into the scratchpad when needed.
   - Make synthetic MRC maps with numpy: a 1024-byte header, `MAP ` at byte 208, mode 2 floats.
@@ -166,4 +179,5 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
 
 - Code comments are in plain English and explain why, not what.
 - The UI text is Japanese; keep the help texts short and put details in `title` or a `詳しく` fold.
-- Keep everything in `index.html` (no build step), and do not add dependencies.
+- Keep features in `index.html` (no build step), and do not add dependencies. Separate files are only for workers
+  and for what a worker needs (the PyMOL session reader, DSSP); ask the owner before adding another.
