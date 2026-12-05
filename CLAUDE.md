@@ -90,6 +90,8 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
 - **Interactions and interfaces.** Banner "Interface analysis"; PLIP thresholds; buried surface area (`SASA`).
   The chain pickers `#ifA` / `#ifB` are chip rows (`ifPick`, `renderIfPick`, `fillIfSelects`); one chain per side runs the pair
   analysis, more run `analyseInterface(…, groups)` (`groups[1] = ['*']` for everything else). `chainsJa` / `chainsEn` word a side.
+  Side tokens: chain name, `'r:<label>|<NGL sele>'` (ranges `S.ifRanges`, saved in the session's `ifc.ranges`, and saved selections
+  from `ifItems()`), `'*'`, `'*p'` (other proteins); `ifTokSel`, `ifTokLabel`, `ifTokChains`, `ifcChainsOf(e)`. Side B is always minus side A.
 - **Click focus.** `focusOn`, spotlight, focus interactions list, linked display across structures.
 - **Selections.** Box selection, saved groups (`drawGroups`), the sequence strip (`renderSeq`).
 - **Labels.** `lblPref`, `lblFrame`, `lblSnapshot` / `lblDraw` (drawn into exports), `lblColors()`.
