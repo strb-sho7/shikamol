@@ -1669,6 +1669,19 @@ const EXACT = new Map(Object.entries({
   '構造全体にズーム': 'Zoom to the whole structure', 'このChainに表面を重ねて表示': 'Overlay a surface on this chain',
   '下の表で Chain やリガンド・イオンの「表面」にチェックを入れると、現在の表示に表面を重ねます。ここの表面設定は、この構造の Chain とリガンド・イオンに共通です。': 'Check Surface on a chain, ligand or ion in the tables below to overlay a surface. These settings apply to all of these surfaces in this structure.',
   '表面は各Chainの行の「表面」にチェックを入れると、カートゥーンやスティックに重ねて表示されます。下が透けて見えるよう不透明度で調整してください。表面だけ見たいときは表示形式を「なし（表面だけ）」に。': 'Tick "Surface" on a chain row to overlay its surface on the cartoon or sticks. Lower the opacity to see what is underneath. For a surface only, set the style to "None (surface only)".',
+  // texts found untranslated by an English-mode sweep of the whole page
+  '判定条件を初期値に戻しました': 'Criteria reset to the defaults', 'リンクを共有しました': 'Link shared',
+  'リンクをコピーしました。メールやチャットに貼り付けて送れます': 'Link copied. Paste it into an e-mail or a chat to send it',
+  '下の欄のリンクをコピーしてください': 'Copy the link from the box below', 'EMDB ID の数字を入力してください': 'Enter the number of the EMDB ID',
+  '保存度のデータがありません': 'No conservation data', '先にMSAかConSurfの結果を読み込んでください': 'Load an MSA or ConSurf results first',
+  'タンパク質のChainがありません': 'There is no protein chain',
+  'ページを離れないように止めました。ページを離れるには、もう一度「戻る」を押してください（作業は自動保存されています）': 'Stopped so that you do not leave the page. To leave, press Back once more (your work is saved automatically)',
+  'キャンセル': 'Cancel', '配列アライメント': 'Sequence alignment', '構造ベース': 'Structure-based', '残基番号': 'Residue numbers', '最大': 'Largest',
+  '保存度（ConSurf風）': 'Conservation (ConSurf-like)',
+  'ドラッグで下の欄の高さを変更（ダブルクリックで元の高さ）': 'Drag to change the height of the lower pane (double-click for the default height)',
+  'タンパク質の主鎖原子（N・CA・C・O）どうし': 'Between protein backbone atoms (N, CA, C, O)',
+  'タンパク質の主鎖原子（N・CA・C・O）どうし。ヘリックスやβシートの水素結合など': 'Between protein backbone atoms (N, CA, C, O), such as the hydrogen bonds of helices and β-sheets',
+  '側鎖・核酸・リガンド・水・金属が関わるもの（主鎖とDNAリン酸の水素結合なども含む）': 'Those involving side chains, nucleic acids, ligands, water or metals (including hydrogen bonds between the backbone and DNA phosphates)',
 }));
 const P = (re, f) => [re, f];
 const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベース': 'structure-based', '残基番号': 'residue numbers', '自動': 'auto'};
@@ -1790,8 +1803,7 @@ const PATTERNS = [
   P(/^Chain (.+) を隠す$/, (m, c) => `Hide chain ${c}`),
   P(/^Chain (.+) の色を変えました$/, (m, c) => `Chain ${c} recoloured`),
   P(/^Chain (.+) を隠しました（Chain の表の ☑ で戻せます）$/, (m, c) => `Chain ${c} hidden (tick it in the chain table to show it again)`),
-  P(/^「(.+)」を(.+)で常に表示しました（画面下の「保存した選択」で変更・解除できます）$/, (m, n, st) => `"${n}" always shown as ${tr(st)} (change or remove it in the "Saved selections" tab)`),
-  P(/^「(.+)」をこの色で常に表示しました（画面下の「保存した選択」で変更・解除できます）$/, (m, n) => `"${n}" always shown in this colour (change or remove it in the "Saved selections" tab)`),
+  P(/^「(.+)」を(.+)で常に表示しました（画面下の「保存した選択」で変更・解除できます）$/, (m, n, st) => `"${n}" always shown ${st === 'この色' ? 'in this colour' : 'as ' + tr(st)} (change or remove it in the "Saved selections" tab)`),
   P(/^選択: (.*?)（(\d+) 残基）$/, (m, a, n) => `Selected: ${a} (${n} residues)`),
   P(/^開いている構造 (\d+) 個(?:とマップ (\d+) 個)?をすべて閉じます。色・選択・解析などの設定も消えます（必要ならセッションを保存してから閉じてください）。閉じてよいですか？$/, (m, n, k) => `Close all ${n} structure(s)${k ? ` and ${k} map(s)` : ''}? Colours, selections and analysis settings will be lost too (save a session first if you need them).`),
   P(/^(.+) を予測の信頼度（pLDDT）で色分けしました：(.+)$/, (m, n, b) => `${n} coloured by prediction confidence (pLDDT): ${b.replace(/ 以上（非常に高い）/, ' and above (very high)').replace(/（高い）/, ' (high)').replace(/（低い）/, ' (low)').replace(/ 未満（非常に低い）/, ' and below (very low)').replace(/・/g, ', ')}`),
@@ -1975,6 +1987,21 @@ const PATTERNS = [
   P(/^(\d+) 個の構造を (.+) に重ね合わせました$/, (m, n, r) => `Superposed ${n} structure(s) onto ${r}`),
   P(/^・(.+?): RMSD (.+?) Å（(\d+)\/(\d+) Cα、一致 (\d+)%）$/, (m, a, r, n, N, id) => `· ${a}: RMSD ${r} Å (${n}/${N} Cα, identity ${id}%)`),
   P(/^・(.+?): 失敗（(.*)）$/, (m, a, e) => `· ${a}: failed (${tr(e)})`),
+  // messages found untranslated by an English-mode sweep
+  P(/^ファイルを読めませんでした: (.*)$/, (m, f) => `Could not read the file: ${f}`),
+  P(/^MTZ の密度の表示に失敗: (.*)$/, (m, e) => `Could not show the density from the MTZ: ${e}`),
+  P(/^(.+?): (.+?) の計算に失敗（(.*)）$/, (m, f, n, e) => `${f}: computing ${n} failed (${e})`),
+  P(/^(.+?)から密度を計算しました: (.+?)（格子 ([\d×]+)(?:、列は推測: (.+))?）$/, (m, w, f, g, c) => `Density computed from ${w}: ${f} (grid ${g}${c ? ', columns guessed: ' + c : ''})`),
+  P(/^(.+?)（([\d,.\s]+) 原子、Chain (\d+) 本）を読み込みました。複製されたChainは A-2 のような名前です$/, (m, n, a, c) => `Loaded ${n} (${a} atoms, ${c} chains). Copied chains are named like A-2`),
+  P(/^「(.+?)」を作りました：(.*)。元の構造は非表示にして残しています$/, (m, n, x) => `Made "${n}": ${x.replace(/（/g, ' (').replace(/）/g, ')').replace(/、/g, ', ')}. The original structure is kept, hidden`),
+  P(/^画像が大きすぎます（(.+?)）。幅か dpi を下げてください$/, (m, l) => `The image is too large (${/iPad/.test(l) ? 'up to about 16.7 million pixels on iPad and iPhone' : 'up to 16,000 px a side'}). Lower the width or the dpi`),
+  P(/^PNGができました: (.+?)。「保存…」で保存先を選んでください$/, (m, z) => `The PNG is ready: ${z}. Choose where to save it with "Save…"`),
+  P(/^画像の書き出しに失敗: (.*)$/, (m, e) => `Image export failed: ${e}`),
+  P(/^共有されたリンクの表示を開きました（(.+)）$/, (m, n) => `Opened the view of the shared link (${n.replace(/、/g, ', ')})`),
+  P(/^「(.+)」をこの色で常に表示しました（画面下の「保存した選択」で変更・解除できます）$/, (m, n) => `"${n}" is now always shown in this colour (change or undo it under "Saved selections" at the bottom)`),
+  P(/^Chain (.+?) — このChainの残基をすべて選択$/, (m, c) => `Chain ${c} — select all residues in this chain`),
+  P(/^凡例に出す名前（空にすると元の名前: (.*)）$/, (m, n) => `Name shown in the legend (empty = the original name: ${n})`),
+  P(/^(.+?) の Chain (\S+)$/, (m, n, c) => `Chain ${c} of ${n}`),
 ];
 const FRAGS = Object.entries({
   "EM マップ": "EM map", "ファイル": "file",
@@ -1985,7 +2012,7 @@ const FRAGS = Object.entries({
   '疎水性': 'Hydrophobic', '環の重心': 'ring centroid', '平行': 'parallel', 'T字': 'T-shaped', '接触': 'contact', '最短': 'closest',
   '半径': 'radius', '密度': 'density', '構造全体': 'whole model', 'マップ全体': 'whole map', '周囲表示': 'Neighbourhood', '図の読み取り': 'Reading the figure',
   '対応するチャンネルが応答にありません': 'channel missing in the response', 'サーバーエラー': 'server error', '原子がありません': 'no atoms',
-  'ほかのタンパク質': 'other proteins', '＋': '+', '（': ' (', '）': ')', '、': ', ', '。': '. ', '・': '·', '｜': '|', '：': ': ', '　': '  '
+  'ほかのタンパク質': 'other proteins', '核酸': 'nucleic acids', '＋': '+', '（': ' (', '）': ')', '、': ', ', '。': '. ', '・': '·', '｜': '|', '：': ': ', '　': '  '
 }).sort((a, b) => b[0].length - a[0].length);
 function tr(text) {
   if (!text || !JPRE.test(text)) return text;
