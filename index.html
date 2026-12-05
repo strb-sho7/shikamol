@@ -5673,7 +5673,29 @@ function nucSels() {
   const base = ' and /0 and not water and not hydrogen' + (S && S.hetHiddenSele ? ' and not ' + S.hetHiddenSele : '');
   const nucCh = chains.filter(c => c.nucleic).map(c => c.name);
   if (!nucCh.length) throw new Error('核酸の Chain がありません');
-  return {base, selN: '(' + nucCh.map(n => ':' + n).join(' or ') + ') and nucleic' + base, selP: 'not nucleic' + base};
+  const ex = nucExtras(nucCh), exSel = ex.length ? '(' + ex.map(x => `${x.rs}${x.ic ? '^' + x.ic : ''}:${x.ch}`).join(' or ') + ')' : '';
+  return {base, extras: ex,
+    selN: '((' + nucCh.map(n => ':' + n).join(' or ') + ') and nucleic' + base + ')' + (exSel ? ' or (' + exSel + base + ')' : ''),
+    selP: 'not nucleic' + base + (exSel ? ' and not ' + exSel : '')};
+}
+// Residues NGL does not count as nucleic (an abasic-site analogue such as NRI or ORP, a modified sugar) that are built
+// into a nucleic-acid strand: joined by a phosphate to the nucleotide before or after them in the same chain. They
+// belong to the strand, so a site flipped into a repair enzyme is not lost from the 2D map (and is not taken for a ligand)
+function nucExtras(nucCh) {
+  const want = new Set(nucCh), byCh = new Map(), out = [];
+  comp.structure.eachResidue(r => {
+    if (!want.has(r.chainname) || r.isWater() || r.isIon()) return;
+    const at = {}; r.eachAtom(a => { at[a.atomname] = [a.x, a.y, a.z]; });
+    if (!byCh.has(r.chainname)) byCh.set(r.chainname, []);
+    byCh.get(r.chainname).push({ch: r.chainname, rs: r.resno, ic: r.inscode || '', nuc: r.isNucleic(), P: at.P, O3: at["O3'"] || at.O3});
+  });
+  const near = (p, q) => p && q && Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 2.0;
+  for (const L of byCh.values()) L.forEach((x, k) => {
+    if (x.nuc || !x.P) return;
+    const prev = L[k - 1], next = L[k + 1];
+    if ((prev && near(prev.O3, x.P)) || (next && near(x.O3, next.P))) out.push(x);
+  });
+  return out;
 }
 // the centre of a nucleotide's base rings, so that ShikaPlot can tell a base flipped out of the helix (none for an
 // abasic site)
@@ -5695,6 +5717,13 @@ function dnaMapData(cut, pre) {
     if (ntIdx.has(key) || ponly.some(x => x.key === key)) return;
     const b = NUC3[r.resname] || 'N', at = {};
     r.eachAtom(a => { at[a.atomname] = [a.x, a.y, a.z]; });
+    // an abasic analogue or modified sugar (whether NGL calls it nucleic or not): its sugar stands in for the C1′,
+    // whatever its atoms are named (ORP has C1, O3, O5; the pyrrolidine of NRI has no C1′ but N1′). A residue with
+    // carbon atoms is more than a lone phosphate
+    if (!at["C1'"] && Object.keys(at).some(n => n[0] === 'C')) {
+      at["O3'"] ||= at.O3; at["O5'"] ||= at.O5;
+      const q = ["C1", "N1'", "C2'", "C4'", "C3'"].map(n => at[n]).filter(Boolean); if (q.length) at["C1'"] = q[0];
+    }
     if (!at["C1'"] && at.P) { ponly.push({key, ch: r.chainname, rs: r.resno, P: at.P}); return; }
     ntIdx.set(key, nts.length);
     const pur = 'AG'.includes(b), bo = [];
