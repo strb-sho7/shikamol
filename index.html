@@ -2531,11 +2531,35 @@ async function calculateSecondaryStructure(structure) {
     worker.terminate();
   }
 }
+/* NGL's PDB parser gives the COMPND entities (which make a chain "polymer") only to the chains of the last model.
+   In a file with several models (NMR) the chains of the first model were therefore not polymers: no chain was listed
+   and every residue counted as a ligand. Give each polymer chain of the other models the entity that the chain of
+   the same name has, judged by its residues (protein or nucleic), so water and ligand chains keep theirs. */
+function fixModelEntities(st) {
+  const ents = st.entityList;
+  if (!ents || !ents.length || st.modelStore.count < 2) return 0;
+  const poly = new Map();
+  st.eachChain(c => { const e = ents[c.entityIndex]; if (e && e.isPolymer() && !poly.has(c.chainname)) poly.set(c.chainname, c.entityIndex); });
+  let n = 0;
+  st.eachChain(c => {
+    const want = poly.get(c.chainname), cur = c.entityIndex;
+    if (want === undefined || cur === want || (ents[cur] && ents[cur].isPolymer())) return;
+    let pol = 0, all = 0;
+    c.eachResidue(r => { all++; const t = r.moleculeType; if (t === 3 || t === 4 || t === 5) pol++; });
+    if (!all || pol * 2 < all) return;
+    st.chainStore.entityIndex[c.index] = want;
+    ents[want].chainIndexList.push(c.index);
+    if (ents[cur]) ents[cur].chainIndexList = ents[cur].chainIndexList.filter(i => i !== c.index);
+    n++;
+  });
+  return n;
+}
 async function loadStructure(src, o, srcInfo, pid, prepared, ssMode) {
   status('構造を読み込み中…');
   let c;
   try { c = prepared ? stage.addComponentFromObject(prepared) : await stage.loadFile(src, o); }
   catch (e) { status('構造の読み込みに失敗: ' + (e.message || e), true); return null; }
+  try { fixModelEntities(c.structure); } catch (e) { log('entities: ' + (e.message || e)); }
   let ssAdded = [];
   const copied = restoreCopiedTopology(c.structure, srcInfo?.copy);
   const ssOriginal = c.structure.residueStore.sstruc.slice(0, c.structure.residueCount);
