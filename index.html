@@ -1762,6 +1762,7 @@ const PATTERNS = [
   P(/^前回の作業を復元しました（構造 (\d+) 個、(.+) の状態）$/, (m, n, d) => `Previous work restored (${n} structure${n === '1' ? '' : 's'}, as of ${d})`),
   P(/^([^（）]+?)(?: ほか (\d+) 個)?（([^（）]+) の状態）$/, (m, n, k, d) => `${n.replace(/、/g, ', ')}${k ? ` and ${k} more` : ''} (as of ${d})`),
   P(/^周囲 ([\d.]+) Å$/, (m, r) => `Within ${r} Å`),
+  P(/^周囲 ([\d.]+) Å 表示 (ON|OFF)$/, (m, r, o) => `Within ${r} Å: ${o}`),
   P(/^周囲 ([\d.]+) Å も選択に加える$/, (m, r) => `Add the residues within ${r} Å`),
   P(/^([\d.]+) Å$/, (m, r) => `${r} Å`),
   P(/^マップ係数を読み込み中: (.+) …$/, (m, a) => `Reading map coefficients: ${a} …`),
@@ -10853,7 +10854,8 @@ function scSync() {
   const b = $('#scBtn'); if (!b) return;
   const chain = lastFocus?.chainSel;
   const on = chain ? chainSurroundings.has(lastFocus) : $('#focusSc').checked;
-  b.textContent = `周囲 ${focusR} Å`;
+  // the colour alone did not tell whether it is on, so the state is written on the button
+  b.textContent = `周囲 ${focusR} Å 表示 ${on ? 'ON' : 'OFF'}`;
   b.classList.toggle('on', on);
   b.setAttribute('aria-pressed', String(on));
   b.title = chain
