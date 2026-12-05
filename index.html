@@ -7761,6 +7761,8 @@ async function buildSession(saved = new Date().toISOString()) {
               hb: {...HBSET}, ifCat: {...ifCat}, focusCat: {...focusCat}, stick: {...stickPref},
               spot: {on: $('#spotOn').checked, r: +$('#spotR').value, op: +$('#spotOp').value, mode: $('#spotMode').value},
               focusList: $('#focusListOn').checked, focusTypes: {...focusTypeOn}};
+    // the image settings belong to the figure being prepared, so they travel with the session
+    s.view.img = {w: +$('#imgW').value || 0, unit: $('#imgUnit').value, dpi: +$('#imgDpi').value || 0, aspect: $('#imgAspect').value, transp: $('#transp').checked, info: $('#figInfoSave').checked};
     s.colors = recent;
     if (nScenes()) s.scenes = scenesToJSON();
     return {s, skipped};
@@ -8142,7 +8144,17 @@ async function restoreSession(s, auto) {
   if (s.palette && PALETTES[s.palette]) topPal = s.palette;
   if (s.colorBy) { const cb = /^rainbow/.test(s.colorBy) ? 'rainbowcb' : s.colorBy; if ([...$('#colorBy').options].some(o => o.value === cb)) { $('#colorBy').value = cb; rainbowMode = CMODES.has(cb) ? cb : ''; } }
   const v = s.view || {};
-  if (v.bg) { $('#bg').value = v.bg; stage.setParameters({backgroundColor: v.bg}); }
+  if (v.bg) { $('#bg').value = v.bg; stage.setParameters({backgroundColor: v.bg}); bgSliderSync(); }
+  if (v.img && typeof v.img === 'object') {
+    const g = v.img, has = (id, val) => [...$(id).options].some(o => o.value === String(val));
+    if (has('#imgUnit', g.unit)) { $('#imgUnit').value = g.unit; $('#imgUnit').dataset.prev = g.unit; }   // prev: the unit switch converts from it
+    if (g.w > 0) $('#imgW').value = String(g.w);
+    if (g.dpi > 0) $('#imgDpi').value = String(g.dpi);
+    if (typeof g.transp === 'boolean') $('#transp').checked = g.transp;
+    if (typeof g.info === 'boolean') $('#figInfoSave').checked = g.info;
+    if (has('#imgAspect', g.aspect)) $('#imgAspect').value = g.aspect;
+    $('#imgAspect').dispatchEvent(new Event('change', {bubbles: true}));   // redraws the size note, the crop frame and the ratio buttons
+  }
   if (v.cam) { $('#cam').value = v.cam; stage.setParameters({cameraType: v.cam}); }
   if (v.look && LOOKS[v.look]) { $('#look').value = v.look; applyLook(); }
   if (v.shade !== undefined && v.shade !== null) setShade(v.shade);
