@@ -117,7 +117,7 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     picks the partner. `ligMapData(comps, cut)` analyses one ligand copy or a group of bonded ligand residues (`ligGroups`), plus
     any ligands or ions ticked to draw with it (`#dnaMapWith`, `fillMapWith`), and sends the atoms and bonds of each amino acid around it (ligand rings come from `ligRings`, its charged groups
     from `ligCharges`, both used by every analysis).
-  - DNA 2D map: `dnaMapData` analyses (metal ions get `ion`; `mlinks` lists protein residues coordinating metals that
+  - DNA 2D map: `dnaMapData` analyses (each nucleotide carries `xb`, its base-ring centre from `ringMid`, for ShikaPlot's flipped-out bases; metal ions get `ion`; `nucSels` adds `nucExtras`, residues NGL does not call nucleic but joined by phosphates (O3′–P ≤ 2.0 Å) inside a nucleic chain, such as the abasic analogues ORP and NRI; a residue with carbons but no C1′ takes C1 / N1′ / C2′ … as its C1′; `mlinks` lists protein residues coordinating metals that
     touch the nucleic acid) and hands the result to ShikaPlot (`mapStore`: localStorage `shikamol_dnamap:<id>`, newest 30 kept, `shikamol_dnamap_last`;
     `mapSend` opens a new tab `../shikaplot/?d=<id>` each time),
     a separate repository (strb-sho7/shikaplot) opened at `../shikaplot/`. ShikaPlot can ask ShikaMol to turn the
