@@ -5675,6 +5675,13 @@ function nucSels() {
   if (!nucCh.length) throw new Error('核酸の Chain がありません');
   return {base, selN: '(' + nucCh.map(n => ':' + n).join(' or ') + ') and nucleic' + base, selP: 'not nucleic' + base};
 }
+// the centre of a nucleotide's base rings, so that ShikaPlot can tell a base flipped out of the helix (none for an
+// abasic site)
+const BASE_RING = ['N1', 'C2', 'N3', 'C4', 'C5', 'C6', 'N7', 'C8', 'N9'];
+function ringMid(at) {
+  const q = BASE_RING.map(n => at[n]).filter(Boolean); if (q.length < 5) return null;
+  return [0, 1, 2].map(k => q.reduce((s, p) => s + p[k], 0) / q.length);
+}
 // pre: the analysis already made for the interface table, so the figure shows exactly what the table lists
 function dnaMapData(cut, pre) {
   const S = structs[active];
@@ -5694,7 +5701,7 @@ function dnaMapData(cut, pre) {
     // base N/O atoms (no primes, no phosphate oxygens), for pairs that are not Watson–Crick
     for (const [n, p] of Object.entries(at)) if (/^[NO]/.test(n) && !n.includes("'") && !PHOS_O.has(n)) bo.push(p);
     nts.push({ch: r.chainname, rs: r.resno, ic: r.inscode || '', rn: r.resname, b, hasP: !!at.P, wc: pur ? at.N1 : at.N3, hg: pur ? at.N7 : at.N3, pur, bo,
-      o3: at["O3'"], o5: at["O5'"], key, xp: rnd3(at.P), xc1: rnd3(at["C1'"])});
+      o3: at["O3'"], o5: at["O5'"], key, xp: rnd3(at.P), xc1: rnd3(at["C1'"]), xb: rnd3(ringMid(at))});
   }, new NGL.Selection(selN));
   const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
   // terminal phosphates, from the geometry so they are found however the file models them: a phosphorus bonded
