@@ -169,6 +169,11 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 .frow>.fc>input[type=number]{width:64px}
 .ifpair{display:flex;flex-direction:column;gap:4px;flex:1 1 auto;min-width:0}
 .ifpair>select{width:100%}
+.ifchips{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.ifchips .ifs{font-size:11px;color:var(--mute);min-width:2.6em}
+.ifchips button{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:1px 8px;border-radius:10px;opacity:.5}
+.ifchips button.on{opacity:1;border-color:var(--acc);font-weight:600}
+.ifchips button .sw{width:8px;height:8px;border-radius:50%;flex:none}
 .ifpair>span{align-self:center;line-height:1}
 #asBanner{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:50;display:flex;gap:14px;align-items:center;max-width:min(560px,calc(100vw - 24px));
   background:var(--panel,#1f2430);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:13px;line-height:1.45}
@@ -721,7 +726,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
 
   <h2>チェーン間の相互作用と界面面積 <span class="small an"></span></h2>
   <div class="row">
-    <div class="ifpair"><select id="ifA"></select><span class="small">と</span><select id="ifB"></select></div>
+    <div class="ifpair" title="Chain を押して加える・外す。各側に複数の Chain を選ぶと、それらをまとめた界面を解析します"><div class="ifchips" id="ifA"></div><span class="small">と</span><div class="ifchips" id="ifB"></div></div>
     <button class="pri" id="ifRun">解析</button>
   </div>
   <details class="card" id="critBox" style="margin:6px 0" open><summary><b>判定条件</b>（クリックしたときの相互作用と Chain 間の解析に共通）</summary>
@@ -1533,7 +1538,7 @@ const EXACT = new Map(Object.entries({
   '分子表面': 'Molecular surface', '球（CPK）': 'Spheres (CPK)', 'トレース（Cα）': 'Trace (Cα)',
   '表示/非表示': 'Show/hide', '色を選ぶ': 'Pick colour', 'このChainにズーム': 'Zoom to this chain', 'この構造にズーム': 'Zoom to this structure', '閉じる': 'Close',
   'レベル': 'Level', 'メッシュ': 'Mesh', '半透明面': 'Transparent surface', '構造全体': 'whole model', 'マップ全体': 'whole map',
-  '全タンパク質Chain': 'All protein chains', 'それ以外すべて（リガンド含む）': 'Everything else (incl. ligands)', '（構造なし）': '(no structure)',
+  '全タンパク質Chain': 'All protein chains', 'それ以外すべて（リガンド含む）': 'Everything else (incl. ligands)', 'それ以外すべて': 'Everything else', '側A': 'Side A', '側B': 'Side B', '側Aに選んだ Chain 以外のすべて（リガンド含む）': 'Everything except the chains on side A (ligands included)', 'Chain を押して加える・外す。各側に複数の Chain を選ぶと、それらをまとめた界面を解析します': 'Press a chain to add or remove it. With several chains on a side, the interface of those chains together is analysed', '両方の側に Chain を1つ以上選んでください': 'Choose at least one chain on each side', '（構造なし）': '(no structure)',
   '表示対象の相互作用がありません。種類のチェックや距離を変えてみてください。': 'No interactions to show. Try other types or a larger distance.',
   'その他:': 'Other:', '適用': 'Apply', '最近使った色': 'Recent colours',
   '表をクリップボードにコピーしました（Excelに貼り付け可）': 'Table copied to the clipboard (paste into Excel)',
@@ -1927,6 +1932,7 @@ const PATTERNS = [
   P(/^(\d+)–(\d+) 未モデル$/, (m, a, b) => `${a}–${b} not modelled`),
   P(/^選択中 (\d+) 残基: (.*)$/, (m, n, l) => `${n} residues selected: ${l}`),
   P(/^(\d+) Å²（(.+?)側 (\d+) ／ (.+?)側 (\d+)）$/, (m, t, a, x, b, y) => `${t} Å² (${a}: ${x} / ${b === 'それ以外' ? 'everything else' : b}: ${y})`),
+  P(/^Chain ごとの埋没表面積：(.+) Å²$/, (m, x) => `Buried area per chain: ${x} Å²`),
   P(/^界面面積（PISAと同じ定義：埋没表面積の合計の1\/2） (\d+) Å²$/, (m, x) => `Interface area (as in PISA: half the total buried area) ${x} Å²`),
   P(/^(PNG|図の情報)ができました: (.+)（(.+)）$/, (m, w, n, z) => `${w === 'PNG' ? 'PNG' : 'Figure information'} ready: ${n} (${z})`),
   P(/^PNGができました: ([\d,]+) × ([\d,]+) px（(\d+) dpi、([\d.]+) × ([\d.]+) mm）。「保存…」で保存先を選んでください$/, (m, w, h, d, a, b) => `PNG ready: ${w} × ${h} px (${d} dpi, ${a} × ${b} mm). Press "Save…" to choose where to save it`),
@@ -2172,7 +2178,8 @@ $('#mapBtn').onclick = () => $('#mapFile').click();
 
 /* ---------- structures (several can be loaded; one is "active" and edited by the panels) ---------- */
 let structs = [], active = -1, nextSid = 1;
-let ifcHist = [], ifcShown = null, ifcSeq = 0, ifcN = 0;   // kept interface results (see renderIfc)
+let ifcHist = [], ifcShown = null, ifcSeq = 0, ifcN = 0;
+let ifPick = {A: [], B: []};   // chains on each side of the chain–chain analysis (see fillIfSelects)   // kept interface results (see renderIfc)
 let selMark = null, selMarkHidden = false, selMarkList = null, rimSuspend = 0, imgExporting = false;   // the cyan rim of the clicked selection (see selRimLayers)
 const SYM_INFO = '結晶構造で使えます。色と表示形式は元のChainに合わせ、半透明で表示します。対称分子をクリックすると、解析に加える候補として選べます。';
 const defaultUI = () => ({surfColor: 'chain', surfStyle: 'solid', surfType: 'ms', surfRes: 2, surfOp: 0.6, elec: 50, apbsR: 5, lig: true, ion: true, wat: false, ligColor: '#ffcc80', symOn: false, symCut: 5, symOp: 0.35, symInfo: SYM_INFO,
@@ -2181,7 +2188,7 @@ function uiRead() {
   return {surfColor: $('#surfColor').value, surfStyle: $('#surfStyle').value, surfType: $('#surfType').value, surfRes: +$('#surfRes').value, surfOp: +$('#surfOp').value, elec: +$('#elecRange').value, apbsR: +$('#apbsRange').value,
     lig: $('#showLig').checked, ion: $('#showIon').checked, wat: $('#showWat').checked, ligColor: $('#ligColor').dataset.v,
     symOn: $('#symOn').checked, symCut: +$('#symCut').value, symOp: +$('#symOp').value, symInfo: $('#symInfo').textContent,
-    ifA: $('#ifA').value, ifB: $('#ifB').value, ifLabels: $('#ifLabels').checked, ifDist: $('#ifDist').checked,
+    ifA: ifPick.A.join('+'), ifB: ifPick.B.join('+'), ifLabels: $('#ifLabels').checked, ifDist: $('#ifDist').checked,
     ifShow: $('#ifShow').checked, ifOn: {...ifOn}};
 }
 const surfaceToJSON = u => ({color: u.surfColor, style: u.surfStyle, type: u.surfType, res: u.surfRes, opacity: u.surfOp, elec: u.elec, apbsR: u.apbsR});
@@ -2208,9 +2215,8 @@ function uiWrite(u) {
   $('#symInfo').textContent = u.symInfo;
   $('#ifLabels').checked = u.ifLabels; $('#ifDist').checked = u.ifDist; $('#ifShow').checked = u.ifShow;
   Object.assign(ifOn, u.ifOn);
+  ifPick = {A: ifSplit(u.ifA), B: ifSplit(u.ifB)};     // empty: fillIfSelects picks the first two chains
   fillIfSelects();
-  if (u.ifA) $('#ifA').value = u.ifA;
-  if (u.ifB) $('#ifB').value = u.ifB;
 }
 function stash() {
   const st = structs[active]; if (!st) return;
@@ -5146,7 +5152,7 @@ function analyseInterface(chA, chB, cut, groups) {
   const base = ' and /0 and not water and not hydrogen' + (Sh && Sh.hetHiddenSele ? ' and not ' + Sh.hetHiddenSele : '');
   const groupSel = names => '(' + names.map(name => ':' + name).join(' or ') + ')';
   const selA = (groups ? groupSel(groups[0]) : `:${chA}`) + base;
-  const selB = (groups ? groupSel(groups[1]) : chB === '*' ? `not :${chA}` : `:${chB}`) + base;
+  const selB = (groups ? (groups[1][0] === '*' ? `not ${groupSel(groups[0])}` : groupSel(groups[1])) : chB === '*' ? `not :${chA}` : `:${chB}`) + base;
   const r = analyseSel(selA, selB, cut);
   let bsa = null;
   try { bsa = buriedArea(r.all[0], r.all[1], selA, selB); } catch (e) { log('埋没表面積の計算に失敗: ' + (e.message || e)); }
@@ -5511,6 +5517,9 @@ function zoneSoon(ch) {
 /* Interface results are kept as a history (newest first) so several interfaces can be compared. Only one result is
    drawn in the viewer at a time (`ifcShown`); every structure's `ifc` is the result drawn on it, or null. */
 const IFC_TYPES = ['hb', 'salt', 'pi', 'catpi', 'metal', 'water', 'halogen', 'hyd'];
+// one side of an interface as text: 'A + B' (or ShikaPlot's 'A+B') → 'Chain A + B' / 'chains A + B'
+const chainsJa = v => 'Chain ' + ifSplit(v).join(' + ');
+const chainsEn = v => { const l = ifSplit(v); return (l.length > 1 ? 'chains ' : 'chain ') + l.join(' + '); };
 const ifcTitle = e => `${e.chA} ⇄ ${e.chB === '*' ? e.chA + '以外すべて' : e.chB}`;
 const ifcKey = e => e.sel ? `map|${e.sel.tv}|${(e.sel.with || []).join(';')}|${e.cut}` : (e.groups ? e.groups.map(g => [...g].sort().join('+')).join('|') : e.chA + '|' + e.chB) + '|' + e.cut;
 // run fn with another structure's globals loaded (analyseInterface and drawIfc work on the active structure's globals)
@@ -5599,8 +5608,11 @@ function ifcBody(e, C) {
   shown.forEach(p => visibleItems(p).forEach(it => [p.ra.key, p.rb.key].forEach(k => { if (!types.has(k)) types.set(k, new Set()); types.get(k).add(it.t); })));
   const lblKeys = ifcShownKeys(e);
   const dots = k => IFC_TYPES.filter(t => types.get(k)?.has(t)).map(t => `<span class="dot ifdot" style="background:${IT[t].c}" title="${IT[t].n}"></span>`).join('');
+  // with several chains on a side, how much each of them buries (which chain carries the interface)
+  const perCh = B ? [0, 1].map(si => { const m = new Map(); B.perRes.forEach(r => { if (e.resMaps[si] && e.resMaps[si].has(r.key)) m.set(r.ch, (m.get(r.ch) || 0) + r.bsa); }); const o = c => { const i = chains.findIndex(x => x.name === c); return i < 0 ? 1e9 : i; }; return [...m].sort((x, y) => o(x[0]) - o(y[0])); }) : [[], []];
+  const chHtml = perCh.some(l => l.length > 1) ? `<div class="small">Chain ごとの埋没表面積：${perCh.map(l => l.map(([c, v]) => `${esc(c)} ${Math.round(v)}`).join('・') || '–').join(' ／ ')} Å²</div>` : '';
   const bsaHtml = B ? `<details class="ifsub" data-sub="bsa"${e.ui.bsa ? ' open' : ''}><summary><b>埋没表面積</b> <span>${Math.round(B.total)} Å²（${e.chA}側 ${Math.round(B.totA)} ／ ${bName}側 ${Math.round(B.totB)}）</span></summary>
-      <div class="small">界面面積（PISAと同じ定義：埋没表面積の合計の1/2） ${Math.round(B.iface)} Å²</div>
+      <div class="small">界面面積（PISAと同じ定義：埋没表面積の合計の1/2） ${Math.round(B.iface)} Å²</div>${chHtml}
       <details class="ifsub" data-sub="res"${e.ui.res ? ' open' : ''}><summary>残基ごとの埋没表面積とラベル（${B.perRes.length} 残基）</summary>
         <div class="small ifhint">右端の ☑ で、その残基のラベルを付ける・外す（上の「ラベル」がオンのとき表示）。行を押すとその残基へ移動</div>
         <table class="bsa"><tr><th>残基</th><th>埋没 Å²</th><th>埋没率</th><th title="この残基が関わる相互作用（表示中の種類）">相互作用</th><th title="この残基にラベルを付ける（上の「ラベル」がオンのとき表示されます）">ラベル</th></tr>${B.perRes.map(r => {
@@ -5656,23 +5668,42 @@ function renderIfc() {
   }).join('');
 }
 
+/* Each side of the chain–chain analysis is a set of chains (side B may be '*', everything else). One chain on each side
+   is the old pair analysis (and keeps its 2-fold check); more make a group analysis, the same as the selection button. */
+const ifSplit = v => String(v || '').split('+').map(x => x.trim()).filter(Boolean);
 function fillIfSelects() {
-  const names = chains.map(c => [c.name, `Chain ${c.name}${c.desc ? ' ' + esc(c.desc.slice(0, 18)) : ''}`]);
-  const a = $('#ifA'), b = $('#ifB'), va = a.value, vb = b.value;
-  opts(a, names.length ? names : [['', '（構造なし）']]);
-  opts(b, names.length ? [...names, ['*', 'それ以外すべて（リガンド含む）']] : [['', '（構造なし）']]);
-  if (names.some(n => n[0] === va)) a.value = va;
-  if (vb === '*' || names.some(n => n[0] === vb)) b.value = vb;
-  else if (names.length > 1) b.value = names.find(n => n[0] !== a.value)[0];
+  const names = chains.map(c => c.name), keep = l => l.filter(n => n === '*' || names.includes(n));
+  let A = keep(ifPick.A).filter(n => n !== '*'), B = keep(ifPick.B).filter(n => !A.includes(n));
+  if (!A.length && names.length) A = [names.find(n => !B.includes(n)) || names[0]];
+  B = B.filter(n => !A.includes(n));
+  if (!B.length && names.length) B = [names.find(n => !A.includes(n)) || '*'];
+  ifPick = {A, B};
+  renderIfPick();
   fillMapTargets();
 }
+function renderIfPick() {
+  if (!chains.length) { $('#ifA').innerHTML = $('#ifB').innerHTML = '<span class="small">（構造なし）</span>'; return; }
+  const chip = (s, n, lab, ttl, col) => `<button data-side="${s}" data-ch="${esc(n)}" class="${ifPick[s].includes(n) ? 'on' : ''}" title="${esc(ttl)}">${col ? `<span class="sw" style="background:${col}"></span>` : ''}${esc(lab)}</button>`;
+  for (const s of ['A', 'B']) $('#if' + s).innerHTML = `<span class="ifs">側${s}</span>` + chains.map(c => chip(s, c.name, c.name, `Chain ${c.name}${c.desc ? ' ' + c.desc : ''}`, c.color)).join('')
+    + (s === 'B' ? chip('B', '*', 'それ以外すべて', '側Aに選んだ Chain 以外のすべて（リガンド含む）') : '');
+}
+['#ifA', '#ifB'].forEach(id => $(id).addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-ch]'); if (!b) return;
+  const s = b.dataset.side, o = s === 'A' ? 'B' : 'A', n = b.dataset.ch, L = ifPick[s];
+  if (n === '*') ifPick[s] = L.includes('*') ? [] : ['*'];
+  else if (L.includes(n)) ifPick[s] = L.filter(x => x !== n);
+  // a chain belongs to one side only: picking it here takes it from the other side
+  else { ifPick[s] = [...L.filter(x => x !== '*'), n]; ifPick[o] = ifPick[o].filter(x => x !== n); }
+  renderIfPick();
+}));
 
 $('#ifRun').onclick = () => {
   if (!comp) return status('先に構造を読み込んでください', true);
-  const A = $('#ifA').value, B = $('#ifB').value;
-  if (!A || !B) return;
-  if (A === B) return status('異なるChainを選んでください', true);
-  queueIfc(A, B, true);
+  const ord = l => chains.map(c => c.name).filter(n => l.includes(n));
+  const A = ord(ifPick.A), B = ifPick.B.includes('*') ? ['*'] : ord(ifPick.B);
+  if (!A.length || !B.length) return status('両方の側に Chain を1つ以上選んでください', true);
+  if (A.length === 1 && B.length === 1) return queueIfc(A[0], B[0], true);
+  queueIfc(A.join(' + '), B[0] === '*' ? '*' : B.join(' + '), true, [A, B]);
 };
 /* ---------- DNA–protein 2D map: the analysis runs here, ShikaPlot (../shikaplot/) only draws ----------
    The data go through localStorage (same origin), so nothing leaves the browser. */
@@ -6290,7 +6321,6 @@ $('#ipane').addEventListener('change', e => {
   ifcEmphRedraw(); renderIfc();
 });
 $('#ifDist').oninput = drawIfc;
-$('#ifA').onchange = () => { if ($('#ifB').value === $('#ifA').value) { const o = chains.find(c => c.name !== $('#ifA').value); if (o) $('#ifB').value = o.name; } };
 $('#ifList').addEventListener('toggle', ev => {
   const d = ev.target;
   if (!d.matches || !d.matches('details.ifsub')) return;
@@ -7792,7 +7822,7 @@ async function restoreStruct(j, prepared) {
     fillIfSelects();
     // sessions before the result history held one analysis in j.ifc
     const list = j.ifcs || (o.A ? [{A: o.A, B: o.B, cut: o.cut, groups: o.groups, n: 0, open: true}] : []);
-    if (!o.groups && o.A) { $('#ifA').value = o.A; $('#ifB').value = o.B; }
+    if (o.A) { ifPick = o.groups ? {A: o.groups[0], B: o.groups[1]} : {A: [o.A], B: [o.B]}; fillIfSelects(); }
     for (const x of list) {
       try {
         const e = ifcAdd(x.sel ? Object.assign({chA: mapSpec(x.sel).label, chB: '*', cut: x.sel.cut, sel: x.sel, reps: [], shape: null}, mapCompute(x.sel, S))
@@ -11805,7 +11835,9 @@ function figRead(F, en = true) {
       const nm = list.length > 4 ? selLabel(foc, 4) : frByChain(list, 4, true, en);
       what = X(`${nm} 周辺の拡大図`, `Close-up view around ${nm}`);
     } else if (ifc && ifc.shape && $('#ifShow').checked) {
-      what = ifc.chB === '*' ? X(`Chain ${ifc.chA} とそれ以外の界面の拡大図`, `Close-up view of the interface between chain ${ifc.chA} and the rest of the structure`)
+      const many = ifc.groups && (ifc.groups[0].length > 1 || ifc.groups[1].length > 1);
+      what = ifc.chB === '*' ? X(`${chainsJa(ifc.chA)} とそれ以外の界面の拡大図`, `Close-up view of the interface between ${chainsEn(ifc.chA)} and the rest of the structure`)
+        : many ? X(`${chainsJa(ifc.chA)} と ${chainsJa(ifc.chB)} の界面の拡大図`, `Close-up view of the interface between ${chainsEn(ifc.chA)} and ${chainsEn(ifc.chB)}`)
         : X(`Chain ${ifc.chA} と Chain ${ifc.chB} の界面の拡大図`, `Close-up view of the interface between chains ${ifc.chA} and ${ifc.chB}`);
     } else {
       const ligs = F.all.filter(r => r.on && r.kind === 'het' && (r.how.has('stick') || r.how.has('sphere')));
@@ -12095,22 +12127,25 @@ function anaText(e, en) {
   const rKeys = c => c.a !== undefined ? [c.a, c.b] : [c.r];
   const protChs = uniq(d.res.filter(r => r.kind === 'prot').map(r => r.ch));
   const ionName = r => r.ion ? r.ion[0] + r.ion.slice(1).toLowerCase() + r.rs : null;
-  const rName = key => { const r = R.get(key); if (!r) return key; return ionName(r) || (r.kind === 'prot' ? (r.one || r.rn) : r.rn) + r.rs + (r.ic || '') + (protChs.length > 1 && kind !== 'pp' && r.kind === 'prot' ? `(${r.ch})` : ''); };
+  // a side with several chains names the chain after each residue and element (Arg45(B), α2(B))
+  const ppMulti = [0, 1].map(si => kind === 'pp' && uniq(d.res.filter(r => (r.side ? 1 : 0) === si).map(r => r.ch)).length > 1);
+  const rName = key => { const r = R.get(key); if (!r) return key; return ionName(r) || (r.kind === 'prot' ? (r.one || r.rn) : r.rn) + r.rs + (r.ic || '') + ((kind === 'pp' ? ppMulti[r.side ? 1 : 0] : protChs.length > 1 && r.kind === 'prot') ? `(${r.ch})` : ''); };
   const order = (x, y) => { const p = R.get(x), q = R.get(y); return p && q ? (p.ch < q.ch ? -1 : p.ch > q.ch ? 1 : p.rs - q.rs) : 0; };
   const shown = uniq(all.flatMap(rKeys)), typed = new Set(cs.flatMap(rKeys)), types = TX_ORDER.filter(t => cs.some(c => c.t === t));
   const area = a.iface != null ? X(`（界面面積 ${a.iface} Å²、埋没表面積 ${a.total} Å²）`, ` (interface area ${a.iface} Å²; buried surface area ${a.total} Å²)`) : '';
   let what, results = [];
   if (kind === 'pp') {
     const A = d.pp.chA, B = d.pp.chB === '*' ? null : d.pp.chB, nA = shown.filter(k => R.get(k) && !R.get(k).side).length, nB = shown.length - nA;
-    what = X(`Chain ${A} と ${B ? 'Chain ' + B : 'それ以外'} の界面${d.pp.sym ? `（${d.pp.sym}）` : ''}`, `the interface between chain ${A} and ${B ? 'chain ' + B : 'the rest of the structure'}${d.pp.sym ? ` (${d.pp.sym})` : ''}`);
-    results.push(X(`${what}${area}には、Chain ${A} 側の ${nA} 残基と${B ? ' Chain ' + B + ' 側' : '相手側'}の ${nB} 残基が関わる。`,
-      `${cap(what)}${area} involves ${nA} residues of chain ${A} and ${nB} of ${B ? 'chain ' + B : 'the partner'}.`));
+    const jA = chainsJa(A), eA = chainsEn(A), jB = B ? chainsJa(B) : '', eB = B ? chainsEn(B) : '';
+    what = X(`${jA} と ${B ? jB : 'それ以外'} の界面${d.pp.sym ? `（${d.pp.sym}）` : ''}`, `the interface between ${eA} and ${B ? eB : 'the rest of the structure'}${d.pp.sym ? ` (${d.pp.sym})` : ''}`);
+    results.push(X(`${what}${area}には、${jA} 側の ${nA} 残基と${B ? ' ' + jB + ' 側' : '相手側'}の ${nB} 残基が関わる。`,
+      `${cap(what)}${area} involves ${nA} residues of ${eA} and ${nB} of ${B ? eB : 'the partner'}.`));
     for (const t of types) results.push(X(`${TX_JA[t]}：${and(uniq(cs.filter(c => c.t === t).map(c => `${rName(c.a)}–${rName(c.b)}`)))}。`,
       `${cap(TX_EN[t])}: ${and(uniq(cs.filter(c => c.t === t).map(c => `${rName(c.a)}–${rName(c.b)}`)))}.`));
-    const sse = side => uniq(shown.map(k => R.get(k)).filter(r => r && (r.side ? 1 : 0) === side && r.sse && r.sse[0] !== 'L').sort((p, q) => p.rs - q.rs).map(r => (r.sse[0] === 'H' ? 'α' : 'β') + r.sse.slice(1)));
+    const sse = side => uniq(shown.map(k => R.get(k)).filter(r => r && (r.side ? 1 : 0) === side && r.sse && r.sse[0] !== 'L').sort((p, q) => p.ch < q.ch ? -1 : p.ch > q.ch ? 1 : p.rs - q.rs).map(r => (r.sse[0] === 'H' ? 'α' : 'β') + r.sse.slice(1) + (ppMulti[side] ? `(${r.ch})` : '')));
     const s0 = sse(0), s1 = sse(1);
-    if (s0.length || s1.length) results.push(X(`界面の二次構造要素：${[s0.length ? `Chain ${A} の ${and(s0)}` : '', s1.length ? `${B ? 'Chain ' + B : '相手側'} の ${and(s1)}` : ''].filter(Boolean).join('、')}。`,
-      `Secondary-structure elements at the interface: ${[s0.length ? `${and(s0)} of chain ${A}` : '', s1.length ? `${and(s1)} of ${B ? 'chain ' + B : 'the partner'}` : ''].filter(Boolean).join('; ')}.`));
+    if (s0.length || s1.length) results.push(X(`界面の二次構造要素：${[s0.length ? `${jA} の ${and(s0)}` : '', s1.length ? `${B ? jB : '相手側'} の ${and(s1)}` : ''].filter(Boolean).join('、')}。`,
+      `Secondary-structure elements at the interface: ${[s0.length ? `${and(s0)} of ${eA}` : '', s1.length ? `${and(s1)} of ${B ? eB : 'the partner'}` : ''].filter(Boolean).join('; ')}.`));
   } else if (kind === 'lig') {
     const ps = d.lig.parts || [d.lig], lig = ps.map(p => `${p.rn} ${p.ch}${p.rs}${p.ic || ''}`).join(', ') + (d.lig.desc ? ` (${d.lig.desc})` : '');
     what = X(`リガンド ${lig} と周囲の残基の相互作用`, `the interactions of ${lig} with the surrounding residues`);
