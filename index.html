@@ -353,6 +353,7 @@ details.sec>summary .sechint{color:var(--mute);font-size:11px;font-weight:400}
 details.sec>summary:hover{background:#ffffff0a;border-radius:8px}
 #ifList details.ifcard{margin:6px 0}#ifList details.ifcard.on{border-color:#5b8cff}
 #ifList details.ifcard>summary{font-size:13px;padding:6px 8px;cursor:pointer;align-items:center}
+#ifList details.ifcard.on>summary{position:sticky;top:var(--ifTop,30px);z-index:2;background:#151a24;border-bottom:1px solid #ffffff1a}
 #ifList .ifsum{display:inline-flex;flex-wrap:wrap;gap:2px 10px;color:#cfd6e2;font-size:12px}
 #ifList .ifbtns{margin-left:auto;display:inline-flex;gap:4px}#ifList .ifbtns button{padding:0 6px}
 #ifList .ifbody{padding:0 10px 8px 22px}#ifList details.ifsub{margin:6px 0}#ifList details.ifsub>summary{cursor:pointer}
@@ -1761,6 +1762,7 @@ const PATTERNS = [
   P(/^前回の作業を復元しました（構造 (\d+) 個、(.+) の状態）$/, (m, n, d) => `Previous work restored (${n} structure${n === '1' ? '' : 's'}, as of ${d})`),
   P(/^([^（）]+?)(?: ほか (\d+) 個)?（([^（）]+) の状態）$/, (m, n, k, d) => `${n.replace(/、/g, ', ')}${k ? ` and ${k} more` : ''} (as of ${d})`),
   P(/^周囲 ([\d.]+) Å$/, (m, r) => `Within ${r} Å`),
+  P(/^周囲 ([\d.]+) Å 表示 (ON|OFF)$/, (m, r, o) => `Within ${r} Å: ${o}`),
   P(/^周囲 ([\d.]+) Å も選択に加える$/, (m, r) => `Add the residues within ${r} Å`),
   P(/^([\d.]+) Å$/, (m, r) => `${r} Å`),
   P(/^マップ係数を読み込み中: (.+) …$/, (m, a) => `Reading map coefficients: ${a} …`),
@@ -5601,8 +5603,25 @@ function showIfc(e, zoom = true) {
   if (zoom) ifcZoom(e);
   renderIfc();
   const card = document.querySelector(`#ifList details.ifcard[data-id="${e.id}"]`);
-  if (card) card.scrollIntoView({block: 'nearest'});
+  if (card) requestAnimationFrame(() => ifcCardTop(card));
 }
+/* An opened result starts with its heading (which interface it is) just under the toolbar, and the heading stays there
+   while its details are scrolled. Scrolling only "into view" left a long result showing its middle, heading hidden */
+function ifcStickTop() {
+  const P = $('#ipane'), T = $('#ifTools');
+  // the toolbar sticks at -4px (over the pane's padding), so its lower edge is its height − 4 below the sticky origin
+  P.style.setProperty('--ifTop', Math.max(0, (T && T.offsetParent ? T.offsetHeight : 0) - 4) + 'px');
+}
+function ifcCardTop(card) {
+  const P = $('#ipane'), T = $('#ifTools');
+  ifcStickTop();
+  // twice: until the toolbar sticks, scrolling moves it too
+  for (let i = 0; i < 2; i++) {
+    const below = T && T.offsetParent ? T.getBoundingClientRect().bottom : P.getBoundingClientRect().top;
+    P.scrollTop += card.getBoundingClientRect().top - below - 2;
+  }
+}
+new ResizeObserver(ifcStickTop).observe($('#ifTools'));
 function ifcHide() { if (ifcShown) { undrawIfc(ifcShown); renderIfc(); } }
 function ifcDelete(e) {
   if (ifcShown === e) undrawIfc(e);
@@ -10835,7 +10854,8 @@ function scSync() {
   const b = $('#scBtn'); if (!b) return;
   const chain = lastFocus?.chainSel;
   const on = chain ? chainSurroundings.has(lastFocus) : $('#focusSc').checked;
-  b.textContent = `周囲 ${focusR} Å`;
+  // the colour alone did not tell whether it is on, so the state is written on the button
+  b.textContent = `周囲 ${focusR} Å 表示 ${on ? 'ON' : 'OFF'}`;
   b.classList.toggle('on', on);
   b.setAttribute('aria-pressed', String(on));
   b.title = chain
