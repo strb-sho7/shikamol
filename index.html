@@ -5802,7 +5802,8 @@ function dnaMapData(cut, pre) {
     const n = typeof hit === 'number' ? hit : hit.n;
     const items = p.items.length ? p.items : p.min <= cut ? [{t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min}] : [];
     for (const it of items) {
-      const an = it.a.an || 'ring', part = typeof hit === 'number' ? (p3an.has(n) && an.split('/').some(x => p3an.get(n).has(x)) ? 'P3' : nucPart(an)) : hit.part;
+      // in a nucleotide with no base ring (an abasic site such as ORP), atoms named C1–C5 and O1–O5 belong to the sugar
+      const an = it.a.an || 'ring', part = typeof hit === 'number' ? (p3an.has(n) && an.split('/').some(x => p3an.get(n).has(x)) ? 'P3' : !nts[n].xb && /^[CO][1-5]$/.test(an) ? 'S' : nucPart(an)) : hit.part;
       contacts.push({r: resOf(p.rb), n, part, g: part === 'B' ? (GROOVE[nts[n].b] || {})[an] || '' : '', t: it.t, d: +it.d.toFixed(2),
         na: an, ra: it.b.an || 'ring', sub: it.sub || '', w: it.w ? it.w.rn + it.w.rs : '', xr: rnd3([it.b.x, it.b.y, it.b.z])});
     }
