@@ -107,6 +107,8 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   `atomsOf`, `dnaMapData`'s nucleotide atoms and `ligMapData`); the view draws them all.
 - **Click focus.** `focusOn`, spotlight, focus interactions list, linked display across structures.
 - **Selections.** Box selection, saved groups (`drawGroups`), the sequence strip (`renderSeq`).
+  - Search in the sequences (`#seqFind`, Ctrl/⌘+F): `sfRegex` (motif → regular expression), `sfSearch` (hits `{c, a, b}` in `seqData`,
+    cut at unmodelled gaps), `sfMark` (classes `fd` / `fc`, run again by `renderSeq`), `sfGo` (select and zoom), state `sf`.
 - **Labels.** `lblPref`, `lblFrame`, `lblSnapshot` / `lblDraw` (drawn into exports), `lblColors()`.
 - **Overlays.**
   - Scale bar: `scaleFrame`, `scaleSnapshot`, `scaleDraw`.
