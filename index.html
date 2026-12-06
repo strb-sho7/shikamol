@@ -736,12 +736,20 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <h2>対称分子（結晶） <span class="small an"></span></h2>
   <div class="row">
     <label><input type="checkbox" id="symOn"> 表示</label>
+    <select id="symMode" title="近くのChain: 元の分子に接する対称分子を Chain 単位で表示します。単位胞の中身: 単位胞 1 つに入る非対称単位をすべて表示します（結晶の詰まり方を見る）">
+      <option value="near">近くのChain</option><option value="cell">単位胞の中身</option></select>
+  </div>
+  <div class="row" id="symNearRow">
     <span class="small">元の分子から</span><input type="number" id="symCut" value="5" step="1" min="2" max="30" style="width:58px"><span class="small">Å以内のChain</span>
+  </div>
+  <div class="row" id="symCellRow" style="display:none">
+    <label title="対称分子を、非対称単位（対称操作）ごとに 1 色で塗ります。外すと元のChainの色になります"><input type="checkbox" id="symAsuCol" checked> 非対称単位ごとに色分け</label>
   </div>
   <div class="row"><span class="small">不透明度</span><input type="range" id="symOp" min="0.1" max="0.9" step="0.05" value="0.35"><span class="lv" id="symOpV" style="width:40px">0.35</span></div>
   <div class="row"><label title="結晶の単位胞を箱で表示します"><input type="checkbox" id="cellOn"> 単位胞を表示</label></div>
   <div class="small" id="cellInfo"></div>
   <div class="small" id="symInfo">結晶構造で使えます。色と表示形式は元のChainに合わせ、半透明で表示します。対称分子をクリックすると、解析に加える候補として選べます。</div>
+  <div class="small" id="symAsuList" style="display:none"></div>
   <div id="symBuiltNote" style="display:none">
     <div class="small" id="symBuiltTxt" style="margin:6px 0"></div>
     <div class="row">
@@ -1547,6 +1555,11 @@ const EXACT = new Map(Object.entries({
   '幾何学的な目安なので、論文に使うときはPISA・PLIP・LigPlot+などでも確認してください。': 'These are geometric estimates; check with PISA, PLIP or LigPlot+ before using them in a paper.',
   '対称分子（結晶）': 'Symmetry mates (crystal)',
   
+  '近くのChain': 'Nearby chains', '単位胞の中身': 'Unit cell contents',
+  '非対称単位ごとに色分け': 'One colour per asymmetric unit',
+  '対称分子を、非対称単位（対称操作）ごとに 1 色で塗ります。外すと元のChainの色になります': 'Colours each symmetry copy of the asymmetric unit (each symmetry operation) with one colour. Off: the colours of the original chains',
+  '近くのChain: 元の分子に接する対称分子を Chain 単位で表示します。単位胞の中身: 単位胞 1 つに入る非対称単位をすべて表示します（結晶の詰まり方を見る）': 'Nearby chains: the symmetry mates touching the model, chain by chain. Unit cell contents: every asymmetric unit of one unit cell (to see the crystal packing)',
+  '元の分子（非対称単位）': 'the model (asymmetric unit)',
   '元の分子から': 'Chains within',
   'Å以内のChain': 'Å of the model',
   '不透明度': 'Opacity',
@@ -2021,6 +2034,10 @@ const PATTERNS = [
   P(/^(.+?) Å以内の対称分子: (\d+) 個（Chain単位で (\d+)）。空間群 (.*?)(。多すぎるため近い順に (\d+) Chain分だけ表示しています)?$/, (m, c, n, k, sg, more, max) =>
     `${n} symmetry mates within ${c} Å (${k} chains). Space group ${sg}` + (more ? `. Too many; showing the nearest ${max} chains` : '')),
   P(/^対称分子を表示しました（(\d+) 個）$/, (m, n) => `Showing ${n} symmetry mates`),
+  P(/^単位胞の中身を表示しました（非対称単位 (\d+) 個）$/, (m, n) => `Showing the unit cell contents (${n} asymmetric units)`),
+  P(/^単位胞の中身: 空間群 (.*?) の対称操作は (\d+) 個なので、単位胞には非対称単位が (\d+) 個入ります（元の分子 ＋ 対称分子 (\d+) 個）。(ファイル記載の Z ＝ (\d+)（単位胞中の分子の数(。非対称単位あたり (\d+) 個)?）。)?(多すぎるため近い順に (\d+) Chain分だけ表示しています。)?$/,
+    (m, sg, n, n2, k, f, zf, g, zp, more, max) => `Unit cell contents: space group ${sg} has ${n} symmetry operations, so one unit cell holds ${n} asymmetric units (the model + ${k} symmetry copies).` +
+      (f ? ` Z in the file = ${zf} (molecules per unit cell${g ? `; ${zp} per asymmetric unit` : ''}).` : '') + (more ? ` Too many; showing the nearest ${max} chains.` : '')),
   P(/^対称分子を計算中… (\d+)%$/, (m, n) => `Computing symmetry mates… ${n}%`),
   P(/^対称分子の表示に失敗: (.*)$/, (m, e) => `Could not show symmetry mates: ${tr(e)}`),
   P(/^セッションを保存しました（構造 (\d+) 個、(.+?)）$/, (m, n, size) => `Session saved (${n} structure(s), ${size})`),
@@ -2415,12 +2432,12 @@ let ifcHist = [], ifcShown = null, ifcSeq = 0, ifcN = 0;   // kept interface res
 let ifPick = {A: [], B: []};   // what is on each side of the chain–chain analysis (see fillIfSelects)
 let selMark = null, selMarkHidden = false, selMarkList = null, rimSuspend = 0, imgExporting = false;   // the cyan rim of the clicked selection (see selRimLayers)
 const SYM_INFO = '結晶構造で使えます。色と表示形式は元のChainに合わせ、半透明で表示します。対称分子をクリックすると、解析に加える候補として選べます。';
-const defaultUI = () => ({surfColor: 'chain', surfStyle: 'solid', surfType: 'ms', surfRes: 2, surfOp: 0.6, elec: 50, apbsR: 5, lig: true, ion: true, wat: false, ligColor: '#ffcc80', symOn: false, symCut: 5, symOp: 0.35, symInfo: SYM_INFO,
+const defaultUI = () => ({surfColor: 'chain', surfStyle: 'solid', surfType: 'ms', surfRes: 2, surfOp: 0.6, elec: 50, apbsR: 5, lig: true, ion: true, wat: false, ligColor: '#ffcc80', symOn: false, symCut: 5, symOp: 0.35, symMode: 'near', symAsu: true, symInfo: SYM_INFO,
   ifA: '', ifB: '', ifLabels: false, ifDist: false, ifShow: true, ifOn: {hb: true, salt: true, pi: true, catpi: true, metal: true, water: true, halogen: true, hyd: true, cont: false}});
 function uiRead() {
   return {surfColor: $('#surfColor').value, surfStyle: $('#surfStyle').value, surfType: $('#surfType').value, surfRes: +$('#surfRes').value, surfOp: +$('#surfOp').value, elec: +$('#elecRange').value, apbsR: +$('#apbsRange').value,
     lig: $('#showLig').checked, ion: $('#showIon').checked, wat: $('#showWat').checked, ligColor: $('#ligColor').dataset.v,
-    symOn: $('#symOn').checked, symCut: +$('#symCut').value, symOp: +$('#symOp').value, symInfo: $('#symInfo').textContent,
+    symOn: $('#symOn').checked, symCut: +$('#symCut').value, symOp: +$('#symOp').value, symMode: $('#symMode').value, symAsu: $('#symAsuCol').checked, symInfo: $('#symInfo').textContent,
     ifA: ifPick.A.slice(), ifB: ifPick.B.slice(), ifLabels: $('#ifLabels').checked, ifDist: $('#ifDist').checked,
     ifShow: $('#ifShow').checked, ifOn: {...ifOn}};
 }
@@ -2446,6 +2463,7 @@ function uiWrite(u) {
   $('#ligColor').dataset.v = u.ligColor; $('#ligColor').style.background = u.ligColor;
   $('#symOn').checked = u.symOn; $('#symCut').value = u.symCut; $('#symOp').value = u.symOp; $('#symOpV').textContent = (+u.symOp).toFixed(2);
   $('#symInfo').textContent = u.symInfo;
+  $('#symMode').value = u.symMode === 'cell' ? 'cell' : 'near'; $('#symAsuCol').checked = u.symAsu !== false; symModeUi();
   $('#ifLabels').checked = u.ifLabels; $('#ifDist').checked = u.ifDist; $('#ifShow').checked = u.ifShow;
   Object.assign(ifOn, u.ifOn);
   const arr = v => Array.isArray(v) ? v.slice() : ifSplit(v);
@@ -8025,7 +8043,7 @@ async function structToJSON(st) {
     ifc: {on: {...u.ifOn}, labels: u.ifLabels, dist: u.ifDist, show: u.ifShow, ...(st.ifRanges && st.ifRanges.length ? {ranges: st.ifRanges} : {})},
     ifcs: ifcHist.filter(e => e.st === st).map(e => ({A: e.chA, B: e.chB, cut: e.cut, groups: e.groups, ...(e.sel ? {sel: e.sel} : {}), n: e.n, ui: e.ui, open: e === ifcShown,
       lblOffCh: e.lblOffCh ? [...e.lblOffCh] : undefined, lblRes: e.lblRes && e.lblRes.size ? [...e.lblRes] : undefined})),
-    sym: {on: u.symOn && !st.xf, cut: u.symCut, opacity: u.symOp},
+    sym: {on: u.symOn && !st.xf, cut: u.symCut, opacity: u.symOp, ...(u.symMode === 'cell' ? {mode: 'cell', asu: u.symAsu !== false} : {})},
     ...(st.cellRep ? {cell: true} : {}),
     focus: st.lastFocus,
     ...(st.lastFocus?.chainSel ? {focusChain: true} : {}), ...(st.lastFocus?.chainSur ? {focusSur: true} : {}),
@@ -8288,6 +8306,7 @@ async function restoreStruct(j, prepared) {
   if (j.xf) applyXf(S, j.xf);
   if (j.sym) {
     $('#symCut').value = j.sym.cut; $('#symOp').value = j.sym.opacity; $('#symOpV').textContent = (+j.sym.opacity).toFixed(2);
+    $('#symMode').value = j.sym.mode === 'cell' ? 'cell' : 'near'; $('#symAsuCol').checked = j.sym.asu !== false; symModeUi();
     $('#symOn').checked = !!j.sym.on; if (j.sym.on) await updateSym();
   }
   if (j.cell) setCell(true);
@@ -8786,7 +8805,11 @@ function parseScale(text) {
 async function applyFileScale(S, src, o) {
   const uc = S.comp && S.comp.structure.unitcell; if (!uc) return;
   if (o && /bcif/i.test(o.ext || '')) return;                // binary CIF: not read here
-  const Sf = parseScale(await fileText(src, o)); if (!Sf) return;
+  const text = await fileText(src, o);
+  // Z as the file states it (CRYST1 columns 67-70, _cell.Z_PDB), shown beside the number counted from the operators
+  const zm = /^_cell\.Z_PDB\s+(\d+)/m.exec(text) || /^CRYST1.{60}\s*(\d+)/m.exec(text);
+  if (zm) S.zFile = +zm[1];
+  const Sf = parseScale(text); if (!Sf) return;
   const a = Sf.elements, b = uc.cartToFrac.elements;
   // the same axes within rounding (files give 6 decimals): nothing to change
   if (a.every((x, i) => Math.abs(x - b[i]) <= 1e-5 + 1e-3 * Math.abs(b[i]))) return;
@@ -8796,7 +8819,7 @@ async function applyFileScale(S, src, o) {
   log(`${S.name}: 座標軸の取り方が標準と違うため、ファイルの変換行列（SCALE）で単位胞と対称分子を置きます`);
   if (S.cellRep && S === structs[active]) setCell(true);
 }
-async function computeSym(cut, job, onProgress) {
+async function computeSym(cut, job, onProgress, mode) {
   const own = structs[active];
   if (own && own.structSrc && own.structSrc.asm) throw new Error('生物学的集合体には対称分子を使えません（非対称単位で読み込んでください）');
   if (own && own.symBuilt) throw new Error('対称分子を加えた構造には使えません（元の構造で表示してください）');
@@ -8813,6 +8836,22 @@ async function computeSym(cut, job, onProgress) {
     for (let i = 0; i < 16; i++) e[i] = i >= 12 && i < 15 ? Math.round(e[i] * 12) / 12 : Math.round(e[i]);
     return F;
   });
+  if (mode === 'cell') {
+    /* The contents of one unit cell: one copy of the whole asymmetric unit per operator, moved by whole cell edges into
+       the cell that holds the model's centre. That is the cell NGL's unit cell box is drawn at (Unitcell.getPosition
+       floors the same centre), so the box and the copies agree. */
+    const c0 = st.center.clone().applyMatrix4(uc.cartToFrac), n0 = c0.clone().floor(), list = [];
+    fracOps.forEach((F0, oi) => {
+      const F = F0.clone(), e = F.elements, c = c0.clone().applyMatrix4(F);
+      const t = [n0.x - Math.floor(c.x + 1e-6), n0.y - Math.floor(c.y + 1e-6), n0.z - Math.floor(c.z + 1e-6)];
+      e[12] += t[0]; e[13] += t[1]; e[14] += t[2];
+      if ([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1].every((v, i) => Math.abs(e[i] - v) < 1e-3)) return;   // the model itself
+      const m = new NGL.Matrix4().multiplyMatrices(uc.fracToCart, new NGL.Matrix4().multiplyMatrices(F, uc.cartToFrac));
+      list.push({m, chains: chains.map(ch => ch.name), op: oi + 1, t});
+    });
+    list.nOps = fracOps.length;
+    return list;
+  }
   const pts = sel => { const out = []; st.eachAtom(a => out.push([a.x, a.y, a.z]), new NGL.Selection(sel)); return out; };
   const au = pts('/0 and not water and not hydrogen');
   if (!au.length) throw new Error('原子がありません');
@@ -8862,6 +8901,7 @@ async function computeSym(cut, job, onProgress) {
     }
     if (hits.length) list.push({m, chains: hits, op: oi + 1, t: [ti, tj, tk]});
   }
+  list.nOps = fracOps.length;
   return list;
 }
 /* NGL's StructureComponent.dispose() also disposes its Structure. Symmetry copies share the
@@ -8873,6 +8913,13 @@ function symSafeDispose() {
   this.reprList.length = 0;
   if (this.measureRepresentations) this.measureRepresentations.dispose();
   this.signals.disposed.dispatch();
+}
+/* one colour per asymmetric unit (per operator): hues a golden angle apart, so that any number of them stay distinct */
+const asuColor = op => { const c = new NGL.Color().setHSL(((op - 1) * 0.381966 + 0.08) % 1, 0.55, 0.62); return '#' + c.getHexString(); };
+const symAsuOn = () => !!sym && sym.mode === 'cell' && $('#symAsuCol').checked;
+function symModeUi() {
+  const cell = $('#symMode').value === 'cell';
+  $('#symNearRow').style.display = cell ? 'none' : ''; $('#symCellRow').style.display = cell ? '' : 'none';
 }
 function clearSymComps() { if (sym) { sym.comps.forEach(c => stage.removeComponent(c)); sym.comps = []; } const b = document.getElementById('symPick'); if (b) b.style.display = 'none'; }
 function drawSym(maxChains = 80) {
@@ -8891,15 +8938,16 @@ function drawSym(maxChains = 80) {
     c.setTransform(s.m);
     if (comp.selection.string) c.setSelection(comp.selection.string);
     c.symIdx = sym.list.indexOf(s); c.symReps = {};
+    const col = symAsuOn() ? asuColor(s.op) : null;
     for (const n of s.chains) {
       const ch = chains.find(x => x.name === n);
       if (!ch || !ch.visible) continue;
       const o = symOpacity(c.symIdx, n), rs = c.symReps[n] = [];
-      repSpecs(ch).forEach(([t, p]) => rs.push(addSpec(c, t, p, {opacity: o})));
+      repSpecs(col ? {...ch, color: col} : ch).forEach(([t, p]) => rs.push(addSpec(c, t, p, {opacity: o})));
       ligandLayers.forEach(([t, sele0, p]) => {
         const sele = hetVisSele(structs[active], sele0);
         const opacity = (p.opacity ?? 1) * o;
-        const r = addSpec(c, t, {...p, sele: `(${sele}) and :${n}`,
+        const r = addSpec(c, t, {...p, ...(!col ? {} : t !== 'surface' && p.color === 'element' ? {colorValue: hexNum(col)} : {color: col}), sele: `(${sele}) and :${n}`,
           ...(t === 'surface' ? hetSurfaceOpacity(opacity) : {opacity})});
         r.__baseOp = p.opacity ?? 1;
         rs.push(r);
@@ -8921,20 +8969,30 @@ async function updateSym() {
   const cut = Math.min(30, Math.max(2, +$('#symCut').value || 5));
   $('#symCut').value = cut;
   try {
-    if (!sym || sym.cut !== cut) {
+    const mode = $('#symMode').value === 'cell' ? 'cell' : 'near';
+    if (!sym || sym.cut !== cut || sym.mode !== mode) {
       clearSymComps();
       symOwner = structs[active];
       $('#symInfo').textContent = '対称分子を計算中…';
-      const list = await computeSym(cut, job, f => { $('#symInfo').textContent = `対称分子を計算中… ${Math.round(f * 100)}%`; });
+      const list = await computeSym(cut, job, f => { $('#symInfo').textContent = `対称分子を計算中… ${Math.round(f * 100)}%`; }, mode);
       if (list === null || job !== symJob) {              // superseded (new request, or another structure was activated)
         if (symOwner && symOwner !== structs[active]) { symOwner.ui.symOn = false; symOwner.ui.symInfo = SYM_INFO; }
         return;
       }
-      sym = {cut, list, comps: []};
+      sym = {cut, mode, list, comps: []};
     }
     if (!$('#symOn').checked) return;
-    const MAXC = 80, n = sym.list.reduce((a, x) => a + x.chains.length, 0);
+    const MAXC = mode === 'cell' ? 300 : 80, n = sym.list.reduce((a, x) => a + x.chains.length, 0);
     drawSym(MAXC); renderSymList();
+    if (mode === 'cell') {
+      // Z is quoted from the file, not counted: the PDB counts the most populous chain only, which needs the entities
+      const nOps = sym.list.nOps, zf = structs[active].zFile;
+      $('#symInfo').textContent = `単位胞の中身: 空間群 ${comp.structure.unitcell.spacegroup || '?'} の対称操作は ${nOps} 個なので、単位胞には非対称単位が ${nOps} 個入ります（元の分子 ＋ 対称分子 ${sym.list.length} 個）。` +
+        (zf ? `ファイル記載の Z ＝ ${zf}（単位胞中の分子の数${zf % nOps ? '' : `。非対称単位あたり ${zf / nOps} 個`}）。` : '') +
+        (n > MAXC ? `多すぎるため近い順に ${MAXC} Chain分だけ表示しています。` : '');
+      status(`単位胞の中身を表示しました（非対称単位 ${nOps} 個）`);
+      return;
+    }
     $('#symInfo').textContent = `${cut} Å以内の対称分子: ${sym.list.length} 個（Chain単位で ${n}）。空間群 ${comp.structure.unitcell.spacegroup || ''}` +
       (n > MAXC ? `。多すぎるため近い順に ${MAXC} Chain分だけ表示しています` : '');
     status(`対称分子を表示しました（${sym.list.length} 個）`);
@@ -8946,6 +9004,11 @@ async function updateSym() {
 }
 $('#symOn').onchange = () => updateSym();
 $('#symCut').onchange = () => { if ($('#symOn').checked) updateSym(); };
+$('#symMode').onchange = () => {
+  const op = $('#symOp'); op.value = $('#symMode').value === 'cell' ? 0.9 : 0.35; $('#symOpV').textContent = (+op.value).toFixed(2);
+  symModeUi(); if ($('#symOn').checked) updateSym();
+};
+$('#symAsuCol').onchange = () => { if (sym && $('#symOn').checked) { drawSym(sym.mode === 'cell' ? 300 : 80); renderSymList(); } };
 $('#symOp').oninput = e => {
   $('#symOpV').textContent = (+e.target.value).toFixed(2);
   if (sym) sym.comps.forEach(c => Object.entries(c.symReps || {}).forEach(([n, rs]) => rs.forEach(r => { if (!r.__pickOnly) r.setParameters({opacity: (r.__baseOp ?? 1) * symOpacity(c.symIdx, n)}); })));
@@ -8998,7 +9061,14 @@ function renderSymList() {
     $('#symShowOrig').disabled = oi < 0;
     $('#symBack').textContent = oi < 0 ? 'この構造を削除' : '元の構造に戻す（この構造を削除）';
   } else note.style.display = 'none';
-  const box = $('#symPick');
+  const box = $('#symPick'), al = $('#symAsuList');
+  // the asymmetric units of the cell with their operators and colours
+  if (sym && sym.mode === 'cell' && $('#symOn').checked && !(S && S.symBuilt)) {
+    const sw = c => `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;background:${c};vertical-align:-1px"></span>`;
+    al.innerHTML = `<div>${sw('transparent')}<code>x,y,z</code> ${esc(tr2('元の分子（非対称単位）'))}</div>` +
+      sym.list.map(s => `<div>${symAsuOn() ? sw(asuColor(s.op)) : sw('transparent')}<code>${esc(s.text = s.text || symOpText(s.m))}</code></div>`).join('');
+    al.style.display = '';
+  } else al.style.display = 'none';
   if (!sym || !$('#symOn').checked || !sym.list.length) { box.style.display = 'none'; return; }
   box.style.display = '';
   sym.pick = sym.pick || new Set();
@@ -9412,6 +9482,8 @@ async function symIfaceRun() {
   if (S.symBuilt) return status('対称分子を加えた構造では使えません。「元の構造に切り替える」を押してから一覧を作ってください', true);
   const cut = contCut();
   if (+$('#symCut').value < cut) $('#symCut').value = Math.ceil(cut);
+  // the interfaces are with the neighbours all round the model, not with the contents of one cell
+  if ($('#symMode').value !== 'near') { $('#symMode').value = 'near'; symModeUi(); }
   if (!$('#symOn').checked) $('#symOn').checked = true;
   await updateSym();
   if (!sym || !sym.list || structs[active] !== S) return;
@@ -15576,7 +15648,7 @@ const SEG = {
   sheetArrow: {0: '標準', 2: '二次構造をはっきり'},
   stickC: {chain: 'Chainの色', dark: '濃く', light: '淡く', grey: '灰色', white: '白'},
   lblMode: {ngl: '解析用', fig: '図用'},
-  lblFmt: null, lblChain: {auto: '界面のみ', on: '付ける', off: '付けない'}, lblSize: null,
+  symMode: null, lblFmt: null, lblChain: {auto: '界面のみ', on: '付ける', off: '付けない'}, lblSize: null,
   lblColor: {mono: '白・黒', chain: 'Chainの色'}, lblBg: {none: 'なし', auto: '自動', white: '白', black: '黒'},
   stickPart: {all: '主鎖＋側鎖', side: '側鎖のみ'}, stickNuc: {all: '全体', bb: '骨格のみ', base: '塩基のみ'},
   focusScope: {all: '表示中すべて', sel: 'クリックした残基のみ'},
