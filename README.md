@@ -135,7 +135,7 @@ In the "Display & export" tab, open "⑤ Save & share" and press "🔗 Share thi
 
 **Output**
 - Measurements: press "📏 Measure" at the top right of the viewer and tap atoms to measure distances, angles and dihedrals
-  - Values are listed in the "Measurements" tab under the viewer; hide or remove them one by one or all at once (hidden ones are left out of exported images); the newest is at the top, and pressing a row moves the view to it. Picked atoms are marked with balls of one size and red dashed lines; an atom that already carries a ball can be picked again to start the next measurement. With several structures open, only the measurements of the structure being edited are drawn and listed (one between two structures shows with either); the others come back when their structure is made the one being edited
+  - Values are listed in the "Measurements" tab under the viewer; hide or remove them one by one or all at once (hidden ones are left out of exported images); the newest is at the top, and pressing a row moves the view to it. Picked atoms are marked with balls of one size and red dashed lines; an atom that already carries a ball can be picked again to start the next measurement. With several structures open, the measurements of all of them are drawn and listed together, so distances in different structures can be compared
   - Copy the list; kept in sessions and exported images
 - Scale bar (Å) (under "Measurements" in the Analysis tab)
 - Molecular dimensions (maximum diameter and lengths along the principal axes): choose the whole structure or a chain under "Measurements" in the Analysis tab ("Off" removes them)
