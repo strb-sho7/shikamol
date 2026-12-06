@@ -11762,7 +11762,13 @@ function offerSave(files) {
    on screen and the camera in the offset of a tile (smeared outlines) with nothing in the log. Here each tile is
    guarded, the first error is logged and shown, and the camera, sampling and line widths are always put back.
    What NGL's makeImage does is kept: supersampling off, screen-space line widths and point sizes scaled by the
-   factor, antialiasing by rendering at twice the size and drawing each tile at half size. */
+   factor, antialiasing by rendering larger and drawing each tile reduced. NGL renders at twice the size, which on an
+   ordinary screen (pixel ratio 1) is 2 × 2 samples per pixel and leaves stepped edges, most of all on outlines; here
+   it is 4 × 4 (3 × 3 and 2 × 2 for very large images, to keep the time down), whatever the screen. */
+function imgSamples(W, H) {
+  const dpr = window.devicePixelRatio || 1, px = W * H;
+  return Math.max(2 * dpr, px <= 24e6 ? 4 : px <= 50e6 ? 3 : 2);
+}
 // the part of the view that is exported: the largest rectangle of the chosen aspect ratio, centred (CSS px of the viewer)
 function imgCrop(asp) {
   const V = stage.viewer, vw = V.width, vh = V.height;
@@ -11772,14 +11778,17 @@ function imgCrop(asp) {
 }
 async function makeImageSafe({W, H, crop, transparent}, what) {
   const V = stage.viewer, R = V.renderer, cam = V.camera, vw = V.width, vh = V.height;
-  // the whole view is treated as a picture r × its size; only the tiles over the crop are rendered, at twice the output
-  // size, and drawn at half size (antialiasing)
-  const sc = W / crop.w, r = 2 * sc, k = 0.5;
+  // the whole view is treated as a picture r × its size; only the tiles over the crop are rendered, S times the output
+  // size (a tile's canvas is the view × the screen's pixel ratio), and drawn reduced (antialiasing)
+  const dpr = window.devicePixelRatio || 1, S = imgSamples(W, H), sc = W / crop.w, k = dpr / S, r = sc / k;
   const FW = vw * r, FH = vh * r, X0 = crop.x * r, Y0 = crop.y * r;
   const nx = Math.ceil(crop.w * r / vw - 1e-6), ny = Math.ceil(crop.h * r / vh - 1e-6), n = nx * ny;
   const out = document.createElement('canvas'); out.width = W; out.height = H;
   const ctx = out.getContext('2d');
   if (!ctx) throw new Error(`${W} × ${H} px のキャンバスを作れませんでした（メモリ不足の可能性）`);
+  ctx.imageSmoothingQuality = 'high';
+  // a canvas reduced to less than half in one step keeps only some of its pixels in some browsers: halve first
+  const half = S / dpr > 2.01 ? document.createElement('canvas') : null, hctx = half && half.getContext('2d');
   const scaleLines = m => {
     V.scene.traverse(o => { const t = o.material; if (!t) return; if (t.linewidth) t.linewidth *= m;
       const u = t.uniforms; if (!u) return;
@@ -11796,7 +11805,13 @@ async function makeImageSafe({W, H, crop, transparent}, what) {
         cam.setViewOffset(FW, FH, X0 + tx * vw, Y0 + ty * vh, vw, vh);
         V.render();
         const dx = Math.round(tx * vw * k), dy = Math.round(ty * vh * k);
-        ctx.drawImage(R.domElement, dx, dy, Math.round((tx + 1) * vw * k) - dx, Math.round((ty + 1) * vh * k) - dy);
+        let src = R.domElement;
+        if (hctx) {
+          const hw = Math.ceil(src.width / 2), hh = Math.ceil(src.height / 2);
+          if (half.width !== hw || half.height !== hh) { half.width = hw; half.height = hh; }
+          hctx.globalCompositeOperation = 'copy'; hctx.drawImage(src, 0, 0, hw, hh); src = half;
+        }
+        ctx.drawImage(src, dx, dy, Math.round((tx + 1) * vw * k) - dx, Math.round((ty + 1) * vh * k) - dy);
       } catch (e) {
         bad++;
         if (!firstErr) { firstErr = e; log('画像の書き出し中のエラー: ' + (e && e.stack || e)); }
