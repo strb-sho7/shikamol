@@ -7757,6 +7757,11 @@ async function structToJSON(st) {
     mut: st.mut ? {txt: st.mut.txt, ch: st.mut.ch || '', off: st.mut.off || 0, hide: !!st.mut.hide, num: st.mut.num || 'struct', cb: st.mut.cb || 'group', rev: !!st.mut.rev} : null
   };
 }
+// The date and time in file names (local time, to the second), so files saved one after another keep apart and sort by time.
+function fileStamp(d = new Date()) {
+  const pad = n => String(n).padStart(2, '0');
+  return [d.getFullYear(), pad(d.getMonth() + 1), pad(d.getDate())].join('') + '_' + [d.getHours(), d.getMinutes(), d.getSeconds()].map(pad).join('');
+}
 async function buildSession(saved = new Date().toISOString()) {
     const s = {app: 'pdb-density-viewer', version: 2, saved, active, palette: topPal, colorBy: $('#colorBy').value};
     s.structs = [];
@@ -7832,10 +7837,7 @@ async function saveSession() {
   $('#saveSes').disabled = true;
   try {
     const saved = new Date();
-    const pad = n => String(n).padStart(2, '0');
-    const date = [saved.getFullYear(), pad(saved.getMonth() + 1), pad(saved.getDate())].join('');
-    const time = [saved.getHours(), saved.getMinutes(), saved.getSeconds()].map(pad).join('');
-    const name = `shikamol_session_${date}_${time}.json`;
+    const name = `shikamol_session_${fileStamp(saved)}.json`;
     let handle;
     if (typeof window.showSaveFilePicker === 'function') {
       try {
@@ -11863,6 +11865,25 @@ function coverViewer() {
     return () => c.remove();
   } catch (e) { return () => {}; }
 }
+/* Ribbons and tubes are meshes: NGL divides each residue into 6 pieces along the chain (12 for small structures) and the
+   tube into 10 sides, which is fine on screen but shows as corners in a picture several times the screen's size. For
+   the export they are built finer, and put back afterwards (the viewer is covered meanwhile). Very large structures
+   are divided less, or left alone, to keep the memory and the time down. Returns the function that puts them back. */
+async function fineRibbons() {
+  let res = 0; stage.compList.forEach(c => { try { if (c.structure && c.visible) res += c.structure.residueStore.count; } catch (e) {} });
+  const want = IOS || res > 60000 ? null : res > 15000 ? {subdiv: 10, radialSegments: 16} : {subdiv: 16, radialSegments: 24};
+  const done = [];
+  if (want) stage.eachRepresentation(el => {
+    const r = el.repr;
+    if (!r || !el.visible || typeof r.subdiv !== 'number' || r.subdiv >= want.subdiv) return;
+    const old = {subdiv: r.subdiv}, p = {subdiv: want.subdiv};
+    if (typeof r.radialSegments === 'number' && r.radialSegments < want.radialSegments) { old.radialSegments = r.radialSegments; p.radialSegments = want.radialSegments; }
+    try { el.setParameters(p); done.push([el, old]); } catch (e) { log('リボンを細かくできませんでした: ' + (e.message || e)); }
+  });
+  const busy = () => done.some(([el]) => el.repr && el.repr.tasks && el.repr.tasks.count > 0);
+  if (done.length) { await new Promise(r => setTimeout(r, 30)); for (let t = 0; t < 600 && busy(); t++) await new Promise(r => setTimeout(r, 50)); }
+  return () => done.forEach(([el, old]) => { try { el.setParameters(old); } catch (e) {} });
+}
 async function exportImage() {
   const {W, H, dpi, asp} = imgTarget();
   if (W > 16000 || H > 16000 || W * H > 200e6 || (IOS && W * H > 16.7e6)) return status(`画像が大きすぎます（${IOS ? 'iPad・iPhone では約 1,670 万画素まで' : '一辺 16,000 px まで'}）。幅か dpi を下げてください`, true);
@@ -11876,8 +11897,9 @@ async function exportImage() {
     status(`画像を作成中: ${W.toLocaleString()} × ${H.toLocaleString()} px …`);
     await new Promise(r => setTimeout(r, 40));
     rimSuspend++;      // the selection rim is a screen aid, not part of the figure
+    const coarse = await fineRibbons();
     let cv; try { cv = await makeImageSafe({W, H, crop, transparent: $('#transp').checked}, `${W.toLocaleString()} × ${H.toLocaleString()} px`); }
-    finally { rimSuspend--; stage.viewer.requestRender(); }
+    finally { rimSuspend--; coarse(); stage.viewer.requestRender(); }
     const ctx = cv.getContext('2d');
     // labels and measurement values are placed for the whole view: shift them by the crop
     ctx.save(); ctx.translate(-crop.x * sc, -crop.y * sc); lblDraw(ctx, crop.vw * sc, crop.vh * sc, lblSnap); ctx.restore();
@@ -11892,7 +11914,7 @@ async function exportImage() {
     legDraw(ctx, W, H, lgSnap && {...lgSnap, vh: H / sc});
     const png = await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('PNGを作れませんでした（メモリ不足の可能性）')), 'image/png'));
     const u8 = pngSetDpi(new Uint8Array(await png.arrayBuffer()), dpi);
-    const nm = (structs[active] && structs[active].name) || pdbId || 'structure', base = `${nm}_${W}x${H}_${dpi}dpi`;
+    const nm = (structs[active] && structs[active].name) || pdbId || 'structure', base = `${nm}_${W}x${H}_${fileStamp()}`;
     const files = [{blob: new Blob([u8], {type: 'image/png'}), name: base + '.png', label: 'PNG', desc: 'PNG image', accept: {'image/png': ['.png']}}];
     if ($('#figInfoSave').checked) files.push({blob: new Blob([figInfo({W, H, dpi})], {type: 'text/plain'}), name: base + '.txt', label: '図の情報', desc: 'Figure information', accept: {'text/plain': ['.txt']}});
     imgExporting = false; uncover(); stage.viewer.requestRender();
