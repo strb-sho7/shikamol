@@ -910,6 +910,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="frow"><span class="fl">手元のマップ<small>ファイルの種類</small></span><div class="fc nowrap"><select id="mapKind"><option value="normal">通常マップ（2Fo-Fc / EM）</option><option value="diff">差マップ（Fo-Fc, ±表示）</option></select><input type="file" id="mapFile" accept=".ccp4,.map,.mrc,.dsn6,.omap,.brix,.dx,.mtz,.gz" hidden><button id="mapBtn">開く…</button></div></div>
   <div class="frow"><span class="fl">メッシュの線<small>すべてのマップ</small></span><select id="meshLW"><option value="1">細い</option><option value="1.5">標準</option><option value="2.5">太い</option></select></div>
   <div class="mapsec" id="mapsHead" style="display:none"><span>読み込んだマップ</span></div>
+  <div class="small" id="mapAxesWarn" style="display:none;color:#ffb070;margin:2px 0 4px">⚠ この構造はファイルの座標軸の取り方が標準と違います（古いエントリなど）。マップがモデルとずれて見える可能性があります</div>
   <div id="maps"></div>
   <div class="small">「表示範囲」は画面中心を中心とする球の半径（Å）。0で構造全体（サーバー取得）／マップ全体（ファイル）。</div>
 
@@ -1629,6 +1630,8 @@ const EXACT = new Map(Object.entries({
   '構造ごとに単色で表示しています（Chainの色パネルで個別に変えることもできます）': 'One colour per structure (you can still change individual chains in the Chain panel)',
   'Chainごとの色に戻しました': 'Back to colours by chain',
   '接触している残基の数（こちら／相手）、N・O どうしの近い組（水素結合の候補）、正と負の電荷をもつ原子の近い組（塩橋の候補）': 'Residues in contact (this side / partner), close N/O pairs (H-bond candidates), close positive–negative atom pairs (salt-bridge candidates)',
+  '⚠ この構造はファイルの座標軸の取り方が標準と違います（古いエントリなど）。マップがモデルとずれて見える可能性があります': '⚠ The file of this structure uses a non-standard axis convention (an old entry, for instance). Maps may appear shifted from the model',
+  'この構造はファイルの座標軸の取り方が標準と違います（古いエントリなど）。マップがモデルとずれて見える可能性があります': 'The file of this structure uses a non-standard axis convention (an old entry, for instance). Maps may appear shifted from the model',
   '対称分子との界面を一覧': 'List interfaces with symmetry copies',
   'まわりの対称分子それぞれとの接触面を計算し、界面面積の大きい順に並べます（PISA の界面一覧と同じ考え方の当たり付け）': 'Computes the contact with each nearby symmetry copy and lists them by interface area (a first look, in the spirit of the PISA interface list)',
   '相手': 'Partner',
@@ -6945,6 +6948,8 @@ function renderMaps() {
   const sid = structs[active] ? structs[active].sid : null;
   if (sid !== mapFoldFor) { mapFold.clear(); mapFoldFor = sid; }
   const head = $('#mapsHead'); if (head) head.style.display = maps.length ? '' : 'none';
+  // maps are placed with the standard crystal axes; a structure read with its own (non-standard) SCALE may not match them
+  const aw = $('#mapAxesWarn'); if (aw) aw.style.display = maps.length && structs[active] && structs[active].scaleFixed ? '' : 'none';
   const groups = new Map();
   maps.forEach((m, i) => { const g = mapGroup(m); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(i); });
   const order = [...groups.entries()].sort((a, b) => mapGroupActive(b[0]) - mapGroupActive(a[0]));
@@ -8601,10 +8606,16 @@ async function applyFileScale(S, src, o) {
   if (o && /bcif/i.test(o.ext || '')) return;                // binary CIF: not read here
   const Sf = parseScale(await fileText(src, o)); if (!Sf) return;
   const a = Sf.elements, b = uc.cartToFrac.elements;
-  // the same axes within rounding (files give 6 decimals): nothing to change
+  // the same as NGL's within rounding (files give 6 decimals): nothing to change
   if (a.every((x, i) => Math.abs(x - b[i]) <= 1e-5 + 1e-3 * Math.abs(b[i]))) return;
   S.symStd = uc.cartToFrac.clone();
   uc.cartToFrac.copy(Sf); uc.fracToCart.copy(Sf).invert();
+  // NGL's own matrix is only good to about 1e-3, so whether the file really uses other axes is judged against the
+  // exact standard (PDB) convention computed here from the cell parameters
+  const r = x => x * Math.PI / 180, ca = Math.cos(r(uc.alpha)), cb = Math.cos(r(uc.beta)), cg = Math.cos(r(uc.gamma)), sg = Math.sin(r(uc.gamma));
+  const V = uc.a * uc.b * uc.c * Math.sqrt(1 - ca * ca - cb * cb - cg * cg + 2 * ca * cb * cg);
+  const std = new NGL.Matrix4().set(uc.a, uc.b * cg, uc.c * cb, 0, 0, uc.b * sg, uc.c * (ca - cb * cg) / sg, 0, 0, 0, V / (uc.a * uc.b * sg), 0, 0, 0, 0, 1).invert().elements;
+  if (a.every((x, i) => Math.abs(x - std[i]) <= 2e-6 + 1e-4 * Math.abs(std[i]))) return;
   S.scaleFixed = true;
   log(`${S.name}: 座標軸の取り方が標準と違うため、ファイルの変換行列（SCALE）で単位胞と対称分子を置きます`);
   if (S.cellRep && S === structs[active]) setCell(true);

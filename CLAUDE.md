@@ -126,7 +126,9 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   - Superposition (TM-align-like); symmetry mates (`computeSym`). NGL ignores the file's SCALE matrix: `applyFileScale`
     (after loading, `S.scaleReady`) reads it (`fileText`, `parseScale`) and, when it differs, makes it the unit cell, keeping
     NGL's standard one in `S.symStd`; `computeSym` turns NGL's operators into exact fractional ones and places them with
-    the file's axes (`opsFromNgl` gets `S.symStd`).
+    the file's axes (`opsFromNgl` gets `S.symStd`). `S.scaleFixed` marks files whose axes really differ from the
+    standard convention (checked against an exact matrix from the cell, since NGL's is only good to ~1e-3); the map list
+    then shows `#mapAxesWarn`, because maps are still placed with the standard axes.
     Interfaces with symmetry copies: `symIfaceRun` (rows in `sym.ifs`, drawn by `renderSymIf`; geometric counts and
     `sasaOf` on transformed coordinates; "加えて解析" calls `buildSymStruct([{i, ch}])`, then `queueIfc`). Added copies keep
     their operator matrix in `S.symBuilt[].m`; `symTwoFold` / `markTwins` mark the turned-round pairs of a 2-fold
