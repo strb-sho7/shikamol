@@ -137,6 +137,10 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     (after loading, `S.scaleReady`) reads it (`fileText`, `parseScale`) and, when it differs, makes it the unit cell, keeping
     NGL's standard one in `S.symStd`; `computeSym` turns NGL's operators into exact fractional ones and places them with
     the file's axes (`opsFromNgl` gets `S.symStd`).
+    `#symMode` near | cell: 'cell' (`computeSym(…, 'cell')`) lists one copy of the whole asymmetric unit per operator, moved into
+    the cell holding `structure.center` (where NGL draws the cell box); `asuColor(op)` colours them (`#symAsuCol`, `symAsuOn`),
+    `#symAsuList` lists the operators; the info line gives their number (Z is not shown: the owner found the multiplicity enough).
+    `symIfaceRun` switches back to near. Saved as `sym.mode` / `sym.asu` in the session.
     Interfaces with symmetry copies: `symIfaceRun` (rows in `sym.ifs`, drawn by `renderSymIf`; geometric counts and
     `sasaOf` on transformed coordinates; "加えて解析" calls `buildSymStruct([{i, ch}])`, then `queueIfc`). Added copies keep
     their operator matrix in `S.symBuilt[].m`; `symTwoFold` / `markTwins` mark the turned-round pairs of a 2-fold
