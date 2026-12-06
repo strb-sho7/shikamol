@@ -662,6 +662,9 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="row"><label>二次構造の判定
     <select id="ssAssignment"><option value="dssp">複合体全体を DSSP で再判定</option><option value="input">元の割り当て（ファイル優先）</option></select>
   </label></div>
+  <div class="row" id="hRow" style="display:none"><label title="ファイルに入っている水素原子の表示です（スティック・線・球の表示に効きます）。極性水素は N・O・S に結合した水素で、水素結合に関わります。相互作用の判定は変わりません">水素原子
+    <select id="hMode"><option value="none">表示しない</option><option value="polar">極性水素のみ</option><option value="all">すべて表示</option></select>
+  </label><span class="small" id="hCount"></span></div>
   <!-- surface settings above the tables: they apply to every chain and ligand below, and long lists no longer push them out of reach -->
   <div class="row">
     <span class="small">表面の色</span>
@@ -1237,6 +1240,8 @@ const JPRE = /[　-ヿ㐀-鿿＀-￯]/;
 let LANG = 'ja';
 try { LANG = localStorage.getItem('pdv_lang') || 'ja'; } catch (e) {}
 const EXACT = new Map(Object.entries({
+  '水素原子': 'Hydrogens', '極性水素のみ': 'Polar only',
+  'ファイルに入っている水素原子の表示です（スティック・線・球の表示に効きます）。極性水素は N・O・S に結合した水素で、水素結合に関わります。相互作用の判定は変わりません': 'How the hydrogens in the file are shown (in stick, line and sphere displays). Polar hydrogens are those bound to N, O or S, the ones that take part in hydrogen bonds. The interaction criteria are not changed',
   '配列を検索（例 NAIST、N.[ST]）': 'Find in sequence (e.g. NAIST, N.[ST])',
   '1文字表記の配列で探します（すべての構造・Chain）。X または . は任意の1残基、[ST] は S か T、[^P] または {P} は P 以外、x(2,4) は 2〜4 残基。未モデルの区間をまたぐ一致は数えません。Enter で次、Shift＋Enter で前の一致を選択してズーム': 'Searches the one-letter sequences of every structure and chain. X or . is any residue, [ST] is S or T, [^P] or {P} is anything but P, x(2,4) is 2 to 4 residues. Matches across residues missing from the model are not counted. Enter selects and zooms to the next match, Shift+Enter the previous one',
   '前の一致を選択してズーム（Shift＋Enter）': 'Select and zoom to the previous match (Shift+Enter)',
@@ -1726,6 +1731,8 @@ const P = (re, f) => [re, f];
 const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベース': 'structure-based', '残基番号': 'residue numbers', '自動': 'auto'};
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
 const PATTERNS = [
+  P(/^(.+)：水素原子を「(.+)」にしました$/, (m, n, v) => `${n}: hydrogens set to "${tr(v)}"`),
+  P(/^([\d,]+) 個$/, (m, n) => `${n} atoms`),
   P(/^配列の一致 (\d+) か所（(\d+) 残基）を選択しました(?:（ほかの構造の (\d+) か所は含みません）)?$/, (m, a, b, c) => `Selected ${a} sequence match${a === '1' ? '' : 'es'} (${b} residues)${c ? ` (${c} in other structures not included)` : ''}`),
   P(/^解析 (\d+)「(.+)」( — .+)?$/, (m, n, t, r) => `Analysis ${n} "${t.replace(/(\S+)以外すべて$/, '$1 – everything else')}"${r || ''}`),
   P(/^文を作れませんでした: (.*)$/, (m, e) => `Could not write the text: ${tr(e)}`),
@@ -2663,11 +2670,62 @@ function fixModelEntities(st) {
   });
   return n;
 }
+/* Hydrogens of a structure: all, polar only (bound to N, O or S) or none. The choice is kept on the NGL structure (__hmode,
+   shared with its symmetry copies) and every representation that draws atoms gets it added to its selection, so each
+   display (chains, ligands, clicked residues, saved selections, highlights …) follows without knowing about it. */
+const H_TYPES = new Set(['licorice', 'ball+stick', 'line', 'spacefill', 'hyperball', 'point']);
+const H_SUF = {polar: 'not hydrogen or polarH', none: 'not hydrogen'};
+const hSele = (s, m) => !H_SUF[m] ? s : s ? `(${s}) and (${H_SUF[m]})` : H_SUF[m];
+// hidden unless chosen: crystal structures refined with riding hydrogens would otherwise fill every stick display with them
+const hModeOf = st => (st && (st.__hmode === 'all' || st.__hmode === 'polar') ? st.__hmode : 'none');
+// the atom lists of clicked residues hold no hydrogens (the analysis works on them): add those bound to the listed atoms for drawing
+function hWith(idx) {
+  const st = comp && comp.structure;
+  if (!st || hModeOf(st) === 'none' || !hCount(st)) return idx;
+  const ap = st.getAtomProxy(), out = idx.slice(), seen = new Set(idx);
+  idx.forEach(i => { ap.index = i; ap.eachBondedAtom(b => { if (b.number === 1 && !seen.has(b.index)) { seen.add(b.index); out.push(b.index); } }); });
+  return out;
+}
+function hWrap(c) {
+  const add = c.addRepresentation.bind(c);
+  c.addRepresentation = (t, p) => {
+    if (!H_TYPES.has(t)) return add(t, p);
+    const base = (p && p.sele) || '';
+    const r = add(t, {...(p || {}), sele: hSele(base, hModeOf(c.structure))});
+    const set = r.setSelection.bind(r);
+    r.__hBase = base; r.__hSet = set;
+    r.setSelection = v => { r.__hBase = v || ''; return set(hSele(r.__hBase, hModeOf(c.structure))); };
+    return r;
+  };
+}
+function hCount(st) {
+  if (st.__hN === undefined) { let n = 0; st.eachAtom(() => { n++; }, new NGL.Selection('hydrogen and /0')); st.__hN = n; }
+  return st.__hN;
+}
+function hApply(S, mode) {
+  const st = S.comp.structure;
+  st.__hmode = mode === 'all' || mode === 'polar' ? mode : 'none';
+  stage.compList.forEach(c => { if (c.structure === st) c.reprList.forEach(r => { if (r.__hSet) { try { r.__hSet(hSele(r.__hBase, st.__hmode)); } catch (e) {} } }); });
+}
+function hUiSync() {
+  const S = structs[active], n = S ? hCount(S.comp.structure) : 0;
+  $('#hRow').style.display = n ? '' : 'none';
+  if (!n) return;
+  $('#hMode').value = hModeOf(S.comp.structure);
+  $('#hCount').textContent = `${n.toLocaleString()} 個`;
+}
+$('#hMode').onchange = e => {
+  const S = structs[active]; if (!S) return;
+  hApply(S, e.target.value);
+  if (lastFocus) focusOn(lastFocus, false);      // the sticks of clicked residues list their atoms: make the lists again
+  status(`${S.name}：水素原子を「${e.target.selectedOptions[0].textContent}」にしました`);
+};
 async function loadStructure(src, o, srcInfo, pid, prepared, ssMode) {
   status('構造を読み込み中…');
   let c;
   try { c = prepared ? stage.addComponentFromObject(prepared) : await stage.loadFile(src, o); }
   catch (e) { status('構造の読み込みに失敗: ' + (e.message || e), true); return null; }
+  hWrap(c);
   try { fixModelEntities(c.structure); } catch (e) { log('entities: ' + (e.message || e)); }
   let ssAdded = [];
   const copied = restoreCopiedTopology(c.structure, srcInfo?.copy);
@@ -2924,6 +2982,7 @@ function renderStructs() {
   stash();
   const panel = $('#chainPanel');
   $('#ssAssignment').value = structs[active]?.ssMode || 'input';
+  hUiSync();
   $('#chainHolder').appendChild(panel);          // park the panel before the list is rebuilt
   $('#structs').innerHTML = structs.map((st, i) => {
     const desc = esc(st.comp.structure.title || '');
@@ -3829,8 +3888,8 @@ function repSpecs(ch) {
     case 'cartoon': cartoon(); break;
     // NGL's sidechainAttached is, for nucleotides, the sugar and base (all but the phosphate, joined to the cartoon at
     // C4′), so a nucleic-acid chain shows its bases as sticks; the flat base slabs are left out, as they would hide them
-    case 'cartoon+sc': cartoon(true); add('licorice', {sele: `:${n} and (protein or nucleic) and sidechainAttached and not hydrogen`, ...el, radiusScale: stickK}); break;
-    case 'licorice': add('licorice', {sele: s + ' and not hydrogen', ...el, radiusScale: stickK}); break;
+    case 'cartoon+sc': cartoon(true); add('licorice', {sele: `:${n} and (protein or nucleic) and sidechainAttached`, ...el, radiusScale: stickK}); break;
+    case 'licorice': add('licorice', {sele: s, ...el, radiusScale: stickK}); break;
     case 'line': add('line', {sele: s, ...el, linewidth: 2}); break;
     case 'spacefill': add('spacefill', {sele: s, ...el}); break;
     case 'trace': add('backbone', {sele: s, color: c}); break;
@@ -3952,6 +4011,7 @@ function surfByChain(c, indices, colorOf) {
 }
 function focusDraw(idx) {
   const w = stickK;
+  idx = hWith(idx);
   if (stickPref.style === 'spacefill') return sticksByChain(idx, {}, 'spacefill');
   // ball & stick: uniform sticks plus balls sized by each element's van der Waals radius (scaled down)
   if (stickPref.style === 'ball+stick') return [...sticksByChain(idx, {radiusScale: 0.55 * w}, 'licorice', 'licorice'),
@@ -5037,7 +5097,7 @@ function hetSpecs(S) {
     // the linked protein / nucleic-acid residues: their side chain as sticks in the chain colour, so the link has something to hold on to
     res.forEach(r => {
       const ch = chs.find(c => c.name === r.chain); if (ch && !ch.visible) return;
-      add('licorice', `(${r.resno}${r.ins ? '^' + r.ins : ''}:${r.chain} and /0) and (sidechainAttached or _P) and not hydrogen`, {color: 'element', colorValue: hexNum((ch && ch.color) || '#cccccc'), radiusScale: 0.55 * stickK});
+      add('licorice', `(${r.resno}${r.ins ? '^' + r.ins : ''}:${r.chain} and /0) and (sidechainAttached or _P)`, {color: 'element', colorValue: hexNum((ch && ch.color) || '#cccccc'), radiusScale: 0.55 * stickK});
     });
   } catch (e) {}
   return out;
@@ -7832,7 +7892,7 @@ async function structToJSON(st) {
     : {type: 'file', name: src.name, ext: src.ext, gz: src.gz, data: await fileToDataURL(src.file), ...(src.copy ? {copy: src.copy} : {})};
   const u = st.ui;
   return {
-    name: st.name, defaultName: st.defaultName || st.name, aliases: st.aliases, pdbId: st.pdbId, visible: st.visible, structure, ssMode: st.ssMode, xf: st.xf, symBuilt: st.symBuilt || null, symFromName: st.symFromName || null,
+    name: st.name, defaultName: st.defaultName || st.name, aliases: st.aliases, pdbId: st.pdbId, visible: st.visible, structure, ssMode: st.ssMode, hMode: hModeOf(st.comp.structure), xf: st.xf, symBuilt: st.symBuilt || null, symFromName: st.symFromName || null,
     chains: st.chains.map(c => ({name: c.name, color: c.color, type: c.type, surf: !!c.surf, visible: c.visible, desc: c.desc})),
     het: {lig: u.lig, ion: u.ion, wat: u.wat, ligColor: u.ligColor},
     surface: surfaceToJSON(u), prevColors: st.prevColors || null,
@@ -8066,6 +8126,7 @@ async function restoreStruct(j, prepared) {
   else if (st.type === 'af') S = await loadAfEntry(st.id, true, {object, afInfo}, ssMode);
   else S = await loadStructure(file, options, {type: 'file', file, name: st.name, ext: st.ext, gz: st.gz, copy: st.copy}, j.pdbId || '', object, ssMode);
   if (!S) return null;
+  if (j.hMode) hApply(S, j.hMode);
   if (j.name) S.name = j.name;
   S.defaultName = j.defaultName || (st.copy ? j.name : S.defaultName) || S.name;
   if (j.aliases && typeof j.aliases === 'object') S.aliases = j.aliases;
@@ -8699,6 +8760,7 @@ function drawSym(maxChains = 80) {
     if (budget <= 0) break;
     budget -= s.chains.length;
     const c = stage.addComponentFromObject(comp.structure, {name: 'symmetry'});
+    hWrap(c);
     c.dispose = symSafeDispose;   // the structure is shared with the main component: never dispose it
     c.setTransform(s.m);
     if (comp.selection.string) c.setSelection(comp.selection.string);
@@ -13122,7 +13184,7 @@ function undoSnap(includeNames = true) {
     st: structs.map(st => ({sid: st.sid, vis: st.visible !== false,
       ...(includeNames ? {name: st.name, aliases: clone(st.aliases || null)} : {}),
       chains: st.chains.map(c => ({name: c.name, color: c.color, type: c.type, surf: !!c.surf, visible: c.visible})),
-      cm: cmOf(st), pl: !!(st.comp && st.comp.structure.__plddt), pp: palOf(st),
+      cm: cmOf(st), pl: !!(st.comp && st.comp.structure.__plddt), pp: palOf(st), hm: st.comp ? hModeOf(st.comp.structure) : 'none',
       het: st.ui ? {lig: st.ui.lig, ion: st.ui.ion, wat: st.ui.wat, ligColor: st.ui.ligColor} : null,
       hetKinds: clone(st.het || null), hetHidden: [...(st.hetHidden || [])],
       surface: surfaceToJSON(st.ui),
@@ -13162,6 +13224,7 @@ function undoApplyStruct(t) {
   if (typeof t.cm === 'string') comp.structure.__cmode = t.cm;
   if (t.pl !== undefined) comp.structure.__plddt = !!t.pl;
   if (t.pp && PALETTES[t.pp]) structs[active].palette = t.pp;
+  if (t.hm && t.hm !== hModeOf(comp.structure)) { hApply(structs[active], t.hm); hUiSync(); }
   t.chains.forEach(sc => { const c = chains.find(x => x.name === sc.name); if (c) { Object.assign(c, sc); chainReps(c); } });
   const S = structs[active];
   restoreHetDisplay(S, t);
