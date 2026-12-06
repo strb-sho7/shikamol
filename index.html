@@ -11350,22 +11350,25 @@ function silSetup(V) {
       return rt;
     };
     sil.mat = new Mat({
-      uniforms: {tDepth: {value: null}, uRes: {value: [1, 1]}, uW: {value: 2}, uNear: {value: 1}, uFar: {value: 100}, uOrtho: {value: 0}, uJump: {value: 2}, uColor: {value: [0.07, 0.07, 0.07]}, uAlpha: {value: 1}},
+      uniforms: {tDepth: {value: null}, uRes: {value: [1, 1]}, uW: {value: 2}, uNear: {value: 1}, uFar: {value: 100}, uOrtho: {value: 0}, uJump: {value: 2}, uColor: {value: [0.07, 0.07, 0.07]}, uAlpha: {value: 1}, uN: {value: 16}},
       vertexShader: 'varying vec2 vUv;\nvoid main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-      fragmentShader: `uniform sampler2D tDepth; uniform vec2 uRes; uniform float uW, uNear, uFar, uOrtho, uJump, uAlpha; uniform vec3 uColor; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D tDepth; uniform vec2 uRes; uniform float uW, uNear, uFar, uOrtho, uJump, uAlpha, uN; uniform vec3 uColor; varying vec2 vUv;
 float lin(float d){ if (uOrtho > 0.5) return uNear + d * (uFar - uNear); float z = d * 2.0 - 1.0; return 2.0 * uNear * uFar / (uFar + uNear - z * (uFar - uNear)); }
 void main(){
   vec2 px = 1.0 / uRes; float d0 = texture2D(tDepth, vUv).x;
   // the line goes on the far side of a step (around the nearer shape), so thin sticks keep their own colour
   float l0 = d0 >= 1.0 ? 1e9 : lin(d0), e = 0.0;
-  for (int i = 0; i < 16; i++) {
-    float a = 6.2831853 * float(i) / 16.0;
+  // uN directions: 16 on screen; more for an exported image, where the line is many pixels wide and 16 directions
+  // would leave its outer edge scalloped
+  for (int i = 0; i < 32; i++) {
+    if (float(i) >= uN) break;
+    float a = 6.2831853 * float(i) / uN;
     vec2 o = vec2(cos(a), sin(a));
     float dn = texture2D(tDepth, vUv + o * uW * px).x;
     if (dn < 1.0 && l0 - lin(dn) > uJump) e += 1.0;
   }
   if (e < 0.5) discard;
-  gl_FragColor = vec4(uColor, clamp(e / 3.0, 0.35, 1.0) * uAlpha);     // softer where only a few directions see the step (smooth ends)
+  gl_FragColor = vec4(uColor, clamp(e * 16.0 / uN / 3.0, 0.35, 1.0) * uAlpha);     // softer where only a few directions see the step (smooth ends)
 }`,
       transparent: true, depthTest: false, depthWrite: false
     });
@@ -11401,6 +11404,7 @@ function silPass() {
     U.uAlpha.value = 1;
     U.tDepth.value = sil.rt.depthTexture; U.uRes.value = [w, h];
     U.uW.value = outlineLevel * (window.devicePixelRatio || 1) * silScale;
+    U.uN.value = Math.min(32, Math.max(16, Math.ceil(U.uW.value * 4.2)));     // 32 is enough for exports (64 looked the same and took twice as long)
     { const g = olGrey / 100; U.uColor.value = [g, g, g]; }
     U.uNear.value = cam.near; U.uFar.value = cam.far; U.uOrtho.value = cam.isOrthographicCamera ? 1 : 0; U.uJump.value = silJump;
     R.render(sil.scene, sil.cam);
