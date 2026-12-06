@@ -136,7 +136,8 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   - Deviation per residue after a superposition (banner "deviation per residue"): `superposeActive` calls `devSet`, which keeps the aligned
     pairs' Cα distance and main-chain RMSD on the moved structure (`S.supDev`, rows with `fit`; `structure.__dev` for the colouring `'dev'`:
     `devColor`, `devCap`); chains not used for the fit are paired by sequence and closeness; `devClear` drops it when the structure or its
-    reference moves; bottom tab `dev` (`#dpane`, `devRender`, `devSvg`). Not saved in sessions.
+    reference moves; bottom tab `dev` (`#dpane`, `devRender`, `devSvg`: dots per residue, threshold `dev.thr` with counts per chain; `devSeries`: one structure along its own
+    residues, or with `dev.over` every structure on the same reference along the reference's residues). Not saved in sessions.
   - Superposition (TM-align-like); symmetry mates (`computeSym`). NGL ignores the file's SCALE matrix: `applyFileScale`
     (after loading, `S.scaleReady`) reads it (`fileText`, `parseScale`) and, when it differs, makes it the unit cell, keeping
     NGL's standard one in `S.symStd`; `computeSym` turns NGL's operators into exact fractional ones and places them with
