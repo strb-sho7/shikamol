@@ -1782,6 +1782,7 @@ const PATTERNS = [
   P(/^「(.+)」の太さを(.+)にしました（画面下の「保存した選択」で変更・解除できます）$/, (m, n, w) => `"${n}" thickness set to ${w === '全体と同じ' ? 'the same as the rest' : w} (change or remove it in the "Saved selections" tab)`),
   P(/^(.+): リガンド (\d+) 個の結合を化合物辞書（wwPDB CCD）の定義に合わせて描き直しました（座標から距離で決めた結合のつながりか結合次数が辞書と違っていたため）$/, (m, n, k) => `${n}: bonds of ${k} ligand${k > 1 ? 's' : ''} redrawn from the wwPDB Chemical Component Dictionary (the bonds found from distances differed from the dictionary in connections or bond orders)`),
   P(/^(.+): (\S+) は化合物辞書の (\d+) 原子のうち (?:(\S+) )?(\d+) 原子の座標がファイルにありません（(\d+)\/(\d+) 個）。ない原子は描いていません$/, (m, n, rn, t, list, k, a, b) => `${n}: ${rn} — ${k} of the ${t} dictionary atoms${list ? ' (' + list.split('・').join(', ') + ')' : ''} have no coordinates in the file (${a}/${b} copies); they are not drawn`),
+  P(/^(.+): ファイルに S–S 結合と記録されていた (\d+) 組は、硫黄どうしが ([\d.]+) Å より離れているので結合として描きません（(.+)）$/, (m, n, k, d, l) => `${n}: ${k} disulfide bond${k === '1' ? '' : 's'} recorded in the file ${k === '1' ? 'is' : 'are'} not drawn, as the sulfur atoms are more than ${d} Å apart (${l.replace(/（/g, ' (').replace(/）/g, ')').replace(/、/g, ', ').replace(' ほか', ' …')})`),
   P(/^(.+): 金属の配位 (\d+) 本は共有結合として描かず、相互作用（配位）の点線で示します$/, (m, n, k) => `${n}: ${k} metal coordination bonds are not drawn as covalent bonds; they are shown as dashed coordination lines`),
   P(/^前回の作業を復元しました（構造 (\d+) 個、(.+) の状態）$/, (m, n, d) => `Previous work restored (${n} structure${n === '1' ? '' : 's'}, as of ${d})`),
   P(/^([^（）]+?)(?: ほか (\d+) 個)?（([^（）]+) の状態）$/, (m, n, k, d) => `${n.replace(/、/g, ', ')}${k ? ` and ${k} more` : ''} (as of ${d})`),
@@ -2335,6 +2336,27 @@ function addMissingSS(st) {
   if (added.length) st.finalizeBonds();
   return added;
 }
+/* Disulfide bonds the file records that cannot be one: an S–S bond is 2.0–2.1 Å long, but some entries list the
+   cysteines of a zinc site as disulfides (1IBL: SSBOND between Cys SG atoms 3.0 Å apart, around the Zn of S14), and NGL
+   draws every recorded bond. A recorded bond between the SG atoms of two residues longer than SS_MAX is removed; the
+   zinc coordination is shown by the interaction analysis. Returns the removed pairs with their distances. */
+const SS_MAX = 2.5;
+function dropLongSS(st) {
+  const bs = st.bondStore, a = st.getAtomProxy(), b = st.getAtomProxy();
+  const i1 = bs.atomIndex1, i2 = bs.atomIndex2, bo = bs.bondOrder, n = bs.count, gone = [];
+  let w = 0;
+  for (let k = 0; k < n; k++) {
+    a.index = i1[k]; b.index = i2[k];
+    if (a.atomname === 'SG' && b.atomname === 'SG' && a.element === 'S' && b.element === 'S' && a.residueIndex !== b.residueIndex) {
+      const d = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+      if (d > SS_MAX) { gone.push(`${a.chainname}:${a.resname}${a.resno}–${b.chainname}:${b.resname}${b.resno}（${d.toFixed(2)} Å）`); continue; }
+    }
+    if (w !== k) { i1[w] = i1[k]; i2[w] = i2[k]; if (bo) bo[w] = bo[k]; }
+    w++;
+  }
+  if (gone.length) { bs.count = w; st.finalizeBonds(); }
+  return gone;
+}
 /* Metal coordination is not a covalent bond. NGL turns every struct_conn record except hydrogen bonds (including
    "metalc", metal coordination) into a bond, so a Ca²⁺ or Zn²⁺ looked covalently bonded to its ligands. Bonds between a
    metal atom and another residue are removed here; coordination is shown as dashed lines with distances by the
@@ -2601,10 +2623,11 @@ async function loadStructure(src, o, srcInfo, pid, prepared, ssMode) {
       log('DSSP: ' + (e.message || e));
     }
   }
-  let mDrop = 0;
+  let mDrop = 0, ssGone = [];
   if (!copied) {
     try { ssAdded = addMissingSS(c.structure); } catch (e) {}
     try { mDrop = dropMetalBonds(c.structure); } catch (e) {}
+    try { ssGone = dropLongSS(c.structure); } catch (e) {}
   }
   dropFocus(); stash(); symJob++;
   const name = pid || (o.name || c.structure.name || 'structure').replace(/\.(cif|mmcif|pdb|ent|bcif)(\.gz)?$/i, '');
@@ -2623,6 +2646,7 @@ async function loadStructure(src, o, srcInfo, pid, prepared, ssMode) {
   status(`${name}${t}（${comp.structure.atomCount.toLocaleString()} 原子）を読み込みました。構造は ${structs.length} 個` +
     (ssAdded.length ? `。ファイルに記録のない S–S 結合を ${ssAdded.length} 本、距離（2.35 Å 以内）から追加しました（${ssAdded.slice(0, 4).join('、')}${ssAdded.length > 4 ? ' ほか' : ''}）` : ''));
   if (ssAdded.length) log(`${name}: 距離から追加した S–S 結合 ${ssAdded.length} 本: ${ssAdded.join('、')}`);
+  if (ssGone.length) oplog(`${name}: ファイルに S–S 結合と記録されていた ${ssGone.length} 組は、硫黄どうしが ${SS_MAX} Å より離れているので結合として描きません（${ssGone.slice(0, 6).join('、')}${ssGone.length > 6 ? ' ほか' : ''}）`);
   if (mDrop) oplog(`${name}: 金属の配位 ${mDrop} 本は共有結合として描かず、相互作用（配位）の点線で示します`);
   if (st.pdbId) fetchEntryInfo(st);
   // kept so that the analysis for ShikaPlot can wait for the bond orders from the CCD
