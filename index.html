@@ -1863,6 +1863,7 @@ const PATTERNS = [
   P(/^(.+) 全体$/, (m, n) => `${n} (whole)`),
   P(/^(距離|角度|二面角)：(.+)（押すと分子表示でここへ移動）$/, (m, k, a) => `${{'距離': 'Distance', '角度': 'Angle', '二面角': 'Dihedral'}[k]}: ${a} (press to move the view here)`),
   P(/^(距離|角度|二面角): (.+) はすでに選んでいます。別の原子を選んでください$/, (m, k, a) => `${{'距離': 'Distance', '角度': 'Angle', '二面角': 'Dihedral'}[k]}: ${a} is already picked; pick another atom`),
+  P(/^⚠ ファイルに記録のない S–S 結合 (\d+) 本を距離（2\.35 Å 以内）から追加しました$/, (m, k) => `⚠ ${k} disulfide bond${k === '1' ? '' : 's'} not recorded in the file added by distance (within 2.35 Å)`),
   P(/^⚠ ファイルの S–S 結合 (\d+) 組を描いていません（硫黄間が ([\d.]+) Å より長い）$/, (m, k, d) => `⚠ ${k} disulfide bond${k === '1' ? '' : 's'} of the file not drawn (sulfur atoms more than ${d} Å apart)`),
   P(/^(距離|角度|二面角)：(.+)$/, (m, k, a) => `${{'距離': 'Distance', '角度': 'Angle', '二面角': 'Dihedral'}[k]}: ${a}`),
   P(/^(\d+) 件$/, (m, n) => `${n}`),
@@ -2664,7 +2665,9 @@ async function loadStructure(src, o, srcInfo, pid, prepared, ssMode) {
   status(`${name}${t}（${comp.structure.atomCount.toLocaleString()} 原子）を読み込みました。構造は ${structs.length} 個` +
     (ssAdded.length ? `。ファイルに記録のない S–S 結合を ${ssAdded.length} 本、距離（2.35 Å 以内）から追加しました（${ssAdded.slice(0, 4).join('、')}${ssAdded.length > 4 ? ' ほか' : ''}）` : ''));
   if (ssAdded.length) log(`${name}: 距離から追加した S–S 結合 ${ssAdded.length} 本: ${ssAdded.join('、')}`);
-  if (ssGone.length) st.notes = [{t: `⚠ ファイルの S–S 結合 ${ssGone.length} 組を描いていません（硫黄間が ${SS_MAX} Å より長い）`, d: ssGone.join('、')}];
+  st.notes = [];
+  if (ssGone.length) st.notes.push({t: `⚠ ファイルの S–S 結合 ${ssGone.length} 組を描いていません（硫黄間が ${SS_MAX} Å より長い）`, d: ssGone.join('、')});
+  if (ssAdded.length) st.notes.push({t: `⚠ ファイルに記録のない S–S 結合 ${ssAdded.length} 本を距離（2.35 Å 以内）から追加しました`, d: ssAdded.join('、')});
   vnoteUpdate();
   if (ssGone.length) oplog(`${name}: ファイルに S–S 結合と記録されていた ${ssGone.length} 組は、硫黄どうしが ${SS_MAX} Å より離れているので結合として描きません（${ssGone.slice(0, 6).join('、')}${ssGone.length > 6 ? ' ほか' : ''}）`);
   if (mDrop) oplog(`${name}: 金属の配位 ${mDrop} 本は共有結合として描かず、相互作用（配位）の点線で示します`);
