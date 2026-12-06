@@ -11914,7 +11914,7 @@ async function exportImage() {
     legDraw(ctx, W, H, lgSnap && {...lgSnap, vh: H / sc});
     const png = await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('PNGを作れませんでした（メモリ不足の可能性）')), 'image/png'));
     const u8 = pngSetDpi(new Uint8Array(await png.arrayBuffer()), dpi);
-    const nm = (structs[active] && structs[active].name) || pdbId || 'structure', base = `${nm}_${W}x${H}_${fileStamp()}`;
+    const nm = (structs[active] && structs[active].name) || pdbId || 'structure', base = `${nm}_${fileStamp()}`;
     const files = [{blob: new Blob([u8], {type: 'image/png'}), name: base + '.png', label: 'PNG', desc: 'PNG image', accept: {'image/png': ['.png']}}];
     if ($('#figInfoSave').checked) files.push({blob: new Blob([figInfo({W, H, dpi})], {type: 'text/plain'}), name: base + '.txt', label: '図の情報', desc: 'Figure information', accept: {'text/plain': ['.txt']}});
     imgExporting = false; uncover(); stage.viewer.requestRender();
