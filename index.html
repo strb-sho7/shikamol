@@ -176,6 +176,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 .ifchips button .sw{width:8px;height:8px;border-radius:50%;flex:none}
 .ifchips button.ifrng{border-style:dashed}
 .ifchips button.link-hover{outline:1px solid #ffe14d;outline-offset:1px;opacity:1}
+#ifList tr.link-hover td{background:#58461c!important}
 #ifRangeBox .row{gap:4px;flex-wrap:wrap}#ifRangeBox input{min-width:0}#ifRRes{flex:1 1 7em}#ifRName{flex:1 1 6em}
 .ifrdef{display:inline-flex;align-items:center;gap:2px;font-size:12px;margin:2px 6px 0 0}.ifrdef button{padding:0 4px;font-size:10px}
 .ifpair>span{align-self:center;line-height:1}
@@ -5778,6 +5779,7 @@ function renderIfc() {
       <summary title="${on ? '押すと、分子ウィンドウでの表示をやめます（結果は残ります）' : '押すと、この結果を分子ウィンドウに表示して界面に視点を合わせます'}"><b>${esc(ifcTitle(e))}</b>${multi ? `<span class="sechint">${esc(e.st.name || '')}</span>` : ''}<span class="ifsum">${sum}</span>${e.stale ? '<span class="sechint">開くと再計算</span>' : ''}<span class="ifbtns"><button data-act="copy" title="この結果の表をコピー（TSV）">📋</button><button data-act="del" title="この結果を消す">✕</button></span></summary>
       ${on ? `<div class="ifbody">${ifcBody(e, C)}</div>` : ''}</details>`;
   }).join('');
+  try { refreshPanelHoverSoon(); } catch (e) {}     // the rows were drawn anew: mark the one under the pointer again (not yet set up at start)
 }
 
 /* Each side of the chain–chain analysis is a list of tokens:
@@ -10789,7 +10791,7 @@ function hoverLigands(S, g, copy) {
   })) : [{sele, probe: 0.2}];
   highlight(S, sele, key, [sideRow, ...seqItems], undefined, surfaces);
 }
-const hoverPanels = ['#chains', '#hetList', '#seq', '#ifA', '#ifB'].map(q => $(q));
+const hoverPanels = ['#chains', '#hetList', '#seq', '#ifA', '#ifB', '#ifList'].map(q => $(q));
 let panelPointer = null, panelHoverFrame = 0;
 function refreshPanelHoverSoon() {
   if (!panelPointer || panelHoverFrame) return;
@@ -10835,6 +10837,18 @@ function updatePanelHover(target) {
     const letters = [];
     try { S.comp.structure.eachResidue(r => { if (letters.length < 3000) letters.push($('#seq').querySelector(`i[data-k="${CSS.escape(`${S.sid}|${r.chainname}|${r.resno}|${r.inscode || ''}`)}"]`)); }, new NGL.Selection(sele)); } catch (e) {}
     return highlight(S, sele, key, [chip, ...letters]);
+  }
+  // a row of an interface result: the residue of a buried-area row, the two residues of an interaction row
+  if ($('#ifList').contains(target)) {
+    const tr = target.closest('tr[data-k], tr[data-pair]'), card = tr && tr.closest('details.ifcard');
+    const e = card && ifcHist.find(x => x.id === +card.dataset.id), pr = e && tr.dataset.pair != null && e.pairs[+tr.dataset.pair];
+    const keys = !e ? [] : tr.dataset.k ? [tr.dataset.k] : pr ? [pr.ra.key, pr.rb.key] : [];
+    if (!keys.length || !e.st || !e.st.comp) return clearHL();
+    const key = `x|${e.id}|${keys.join(',')}`;
+    if (hl && hl.key === key) { if (!hl.elements.includes(tr)) { tr.classList.add('link-hover'); hl.elements.push(tr); } return; }
+    const parts = keys.map(k => k.split('|'));
+    const letters = parts.map(([ch, rs, ic]) => $('#seq').querySelector(`i[data-k="${CSS.escape(`${e.st.sid}|${ch}|${rs}|${ic || ''}`)}"]`));
+    return highlight(e.st, '(' + parts.map(([ch, rs, ic]) => `${rs}${ic ? '^' + ic : ''}:${ch}`).join(' or ') + ') and /0', key, [tr, ...letters]);
   }
   const lg = target.closest('.lgc[data-l]');
   if (lg) {

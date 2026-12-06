@@ -96,7 +96,7 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     mirror fallback), `emdbInfo`, `renderEmManual`, `applyPendingAbs`.
 - **Interactions and interfaces.** Banner "Interface analysis"; PLIP thresholds; buried surface area (`SASA`).
   The chain pickers `#ifA` / `#ifB` are chip rows (`ifPick`, `renderIfPick`, `fillIfSelects`); one chain per side runs the pair
-  analysis, more run `analyseInterface(…, groups)` (`groups[1] = ['*']` for everything else). `chainsJa` / `chainsEn` word a side. Pointing at a chip highlights it like a chain-list row (`updatePanelHover`, `hoverPanels`).
+  analysis, more run `analyseInterface(…, groups)` (`groups[1] = ['*']` for everything else). `chainsJa` / `chainsEn` word a side. Pointing at a chip, or at a row of a result in `#ifList`, highlights it like a chain-list row (`updatePanelHover`, `hoverPanels`).
   Side tokens: chain name, `'r:<label>|<NGL sele>'` (ranges `S.ifRanges`, saved in the session's `ifc.ranges`, and saved selections
   from `ifItems()`), `'*'`, `'*p'` (other proteins); `ifTokSel`, `ifTokLabel`, `ifTokChains`, `ifcChainsOf(e)`. Side B is always minus side A.
 - **Click focus.** `focusOn`, spotlight, focus interactions list, linked display across structures.
