@@ -1277,10 +1277,11 @@ const EXACT = new Map(Object.entries({
   '自動保存に失敗しました。セッションを手動で保存してください': 'Auto-save failed. Save a session manually to keep your work.',
   '構造を複製': 'Duplicate structure', '構造の名前を変更': 'Rename structure',
   '操作メニュー': 'Actions', '構造を削除': 'Delete structure',
-  'Chain の表示名を変更': 'Rename chain display label', 'Chain を構造から削除…': 'Delete chain from structure…',
-  'リガンド・イオンの表示名を変更': 'Rename ligand or ion display label', 'リガンド・イオンを構造から削除…': 'Delete ligand or ion from structure…',
-  'この種類の表示名を変更': 'Rename this group display label', 'この種類をすべて構造から削除…': 'Delete all of this group from structure…',
+  'Chain の表示名を変更': 'Rename chain display label', 'Chain を構造から削除': 'Delete chain from structure',
+  'リガンド・イオンの表示名を変更': 'Rename ligand or ion display label', 'リガンド・イオンを構造から削除': 'Delete ligand or ion from structure',
+  'この種類の表示名を変更': 'Rename this group display label', 'この種類をすべて構造から削除': 'Delete all of this group from structure',
   '構造から削除できませんでした': 'Could not delete from the structure',
+  'すぐに削除します（確認は出ません）。削除すると「戻す」では復元できません': 'Deletes at once, without asking. Undo does not bring it back',
   'Chain 名の列幅を調整': 'Resize the chain name column', 'Chain 名の列幅を調整（ダブルクリックで一番長い名前に合わせる／元に戻す）': 'Resize the chain name column (double-click: fit the longest name / back)', 'クリックでこの構造の配列をたたむ／開く': 'Click to fold or unfold this structure’s sequences',
   '選択部分を新しい構造にコピー': 'Copy selection to a new structure',
   'コピーする原子がありません': 'No atoms to copy', '構造のコピーに失敗しました': 'Could not copy the structure',
@@ -2927,6 +2928,8 @@ function idHelpSync() {
   idHelpHad = has;
 }
 const moreActionsButton = '<button class="x" type="button" data-k="more" title="操作メニュー" aria-label="操作メニュー" aria-expanded="false">⋯</button>';
+// deleting asks nothing, so the menu item itself says that Undo does not bring it back
+const DEL_TIP = 'すぐに削除します（確認は出ません）。削除すると「戻す」では復元できません';
 let rowActions = null, renameTarget = null;
 function hideRowActions(restoreFocus = false) {
   if (!rowActions) return;
@@ -2948,6 +2951,7 @@ function showRowActions(anchor, S, actions) {
     button.type = 'button';
     button.dataset.action = action;
     button.textContent = label;
+    if (action === 'delete') button.title = DEL_TIP;
     button.onclick = () => {
       hideRowActions(true);
       if (structs.includes(S)) run();
@@ -9158,8 +9162,8 @@ function partActions(S, target, editable = true) {
   if (!editable) return actions;
   const rename = target.part === 'chain' ? 'Chain の表示名を変更'
     : target.part === 'kind' ? 'この種類の表示名を変更' : 'リガンド・イオンの表示名を変更';
-  const remove = target.part === 'chain' ? 'Chain を構造から削除…'
-    : target.part === 'kind' ? 'この種類をすべて構造から削除…' : 'リガンド・イオンを構造から削除…';
+  const remove = target.part === 'chain' ? 'Chain を構造から削除'
+    : target.part === 'kind' ? 'この種類をすべて構造から削除' : 'リガンド・イオンを構造から削除';
   if (target.key !== undefined) actions.push(['rename', rename, () => openStructureRename(S, target.part, target.key)]);
   actions.push(['delete', remove, () => deleteStructurePart(S, target)]);
   return actions;
@@ -9169,22 +9173,15 @@ async function deleteStructurePart(S, target) {
   if (!structs.includes(S) || copyingStructure) return;
   const en = LANG === 'en';
   if (!target) {
-    // no confirmation: the owner asked for none (this menu is rarely opened, so a slip is unlikely)
-    const name = S.name;
+    // no confirmation and no message afterwards (the owner's choice): the menu item's tooltip (DEL_TIP) says it cannot be undone
     removeStruct(structs.indexOf(S));
-    return status(en ? `Deleted “${name}” (Undo does not bring it back)` : `「${name}」を削除しました（「戻す」では復元できません）`);
+    return;
   }
   const st = S.comp.structure, excluded = new Set();
   let atoms = 0;
   st.eachResidue(r => { if (target.match(r)) { excluded.add(r.index); atoms += r.atomCount; } });
   if (!atoms) return;
   const all = atoms === st.atomCount;
-  const detail = target.part === 'kind' ? (en ? ` · ${excluded.size} residues in all models` : `・全モデルで ${excluded.size} 残基`) : '';
-  const message = en ? `Delete ${target.label}${detail} from “${S.name}” (${atoms} atoms)?`
-    : `「${S.name}」から ${target.label}${detail}（${atoms} 原子）を削除しますか？`;
-  const consequence = all ? (en ? '\nThis removes the entire structure from the session.' : '\n構造全体が一覧から削除されます。')
-    : (en ? '\nDeleted atoms cannot be recovered with Undo.' : '\n削除した原子は「戻す」では復元できません。');
-  if (!confirm(message + consequence)) return;
   if (all) return removeStruct(structs.indexOf(S));
   copyingStructure = true;
   let edited;
@@ -14982,7 +14979,7 @@ function openCtxMenu(cx, cy, anchor) {
     ${n === 1 ? '<button data-a="mutate">この残基を置き換えてみる…</button>' : ''}
     ${T.sel ? '<button data-a="save">選択を保存</button><button data-a="clear">選択を解除</button>' : '<button data-a="select">この残基を選択</button>'}` : '') + chainHtml) + `
     ${has ? '<div class="msep"></div><button data-a="copyStructure">選択部分を新しい構造にコピー</button>' : ''}
-    ${T.partActions.map(([id, label]) => `<button data-a="${id}Part">${label}</button>`).join('')}
+    ${T.partActions.map(([id, label]) => `<button data-a="${id}Part"${id === 'delete' ? ` title="${DEL_TIP}"` : ''}>${label}</button>`).join('')}
     <div class="msep"></div><button data-a="fit">全体表示に戻す</button>`;
   m.style.display = 'block';
   const w = m.offsetWidth, h = m.offsetHeight;
