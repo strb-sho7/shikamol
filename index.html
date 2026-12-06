@@ -7757,6 +7757,11 @@ async function structToJSON(st) {
     mut: st.mut ? {txt: st.mut.txt, ch: st.mut.ch || '', off: st.mut.off || 0, hide: !!st.mut.hide, num: st.mut.num || 'struct', cb: st.mut.cb || 'group', rev: !!st.mut.rev} : null
   };
 }
+// The date and time in file names (local time, to the second), so files saved one after another keep apart and sort by time.
+function fileStamp(d = new Date()) {
+  const pad = n => String(n).padStart(2, '0');
+  return [d.getFullYear(), pad(d.getMonth() + 1), pad(d.getDate())].join('') + '_' + [d.getHours(), d.getMinutes(), d.getSeconds()].map(pad).join('');
+}
 async function buildSession(saved = new Date().toISOString()) {
     const s = {app: 'pdb-density-viewer', version: 2, saved, active, palette: topPal, colorBy: $('#colorBy').value};
     s.structs = [];
@@ -7832,10 +7837,7 @@ async function saveSession() {
   $('#saveSes').disabled = true;
   try {
     const saved = new Date();
-    const pad = n => String(n).padStart(2, '0');
-    const date = [saved.getFullYear(), pad(saved.getMonth() + 1), pad(saved.getDate())].join('');
-    const time = [saved.getHours(), saved.getMinutes(), saved.getSeconds()].map(pad).join('');
-    const name = `shikamol_session_${date}_${time}.json`;
+    const name = `shikamol_session_${fileStamp(saved)}.json`;
     let handle;
     if (typeof window.showSaveFilePicker === 'function') {
       try {
@@ -11912,7 +11914,7 @@ async function exportImage() {
     legDraw(ctx, W, H, lgSnap && {...lgSnap, vh: H / sc});
     const png = await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('PNGを作れませんでした（メモリ不足の可能性）')), 'image/png'));
     const u8 = pngSetDpi(new Uint8Array(await png.arrayBuffer()), dpi);
-    const nm = (structs[active] && structs[active].name) || pdbId || 'structure', base = `${nm}_${W}x${H}_${dpi}dpi`;
+    const nm = (structs[active] && structs[active].name) || pdbId || 'structure', base = `${nm}_${W}x${H}_${fileStamp()}`;
     const files = [{blob: new Blob([u8], {type: 'image/png'}), name: base + '.png', label: 'PNG', desc: 'PNG image', accept: {'image/png': ['.png']}}];
     if ($('#figInfoSave').checked) files.push({blob: new Blob([figInfo({W, H, dpi})], {type: 'text/plain'}), name: base + '.txt', label: '図の情報', desc: 'Figure information', accept: {'text/plain': ['.txt']}});
     imgExporting = false; uncover(); stage.viewer.requestRender();
