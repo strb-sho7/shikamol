@@ -104,7 +104,11 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   Side tokens: chain name, `'r:<label>|<NGL sele>'` (ranges `S.ifRanges`, saved in the session's `ifc.ranges`, and saved selections
   from `ifItems()`), `'*'`, `'*p'` (other proteins); `ifTokSel`, `ifTokLabel`, `ifTokChains`, `ifcChainsOf(e)`. Side B is always minus side A.
   Alternate conformations: analyses take the first one listed for each atom (`collectAtoms`; the same in `symIfaceRun`'s
-  `atomsOf`, `dnaMapData`'s nucleotide atoms and `ligMapData`); the view draws them all.
+  `atomsOf`, `dnaMapData`'s nucleotide atoms and `ligMapData`). The view draws them all, the unused ones see-through: the banner
+  "Alternate conformations" patches `NGL.StructureComponent.prototype.addRepresentation` so that stick-like
+  representations lose the unused atoms (`altInfo(st).used`; NGL cannot negate `@` lists, hence the `%B` letters) and get
+  a see-through twin (`r.__twin`, `__alt`); `altMode` all | one (`#altMode`, localStorage `pdv_alt`, `s.view.alt`), `altApply`.
+  Surfaces take the used conformation only. The notice 交互配座あり is one of `st.notes`.
 - **Click focus.** `focusOn`, spotlight, focus interactions list, linked display across structures.
 - **Selections.** Box selection, saved groups (`drawGroups`), the sequence strip (`renderSeq`).
   - Search in the sequences (`#seqFind`, Ctrl/⌘+F): `sfRegex` (motif → regular expression), `sfSearch` (hits `{c, a, b}` in `seqData`,

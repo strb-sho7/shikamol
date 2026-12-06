@@ -939,6 +939,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="subh">スティック</div>
   <div class="frow"><span class="fl">炭素の色<small>クリックした残基など</small></span><select id="stickC" title="クリックした残基・界面の残基のスティックの炭素の色。カートゥーンと同じ色だと見分けにくいときは「Chainの色を濃く」や「灰色」が見やすくなります。N・O・S は元素の色のままです"><option value="chain">Chainの色</option><option value="dark">Chainの色を濃く</option><option value="light">Chainの色を淡く</option><option value="grey">灰色</option><option value="white">白</option></select></div>
   <div class="frow"><span class="fl">太さ</span><div class="fc"><input type="range" id="stickK" min="0.5" max="2" step="0.1" value="1" title="スティック・ボール＆スティック・リガンドの太さ（クリックした残基、Chain の表示、保存した選択のすべて）"><span class="lv">1.0×</span></div></div>
+  <div class="frow"><span class="fl">交互配座</span><select id="altMode" title="1 つの残基に複数の配座（A・B…）が登録されている場合の描き方。解析（相互作用・界面・図）は各原子の最初に書かれた配座を使います。「すべて描く」では、解析に使わない配座を半透明で描きます"><option value="all">すべて描く</option><option value="one">1 つだけ描く</option></select></div>
   <div class="subh">カートゥーン</div>
   <div class="frow"><span class="fl">描き方</span><select id="sheetArrow" title="「二次構造をはっきり」は PyMOL の Flat Sheets ＋ Fancy Sheets に近い描き方です。ヘリックスは端で切り、βストランドは平たい矢印、ループ・ターンは細い筒にします"><option value="0">標準</option><option value="2">二次構造をはっきり</option></select></div>
   <div class="frow"><span class="fl">透明度</span><div class="fc"><input type="range" id="cartOp" min="0" max="90" step="5" value="0"><span class="lv">0%</span></div></div>
@@ -1520,6 +1521,9 @@ const EXACT = new Map(Object.entries({
   '背景: 白': 'Background: white',
   '背景: 紺グレー': 'Background: slate',
   '透視投影': 'Perspective',
+  '交互配座': 'Alternate conformations', 'すべて描く': 'Draw all', '1 つだけ描く': 'Draw one',
+  '1 つの残基に複数の配座（A・B…）が登録されている場合の描き方。解析（相互作用・界面・図）は各原子の最初に書かれた配座を使います。「すべて描く」では、解析に使わない配座を半透明で描きます': 'How residues with several conformations (A, B, …) are drawn. The analyses (interactions, interfaces, diagrams) use the first conformation listed for each atom. With "Draw all", the conformations the analyses do not use are drawn see-through',
+  '解析（相互作用・界面・図）は各原子の最初に書かれた配座を使います。使わない配座は半透明で描きます（「表示・出力」のスティック欄で「1 つだけ描く」にもできます）。': 'The analyses (interactions, interfaces, diagrams) use the first conformation listed for each atom. The others are drawn see-through (or choose "Draw one" under Sticks in the View & export tab).',
   '平行投影': 'Orthographic',
   'クリックした残基と周囲5Åをスティック表示してズーム': 'On click: sticks for the residue and everything within 5 Å, and zoom in',
   'その残基の相互作用も表示': 'Show that residue\'s interactions',
@@ -1890,13 +1894,14 @@ const PATTERNS = [
   P(/^ほかの構造の測定が (\d+) 件あります（その構造を編集中にすると表示されます）$/, (m, k) => `${k} measurement${k === '1' ? '' : 's'} of other structures (shown while that structure is the one being edited)`),
   P(/^⚠ ファイルに記録された結合 (\d+) 本を描いていません（共有結合としては長すぎる）$/, (m, k) => `⚠ ${k} bond${k === '1' ? '' : 's'} recorded in the file not drawn (too long to be covalent)`),
   P(/^(.+): ファイルに記録されていた結合 (\d+) 本は、共有結合としては長すぎるので描きません（(.+)）$/, (m, n, k, l) => `${n}: ${k} bond${k === '1' ? '' : 's'} recorded in the file ${k === '1' ? 'is' : 'are'} not drawn, being too long to be covalent (${l.replace(/（/g, ' (').replace(/）/g, ')').replace(/、/g, ', ').replace(' ほか', ' …')})`),
+  P(/^交互配座あり：(\d+) 残基$/, (m, k) => `Alternate conformations: ${k} residue${k === '1' ? '' : 's'}`),
   P(/^⚠ ファイルの S–S 結合 (\d+) 組を描いていません（硫黄間が ([\d.]+) Å より長い）$/, (m, k, d) => `⚠ ${k} disulfide bond${k === '1' ? '' : 's'} of the file not drawn (sulfur atoms more than ${d} Å apart)`),
   P(/^(距離|角度|二面角)：(.+)$/, (m, k, a) => `${{'距離': 'Distance', '角度': 'Angle', '二面角': 'Dihedral'}[k]}: ${a}`),
   P(/^(\d+) 件$/, (m, n) => `${n}`),
   P(/^(.+?) を読み込み中…（(\d+) \/ (\d+)）$/, (m, id, k, n) => `Loading ${id}… (${k} / ${n})`),
   P(/^(?:(\d+) 個を読み込みました（(.+?)）)?。?(?:読み込めなかった ID: (.+?)（登録されていない ID か、通信の失敗の可能性があります）)?。?(?:ID の形式ではないため飛ばしたもの: (.+))?$/, (m, n, ok, f, b) =>
     [n ? `Loaded ${n} structure(s) (${ok.replace(/、/g, ', ')})` : '', f ? `Could not load: ${f.replace(/、/g, ', ')} (not a released ID, or a network problem)` : '', b ? `Skipped (not an ID): ${b.replace(/、/g, ', ')}` : ''].filter(Boolean).join('. ')),
-  P(/^選択中　([\s\S]+)$/, (m, detail) => `Selected: ${detail.replace(/（(\d+) 残基）/g, ' ($1 residues)')}`),
+  P(/^選択中　([\s\S]+)$/, (m, detail) => `Selected: ${detail.replace(/（(\d+) 残基）/g, ' ($1 residues)').replace(' ・ 配座 ', ' ・ alt ')}`),
   P(/^「(.+?)」を新しい構造として追加しました$/, (m, name) => `Added “${name}” as a new structure`),
   P(/^(.+?) を (.+?) に重ね合わせました（(.+?)）: RMSD (.+?) Å（(\d+) Cα）、TM-score (.+)$/, (m, a, b, me, r, n, tm) => `Superposed ${a} onto ${b} (${SUP_EN[me] || me}): RMSD ${r} Å (${n} Cα), TM-score ${tm}`),
   P(/^(.+?)で対応付け。RMSD (.+?) Å（(\d+) \/ (\d+) Cα、外れ値除外後）。(?:構造的に対応した Cα (\d+) 組（5 Å 以内）全体では (.+?) Å。|全ペアでは (.+?) Å。)TM-score (.+?)（短い方の長さで規格化）。対応ペアの配列一致 (\d+)%。(.*)$/,
@@ -2139,6 +2144,71 @@ if (LANG === 'en') setLang('en');
 
 // field of view 20° (NGL's default is 40°): the same as PyMOL, so close-ups of rings and side chains are not stretched by perspective
 const stage = new NGL.Stage('viewport', {backgroundColor: 'black', tooltip: true, cameraFov: 20});
+/* ---------- Alternate conformations ----------
+   NGL draws every conformation alike. The analyses use the first one listed for each atom (collectAtoms), so the
+   other conformations are drawn see-through, or left out, by wrapping the representations of every structure component:
+   the representation asked for loses those atoms and a see-through twin draws them. */
+let altMode = 'all';                 // 'all' = every conformation, 'one' = only the one the analyses use
+try { if (localStorage.getItem('pdv_alt') === 'one') altMode = 'one'; } catch (e) {}
+const ALT_OP = 0.35, ALT_TWIN = new Set(['licorice', 'ball+stick', 'spacefill', 'line', 'hyperball', 'point']), ALT_CUT = new Set(['surface']);
+function altInfo(st) {
+  if (st.__alt && st.__alt.n === st.atomCount) return st.__alt;
+  const info = st.__alt = {n: st.atomCount, sele: '', res: 0, atoms: 0};
+  const al = st.atomStore.altloc; let any = false;
+  for (let i = 0; i < st.atomCount; i++) if (al[i] && al[i] !== 32) { any = true; break; }
+  if (!any) return info;
+  const seen = new Set(), res = new Set(), out = [], kept = [], letters = new Set();
+  st.eachAtom(a => {
+    const id = `${a.modelIndex}|${a.chainname}|${a.resno}|${a.inscode || ''}|${a.resname}|${a.atomname}`;
+    if (a.altloc && a.altloc.trim()) {
+      res.add(a.residueIndex);
+      if (seen.has(id)) { out.push(a.index); letters.add(a.altloc); } else kept.push([a.index, a.altloc]);
+    }
+    seen.add(id);
+  });
+  info.res = res.size; info.atoms = out.length;
+  if (out.length) {
+    info.sele = '@' + out.join(',');
+    // NGL cannot negate a list of atom numbers, so the atoms in use are written with the conformation letters:
+    // everything but those letters, plus the atoms in use that carry one of them (a residue listed with B first)
+    const ex = kept.filter(k => letters.has(k[1])).map(k => k[0]);
+    info.used = `not (${[...letters].map(l => '%' + l).join(' or ')})` + (ex.length ? ` or @${ex.join(',')}` : '');
+  }
+  return info;
+}
+{
+  const SC = NGL.StructureComponent.prototype, add0 = SC.addRepresentation, rem0 = SC.removeRepresentation;
+  SC.addRepresentation = function (type, p, hidden) {
+    let info = null; try { info = altInfo(this.structure); } catch (e) {}
+    if (!info || !info.sele || !(ALT_TWIN.has(type) || ALT_CUT.has(type))) return add0.call(this, type, p, hidden);
+    const c = this, used = s => `(${s || 'all'}) and (${info.used})`, rest = s => `(${s || 'all'}) and (${info.sele})`;
+    let cur = (p && p.sele) || '', par = {...(p || {})};
+    const r = add0.call(c, type, {...par, sele: used(cur)}, hidden);
+    const setSel = r.setSelection.bind(r);
+    if (!ALT_TWIN.has(type)) { r.setSelection = (s, ...q) => setSel(used(s), ...q); return r; }      // surfaces: the used conformation only
+    const setVis = r.setVisibility.bind(r), setPar = r.setParameters.bind(r);
+    const some = () => { try { return !c.structure.getAtomSet(new NGL.Selection(rest(cur))).isEmpty(); } catch (e) { return true; } };
+    const twinOp = q => ALT_OP * (q.opacity == null ? 1 : q.opacity);
+    const make = () => {
+      if (r.__twin || !some()) return;
+      const t = add0.call(c, type, {...par, sele: rest(cur), opacity: twinOp(par), visible: r.visible !== false && altMode === 'all'}, hidden);
+      t.__alt = true; t.__main = r; r.__twin = t;
+    };
+    r.setSelection = (s, ...q) => { cur = s || ''; const o = setSel(used(cur), ...q); if (r.__twin) r.__twin.setSelection(rest(cur), ...q); else make(); return o; };
+    r.setVisibility = v => { const o = setVis(v); if (r.__twin) r.__twin.setVisibility(!!v && altMode === 'all'); return o; };
+    r.setParameters = q => { const o = setPar(q); par = {...par, ...q}; if (r.__twin) r.__twin.setParameters(q && 'opacity' in q ? {...q, opacity: twinOp(q)} : q); return o; };
+    make();
+    return r;
+  };
+  SC.removeRepresentation = function (r) {
+    // the twin goes with its representation; a component being closed would dispose it a second time, which throws in NGL
+    if (r && r.__twin) { const t = r.__twin; r.__twin = null; try { rem0.call(this, t); } catch (e) {} t.dispose = () => {}; }
+    return rem0.call(this, r);
+  };
+}
+function altApply() {
+  stage.eachRepresentation(r => { if (r.__alt && r.__main) { try { r.setVisibility(r.__main.visible !== false && altMode === 'all'); } catch (e) {} } });
+}
 /* NGL counts displays being built in stage.tasks (the deer runs and the video waits while it is above zero), but a
    display removed while it is still being built (a surface taken back by Undo) kept its count there for good, and
    its queued build then ran on freed data and threw. Take the count back when a display is unlinked, and let a
@@ -2710,6 +2780,7 @@ async function loadStructure(src, o, srcInfo, pid, prepared, ssMode) {
   if (ssGone.length) st.notes.push({t: `⚠ ファイルの S–S 結合 ${ssGone.length} 組を描いていません（硫黄間が ${SS_MAX} Å より長い）`, d: ssGone.join('、')});
   if (lkGone.length) st.notes.push({t: `⚠ ファイルに記録された結合 ${lkGone.length} 本を描いていません（共有結合としては長すぎる）`, d: lkGone.join('、')});
   if (ssAdded.length) st.notes.push({t: `⚠ ファイルに記録のない S–S 結合 ${ssAdded.length} 本を距離（2.35 Å 以内）から追加しました`, d: ssAdded.join('、')});
+  try { const ai = altInfo(comp.structure); if (ai.res) st.notes.push({t: `交互配座あり：${ai.res} 残基`, d: '解析（相互作用・界面・図）は各原子の最初に書かれた配座を使います。使わない配座は半透明で描きます（「表示・出力」のスティック欄で「1 つだけ描く」にもできます）。'}); } catch (e) {}
   vnoteUpdate();
   if (lkGone.length) oplog(`${name}: ファイルに記録されていた結合 ${lkGone.length} 本は、共有結合としては長すぎるので描きません（${lkGone.slice(0, 6).join('、')}${lkGone.length > 6 ? ' ほか' : ''}）`);
   if (ssGone.length) oplog(`${name}: ファイルに S–S 結合と記録されていた ${ssGone.length} 組は、硫黄どうしが ${SS_MAX} Å より離れているので結合として描きません（${ssGone.slice(0, 6).join('、')}${ssGone.length > 6 ? ' ほか' : ''}）`);
@@ -7880,7 +7951,7 @@ async function buildSession(saved = new Date().toISOString()) {
       }
     }
     for (const st of s.structs) if (st.apbs && !st.apbs.data) skipped.push(st.apbs.name);
-    s.view = {meas: measToJSON(), scale: scaleOn, leg: clone(legend), orientation: stage.viewerControls.getOrientation().toArray(), bg: $('#bg').value, cam: $('#cam').value, look: $('#look').value, shade, outline: outlineLevel, fog: +String(fogV), cartOp, sheetArrow, stickK, stickC, gap: gapOn, meshLW, olGrey, silJump, lbl: {...lblPref}, lblOff: [...lblOff],
+    s.view = {meas: measToJSON(), scale: scaleOn, leg: clone(legend), orientation: stage.viewerControls.getOrientation().toArray(), bg: $('#bg').value, cam: $('#cam').value, look: $('#look').value, alt: altMode, shade, outline: outlineLevel, fog: +String(fogV), cartOp, sheetArrow, stickK, stickC, gap: gapOn, meshLW, olGrey, silJump, lbl: {...lblPref}, lblOff: [...lblOff],
               focusSc: $('#focusSc').checked, focusR, focusSurf: $('#focusSurf').checked, focusZoom: $('#focusZoom').checked, spin: $('#spin').checked, spinSpeed: +$('#spinV').value,
               focusIx: $('#focusIx').checked, focusScope, focusDist: $('#focusDist').checked, seq: $('#seqOn').checked,
               hb: {...HBSET}, ifCat: {...ifCat}, focusCat: {...focusCat}, stick: {...stickPref},
@@ -8279,6 +8350,7 @@ async function restoreSession(s, auto) {
   }
   if (v.cam) { $('#cam').value = v.cam; stage.setParameters({cameraType: v.cam}); }
   if (v.look && LOOKS[v.look]) { $('#look').value = v.look; applyLook(); }
+  if (v.alt === 'all' || v.alt === 'one') { altMode = $('#altMode').value = v.alt; altApply(); }
   if (v.shade !== undefined && v.shade !== null) setShade(v.shade);
   if (v.outline !== undefined) setOutline(v.outline);
   if (v.cartOp !== undefined) setCartOp(v.cartOp);
@@ -10304,7 +10376,7 @@ function infoFor1(list, a) {
   if (list.length > 1) return `選択中　${selLabel(list, 4)} ${count}`;
   const f = list[0];
   const name = `${f.chainname || '–'} ・ ${f.resname || ''} ${f.resno}${f.inscode || ''}`;
-  const atom = a ? ` ・ ${a.atomname} ・ B = ${a.bfactor.toFixed(1)}${a.occupancy < 1 ? ' ・ occ ' + a.occupancy.toFixed(2) : ''}` : '';
+  const atom = a ? ` ・ ${a.atomname} ・ B = ${a.bfactor.toFixed(1)}${a.occupancy < 1 ? ' ・ occ ' + a.occupancy.toFixed(2) : ''}${a.altloc && a.altloc.trim() ? ' ・ 配座 ' + a.altloc : ''}` : '';
   return `選択中　${name}${atom}`;
 }
 /* short description of a residue list: runs along a chain as ranges, e.g. "A:20–35, B:57" */
@@ -11283,6 +11355,8 @@ function applyLook(keepShade) {
 if (stage.signals.componentAdded) stage.signals.componentAdded.add(c => {
   if (c.signals && c.signals.representationAdded) c.signals.representationAdded.add(r => { if ($('#look').value !== 'std') r.setParameters(lookMat()); });
 });
+$('#altMode').value = altMode;
+$('#altMode').onchange = () => { altMode = $('#altMode').value; altApply(); try { localStorage.setItem('pdv_alt', altMode); } catch (e) {} };
 $('#look').onchange = () => { applyLook(false); try { localStorage.setItem('pdv_look', $('#look').value); } catch (e) {} };
 try { const l = localStorage.getItem('pdv_look'); if (l && LOOKS[l]) $('#look').value = l; applyLook(true); } catch (e) {}
 /* ---------- residue labels as an HTML layer over the viewer ----------
@@ -12273,7 +12347,7 @@ function figScan() {
     const c = S.comp, ap = c.structure.getAtomProxy();
     c.reprList.forEach(r => {
       const R = r.repr, kind = R && FR_KIND[R.type], sv = R && R.structureView;
-      if (!kind || !sv || r.__pickOnly || r.name === SURF_DEPTH || !(r.getVisibility ? r.getVisibility() : r.visible)) return;
+      if (!kind || !sv || r.__pickOnly || r.__alt || r.name === SURF_DEPTH || !(r.getVisibility ? r.getVisibility() : r.visible)) return;
       sv.eachResidue(rp => {
         const key = `${S.sid}|${rp.chainname}|${rp.resno}|${rp.inscode || ''}`;
         let e = res.get(key);
