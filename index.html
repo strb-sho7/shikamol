@@ -2035,9 +2035,9 @@ const PATTERNS = [
     `${n} symmetry mates within ${c} Å (${k} chains). Space group ${sg}` + (more ? `. Too many; showing the nearest ${max} chains` : '')),
   P(/^対称分子を表示しました（(\d+) 個）$/, (m, n) => `Showing ${n} symmetry mates`),
   P(/^単位胞の中身を表示しました（非対称単位 (\d+) 個）$/, (m, n) => `Showing the unit cell contents (${n} asymmetric units)`),
-  P(/^単位胞の中身: 空間群 (.*?) の対称操作は (\d+) 個なので、単位胞には非対称単位が (\d+) 個入ります（元の非対称単位 ＋ そのコピー (\d+) 個）。この構造の非対称単位は (\d+) Chain。(ファイル記載の Z ＝ (\d+)（PDB の定義: 単位胞中の高分子鎖の数。種類が複数あるときは最も多い鎖で数える(。非対称単位あたり (\d+) 本)?）。)?(多すぎるため近い順に (\d+) Chain分だけ表示しています。)?$/,
-    (m, sg, n, n2, k, nc, f, zf, g, zp, more, max) => `Unit cell contents: space group ${sg} has ${n} symmetry operations, so one unit cell holds ${n} asymmetric units (the original + ${k} ${k === '1' ? 'copy' : 'copies'}). The asymmetric unit of this structure has ${nc} chain${nc === '1' ? '' : 's'}.` +
-      (f ? ` Z in the file = ${zf} (as the PDB defines it: polymer chains per unit cell, counting the most populous chain when there are several kinds${g ? `; ${zp} per asymmetric unit` : ''}).` : '') + (more ? ` Too many; showing the nearest ${max} chains.` : '')),
+  P(/^単位胞の中身: 空間群 (.*?)。非対称単位の数（一般位置の多重度 ＝ 対称操作の数）＝ (\d+)。非対称単位 1 個は (\d+) Chain。(Z ＝ (多重度 × Z′ ＝ (\d+) × (\d+) ＝ )?(\d+)（Z はファイル記載の値。PDB の定義: 単位胞中の高分子鎖の数。種類が複数あるときは最も多い鎖で数える）。)?(多すぎるため近い順に (\d+) Chain分だけ表示しています。)?$/,
+    (m, sg, n, nc, f, g, a, zp, zf, more, max) => `Unit cell contents: space group ${sg}. Asymmetric units per cell (multiplicity of the general position = number of symmetry operations) = ${n}. One asymmetric unit has ${nc} chain${nc === '1' ? '' : 's'}.` +
+      (f ? ` Z = ${g ? `multiplicity × Z′ = ${n} × ${zp} = ` : ''}${zf} (Z as given in the file; the PDB defines it as polymer chains per unit cell, counting the most populous chain when there are several kinds).` : '') + (more ? ` Too many; showing the nearest ${max} chains.` : '')),
   P(/^対称分子を計算中… (\d+)%$/, (m, n) => `Computing symmetry mates… ${n}%`),
   P(/^対称分子の表示に失敗: (.*)$/, (m, e) => `Could not show symmetry mates: ${tr(e)}`),
   P(/^セッションを保存しました（構造 (\d+) 個、(.+?)）$/, (m, n, size) => `Session saved (${n} structure(s), ${size})`),
@@ -8987,8 +8987,9 @@ async function updateSym() {
     if (mode === 'cell') {
       // Z is quoted from the file, not counted: the PDB counts the most populous chain only, which needs the entities
       const nOps = sym.list.nOps, zf = structs[active].zFile;
-      $('#symInfo').textContent = `単位胞の中身: 空間群 ${comp.structure.unitcell.spacegroup || '?'} の対称操作は ${nOps} 個なので、単位胞には非対称単位が ${nOps} 個入ります（元の非対称単位 ＋ そのコピー ${sym.list.length} 個）。この構造の非対称単位は ${chains.length} Chain。` +
-        (zf ? `ファイル記載の Z ＝ ${zf}（PDB の定義: 単位胞中の高分子鎖の数。種類が複数あるときは最も多い鎖で数える${zf % nOps ? '' : `。非対称単位あたり ${zf / nOps} 本`}）。` : '') +
+      const zNote = '（Z はファイル記載の値。PDB の定義: 単位胞中の高分子鎖の数。種類が複数あるときは最も多い鎖で数える）';
+      $('#symInfo').textContent = `単位胞の中身: 空間群 ${comp.structure.unitcell.spacegroup || '?'}。非対称単位の数（一般位置の多重度 ＝ 対称操作の数）＝ ${nOps}。非対称単位 1 個は ${chains.length} Chain。` +
+        (!zf ? '' : zf % nOps ? `Z ＝ ${zf}${zNote}。` : `Z ＝ 多重度 × Z′ ＝ ${nOps} × ${zf / nOps} ＝ ${zf}${zNote}。`) +
         (n > MAXC ? `多すぎるため近い順に ${MAXC} Chain分だけ表示しています。` : '');
       status(`単位胞の中身を表示しました（非対称単位 ${nOps} 個）`);
       return;
