@@ -736,8 +736,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <h2>対称分子（結晶） <span class="small an"></span></h2>
   <div class="row">
     <label><input type="checkbox" id="symOn"> 表示</label>
-    <select id="symMode" title="近くのChain: 元の分子に接する対称分子を Chain 単位で表示します。単位胞の中身: 単位胞 1 つに入る非対称単位をすべて表示します（結晶の詰まり方を見る）">
-      <option value="near">近くのChain</option><option value="cell">単位胞の中身</option></select>
+    <select id="symMode" title="接するChain: 元の構造に接する対称コピーを Chain 単位で表示します（結晶接触を見る）。単位胞の中身: 単位胞 1 つに入る非対称単位をすべて表示します（結晶の詰まり方を見る）">
+      <option value="near">接するChain</option><option value="cell">単位胞の中身</option></select>
   </div>
   <div class="row" id="symNearRow">
     <span class="small">元の分子から</span><input type="number" id="symCut" value="5" step="1" min="2" max="30" style="width:58px"><span class="small">Å以内のChain</span>
@@ -1555,11 +1555,11 @@ const EXACT = new Map(Object.entries({
   '幾何学的な目安なので、論文に使うときはPISA・PLIP・LigPlot+などでも確認してください。': 'These are geometric estimates; check with PISA, PLIP or LigPlot+ before using them in a paper.',
   '対称分子（結晶）': 'Symmetry mates (crystal)',
   
-  '近くのChain': 'Nearby chains', '単位胞の中身': 'Unit cell contents',
+  '接するChain': 'Touching chains', '単位胞の中身': 'Unit cell contents',
   '非対称単位ごとに色分け': 'One colour per asymmetric unit',
   '対称分子を、非対称単位（対称操作）ごとに 1 色で塗ります。外すと元のChainの色になります': 'Colours each symmetry copy of the asymmetric unit (each symmetry operation) with one colour. Off: the colours of the original chains',
-  '近くのChain: 元の分子に接する対称分子を Chain 単位で表示します。単位胞の中身: 単位胞 1 つに入る非対称単位をすべて表示します（結晶の詰まり方を見る）': 'Nearby chains: the symmetry mates touching the model, chain by chain. Unit cell contents: every asymmetric unit of one unit cell (to see the crystal packing)',
-  '元の分子（非対称単位）': 'the model (asymmetric unit)',
+  '接するChain: 元の構造に接する対称コピーを Chain 単位で表示します（結晶接触を見る）。単位胞の中身: 単位胞 1 つに入る非対称単位をすべて表示します（結晶の詰まり方を見る）': 'Touching chains: the symmetry copies touching the model, chain by chain (crystal contacts). Unit cell contents: every asymmetric unit of one unit cell (to see the crystal packing)',
+  '元の非対称単位': 'the original asymmetric unit',
   '元の分子から': 'Chains within',
   'Å以内のChain': 'Å of the model',
   '不透明度': 'Opacity',
@@ -2035,9 +2035,9 @@ const PATTERNS = [
     `${n} symmetry mates within ${c} Å (${k} chains). Space group ${sg}` + (more ? `. Too many; showing the nearest ${max} chains` : '')),
   P(/^対称分子を表示しました（(\d+) 個）$/, (m, n) => `Showing ${n} symmetry mates`),
   P(/^単位胞の中身を表示しました（非対称単位 (\d+) 個）$/, (m, n) => `Showing the unit cell contents (${n} asymmetric units)`),
-  P(/^単位胞の中身: 空間群 (.*?) の対称操作は (\d+) 個なので、単位胞には非対称単位が (\d+) 個入ります（元の分子 ＋ 対称分子 (\d+) 個）。(ファイル記載の Z ＝ (\d+)（単位胞中の分子の数(。非対称単位あたり (\d+) 個)?）。)?(多すぎるため近い順に (\d+) Chain分だけ表示しています。)?$/,
-    (m, sg, n, n2, k, f, zf, g, zp, more, max) => `Unit cell contents: space group ${sg} has ${n} symmetry operations, so one unit cell holds ${n} asymmetric units (the model + ${k} symmetry copies).` +
-      (f ? ` Z in the file = ${zf} (molecules per unit cell${g ? `; ${zp} per asymmetric unit` : ''}).` : '') + (more ? ` Too many; showing the nearest ${max} chains.` : '')),
+  P(/^単位胞の中身: 空間群 (.*?) の対称操作は (\d+) 個なので、単位胞には非対称単位が (\d+) 個入ります（元の非対称単位 ＋ そのコピー (\d+) 個）。この構造の非対称単位は (\d+) Chain。(ファイル記載の Z ＝ (\d+)（PDB の定義: 単位胞中の高分子鎖の数。種類が複数あるときは最も多い鎖で数える(。非対称単位あたり (\d+) 本)?）。)?(多すぎるため近い順に (\d+) Chain分だけ表示しています。)?$/,
+    (m, sg, n, n2, k, nc, f, zf, g, zp, more, max) => `Unit cell contents: space group ${sg} has ${n} symmetry operations, so one unit cell holds ${n} asymmetric units (the original + ${k} ${k === '1' ? 'copy' : 'copies'}). The asymmetric unit of this structure has ${nc} chain${nc === '1' ? '' : 's'}.` +
+      (f ? ` Z in the file = ${zf} (as the PDB defines it: polymer chains per unit cell, counting the most populous chain when there are several kinds${g ? `; ${zp} per asymmetric unit` : ''}).` : '') + (more ? ` Too many; showing the nearest ${max} chains.` : '')),
   P(/^対称分子を計算中… (\d+)%$/, (m, n) => `Computing symmetry mates… ${n}%`),
   P(/^対称分子の表示に失敗: (.*)$/, (m, e) => `Could not show symmetry mates: ${tr(e)}`),
   P(/^セッションを保存しました（構造 (\d+) 個、(.+?)）$/, (m, n, size) => `Session saved (${n} structure(s), ${size})`),
@@ -8987,8 +8987,8 @@ async function updateSym() {
     if (mode === 'cell') {
       // Z is quoted from the file, not counted: the PDB counts the most populous chain only, which needs the entities
       const nOps = sym.list.nOps, zf = structs[active].zFile;
-      $('#symInfo').textContent = `単位胞の中身: 空間群 ${comp.structure.unitcell.spacegroup || '?'} の対称操作は ${nOps} 個なので、単位胞には非対称単位が ${nOps} 個入ります（元の分子 ＋ 対称分子 ${sym.list.length} 個）。` +
-        (zf ? `ファイル記載の Z ＝ ${zf}（単位胞中の分子の数${zf % nOps ? '' : `。非対称単位あたり ${zf / nOps} 個`}）。` : '') +
+      $('#symInfo').textContent = `単位胞の中身: 空間群 ${comp.structure.unitcell.spacegroup || '?'} の対称操作は ${nOps} 個なので、単位胞には非対称単位が ${nOps} 個入ります（元の非対称単位 ＋ そのコピー ${sym.list.length} 個）。この構造の非対称単位は ${chains.length} Chain。` +
+        (zf ? `ファイル記載の Z ＝ ${zf}（PDB の定義: 単位胞中の高分子鎖の数。種類が複数あるときは最も多い鎖で数える${zf % nOps ? '' : `。非対称単位あたり ${zf / nOps} 本`}）。` : '') +
         (n > MAXC ? `多すぎるため近い順に ${MAXC} Chain分だけ表示しています。` : '');
       status(`単位胞の中身を表示しました（非対称単位 ${nOps} 個）`);
       return;
@@ -9065,7 +9065,7 @@ function renderSymList() {
   // the asymmetric units of the cell with their operators and colours
   if (sym && sym.mode === 'cell' && $('#symOn').checked && !(S && S.symBuilt)) {
     const sw = c => `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;background:${c};vertical-align:-1px"></span>`;
-    al.innerHTML = `<div>${sw('transparent')}<code>x,y,z</code> ${esc(tr2('元の分子（非対称単位）'))}</div>` +
+    al.innerHTML = `<div>${sw('transparent')}<code>x,y,z</code> ${esc(tr2('元の非対称単位'))}</div>` +
       sym.list.map(s => `<div>${symAsuOn() ? sw(asuColor(s.op)) : sw('transparent')}<code>${esc(s.text = s.text || symOpText(s.m))}</code></div>`).join('');
     al.style.display = '';
   } else al.style.display = 'none';
