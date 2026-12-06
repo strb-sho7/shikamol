@@ -175,6 +175,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 .ifchips button.on{opacity:1;border-color:var(--acc);font-weight:600}
 .ifchips button .sw{width:8px;height:8px;border-radius:50%;flex:none}
 .ifchips button.ifrng{border-style:dashed}
+.ifchips button.link-hover{outline:1px solid #ffe14d;outline-offset:1px;opacity:1}
 #ifRangeBox .row{gap:4px;flex-wrap:wrap}#ifRangeBox input{min-width:0}#ifRRes{flex:1 1 7em}#ifRName{flex:1 1 6em}
 .ifrdef{display:inline-flex;align-items:center;gap:2px;font-size:12px;margin:2px 6px 0 0}.ifrdef button{padding:0 4px;font-size:10px}
 .ifpair>span{align-self:center;line-height:1}
@@ -5847,6 +5848,7 @@ function renderIfPick() {
   // an item belongs to one side only: picking it here takes it from the other side (overlaps of different items are allowed)
   else { ifPick[s] = [...L.filter(x => x !== '*' && x !== '*p'), n]; ifPick[o] = ifPick[o].filter(x => x !== n); }
   renderIfPick();
+  refreshPanelHoverSoon();     // the chips were drawn anew: mark the one under the pointer again
 }));
 /* "A:45-120", "45-120" (with the chain chosen beside it), "45-80, 95-120" or "A:45-120 B:10-30" → [chain, from, to] */
 function parseRanges(text, ch0) {
@@ -10787,7 +10789,7 @@ function hoverLigands(S, g, copy) {
   })) : [{sele, probe: 0.2}];
   highlight(S, sele, key, [sideRow, ...seqItems], undefined, surfaces);
 }
-const hoverPanels = ['#chains', '#hetList', '#seq'].map(q => $(q));
+const hoverPanels = ['#chains', '#hetList', '#seq', '#ifA', '#ifB'].map(q => $(q));
 let panelPointer = null, panelHoverFrame = 0;
 function refreshPanelHoverSoon() {
   if (!panelPointer || panelHoverFrame) return;
@@ -10817,6 +10819,22 @@ function updatePanelHover(target) {
     const row = target.closest('.hetCopy, .hetrow'), S = structs[active];
     const g = row && hetGroups(S).find(g => g.rn === row.closest('[data-rn]').dataset.rn);
     return g?.copies.length ? hoverLigands(S, g, g.copies.find(r => r.ri === +row.dataset.ri)) : clearHL();
+  }
+  // the chips of the interface analysis: a chain is shown like its row in the chain list, a range or saved selection as its residues
+  const chip = target.closest('.ifchips button[data-ch]');
+  if (chip) {
+    const S = structs[active], t = chip.dataset.ch;
+    if (!S || t === '*' || t === '*p') return clearHL();
+    if (!t.startsWith('r:')) {
+      hoverSeqChain(S, t);
+      if (hl && !hl.elements.includes(chip)) { chip.classList.add('link-hover'); hl.elements.push(chip); }
+      return;
+    }
+    const sele = ifTokSel(t) + ' and /0', key = `i|${S.sid}|${t}`;
+    if (hl && hl.key === key) { if (!hl.elements.includes(chip)) { chip.classList.add('link-hover'); hl.elements.push(chip); } return; }
+    const letters = [];
+    try { S.comp.structure.eachResidue(r => { if (letters.length < 3000) letters.push($('#seq').querySelector(`i[data-k="${CSS.escape(`${S.sid}|${r.chainname}|${r.resno}|${r.inscode || ''}`)}"]`)); }, new NGL.Selection(sele)); } catch (e) {}
+    return highlight(S, sele, key, [chip, ...letters]);
   }
   const lg = target.closest('.lgc[data-l]');
   if (lg) {
