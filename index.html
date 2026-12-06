@@ -277,6 +277,7 @@ button.x:hover{color:var(--warn)}
 .st .btns{grid-area:btns;display:flex;gap:0}
 .rowActions{display:flex;gap:2px;justify-content:flex-end}
 .rowActions .x{width:22px;min-width:22px;padding-inline:0}
+.hgrp{display:block;margin-top:7px;color:var(--ink)}
 #structureActions{position:fixed;z-index:51;margin:0;min-width:158px;max-width:calc(100vw - 12px);padding:4px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 24px #0009}
 #structureActions button{display:block;width:100%;text-align:left;border:0;background:transparent;color:inherit;padding:7px 9px}
 #structureActions button:hover,#structureActions button:focus-visible{background:#5aa9ff26}
@@ -922,6 +923,40 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="tabpane" data-tab="view">
   <h2>表示・出力</h2>
   <div class="small" style="margin-bottom:6px">見出しを押すと開閉します。</div>
+  <details class="sec" data-sec="help"><summary><b>操作方法</b><span class="sechint">マウス・キーボード・タブレット</span></summary>
+  <div class="secbody">
+  <div class="frow"><span class="fl">マウス操作</span><select id="mouseMode" title="PyMOL 互換は 3-Button Viewing と同じ割り当てです"><option value="std">ShikaMol 標準</option><option value="pymol">PyMOL 互換</option></select></div>
+  <div class="small">
+    <b class="hgrp">見る・動かす</b>
+    <span class="mhelp" data-m="std">左ドラッグ: 回転　右ドラッグ: 平行移動　ホイール: ズーム<br>
+    ホイールを押し込んでドラッグ: ズームと奥行きクリップ<br>
+    <kbd>Shift</kbd>＋ホイール: 奥行きクリップ（スラブ）<br></span>
+    <span class="mhelp" data-m="pymol" style="display:none">左ドラッグ: 回転　ホイールを押し込んでドラッグ: 平行移動　右ドラッグ: ズーム<br>
+    ホイール: 奥行きクリップ（スラブ）　<kbd>Ctrl</kbd>＋ホイール: ズーム<br></span>
+    ホイールをクリック: その原子を画面の中心に<br>
+    <b class="hgrp">選ぶ</b>
+    残基をクリック: 選択（周りをスティックで表示してズーム。内容は下の ③ で変えられます）<br>
+    同じ残基をもう一度クリック: 選択を解除<br>
+    <kbd>Ctrl</kbd>/<kbd>⌘</kbd>＋クリック: 選択に追加（選択済みの残基は外す）<br>
+    <kbd>Shift</kbd>＋クリック: 前回クリックした残基からその残基までを、Chain に沿ってまとめて追加<br>
+    <span class="mhelp" data-m="pymol" style="display:none"><kbd>Shift</kbd>＋左ドラッグ: 四角の中の残基を選択に追加<br></span>
+    範囲選択: 右上の「▭ 範囲選択」をオンにしてドラッグ、または <kbd>Alt</kbd>（Mac は <kbd>Option</kbd>）を押しながらドラッグ。四角の中の残基をまとめて選択（<kbd>Esc</kbd> でオフ）<br>
+    画面下の配列をドラッグ: その範囲をまとめて選択（<kbd>Ctrl</kbd>/<kbd>⌘</kbd>/<kbd>Shift</kbd> を押しながらだと追加）<br>
+    右クリック: 選択（または指した残基）のメニュー（表示・色・ラベル・中心・周囲 5 Å など）<br>
+    <b class="hgrp">選択を消す・全体表示に戻す</b>
+    背景をクリック: 選択を示す青いハイライトだけを消す（もう一度クリックで戻る。選択・スティック・視点はそのまま）<br>
+    背景をダブルクリック（タブレットはダブルタップ）: 選択と Chain 間の界面の表示を消して、全体表示に戻す。奥行きクリップも元に戻る（界面の結果は一覧に残ります）<br>
+    <b class="hgrp">キーボード</b>
+    <kbd>Ctrl</kbd>/<kbd>⌘</kbd>＋<kbd>Z</kbd>: 1つ前の表示に戻す（<kbd>Shift</kbd> も押すとやり直し）<br>
+    <kbd>F</kbd>: 全画面　<kbd>Ctrl</kbd>/<kbd>⌘</kbd>＋<kbd>F</kbd>: 配列を検索　<kbd>PgUp</kbd>/<kbd>PgDn</kbd>: 前後のシーン<br>
+    <b class="hgrp">タブレット</b>
+    1本指で回転、2本指でズームと移動<br>
+    長押し: 右クリックと同じメニュー（残基情報の「⋯ メニュー」からも開けます）<br>
+    配列の文字を少し長押ししてからなぞる: 範囲選択<br>
+    複数の残基を選ぶ: 残基情報の「＋ 追加選択」をオンにしてからタップ
+  </div>
+  </div>
+  </details>
   <details class="sec" data-sec="look" open><summary><b>① 全体の見た目</b><span class="sechint">背景・質感・輪郭線・回転</span></summary>
   <div class="secbody">
   <div class="frow"><span class="fl">回転</span><div class="fc"><input type="range" id="spinV" min="0" max="10" step="1" value="0" title="0 で止まります。右へ動かすほど速く回ります"><span class="lv" id="spinVV">止める</span></div><input type="checkbox" id="spin" hidden></div>
@@ -1050,21 +1085,6 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="row" style="margin-top:10px"><button id="shareBtn">🔗 今の表示をリンクで共有</button></div>
   <input type="text" id="shareUrl" readonly style="display:none;width:100%;margin-top:6px;font-size:12px">
   <div class="small">PDB ID で開いた構造、Chainごとの色と表示形式、リガンド・水の表示、保存した選択、選んでいる残基、視点、見た目、サーバーから読み込んだ電子密度（レベルと色）がリンクに入ります。リンクを開いた人は同じ画面から始められます。手元のファイル（構造・マップ・MTZ）はリンクに入りません（全部渡すときはセッションの .json を送ってください）。</div>
-  </div>
-  </details>
-  <details class="sec" data-sec="help"><summary><b>操作方法</b><span class="sechint">マウス・キーボード・タブレット</span></summary>
-  <div class="secbody">
-  <div class="frow"><span class="fl">マウス操作</span><select id="mouseMode" title="PyMOL 互換は 3-Button Viewing と同じ割り当てです"><option value="std">ShikaMol 標準</option><option value="pymol">PyMOL 互換</option></select></div>
-  <div class="small">
-    <span class="mhelp" data-m="std">左ドラッグ: 回転　右ドラッグ: 平行移動　ホイール: ズーム<br>
-    ホイールを押し込んでドラッグ: ズームと奥行きクリップ<br>
-    <kbd>Shift</kbd>＋ホイール: 奥行きクリップ（スラブ）<br></span>
-    <span class="mhelp" data-m="pymol" style="display:none">左ドラッグ: 回転　ホイールを押し込んでドラッグ: 平行移動　右ドラッグ: ズーム<br>
-    ホイール: 切り取り面（スラブ）　<kbd>Ctrl</kbd>＋ホイール: ズーム<br>
-    <kbd>Shift</kbd>＋左ドラッグ: 四角の中の残基を選択に追加<br></span>
-    ホイールの押し込み（クリック）: その原子を中心に<br>
-    右クリック: 選択（または指した残基）のメニュー（表示・色・ラベル・中心・周囲 5 Å など）<br>原子をクリック: その周囲にズーム<br><kbd>Ctrl</kbd>/<kbd>⌘</kbd>＋クリック: 残基を追加（選択済みなら外す）<br><kbd>Shift</kbd>＋クリック: 前回クリックした残基からその残基までを鎖に沿ってまとめて追加<br>同じ残基を再クリック: 解除<br>範囲選択: 右上の「▭ 範囲選択」をオンにしてドラッグ、または <kbd>Alt</kbd>（Mac は <kbd>Option</kbd>）を押しながらドラッグ。四角の中の残基をまとめて選択（<kbd>Esc</kbd> でオフ）<br>タブレット: 1本指で回転、2本指でズームと移動。長押しで右クリックと同じメニュー（残基情報の「⋯ メニュー」からも開けます）。配列は文字を少し長押ししてからなぞると範囲選択。複数選ぶときは残基情報の「＋ 追加選択」をオン<br>画面下の配列をドラッグ: その範囲をまとめて選択（<kbd>Ctrl</kbd>/<kbd>⌘</kbd>/<kbd>Shift</kbd> を押しながらだと追加）<br>背景をクリック: 選択の印（水色）を消す／もう一度クリックで戻す（選択・スティック・視点はそのまま）<br>背景をダブルクリック（タブレットはダブルタップ）: 選択とChain間の界面の表示を消して全体表示に戻し、奥行きクリップも元に戻す（界面の結果は一覧に残ります）
-  </div>
   </div>
   </details>
   <details style="margin-top:12px" id="logBox"><summary>エラーログ（<span id="logN">0</span>）</summary><div id="log" data-notr></div></details>
@@ -1276,11 +1296,34 @@ const EXACT = new Map(Object.entries({
   '構造の保存データがありません': 'The structure has no saved data', '原子がありません': 'No atoms',
   '自動保存に失敗しました。セッションを手動で保存してください': 'Auto-save failed. Save a session manually to keep your work.',
   '構造を複製': 'Duplicate structure', '構造の名前を変更': 'Rename structure',
-  '操作メニュー': 'Actions', '構造を削除…': 'Delete structure…',
-  'Chain の表示名を変更': 'Rename chain display label', 'Chain を構造から削除…': 'Delete chain from structure…',
-  'リガンド・イオンの表示名を変更': 'Rename ligand or ion display label', 'リガンド・イオンを構造から削除…': 'Delete ligand or ion from structure…',
-  'この種類の表示名を変更': 'Rename this group display label', 'この種類をすべて構造から削除…': 'Delete all of this group from structure…',
+  '操作メニュー': 'Actions', '構造を削除': 'Delete structure',
+  'Chain の表示名を変更': 'Rename chain display label', 'Chain を構造から削除': 'Delete chain from structure',
+  'リガンド・イオンの表示名を変更': 'Rename ligand or ion display label', 'リガンド・イオンを構造から削除': 'Delete ligand or ion from structure',
+  'この種類の表示名を変更': 'Rename this group display label', 'この種類をすべて構造から削除': 'Delete all of this group from structure',
   '構造から削除できませんでした': 'Could not delete from the structure',
+  "見る・動かす": "View and move",
+  "選ぶ": "Select",
+  "選択を消す・全体表示に戻す": "Clear the selection, back to the whole view",
+  "キーボード": "Keyboard",
+  "タブレット": "Tablet",
+  "ホイール: 奥行きクリップ（スラブ）": "Wheel: depth clipping (slab)",
+  "ホイールをクリック: その原子を画面の中心に": "Wheel click: centre the view on that atom",
+  "残基をクリック: 選択（周りをスティックで表示してズーム。内容は下の ③ で変えられます）": "Click a residue: select it (sticks around it and zoom; change this in section ③ below)",
+  "同じ残基をもう一度クリック: 選択を解除": "Click the same residue again: unselect",
+  "＋クリック: 選択に追加（選択済みの残基は外す）": "+ click: add to the selection (a selected residue is removed)",
+  "＋クリック: 前回クリックした残基からその残基までを、Chain に沿ってまとめて追加": "+ click: add every residue along the chain from the last clicked one to this one",
+  "背景をクリック: 選択を示す青いハイライトだけを消す（もう一度クリックで戻る。選択・スティック・視点はそのまま）": "Click the background: hide only the blue highlight of the selection (click again to show it; selection, sticks and view stay)",
+  "背景をダブルクリック（タブレットはダブルタップ）: 選択と Chain 間の界面の表示を消して、全体表示に戻す。奥行きクリップも元に戻る（界面の結果は一覧に残ります）": "Double-click the background (double-tap on tablets): clear the selection and the chain-interface display and fit everything; depth clipping is reset too (interface results stay in the list)",
+  ": 1つ前の表示に戻す（": ": undo the last change (",
+  "も押すとやり直し）": "as well: redo)",
+  ": 全画面": ": full screen",
+  ": 配列を検索": ": search the sequences",
+  ": 前後のシーン": ": previous / next scene",
+  "1本指で回転、2本指でズームと移動": "One finger rotates, two fingers zoom and pan",
+  "長押し: 右クリックと同じメニュー（残基情報の「⋯ メニュー」からも開けます）": "Press and hold: the right-click menu (also from \"⋯ Menu\" in the residue bar)",
+  "配列の文字を少し長押ししてからなぞる: 範囲選択": "Hold a letter of the sequence briefly, then slide: select a stretch",
+  "複数の残基を選ぶ: 残基情報の「＋ 追加選択」をオンにしてからタップ": "Several residues: turn on \"+ Add to selection\" in the residue bar, then tap",
+  'すぐに削除します（確認は出ません）。削除すると「戻す」では復元できません': 'Deletes at once, without asking. Undo does not bring it back',
   'Chain 名の列幅を調整': 'Resize the chain name column', 'Chain 名の列幅を調整（ダブルクリックで一番長い名前に合わせる／元に戻す）': 'Resize the chain name column (double-click: fit the longest name / back)', 'クリックでこの構造の配列をたたむ／開く': 'Click to fold or unfold this structure’s sequences',
   '選択部分を新しい構造にコピー': 'Copy selection to a new structure',
   'コピーする原子がありません': 'No atoms to copy', '構造のコピーに失敗しました': 'Could not copy the structure',
@@ -2927,6 +2970,8 @@ function idHelpSync() {
   idHelpHad = has;
 }
 const moreActionsButton = '<button class="x" type="button" data-k="more" title="操作メニュー" aria-label="操作メニュー" aria-expanded="false">⋯</button>';
+// deleting asks nothing, so the menu item itself says that Undo does not bring it back
+const DEL_TIP = 'すぐに削除します（確認は出ません）。削除すると「戻す」では復元できません';
 let rowActions = null, renameTarget = null;
 function hideRowActions(restoreFocus = false) {
   if (!rowActions) return;
@@ -2948,6 +2993,7 @@ function showRowActions(anchor, S, actions) {
     button.type = 'button';
     button.dataset.action = action;
     button.textContent = label;
+    if (action === 'delete') button.title = DEL_TIP;
     button.onclick = () => {
       hideRowActions(true);
       if (structs.includes(S)) run();
@@ -3134,7 +3180,7 @@ $('#structs').addEventListener('click', e => {
     return showRowActions(e.target, S, [
       ['copy', '構造を複製', () => copyStructure(S)],
       ['rename', '構造の名前を変更', () => openStructureRename(S)],
-      ['delete', '構造を削除…', () => deleteStructurePart(S)],
+      ['delete', '構造を削除', () => deleteStructurePart(S)],
     ]);
   }
   if (k === 'zoom') { structs[i].comp.autoView(600); return activate(i); }
@@ -9158,8 +9204,8 @@ function partActions(S, target, editable = true) {
   if (!editable) return actions;
   const rename = target.part === 'chain' ? 'Chain の表示名を変更'
     : target.part === 'kind' ? 'この種類の表示名を変更' : 'リガンド・イオンの表示名を変更';
-  const remove = target.part === 'chain' ? 'Chain を構造から削除…'
-    : target.part === 'kind' ? 'この種類をすべて構造から削除…' : 'リガンド・イオンを構造から削除…';
+  const remove = target.part === 'chain' ? 'Chain を構造から削除'
+    : target.part === 'kind' ? 'この種類をすべて構造から削除' : 'リガンド・イオンを構造から削除';
   if (target.key !== undefined) actions.push(['rename', rename, () => openStructureRename(S, target.part, target.key)]);
   actions.push(['delete', remove, () => deleteStructurePart(S, target)]);
   return actions;
@@ -9169,8 +9215,8 @@ async function deleteStructurePart(S, target) {
   if (!structs.includes(S) || copyingStructure) return;
   const en = LANG === 'en';
   if (!target) {
-    if (confirm(en ? `Delete “${S.name}” from this session?\nThis cannot be reversed with Undo.`
-      : `このセッションから「${S.name}」を削除しますか？\n削除した構造は「戻す」では復元できません。`)) removeStruct(structs.indexOf(S));
+    // no confirmation and no message afterwards (the owner's choice): the menu item's tooltip (DEL_TIP) says it cannot be undone
+    removeStruct(structs.indexOf(S));
     return;
   }
   const st = S.comp.structure, excluded = new Set();
@@ -9178,12 +9224,6 @@ async function deleteStructurePart(S, target) {
   st.eachResidue(r => { if (target.match(r)) { excluded.add(r.index); atoms += r.atomCount; } });
   if (!atoms) return;
   const all = atoms === st.atomCount;
-  const detail = target.part === 'kind' ? (en ? ` · ${excluded.size} residues in all models` : `・全モデルで ${excluded.size} 残基`) : '';
-  const message = en ? `Delete ${target.label}${detail} from “${S.name}” (${atoms} atoms)?`
-    : `「${S.name}」から ${target.label}${detail}（${atoms} 原子）を削除しますか？`;
-  const consequence = all ? (en ? '\nThis removes the entire structure from the session.' : '\n構造全体が一覧から削除されます。')
-    : (en ? '\nDeleted atoms cannot be recovered with Undo.' : '\n削除した原子は「戻す」では復元できません。');
-  if (!confirm(message + consequence)) return;
   if (all) return removeStruct(structs.indexOf(S));
   copyingStructure = true;
   let edited;
@@ -14946,7 +14986,7 @@ function openCtxMenu(cx, cy, anchor) {
     : cs.length && (chainMode || !ligand) ? chainPart(S, cs.map(c => c.name)) : null;
   T.partActions = part ? partActions(S, part).slice(1) : has ? [] : [
     ['rename', '構造の名前を変更', () => openStructureRename(S)],
-    ['delete', '構造を削除…', () => deleteStructurePart(S)],
+    ['delete', '構造を削除', () => deleteStructurePart(S)],
   ];
   let ligandItems = '';
   if (ligand) {
@@ -14981,7 +15021,7 @@ function openCtxMenu(cx, cy, anchor) {
     ${n === 1 ? '<button data-a="mutate">この残基を置き換えてみる…</button>' : ''}
     ${T.sel ? '<button data-a="save">選択を保存</button><button data-a="clear">選択を解除</button>' : '<button data-a="select">この残基を選択</button>'}` : '') + chainHtml) + `
     ${has ? '<div class="msep"></div><button data-a="copyStructure">選択部分を新しい構造にコピー</button>' : ''}
-    ${T.partActions.map(([id, label]) => `<button data-a="${id}Part">${label}</button>`).join('')}
+    ${T.partActions.map(([id, label]) => `<button data-a="${id}Part"${id === 'delete' ? ` title="${DEL_TIP}"` : ''}>${label}</button>`).join('')}
     <div class="msep"></div><button data-a="fit">全体表示に戻す</button>`;
   m.style.display = 'block';
   const w = m.offsetWidth, h = m.offsetHeight;

@@ -24,7 +24,7 @@ Load a PDB ID or a file, and you can display the structure, overlay electron den
    - The arrow pad (▲◀▶▼) below "🎬 Add scene" at the top right of the viewer turns the molecule in the direction of the arrow by a set angle; press the middle button to switch between 30°, 45°, 90° and 180° (combine them for 15°, 60°, 75° and so on). ◀▶ turn it sideways and ▲▼ vertically, as seen on the screen.
    - The browser's own right-click menu is turned off over the viewer.
    - Right-click opens a menu for the selection (or the residue under the pointer): always show as sticks etc. or hide, colour, labels, centre/zoom here, add residues within 5 Å, save or clear the selection, the chain's style (cartoon, sticks, CPK …), surface, colour and visibility, fit all. With chains picked from their names, the menu lists the chain items.
-   - The mouse bindings can be switched under "How to use" between "ShikaMol standard" and "PyMOL-like" (PyMOL's 3-Button Viewing: wheel-press drag translates, right drag zooms, the wheel moves the clipping slab, Ctrl+wheel zooms, Shift+left drag adds a box selection).
+   - The mouse bindings can be switched under "Controls", the first section of the "Display & export" tab (a list of the mouse, keyboard and tablet controls), between "ShikaMol standard" and "PyMOL-like" (PyMOL's 3-Button Viewing: wheel-press drag translates, right drag zooms, the wheel moves the clipping slab, Ctrl+wheel zooms, Shift+left drag adds a box selection).
 
 The interface is in Japanese by default; switch to English with the language menu (日本語 / English) at the top of the left panel.
 
