@@ -103,6 +103,8 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   analysis, more run `analyseInterface(…, groups)` (`groups[1] = ['*']` for everything else). `chainsJa` / `chainsEn` word a side. Pointing at a chip, or at a row of a result in `#ifList`, highlights it like a chain-list row (`updatePanelHover`, `hoverPanels`).
   Side tokens: chain name, `'r:<label>|<NGL sele>'` (ranges `S.ifRanges`, saved in the session's `ifc.ranges`, and saved selections
   from `ifItems()`), `'*'`, `'*p'` (other proteins); `ifTokSel`, `ifTokLabel`, `ifTokChains`, `ifcChainsOf(e)`. Side B is always minus side A.
+  Alternate conformations: analyses take the first one listed for each atom (`collectAtoms`; the same in `symIfaceRun`'s
+  `atomsOf`, `dnaMapData`'s nucleotide atoms and `ligMapData`); the view draws them all.
 - **Click focus.** `focusOn`, spotlight, focus interactions list, linked display across structures.
 - **Selections.** Box selection, saved groups (`drawGroups`), the sequence strip (`renderSeq`).
 - **Labels.** `lblPref`, `lblFrame`, `lblSnapshot` / `lblDraw` (drawn into exports), `lblColors()`.

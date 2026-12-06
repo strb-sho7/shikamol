@@ -6045,7 +6045,8 @@ function dnaMapData(cut, pre) {
     const key = `${r.chainname}|${r.resno}|${r.inscode || ''}|${r.resname}`;
     if (ntIdx.has(key) || ponly.some(x => x.key === key)) return;
     const b = NUC3[r.resname] || 'N', at = {};
-    r.eachAtom(a => { at[a.atomname] = [a.x, a.y, a.z]; });
+    // alternate conformations: the first one listed, as the interaction analysis takes (collectAtoms)
+    r.eachAtom(a => { if (!(a.atomname in at)) at[a.atomname] = [a.x, a.y, a.z]; });
     // an abasic analogue or modified sugar (whether NGL calls it nucleic or not): its sugar stands in for the C1′,
     // whatever its atoms are named (ORP has C1, O3, O5; the pyrrolidine of NRI has no C1′ but N1′). A residue with
     // carbon atoms is more than a lone phosphate
@@ -9216,8 +9217,15 @@ async function symIfaceRun() {
     const cache = new Map();
     const atomsOf = ch => {
       if (!cache.has(ch)) {
-        const out = [];
-        st.eachAtom(a => out.push({x: a.x, y: a.y, z: a.z, el: a.element, an: a.atomname, rn: a.resname, rs: a.resno, ic: a.inscode || '', ch, i: a.index}), new NGL.Selection(`:${ch}` + base));
+        const out = [], first = new Set();
+        // alternate conformations: the first one listed for each atom, as in every other analysis (collectAtoms); with both,
+        // areas and contacts came out too large, and conformation A of one copy was counted against B of the other
+        st.eachAtom(a => {
+          const id = `${a.resno}|${a.inscode || ''}|${a.resname}|${a.atomname}`;
+          if (first.has(id)) return;
+          first.add(id);
+          out.push({x: a.x, y: a.y, z: a.z, el: a.element, an: a.atomname, rn: a.resname, rs: a.resno, ic: a.inscode || '', ch, i: a.index});
+        }, new NGL.Selection(`:${ch}` + base));
         out.forEach(a => { a.key = `${a.ch}|${a.rs}|${a.ic}`; a.q = symCharge(a); a.polar = a.el === 'N' || a.el === 'O'; });
         cache.set(ch, out);
       }
