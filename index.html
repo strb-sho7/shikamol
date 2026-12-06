@@ -3751,7 +3751,7 @@ function devRender() {
   opts(sel, list.map(x => [String(x.sid), `${x.name} → ${x.supDev.refName}`])); sel.value = String(S.sid);
   sel.style.display = list.length > 1 ? '' : 'none';
   $('#devKind').value = dev.kind;
-  $('#devScope').value = dev.scope; $('#devScope').style.display = S.supDev.rows.some(r => !r.fit) ? '' : 'none';
+  $('#devScope').value = dev.scope; $('#devScope').style.display = (dev.over ? mates : [S]).some(T => T.supDev.rows.some(r => !r.fit)) ? '' : 'none';   // overlaid: any of them
   $('#devOverL').style.display = mates.length > 1 ? '' : 'none'; $('#devOver').checked = dev.over;
   $('#devThr').value = dev.thr;
   devColorUi();
