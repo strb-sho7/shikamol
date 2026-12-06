@@ -11863,6 +11863,25 @@ function coverViewer() {
     return () => c.remove();
   } catch (e) { return () => {}; }
 }
+/* Ribbons and tubes are meshes: NGL divides each residue into 6 pieces along the chain (12 for small structures) and the
+   tube into 10 sides, which is fine on screen but shows as corners in a picture several times the screen's size. For
+   the export they are built finer, and put back afterwards (the viewer is covered meanwhile). Very large structures
+   are divided less, or left alone, to keep the memory and the time down. Returns the function that puts them back. */
+async function fineRibbons() {
+  let res = 0; stage.compList.forEach(c => { try { if (c.structure && c.visible) res += c.structure.residueStore.count; } catch (e) {} });
+  const want = IOS || res > 60000 ? null : res > 15000 ? {subdiv: 10, radialSegments: 16} : {subdiv: 16, radialSegments: 24};
+  const done = [];
+  if (want) stage.eachRepresentation(el => {
+    const r = el.repr;
+    if (!r || !el.visible || typeof r.subdiv !== 'number' || r.subdiv >= want.subdiv) return;
+    const old = {subdiv: r.subdiv}, p = {subdiv: want.subdiv};
+    if (typeof r.radialSegments === 'number' && r.radialSegments < want.radialSegments) { old.radialSegments = r.radialSegments; p.radialSegments = want.radialSegments; }
+    try { el.setParameters(p); done.push([el, old]); } catch (e) { log('リボンを細かくできませんでした: ' + (e.message || e)); }
+  });
+  const busy = () => done.some(([el]) => el.repr && el.repr.tasks && el.repr.tasks.count > 0);
+  if (done.length) { await new Promise(r => setTimeout(r, 30)); for (let t = 0; t < 600 && busy(); t++) await new Promise(r => setTimeout(r, 50)); }
+  return () => done.forEach(([el, old]) => { try { el.setParameters(old); } catch (e) {} });
+}
 async function exportImage() {
   const {W, H, dpi, asp} = imgTarget();
   if (W > 16000 || H > 16000 || W * H > 200e6 || (IOS && W * H > 16.7e6)) return status(`画像が大きすぎます（${IOS ? 'iPad・iPhone では約 1,670 万画素まで' : '一辺 16,000 px まで'}）。幅か dpi を下げてください`, true);
@@ -11876,8 +11895,9 @@ async function exportImage() {
     status(`画像を作成中: ${W.toLocaleString()} × ${H.toLocaleString()} px …`);
     await new Promise(r => setTimeout(r, 40));
     rimSuspend++;      // the selection rim is a screen aid, not part of the figure
+    const coarse = await fineRibbons();
     let cv; try { cv = await makeImageSafe({W, H, crop, transparent: $('#transp').checked}, `${W.toLocaleString()} × ${H.toLocaleString()} px`); }
-    finally { rimSuspend--; stage.viewer.requestRender(); }
+    finally { rimSuspend--; coarse(); stage.viewer.requestRender(); }
     const ctx = cv.getContext('2d');
     // labels and measurement values are placed for the whole view: shift them by the crop
     ctx.save(); ctx.translate(-crop.x * sc, -crop.y * sc); lblDraw(ctx, crop.vw * sc, crop.vh * sc, lblSnap); ctx.restore();
