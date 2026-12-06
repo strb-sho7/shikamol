@@ -1864,6 +1864,7 @@ const PATTERNS = [
   P(/^(距離|角度|二面角)：(.+)（押すと分子表示でここへ移動）$/, (m, k, a) => `${{'距離': 'Distance', '角度': 'Angle', '二面角': 'Dihedral'}[k]}: ${a} (press to move the view here)`),
   P(/^(距離|角度|二面角): (.+) はすでに選んでいます。別の原子を選んでください$/, (m, k, a) => `${{'距離': 'Distance', '角度': 'Angle', '二面角': 'Dihedral'}[k]}: ${a} is already picked; pick another atom`),
   P(/^⚠ ファイルに記録のない S–S 結合 (\d+) 本を距離（2\.35 Å 以内）から追加しました$/, (m, k) => `⚠ ${k} disulfide bond${k === '1' ? '' : 's'} not recorded in the file added by distance (within 2.35 Å)`),
+  P(/^ほかの構造の測定が (\d+) 件あります（その構造を編集中にすると表示されます）$/, (m, k) => `${k} measurement${k === '1' ? '' : 's'} of other structures (shown while that structure is the one being edited)`),
   P(/^⚠ ファイルに記録された結合 (\d+) 本を描いていません（共有結合としては長すぎる）$/, (m, k) => `⚠ ${k} bond${k === '1' ? '' : 's'} recorded in the file not drawn (too long to be covalent)`),
   P(/^(.+): ファイルに記録されていた結合 (\d+) 本は、共有結合としては長すぎるので描きません（(.+)）$/, (m, n, k, l) => `${n}: ${k} bond${k === '1' ? '' : 's'} recorded in the file ${k === '1' ? 'is' : 'are'} not drawn, being too long to be covalent (${l.replace(/（/g, ' (').replace(/）/g, ')').replace(/、/g, ', ').replace(' ほか', ' …')})`),
   P(/^⚠ ファイルの S–S 結合 (\d+) 組を描いていません（硫黄間が ([\d.]+) Å より長い）$/, (m, k, d) => `⚠ ${k} disulfide bond${k === '1' ? '' : 's'} of the file not drawn (sulfur atoms more than ${d} Å apart)`),
@@ -9534,7 +9535,7 @@ var btab = 'seq', ixHas = 0, ixKey = '', seqTouch = 0, fOpenSet = null;
 // the filter rows start open on wide windows and folded on phones, where the list itself needs the room
 const fOpen = () => fOpenSet !== null ? fOpenSet : $('#bpane').clientWidth >= 640 || innerWidth >= 640;
 function mmNow() { try { return !!mm; } catch (e) { return false; } }
-function nMeas() { try { return measures.length; } catch (e) { return 0; } }
+function nMeas() { try { return measHere().length; } catch (e) { return 0; } }
 function bottomUpdate() {
   try { ixBtnSync(); } catch (e) {}
   try { cellInfoSync(); } catch (e) {}
@@ -12177,7 +12178,7 @@ function figScan() {
     return best;
   };
   const lines2 = lines.map(it => it.a.rs == null || it.b.rs == null ? {...it, a: fill(it.a), b: fill(it.b)} : it);
-  const meas = measures.filter(m => !m.hidden);
+  const meas = measHere().filter(m => !m.hidden);
   return {all, poly, polyOn, frac, axis, lines: lines2, dist, meas, multi, vis, focus: lastFocus && lastFocus.length ? lastFocus : null,
     spot: spot.live ? +$('#spotR').value : 0, scale: scaleSnapshot(), ortho: $('#cam').value === 'orthographic'};
 }
@@ -13648,6 +13649,12 @@ const vsub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const vdot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const vcross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const vlen = a => Math.hypot(a[0], a[1], a[2]);
+/* A measurement belongs to the structures its atoms are in (their symmetry copies included). Only those of the
+   structure being edited are drawn and listed, so several structures do not fill the view and the list with each
+   other's distances; one between two structures shows with either. The others are kept and come back with their structure. */
+const measHome = a => structs.find(S => S.comp === a.comp || (S === structs[active] ? sym : S.sym)?.comps?.includes(a.comp));
+const measMine = m => m.atoms.some(a => measHome(a) === structs[active]);
+const measHere = () => measures.filter(measMine);
 function measValue(m) {
   const P = m.atoms.map(a => a.pos);
   if (P.length === 2) return vlen(vsub(P[0], P[1]));
@@ -13674,9 +13681,10 @@ function measDraw() {
   // drop measurements whose structure was closed
   measures = measures.filter(m => m.atoms.every(a => stage.compList.includes(a.comp)));
   measPend = measPend.filter(a => stage.compList.includes(a.comp));
-  if (measures.some(m => !m.hidden) || measPend.length) {
+  const here = measHere();
+  if (here.some(m => !m.hidden) || measPend.length) {
     const sh = new NGL.Shape('measurements');
-    measures.forEach(m => {
+    here.forEach(m => {
       if (m.hidden) return;
       const P = m.atoms.map(a => a.pos), nm = `${MEAS_KIND[P.length]} ${measText(m)}`;
       for (let k = 0; k + 1 < P.length; k++) dashTo(sh, P[k], P[k + 1], MEAS_COLN, 0.06, nm);
@@ -13699,7 +13707,7 @@ function measMarked(pp) {
   let q = null; try { q = pp.position; } catch (e) {}
   if (!q) return null;
   let best = null, bd = 0.3;
-  [...measPend, ...measures.filter(m => !m.hidden).flatMap(m => m.atoms)].forEach(a => { const d = Math.hypot(a.pos[0] - q.x, a.pos[1] - q.y, a.pos[2] - q.z); if (d < bd) { bd = d; best = a; } });
+  [...measPend, ...measHere().filter(m => !m.hidden).flatMap(m => m.atoms)].forEach(a => { const d = Math.hypot(a.pos[0] - q.x, a.pos[1] - q.y, a.pos[2] - q.z); if (d < bd) { bd = d; best = a; } });
   return best && stage.compList.includes(best.comp) ? best : null;
 }
 // the view moves to a measurement: its atoms in the middle, close enough to read them
@@ -13717,6 +13725,8 @@ function measPick(c, ap) {
     const m = {id: ++measSeq, atoms: measPend.slice(0, n)};
     m.val = measValue(m);
     measures.push(m); measPend = [];
+    // measured on a structure that is not the one being edited: it becomes that one, or the result would not show
+    if (!measMine(m)) { const i = structs.indexOf(measHome(m.atoms[m.atoms.length - 1])); if (i >= 0) try { activate(i, true); } catch (e) {} }
     status(`${MEAS_KIND[n]}: ${measText(m)}（${m.atoms.map(x => x.tag).join(' – ')}）`);
   } else status(`${MEAS_KIND[n]}: ${measPend.length} 個目の原子 ${a.tag} を選びました。あと ${n - measPend.length} 個`);
   measDraw();
@@ -13746,13 +13756,14 @@ function measRow(m, compact) {
 }
 function renderMeasList() {
   const box = $('#measList');
-  const nShow = measures.filter(m => !m.hidden).length;
+  const here = measHere(), nShow = here.filter(m => !m.hidden).length, away = measures.length - here.length;
   if (box) {
-    $('#measCount').textContent = measures.length ? `${measures.length} 件` : '';
-    box.innerHTML = measures.length ? measures.slice().reverse().map(m => measRow(m, false)).join('') : '<div class="small">まだ測定はありません</div>';
+    $('#measCount').textContent = here.length ? `${here.length} 件` : '';
+    box.innerHTML = (here.length ? here.slice().reverse().map(m => measRow(m, false)).join('') : '<div class="small">まだ測定はありません</div>')
+      + (away ? `<div class="small">ほかの構造の測定が ${away} 件あります（その構造を編集中にすると表示されます）</div>` : '');
   }
   // compact panel under the toolbar in the molecule window: shown while measuring, or when there are measurements
-  const ma = $('#measAll'); if (ma) ma.textContent = nShow || !measures.length ? 'すべて隠す' : 'すべて表示';
+  const ma = $('#measAll'); if (ma) ma.textContent = nShow || !here.length ? 'すべて隠す' : 'すべて表示';
   // a new measurement brings the "測定" tab under the viewer forward
   if (measures.length > measSeen) btab = 'meas';
   measSeen = measures.length;
@@ -13766,8 +13777,8 @@ function measAct(e) {
   const k = e.target.dataset.k;
   if (!k) { const row = e.target.closest('.mrow'), m = row && measures.find(x => x.id === +row.dataset.id); if (m) measZoom(m); return; }
   if (k === 'fold') { measPanelOpen = !measPanelOpen; return renderMeasList(); }
-  if (k === 'clear') { measures = []; measPend = []; measDraw(); return status('測定をすべて消しました'); }
-  if (k === 'all') { const anyShown = measures.some(m => !m.hidden); measures.forEach(m => m.hidden = anyShown); return measDraw(); }
+  if (k === 'clear') { measures = measures.filter(m => !measMine(m)); measPend = []; measDraw(); return status('測定をすべて消しました'); }
+  if (k === 'all') { const here = measHere(), anyShown = here.some(m => !m.hidden); here.forEach(m => m.hidden = anyShown); return measDraw(); }
   const row = e.target.closest('.mrow'); if (!row) return;
   const id = +row.dataset.id, m = measures.find(x => x.id === id); if (!m) return;
   if (k === 'del') measures = measures.filter(x => x.id !== id);
@@ -13776,11 +13787,12 @@ function measAct(e) {
 }
 $('#measList').addEventListener('click', measAct);
 $('#measPanel').addEventListener('click', measAct);
-$('#measAll').onclick = () => { const anyShown = measures.some(m => !m.hidden); measures.forEach(m => m.hidden = anyShown); measDraw(); };
-$('#measClear').onclick = () => { measures = []; measPend = []; measDraw(); status('測定をすべて消しました'); };
+$('#measAll').onclick = () => { const here = measHere(), anyShown = here.some(m => !m.hidden); here.forEach(m => m.hidden = anyShown); measDraw(); };
+$('#measClear').onclick = () => { measures = measures.filter(m => !measMine(m)); measPend = []; measDraw(); status('測定をすべて消しました'); };
 $('#measCopy').onclick = async () => {
-  if (!measures.length) return status('コピーする測定がありません');
-  const t = ['種類\t値\t単位\t原子'].concat(measures.map(m => `${MEAS_KIND[m.atoms.length]}\t${m.atoms.length === 2 ? m.val.toFixed(3) : m.val.toFixed(2)}\t${m.atoms.length === 2 ? 'Å' : '°'}\t${m.atoms.map(a => a.tag).join(' – ')}`)).join('\n');
+  const here = measHere();
+  if (!here.length) return status('コピーする測定がありません');
+  const t = ['種類\t値\t単位\t原子'].concat(here.map(m => `${MEAS_KIND[m.atoms.length]}\t${m.atoms.length === 2 ? m.val.toFixed(3) : m.val.toFixed(2)}\t${m.atoms.length === 2 ? 'Å' : '°'}\t${m.atoms.map(a => a.tag).join(' – ')}`)).join('\n');
   try { await navigator.clipboard.writeText(t); status('測定の一覧をコピーしました（表計算ソフトに貼り付けられます）'); } catch (e) { status('コピーできませんでした', true); }
 };
 /* sessions: atoms are stored by structure name and atom index */
