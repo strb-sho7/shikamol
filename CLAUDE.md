@@ -78,6 +78,10 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
 - **Loading.** `loadStructure`, `loadPdbEntry`, `normPdbId`, AlphaFold `loadAfEntry`.
   - NGL's PDB parser marks only the last model's chains as polymers; `fixModelEntities` (called in `loadStructure`)
     repairs this for files with several models (NMR), since chains are made from `/0 and polymer`.
+  - Bonds are tidied after loading: `addMissingSS` (SG–SG ≤ 2.35 Å not recorded), `dropMetalBonds`, `dropLongLinks` (recorded S–S
+    longer than `SS_MAX` 2.5 Å, e.g. the zinc cysteines of 1IBL; any other bond between residues longer than the covalent
+    radii `COV_R` + `LINK_SLACK`). Such changes go in `st.notes`, shown in red at the top of the
+    molecule window while the structure is active (`#vnote`, `vnoteUpdate`).
   - Drag and drop goes through `routeFiles` → `handleFile`.
   - A dropped `emd_N.map(.gz)` is shown whole at the EMDB recommended level.
 - **Chains and colours.** `setupChains`, `chainReps`, `renderChains`, `PALETTES`.
@@ -124,7 +128,7 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     their operator matrix in `S.symBuilt[].m`; `symTwoFold` / `markTwins` mark the turned-round pairs of a 2-fold
     interface (`e.sym2`, shown once with `e.ui.fold2`), and `ifcSymNote` names the operators.
   - Mutations: `mutRun`, mutagenesis.
-  - Measurements; the right-click menu ("the menu"); share links (`packLink`).
+  - Measurements (`measPick`, `measDraw`, `measMarked`: a click on a measurement ball gives its atom; `measZoom` from a list row; `measHere()` = those of the active structure, the only ones drawn and listed); the right-click menu ("the menu"); share links (`packLink`).
   - 2D interaction diagrams: the section "2D 相互作用図（ShikaPlot）" (`#dnaMapTarget`, filled by `fillMapTargets`)
     picks the partner. `ligMapData(comps, cut)` analyses one ligand copy or a group of bonded ligand residues (`ligGroups`), plus
     any ligands or ions ticked to draw with it (`#dnaMapWith`, `fillMapWith`), and sends the atoms and bonds of each amino acid around it (ligand rings come from `ligRings`, its charged groups
