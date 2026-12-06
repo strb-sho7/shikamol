@@ -2035,9 +2035,8 @@ const PATTERNS = [
     `${n} symmetry mates within ${c} Å (${k} chains). Space group ${sg}` + (more ? `. Too many; showing the nearest ${max} chains` : '')),
   P(/^対称分子を表示しました（(\d+) 個）$/, (m, n) => `Showing ${n} symmetry mates`),
   P(/^単位胞の中身を表示しました（非対称単位 (\d+) 個）$/, (m, n) => `Showing the unit cell contents (${n} asymmetric units)`),
-  P(/^単位胞の中身: 空間群 (.*?)。非対称単位の数（一般位置の多重度 ＝ 対称操作の数）＝ (\d+)。非対称単位 1 個は (\d+) Chain。(Z ＝ (多重度 × Z′ ＝ (\d+) × (\d+) ＝ )?(\d+)（Z はファイル記載の値。PDB の定義: 単位胞中の高分子鎖の数。種類が複数あるときは最も多い鎖で数える）。)?(多すぎるため近い順に (\d+) Chain分だけ表示しています。)?$/,
-    (m, sg, n, nc, f, g, a, zp, zf, more, max) => `Unit cell contents: space group ${sg}. Asymmetric units per cell (multiplicity of the general position = number of symmetry operations) = ${n}. One asymmetric unit has ${nc} chain${nc === '1' ? '' : 's'}.` +
-      (f ? ` Z = ${g ? `multiplicity × Z′ = ${n} × ${zp} = ` : ''}${zf} (Z as given in the file; the PDB defines it as polymer chains per unit cell, counting the most populous chain when there are several kinds).` : '') + (more ? ` Too many; showing the nearest ${max} chains.` : '')),
+  P(/^単位胞の中身: 空間群 (.*?)。非対称単位の数（一般位置の多重度 ＝ 対称操作の数）＝ (\d+)。(多すぎるため近い順に (\d+) Chain分だけ表示しています。)?$/,
+    (m, sg, n, more, max) => `Unit cell contents: space group ${sg}. Asymmetric units per cell (multiplicity of the general position = number of symmetry operations) = ${n}.` + (more ? ` Too many; showing the nearest ${max} chains.` : '')),
   P(/^対称分子を計算中… (\d+)%$/, (m, n) => `Computing symmetry mates… ${n}%`),
   P(/^対称分子の表示に失敗: (.*)$/, (m, e) => `Could not show symmetry mates: ${tr(e)}`),
   P(/^セッションを保存しました（構造 (\d+) 個、(.+?)）$/, (m, n, size) => `Session saved (${n} structure(s), ${size})`),
@@ -8805,11 +8804,7 @@ function parseScale(text) {
 async function applyFileScale(S, src, o) {
   const uc = S.comp && S.comp.structure.unitcell; if (!uc) return;
   if (o && /bcif/i.test(o.ext || '')) return;                // binary CIF: not read here
-  const text = await fileText(src, o);
-  // Z as the file states it (CRYST1 columns 67-70, _cell.Z_PDB), shown beside the number counted from the operators
-  const zm = /^_cell\.Z_PDB\s+(\d+)/m.exec(text) || /^CRYST1.{60}\s*(\d+)/m.exec(text);
-  if (zm) S.zFile = +zm[1];
-  const Sf = parseScale(text); if (!Sf) return;
+  const Sf = parseScale(await fileText(src, o)); if (!Sf) return;
   const a = Sf.elements, b = uc.cartToFrac.elements;
   // the same axes within rounding (files give 6 decimals): nothing to change
   if (a.every((x, i) => Math.abs(x - b[i]) <= 1e-5 + 1e-3 * Math.abs(b[i]))) return;
@@ -8985,11 +8980,8 @@ async function updateSym() {
     const MAXC = mode === 'cell' ? 300 : 80, n = sym.list.reduce((a, x) => a + x.chains.length, 0);
     drawSym(MAXC); renderSymList();
     if (mode === 'cell') {
-      // Z is quoted from the file, not counted: the PDB counts the most populous chain only, which needs the entities
-      const nOps = sym.list.nOps, zf = structs[active].zFile;
-      const zNote = '（Z はファイル記載の値。PDB の定義: 単位胞中の高分子鎖の数。種類が複数あるときは最も多い鎖で数える）';
-      $('#symInfo').textContent = `単位胞の中身: 空間群 ${comp.structure.unitcell.spacegroup || '?'}。非対称単位の数（一般位置の多重度 ＝ 対称操作の数）＝ ${nOps}。非対称単位 1 個は ${chains.length} Chain。` +
-        (!zf ? '' : zf % nOps ? `Z ＝ ${zf}${zNote}。` : `Z ＝ 多重度 × Z′ ＝ ${nOps} × ${zf / nOps} ＝ ${zf}${zNote}。`) +
+      const nOps = sym.list.nOps;
+      $('#symInfo').textContent = `単位胞の中身: 空間群 ${comp.structure.unitcell.spacegroup || '?'}。非対称単位の数（一般位置の多重度 ＝ 対称操作の数）＝ ${nOps}。` +
         (n > MAXC ? `多すぎるため近い順に ${MAXC} Chain分だけ表示しています。` : '');
       status(`単位胞の中身を表示しました（非対称単位 ${nOps} 個）`);
       return;
