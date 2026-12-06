@@ -1864,6 +1864,8 @@ const PATTERNS = [
   P(/^(距離|角度|二面角)：(.+)（押すと分子表示でここへ移動）$/, (m, k, a) => `${{'距離': 'Distance', '角度': 'Angle', '二面角': 'Dihedral'}[k]}: ${a} (press to move the view here)`),
   P(/^(距離|角度|二面角): (.+) はすでに選んでいます。別の原子を選んでください$/, (m, k, a) => `${{'距離': 'Distance', '角度': 'Angle', '二面角': 'Dihedral'}[k]}: ${a} is already picked; pick another atom`),
   P(/^⚠ ファイルに記録のない S–S 結合 (\d+) 本を距離（2\.35 Å 以内）から追加しました$/, (m, k) => `⚠ ${k} disulfide bond${k === '1' ? '' : 's'} not recorded in the file added by distance (within 2.35 Å)`),
+  P(/^⚠ ファイルに記録された結合 (\d+) 本を描いていません（共有結合としては長すぎる）$/, (m, k) => `⚠ ${k} bond${k === '1' ? '' : 's'} recorded in the file not drawn (too long to be covalent)`),
+  P(/^(.+): ファイルに記録されていた結合 (\d+) 本は、共有結合としては長すぎるので描きません（(.+)）$/, (m, n, k, l) => `${n}: ${k} bond${k === '1' ? '' : 's'} recorded in the file ${k === '1' ? 'is' : 'are'} not drawn, being too long to be covalent (${l.replace(/（/g, ' (').replace(/）/g, ')').replace(/、/g, ', ').replace(' ほか', ' …')})`),
   P(/^⚠ ファイルの S–S 結合 (\d+) 組を描いていません（硫黄間が ([\d.]+) Å より長い）$/, (m, k, d) => `⚠ ${k} disulfide bond${k === '1' ? '' : 's'} of the file not drawn (sulfur atoms more than ${d} Å apart)`),
   P(/^(距離|角度|二面角)：(.+)$/, (m, k, a) => `${{'距離': 'Distance', '角度': 'Angle', '二面角': 'Dihedral'}[k]}: ${a}`),
   P(/^(\d+) 件$/, (m, n) => `${n}`),
@@ -2360,21 +2362,35 @@ function addMissingSS(st) {
    draws every recorded bond. A recorded bond between the SG atoms of two residues longer than SS_MAX is removed; the
    zinc coordination is shown by the interaction analysis. Returns the removed pairs with their distances. */
 const SS_MAX = 2.5;
-function dropLongSS(st) {
+/* The same for every other bond between two residues (LINK / struct_conn records: glycans, covalent ligands,
+   isopeptides): a bond longer than the two covalent radii (Cordero et al. 2008) plus LINK_SLACK cannot be covalent. Such
+   records are mistakes, or bonds to a symmetry copy, which a viewer showing one copy would draw as a long rod across
+   the molecule. Poorly modelled real links (a glycosidic bond drawn 1.9 Å long) stay. Bonds inside a residue are not
+   touched. Returns {ss, other}: the removed pairs with their distances. */
+const LINK_SLACK = 0.6;
+const COV_R = {H: 0.31, B: 0.84, C: 0.76, N: 0.71, O: 0.66, F: 0.57, SI: 1.11, P: 1.07, S: 1.05, CL: 1.02, SE: 1.20, BR: 1.20, I: 1.39};
+function dropLongLinks(st) {
   const bs = st.bondStore, a = st.getAtomProxy(), b = st.getAtomProxy();
-  const i1 = bs.atomIndex1, i2 = bs.atomIndex2, bo = bs.bondOrder, n = bs.count, gone = [];
+  const i1 = bs.atomIndex1, i2 = bs.atomIndex2, bo = bs.bondOrder, n = bs.count, ss = [], other = [];
   let w = 0;
   for (let k = 0; k < n; k++) {
     a.index = i1[k]; b.index = i2[k];
-    if (a.atomname === 'SG' && b.atomname === 'SG' && a.element === 'S' && b.element === 'S' && a.residueIndex !== b.residueIndex) {
-      const d = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-      if (d > SS_MAX) { gone.push(`${a.chainname}:${a.resname}${a.resno}–${b.chainname}:${b.resname}${b.resno}（${d.toFixed(2)} Å）`); continue; }
+    if (a.residueIndex !== b.residueIndex) {
+      const d = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), ea = (a.element || '').toUpperCase(), eb = (b.element || '').toUpperCase();
+      const isSS = a.atomname === 'SG' && b.atomname === 'SG' && ea === 'S' && eb === 'S';
+      // an element without a radius here (a metal kept on purpose, an unknown atom) is left alone
+      const max = isSS ? SS_MAX : COV_R[ea] && COV_R[eb] ? COV_R[ea] + COV_R[eb] + LINK_SLACK : Infinity;
+      if (d > max) {
+        if (isSS) ss.push(`${a.chainname}:${a.resname}${a.resno}–${b.chainname}:${b.resname}${b.resno}（${d.toFixed(2)} Å）`);
+        else other.push(`${a.chainname}:${a.resname}${a.resno} ${a.atomname}–${b.chainname}:${b.resname}${b.resno} ${b.atomname}（${d.toFixed(2)} Å）`);
+        continue;
+      }
     }
     if (w !== k) { i1[w] = i1[k]; i2[w] = i2[k]; if (bo) bo[w] = bo[k]; }
     w++;
   }
-  if (gone.length) { bs.count = w; st.finalizeBonds(); }
-  return gone;
+  if (ss.length || other.length) { bs.count = w; st.finalizeBonds(); }
+  return {ss, other};
 }
 /* Metal coordination is not a covalent bond. NGL turns every struct_conn record except hydrogen bonds (including
    "metalc", metal coordination) into a bond, so a Ca²⁺ or Zn²⁺ looked covalently bonded to its ligands. Bonds between a
@@ -2642,11 +2658,11 @@ async function loadStructure(src, o, srcInfo, pid, prepared, ssMode) {
       log('DSSP: ' + (e.message || e));
     }
   }
-  let mDrop = 0, ssGone = [];
+  let mDrop = 0, ssGone = [], lkGone = [];
   if (!copied) {
     try { ssAdded = addMissingSS(c.structure); } catch (e) {}
     try { mDrop = dropMetalBonds(c.structure); } catch (e) {}
-    try { ssGone = dropLongSS(c.structure); } catch (e) {}
+    try { const g = dropLongLinks(c.structure); ssGone = g.ss; lkGone = g.other; } catch (e) {}
   }
   dropFocus(); stash(); symJob++;
   const name = pid || (o.name || c.structure.name || 'structure').replace(/\.(cif|mmcif|pdb|ent|bcif)(\.gz)?$/i, '');
@@ -2667,8 +2683,10 @@ async function loadStructure(src, o, srcInfo, pid, prepared, ssMode) {
   if (ssAdded.length) log(`${name}: 距離から追加した S–S 結合 ${ssAdded.length} 本: ${ssAdded.join('、')}`);
   st.notes = [];
   if (ssGone.length) st.notes.push({t: `⚠ ファイルの S–S 結合 ${ssGone.length} 組を描いていません（硫黄間が ${SS_MAX} Å より長い）`, d: ssGone.join('、')});
+  if (lkGone.length) st.notes.push({t: `⚠ ファイルに記録された結合 ${lkGone.length} 本を描いていません（共有結合としては長すぎる）`, d: lkGone.join('、')});
   if (ssAdded.length) st.notes.push({t: `⚠ ファイルに記録のない S–S 結合 ${ssAdded.length} 本を距離（2.35 Å 以内）から追加しました`, d: ssAdded.join('、')});
   vnoteUpdate();
+  if (lkGone.length) oplog(`${name}: ファイルに記録されていた結合 ${lkGone.length} 本は、共有結合としては長すぎるので描きません（${lkGone.slice(0, 6).join('、')}${lkGone.length > 6 ? ' ほか' : ''}）`);
   if (ssGone.length) oplog(`${name}: ファイルに S–S 結合と記録されていた ${ssGone.length} 組は、硫黄どうしが ${SS_MAX} Å より離れているので結合として描きません（${ssGone.slice(0, 6).join('、')}${ssGone.length > 6 ? ' ほか' : ''}）`);
   if (mDrop) oplog(`${name}: 金属の配位 ${mDrop} 本は共有結合として描かず、相互作用（配位）の点線で示します`);
   if (st.pdbId) fetchEntryInfo(st);

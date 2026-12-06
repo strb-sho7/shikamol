@@ -78,8 +78,9 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
 - **Loading.** `loadStructure`, `loadPdbEntry`, `normPdbId`, AlphaFold `loadAfEntry`.
   - NGL's PDB parser marks only the last model's chains as polymers; `fixModelEntities` (called in `loadStructure`)
     repairs this for files with several models (NMR), since chains are made from `/0 and polymer`.
-  - Bonds are tidied after loading: `addMissingSS` (SG–SG ≤ 2.35 Å not recorded), `dropMetalBonds`, `dropLongSS` (recorded S–S
-    longer than `SS_MAX` 2.5 Å, e.g. the zinc cysteines of 1IBL). Such changes go in `st.notes`, shown in red at the top of the
+  - Bonds are tidied after loading: `addMissingSS` (SG–SG ≤ 2.35 Å not recorded), `dropMetalBonds`, `dropLongLinks` (recorded S–S
+    longer than `SS_MAX` 2.5 Å, e.g. the zinc cysteines of 1IBL; any other bond between residues longer than the covalent
+    radii `COV_R` + `LINK_SLACK`). Such changes go in `st.notes`, shown in red at the top of the
     molecule window while the structure is active (`#vnote`, `vnoteUpdate`).
   - Drag and drop goes through `routeFiles` → `handleFile`.
   - A dropped `emd_N.map(.gz)` is shown whole at the EMDB recommended level.
