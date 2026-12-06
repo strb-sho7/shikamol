@@ -389,7 +389,19 @@ details.sec{margin-bottom:12px}
 .seg button.on{background:#2f6fd6;border-color:#5aa9ff;color:#fff;box-shadow:0 0 0 2px #5aa9ff44}
 .seg button:hover:not(.on){border-color:#5aa9ff88}
 #seq{height:100%;box-sizing:border-box;overflow:auto;background:#0b0d11;padding:4px 8px 6px;display:none;font:13px/1 ui-monospace,Menlo,Consolas,monospace}
-#bpane{flex:none;height:120px;display:none;min-height:0}
+#bpane{flex:none;height:120px;display:none;min-height:0;position:relative}
+#seqFind{display:none;position:absolute;left:0;right:0;top:0;height:27px;box-sizing:border-box;align-items:center;gap:5px;padding:2px 8px;background:#14171d;border-bottom:1px solid #2c313b;z-index:3;font-size:12px}
+#seqFind input{flex:0 1 260px;min-width:90px;font:13px ui-monospace,Menlo,Consolas,monospace;padding:2px 6px}
+#seqFind input.bad{outline:1px solid #e0564c}
+#seqFind button{flex:none;font-size:11px;padding:2px 7px}
+#sfN{flex:none;color:#9aa2b1;min-width:44px;white-space:nowrap}
+#sfOpen{display:none;position:absolute;right:18px;top:3px;z-index:3;font-size:12px;padding:1px 6px;background:#14171dd9;border:1px solid #3a414e;border-radius:6px;opacity:.75}
+#sfOpen:hover{opacity:1}
+#bpane.find #seqFind{display:flex}
+#bpane.find #seq{height:calc(100% - 27px);margin-top:27px}
+#bpane.canfind #sfOpen{display:block}
+#seq .sqr i.fd{box-shadow:inset 0 -2px 0 #ffd400;background-color:#ffd40030}
+#seq .sqr i.fd.fc{background:#ffd400!important;color:#000!important}
 #upane{height:100%;box-sizing:border-box;overflow:auto;background:#0b0d11;color:#e8eaee;font-size:13px;padding:4px 10px 6px;display:none}
 #upane .uph{font-size:12px;font-weight:700;margin:4px 0 4px;color:#cfd3da}
 #upMut{margin-top:6px}
@@ -1104,7 +1116,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </div>
   <div id="seqbar" title="ドラッグで下の欄の高さを変更（ダブルクリックで元の高さ）"></div>
   <div id="btabs"><button data-b="p-struct" class="pb">構造</button><button data-b="p-ana" class="pb">解析</button><button data-b="p-map" class="pb">電子密度</button><button data-b="p-view" class="pb pl">表示・出力</button><button data-b="seq">配列</button><button data-b="ix">相互作用<span id="btIxN"></span></button><button data-b="ifc" title="チェーン間の相互作用と界面面積の解析結果">チェーン間の相互作用と界面面積</button><button data-b="grp" title="保存した選択と最近の選択の履歴">保存した選択<span id="btGrN"></span></button><button data-b="scn" title="保存したシーンの一覧（押すとその表示に移ります）">シーン<span id="btScN"></span></button><button data-b="mut" title="「解析」タブの「変異の位置」と「構造上で置き換えてみる」の結果">変異</button><button data-b="meas" title="測った距離・角度・二面角の一覧">測定<span id="btMeN"></span></button><button data-b="txt" title="解析の結果と表示中の図から、図の説明文（Figure legend）・本文（Results）・Methods の下書きを作ります">図の説明文</button><button data-b="log" title="これまでの操作とその結果の記録（新しいものが下）">操作の記録</button></div>
-  <div id="bpane"><div id="seq"></div><div id="flist"></div><div id="ipane"><div class="row" id="ifTools" style="display:none">    <label><input type="checkbox" id="ifShow" checked> 3D表示</label><label class="small" title="界面の残基にラベル（残基名）を付けます。表記・大きさ・Chain名を付けるかは「表示・出力」タブのラベル設定で変えます"><input type="checkbox" id="ifLabels"> ラベル</label><span id="ifLblCh" title="ラベルを付ける Chain（押すと切り替え）"></span><label class="small"><input type="checkbox" id="ifDist"> 距離</label><label class="small" title="界面の残基から決めた距離の範囲だけをふつうに描き、ほかを薄くするか隠します。「相互作用する残基だけ」は、表示中の相互作用に関わる残基の部分だけカートゥーンをふつうに描き、ほかを薄くします（広い範囲にわたる相互作用を見渡すとき）">表示範囲 <select data-emph="zone"><option value="off">全体</option><option value="fade">界面の周りだけ（ほかは薄く）</option><option value="hide">界面の周りだけ（ほかは隠す）</option><option value="res">相互作用する残基だけ（ほかは薄く）</option></select></label><label class="small" id="ifZr">半径 <select data-emph="zr"><option value="6">6 Å</option><option value="8">8 Å</option><option value="10">10 Å</option><option value="12">12 Å</option><option value="15">15 Å</option></select></label><button id="ifOpts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button>        <button id="ifCopy" title="残した結果を1行ずつ並べた比較表（界面面積・埋没表面積・相互作用の数）をコピー（TSV）">比較表をコピー</button>    <button id="ifClear" title="残した結果をすべて消し、種類のチェックなどを初期値に戻します">すべて消す</button>  </div><div id="ifList"></div></div><div id="gpane"><div class="small" id="gdesc">残基を選んで分子ウィンドウ左上の「★ 選択を保存」を押すと、名前を付けてここに残せます。左のチェックを入れると、その残基を選んだ色で常に表示します。セッションにも入ります。</div><div id="groups"></div></div><div id="upane"><div id="upMm" style="display:none"><div class="uph">構造上で置き換えた結果</div><div id="mmRes"></div></div><div id="upMut" style="display:none"><div class="uph">変異の位置</div><div id="mutHist"></div><div class="row" id="mutTools" style="display:none">
+  <div id="bpane"><div id="seqFind"><input type="text" id="sfQ" placeholder="配列を検索（例 NAIST、N.[ST]）" spellcheck="false" autocomplete="off" autocapitalize="characters" title="1文字表記の配列で探します（すべての構造・Chain）。X または . は任意の1残基、[ST] は S か T、[^P] または {P} は P 以外、x(2,4) は 2〜4 残基。未モデルの区間をまたぐ一致は数えません。Enter で次、Shift＋Enter で前の一致を選択してズーム"><span id="sfN"></span><button id="sfPrev" title="前の一致を選択してズーム（Shift＋Enter）">▲</button><button id="sfNext" title="次の一致を選択してズーム（Enter）">▼</button><button id="sfAll" title="一致した残基をすべて選択します（保存した選択にできます）">すべて選択</button><button id="sfX" title="検索を閉じる（Esc）">✕</button></div><button id="sfOpen" title="配列を検索（Ctrl／⌘＋F）">🔍</button><div id="seq"></div><div id="flist"></div><div id="ipane"><div class="row" id="ifTools" style="display:none">    <label><input type="checkbox" id="ifShow" checked> 3D表示</label><label class="small" title="界面の残基にラベル（残基名）を付けます。表記・大きさ・Chain名を付けるかは「表示・出力」タブのラベル設定で変えます"><input type="checkbox" id="ifLabels"> ラベル</label><span id="ifLblCh" title="ラベルを付ける Chain（押すと切り替え）"></span><label class="small"><input type="checkbox" id="ifDist"> 距離</label><label class="small" title="界面の残基から決めた距離の範囲だけをふつうに描き、ほかを薄くするか隠します。「相互作用する残基だけ」は、表示中の相互作用に関わる残基の部分だけカートゥーンをふつうに描き、ほかを薄くします（広い範囲にわたる相互作用を見渡すとき）">表示範囲 <select data-emph="zone"><option value="off">全体</option><option value="fade">界面の周りだけ（ほかは薄く）</option><option value="hide">界面の周りだけ（ほかは隠す）</option><option value="res">相互作用する残基だけ（ほかは薄く）</option></select></label><label class="small" id="ifZr">半径 <select data-emph="zr"><option value="6">6 Å</option><option value="8">8 Å</option><option value="10">10 Å</option><option value="12">12 Å</option><option value="15">15 Å</option></select></label><button id="ifOpts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button>        <button id="ifCopy" title="残した結果を1行ずつ並べた比較表（界面面積・埋没表面積・相互作用の数）をコピー（TSV）">比較表をコピー</button>    <button id="ifClear" title="残した結果をすべて消し、種類のチェックなどを初期値に戻します">すべて消す</button>  </div><div id="ifList"></div></div><div id="gpane"><div class="small" id="gdesc">残基を選んで分子ウィンドウ左上の「★ 選択を保存」を押すと、名前を付けてここに残せます。左のチェックを入れると、その残基を選んだ色で常に表示します。セッションにも入ります。</div><div id="groups"></div></div><div id="upane"><div id="upMm" style="display:none"><div class="uph">構造上で置き換えた結果</div><div id="mmRes"></div></div><div id="upMut" style="display:none"><div class="uph">変異の位置</div><div id="mutHist"></div><div class="row" id="mutTools" style="display:none">
     <label><input type="checkbox" id="mutShow" checked> 3D表示</label>
     <button id="mutSelAll" title="変異の位置をまとめて選択し、それぞれの相互作用を分子ウィンドウに出します">まとめて選択</button>
     <button id="mutCopy">表をコピー（TSV）</button>
@@ -1225,6 +1237,16 @@ const JPRE = /[　-ヿ㐀-鿿＀-￯]/;
 let LANG = 'ja';
 try { LANG = localStorage.getItem('pdv_lang') || 'ja'; } catch (e) {}
 const EXACT = new Map(Object.entries({
+  '配列を検索（例 NAIST、N.[ST]）': 'Find in sequence (e.g. NAIST, N.[ST])',
+  '1文字表記の配列で探します（すべての構造・Chain）。X または . は任意の1残基、[ST] は S か T、[^P] または {P} は P 以外、x(2,4) は 2〜4 残基。未モデルの区間をまたぐ一致は数えません。Enter で次、Shift＋Enter で前の一致を選択してズーム': 'Searches the one-letter sequences of every structure and chain. X or . is any residue, [ST] is S or T, [^P] or {P} is anything but P, x(2,4) is 2 to 4 residues. Matches across residues missing from the model are not counted. Enter selects and zooms to the next match, Shift+Enter the previous one',
+  '前の一致を選択してズーム（Shift＋Enter）': 'Select and zoom to the previous match (Shift+Enter)',
+  '次の一致を選択してズーム（Enter）': 'Select and zoom to the next match (Enter)',
+  '一致した残基をすべて選択します（保存した選択にできます）': 'Select the residues of every match (they can then be saved as a selection)',
+  '検索を閉じる（Esc）': 'Close the search (Esc)',
+  '配列を検索（Ctrl／⌘＋F）': 'Find in sequence (Ctrl/⌘+F)',
+  '書き方が違います': 'Not a valid pattern',
+  '一致なし': 'No match',
+  'すべて選択': 'Select all',
   '二次構造の判定': 'Secondary structure assignment',
   '複合体全体を DSSP で再判定': 'Reassign whole complex with DSSP',
   '元の割り当て（ファイル優先）': 'Original assignment (prefer file annotations)',
@@ -1704,6 +1726,7 @@ const P = (re, f) => [re, f];
 const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベース': 'structure-based', '残基番号': 'residue numbers', '自動': 'auto'};
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
 const PATTERNS = [
+  P(/^配列の一致 (\d+) か所（(\d+) 残基）を選択しました(?:（ほかの構造の (\d+) か所は含みません）)?$/, (m, a, b, c) => `Selected ${a} sequence match${a === '1' ? '' : 'es'} (${b} residues)${c ? ` (${c} in other structures not included)` : ''}`),
   P(/^解析 (\d+)「(.+)」( — .+)?$/, (m, n, t, r) => `Analysis ${n} "${t.replace(/(\S+)以外すべて$/, '$1 – everything else')}"${r || ''}`),
   P(/^文を作れませんでした: (.*)$/, (m, e) => `Could not write the text: ${tr(e)}`),
   P(/^2Dマップを開きました（相互作用 (\d+) 件、残基 (\d+)）$/, (m, a, b) => `Opened the 2D map (${a} interactions, ${b} residues)`),
@@ -2191,6 +2214,7 @@ const MAP_EXT = {ccp4:'ccp4', map:'ccp4', mrc:'mrc', dsn6:'dsn6', omap:'dsn6', b
 const SRV = 'https://www.ebi.ac.uk/pdbe/densities';
 
 let focusShape = null, seqData = [], ligData = [];
+const sf = {open: false, hits: [], cur: -1, went: false, bad: false, more: false};     // the search in the sequences (sfSearch)
 let structSrc = null, comp = null, pdbId = '', chains = [], hetReps = [], extras = [], maps = [], servers = [], focusReps = [], lastFocus = null;
 const hexNum = h => parseInt(h.slice(1), 16);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));   // file-derived text put into innerHTML
@@ -9560,6 +9584,7 @@ function bottomUpdate() {
   pane.style.display = $('#seqbar').style.display = any ? 'block' : 'none';
   $('#btabs').style.display = any ? 'flex' : 'none';
   $('#seq').style.display = any && eff === 'seq' ? 'block' : 'none';
+  pane.classList.toggle('find', any && eff === 'seq' && sf.open); pane.classList.toggle('canfind', any && eff === 'seq' && !sf.open && seqData.length > 0);
   $('#flist').style.display = any && eff === 'ix' ? 'block' : 'none';
   $('#gpane').style.display = any && eff === 'grp' ? 'block' : 'none';
   $('#ipane').style.display = any && eff === 'ifc' ? 'block' : 'none';
@@ -10491,6 +10516,7 @@ function renderSeq() {
     return `<div class="sqh${S.seqFold ? ' fold' : ''}${S.visible === false ? ' off' : ''}" data-sid="${S.sid}" title="クリックでこの構造の配列をたたむ／開く">${esc(S.name)}</div>` + (S.seqFold ? '' : body);
   }).join('') + '</div>';
   if (lastFocus) seqMark(lastFocus);
+  if (sf.open) { sfSearch(); sfMark(); }
 }
 function seqRowHtml(s, ci, width) {
   return [s].map(s => {
@@ -10757,6 +10783,131 @@ $('#seq').addEventListener('click', e => {
   selectAtom(comp.structure.getAtomProxy(r.ti), mode);
 });
 $('#seqOn').oninput = renderSeq;
+
+/* ---------- search in the sequences (Ctrl/⌘+F): a motif in one-letter code, over every structure and chain ---------- */
+const SF_MAX = 5000;             // a one-letter query in a ribosome matches tens of thousands of residues
+// the query as a regular expression: letters, X or . (any residue), [ST], [^P] or {P} (not P), x(2) / x(2,4) (repeats, as in PROSITE)
+function sfRegex(q) {
+  q = q.replace(/[\s\-]/g, '').toUpperCase();
+  if (!q) return null;
+  let src = '', m;
+  for (let i = 0; i < q.length;) {
+    const rest = q.slice(i);
+    if ((m = /^[A-WYZ]/.exec(rest))) src += m[0];
+    else if ((m = /^[X.?]/.exec(rest))) src += '.';
+    else if ((m = /^\[(\^?)([A-Z]+)\]/.exec(rest))) src += `[${m[1]}${m[2]}]`;
+    else if ((m = /^\{([A-Z]+)\}/.exec(rest))) src += `[^${m[1]}]`;
+    else if (src && (m = /^[({](\d{1,3})(?:,(\d{1,3}))?[)}]/.exec(rest))) src += `{${m[1]}${m[2] ? ',' + m[2] : ''}}`;
+    else throw new Error('pattern');
+    i += m[0].length;
+  }
+  return new RegExp(`(?=(${src}))`, 'g');     // the lookahead finds overlapping matches too
+}
+function sfSearch() {
+  const keep = sf.hits[sf.cur];
+  sf.hits = []; sf.bad = false; sf.more = false;
+  let re = null;
+  try { re = sfRegex($('#sfQ').value); } catch (e) { sf.bad = true; }
+  if (re) seqData.forEach((s, ci) => {
+    // a match must be one unbroken stretch: the letters are cut where residues are missing from the model
+    let from = 0;
+    const run = to => {
+      if (to <= from || sf.more) return;
+      const str = s.res.slice(from, to).map(r => ONE[r.rn] || 'X').join('');
+      let m; re.lastIndex = 0;
+      while ((m = re.exec(str))) {
+        re.lastIndex = m.index + 1;
+        if (!m[1]) continue;
+        if (sf.hits.length >= SF_MAX) { sf.more = true; break; }
+        sf.hits.push({c: ci, a: from + m.index, b: from + m.index + m[1].length - 1});
+      }
+      from = to;
+    };
+    for (let i = 1; i < s.res.length; i++) { const d = s.res[i].rs - s.res[i - 1].rs; if (d > 1 || d < 0) run(i); }
+    run(s.res.length);
+  });
+  // the same match stays the current one when the strip is drawn again
+  const k = keep ? sf.hits.findIndex(h => h.c === keep.c && h.a === keep.a && h.b === keep.b) : -1;
+  if (k >= 0) sf.cur = k; else { sf.cur = sf.hits.length ? 0 : -1; sf.went = false; }
+}
+function sfMark(reveal) {
+  const box = $('#seq'), q = $('#sfQ');
+  box.querySelectorAll('i.fd').forEach(x => x.classList.remove('fd', 'fc'));
+  const none = sf.open && !sf.bad && !sf.hits.length && /\S/.test(q.value);
+  q.classList.toggle('bad', sf.bad || none);
+  $('#sfN').textContent = !sf.open ? '' : sf.bad ? tr2('書き方が違います') : none ? tr2('一致なし') : sf.hits.length ? `${sf.cur + 1} / ${sf.hits.length}${sf.more ? '+' : ''}` : '';
+  ['#sfPrev', '#sfNext', '#sfAll'].forEach(b => $(b).disabled = !sf.hits.length);
+  if (!sf.open || !sf.hits.length) return;
+  const rows = new Map();
+  const letters = c => { if (!rows.has(c)) rows.set(c, box.querySelectorAll(`i[data-c="${c}"]`)); return rows.get(c); };
+  sf.hits.forEach((h, k) => { const L = letters(h.c); for (let r = h.a; r <= h.b; r++) if (L[r]) { L[r].classList.add('fd'); if (k === sf.cur) L[r].classList.add('fc'); } });
+  if (!reveal) return;
+  const h = sf.hits[sf.cur], e = letters(h.c)[h.a];
+  if (!e || !box.clientHeight) return;
+  const r = e.getBoundingClientRect(), b = box.getBoundingClientRect();
+  if (r.left < b.left + 40 || r.right > b.right - 60) box.scrollLeft += r.left - b.left - b.width / 2;
+  if (r.top < b.top + 12 || r.bottom > b.bottom - 2) box.scrollTop += r.top - b.top - (b.height - r.height) / 2;
+}
+// select the residues of a match and zoom to them, like a drag over those letters
+function sfGo(k) {
+  const h = sf.hits[k]; if (!h || !comp) return;
+  sf.cur = k; sf.went = true;
+  const row = seqData[h.c], i = structs.findIndex(x => x.sid === row.sid); if (i < 0) return;
+  if (i !== active) activate(i);
+  if (structs[i].seqFold) { structs[i].seqFold = false; renderSeq(); }
+  const st = comp.structure, picked = row.res.slice(h.a, h.b + 1).map(r => focusOf(st.getAtomProxy(r.ti)));
+  focusRef = {...picked[picked.length - 1], sid: structs[active].sid};
+  seqTouch = performance.now();            // stay on the sequence tab
+  applySelection(picked, null);
+  sfMark(true);
+}
+function sfStep(d) {
+  const n = sf.hits.length; if (!n) return;
+  sfGo(sf.went ? (sf.cur + d + n) % n : d > 0 ? sf.cur : (sf.cur - 1 + n) % n);
+}
+function sfShow(on) {
+  if (on && !($('#seqOn').checked && seqData.length)) return;
+  sf.open = on;
+  if (on) btab = 'seq';
+  bottomUpdate();
+  if (on) { sfSearch(); sfMark(true); const q = $('#sfQ'); q.focus(); q.select(); }
+  else { sf.hits = []; sf.cur = -1; sfMark(); $('#sfQ').blur(); }
+}
+$('#sfOpen').onclick = () => sfShow(true);
+$('#sfX').onclick = () => sfShow(false);
+$('#sfNext').onclick = () => sfStep(1);
+$('#sfPrev').onclick = () => sfStep(-1);
+$('#sfQ').addEventListener('input', () => { sf.cur = -1; sfSearch(); sfMark(true); });
+// Esc closes from the buttons too (after "select all" the focus is on a button)
+$('#seqFind').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'sfQ') { e.preventDefault(); sfStep(e.shiftKey ? -1 : 1); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); sfShow(false); }
+});
+// every match of one structure becomes the selection (to save it, colour it …): the structure of the current match
+$('#sfAll').onclick = () => {
+  const cur = sf.hits[sf.cur]; if (!cur || !comp) return;
+  const sid = seqData[cur.c].sid, i = structs.findIndex(x => x.sid === sid); if (i < 0) return;
+  if (i !== active) activate(i);
+  const st = comp.structure, seen = new Set(), picked = [];
+  let n = 0, other = 0;
+  sf.hits.forEach(h => {
+    const row = seqData[h.c];
+    if (row.sid !== sid) { other++; return; }
+    n++;
+    row.res.slice(h.a, h.b + 1).forEach(r => { const f = focusOf(st.getAtomProxy(r.ti)), key = focusKey(f); if (!seen.has(key)) { seen.add(key); picked.push(f); } });
+  });
+  focusRef = null; seqTouch = performance.now();
+  focusStay = true;                        // matches lie all over the structure: no zoom
+  try { applySelection(picked, null); } finally { focusStay = false; }
+  status(`配列の一致 ${n} か所（${picked.length} 残基）を選択しました${other ? `（ほかの構造の ${other} か所は含みません）` : ''}`);
+};
+// Ctrl/⌘+F opens the search; pressed again in the field it is left to the browser's own search
+addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'f') return;
+  if (e.target === $('#sfQ') || (e.target.closest && e.target.closest('textarea, [contenteditable]'))) return;
+  if (!($('#seqOn').checked && seqData.length)) return;
+  e.preventDefault(); sfShow(true);
+}, true);
 
 /* ---------- linked hover in the structure list, sequence strip and molecule window ---------- */
 let hl = null;
