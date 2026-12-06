@@ -22,7 +22,7 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 "Noto Sans JP",system-ui,sans-serif}
 /* no rubber-band bounce (iPad): the page and each scrolling panel stay put when dragged past their ends or when there is
    nothing to scroll; scrolling itself is unchanged */
-html,body,#side,#bpane,#seq,#flist,#ipane,#gpane,#upane,#spane,#mpane,#opane,#tpane{overscroll-behavior:none}
+html,body,#side,#bpane,#seq,#flist,#ipane,#gpane,#upane,#spane,#mpane,#dpane,#opane,#tpane{overscroll-behavior:none}
 #app{display:grid;grid-template-columns:var(--sw,380px) 7px minmax(0,1fr);height:100vh}
 #side{overflow-y:auto;overflow-x:hidden;background:var(--panel);border-right:1px solid var(--line);padding:12px 14px 40px}   /* no sideways scrolling: a pixel of rounding let the panel wobble sideways under a finger */
 main{position:relative;display:flex;flex-direction:column;min-height:0}
@@ -485,6 +485,19 @@ details.sec{margin-bottom:12px}
 #mpane .oph{display:flex;gap:6px;align-items:center;margin:-4px 0 4px;position:sticky;top:-4px;background:#0b0d11;padding:5px 0 3px;z-index:1}
 #mpane .oph button{font-size:11px;padding:1px 8px;white-space:nowrap;flex:none}
 #mpane .oph .small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#dpane{height:100%;box-sizing:border-box;overflow:auto;background:#0b0d11;color:#e8eaee;font-size:13px;padding:4px 10px 6px;display:none}
+#dpane .oph{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:-4px 0 4px;padding:5px 0 3px}
+#dpane .oph label{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;flex:none}
+#dpane .oph button,#dpane .oph select{font-size:11px;padding:1px 8px;white-space:nowrap;flex:none}
+#dpane .oph button.on{background:#5aa9ff33;border-color:var(--acc)}
+#devCap{width:80px;flex:none}
+.devBar{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--mute);flex:none}
+.devBar i{display:inline-block;width:70px;height:9px;border-radius:2px;background:linear-gradient(90deg,#2f6fe0,#fff,#e03a3a)}
+#devSum{margin:0 0 4px}
+#devPlot{position:relative;display:inline-block;cursor:crosshair;line-height:0}
+#devPlot svg{display:block;border-radius:4px}
+#devMark{position:absolute;width:8px;height:8px;border:1.5px solid #e0503a;border-radius:50%;display:none;pointer-events:none}
+#devTip{position:absolute;top:2px;display:none;pointer-events:none;background:#222;color:#fff;font-size:11px;line-height:1.3;padding:2px 7px;border-radius:4px;white-space:nowrap}
 #tpane{height:100%;box-sizing:border-box;background:#0b0d11;color:#e8eaee;font-size:13px;padding:4px 10px 6px;display:none;flex-direction:column}
 #tpane .oph{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:2px 0 4px;flex:none}
 #tpane .oph select,#tpane .oph button{font-size:12px}
@@ -634,7 +647,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="small" id="dropHint" style="margin:-2px 0 6px">構造（.pdb / .cif）・セッション（.json / .pse）・マップ（.map / .mrc / .ccp4）・MTZ は、画面のどこにでもドラッグ＆ドロップで開けます</div>
   <div class="row" id="globalTools" style="display:none" title="この行の操作は、開いているすべての構造に効きます">
     <span class="small">全構造：</span>
-    <select id="colorBy" style="flex:1;min-width:0" title="開いているすべての構造の色分けをまとめて変えます。構造ごとに変えるときは、下の構造パネルの「色・表示形式」で選びます"><option value="mixed" hidden>色: 構造ごとに異なる</option><option value="chain">色: Chainごと（標準）</option><option value="chain-okabe" title="色覚の多様性に配慮した Okabe-Ito の8色">色: Chainごと（Okabe-Ito・色覚配慮）</option><option value="chain-pastel">色: Chainごと（パステル）</option><option value="chain-gray">色: 全部グレー</option><option value="struct">色: 構造ごとに単色</option><option value="rainbowcb" title="色覚の多様性に配慮した配色（viridis）">色: N末→C末（紫→緑→黄）</option><option value="aatype" title="アミノ酸を性質の種類ごとに塗ります（疎水性・芳香族・正電荷・負電荷・極性・Cys・Gly・Pro）">色: アミノ酸の種類</option><option value="charge" title="正電荷（Lys・Arg）を青、負電荷（Asp・Glu）を赤、His を水色（側鎖の pKa が約 6 で、環境によって正電荷をもつため）、それ以外を灰色で塗ります">色: 電荷（＋青・−赤）</option><option value="chargex" title="電荷の色分けに加えて、Cys を黄色で塗ります（Zn フィンガー・Fe-S クラスター・ジスルフィド結合を見つけやすくするため）">色: 電荷＋His・Cys</option><option value="hydro" title="非極性（疎水性）を橙、極性（親水性）を青緑で塗ります">色: 極性（疎水性・親水性）</option><option value="ss" title="ヘリックス（αヘリックス・3₁₀ヘリックス）を赤、βストランドを水色、それ以外を薄い灰色で塗ります。二次構造の判定方法は構造パネルで切り替えられます">色: 二次構造（ヘリックス赤・β水色）</option><option value="plddt" title="AlphaFold などの予測構造の信頼度。B 因子の欄に入っている値で、AlphaFold Database と同じ4段階の色で塗ります（ColabFold などで予測した手元のファイルにも使えます）">色: pLDDT（予測の信頼度）</option></select>
+    <select id="colorBy" style="flex:1;min-width:0" title="開いているすべての構造の色分けをまとめて変えます。構造ごとに変えるときは、下の構造パネルの「色・表示形式」で選びます"><option value="mixed" hidden>色: 構造ごとに異なる</option><option value="chain">色: Chainごと（標準）</option><option value="chain-okabe" title="色覚の多様性に配慮した Okabe-Ito の8色">色: Chainごと（Okabe-Ito・色覚配慮）</option><option value="chain-pastel">色: Chainごと（パステル）</option><option value="chain-gray">色: 全部グレー</option><option value="struct">色: 構造ごとに単色</option><option value="rainbowcb" title="色覚の多様性に配慮した配色（viridis）">色: N末→C末（紫→緑→黄）</option><option value="aatype" title="アミノ酸を性質の種類ごとに塗ります（疎水性・芳香族・正電荷・負電荷・極性・Cys・Gly・Pro）">色: アミノ酸の種類</option><option value="charge" title="正電荷（Lys・Arg）を青、負電荷（Asp・Glu）を赤、His を水色（側鎖の pKa が約 6 で、環境によって正電荷をもつため）、それ以外を灰色で塗ります">色: 電荷（＋青・−赤）</option><option value="chargex" title="電荷の色分けに加えて、Cys を黄色で塗ります（Zn フィンガー・Fe-S クラスター・ジスルフィド結合を見つけやすくするため）">色: 電荷＋His・Cys</option><option value="hydro" title="非極性（疎水性）を橙、極性（親水性）を青緑で塗ります">色: 極性（疎水性・親水性）</option><option value="ss" title="ヘリックス（αヘリックス・3₁₀ヘリックス）を赤、βストランドを水色、それ以外を薄い灰色で塗ります。二次構造の判定方法は構造パネルで切り替えられます">色: 二次構造（ヘリックス赤・β水色）</option><option value="plddt" title="AlphaFold などの予測構造の信頼度。B 因子の欄に入っている値で、AlphaFold Database と同じ4段階の色で塗ります（ColabFold などで予測した手元のファイルにも使えます）">色: pLDDT（予測の信頼度）</option><option value="dev" hidden title="重ね合わせたあとの、相手の残基との Cα 間距離で塗ります（画面下の「残基ごとのずれ」タブで切り替え）">色: 重ね合わせのずれ（青→白→赤）</option></select>
     <button id="closeAll" style="flex:none" title="開いている構造とマップをすべて閉じます（確認が出ます）">すべて閉じる</button>
   </div>
   <div id="structs"></div>
@@ -1148,12 +1161,12 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div id="drop">ここにドロップ（構造・マップ・MTZ・マップ係数・セッション）</div>
   </div>
   <div id="seqbar" title="ドラッグで下の欄の高さを変更（ダブルクリックで元の高さ）"></div>
-  <div id="btabs"><button data-b="p-struct" class="pb">構造</button><button data-b="p-ana" class="pb">解析</button><button data-b="p-map" class="pb">電子密度</button><button data-b="p-view" class="pb pl">表示・出力</button><button data-b="seq">配列</button><button data-b="ix">相互作用<span id="btIxN"></span></button><button data-b="ifc" title="チェーン間の相互作用と界面面積の解析結果">チェーン間の相互作用と界面面積</button><button data-b="grp" title="保存した選択と最近の選択の履歴">保存した選択<span id="btGrN"></span></button><button data-b="scn" title="保存したシーンの一覧（押すとその表示に移ります）">シーン<span id="btScN"></span></button><button data-b="mut" title="「解析」タブの「変異の位置」と「構造上で置き換えてみる」の結果">変異</button><button data-b="meas" title="測った距離・角度・二面角の一覧">測定<span id="btMeN"></span></button><button data-b="txt" title="解析の結果と表示中の図から、図の説明文（Figure legend）・本文（Results）・Methods の下書きを作ります">図の説明文</button><button data-b="log" title="これまでの操作とその結果の記録（新しいものが下）">操作の記録</button><div id="seqFind"><span class="sfI" title="Ctrl／⌘＋F でここにカーソルが入ります">🔍</span><input type="text" id="sfQ" placeholder="配列を検索" spellcheck="false" autocomplete="off" autocapitalize="characters" title="1文字表記の配列で探します（すべての構造・Chain）。X または . は任意の1残基、[ST] は S か T、[^P] または {P} は P 以外、x(2,4) は 2〜4 残基。未モデルの区間をまたぐ一致は数えません。Enter で次、Shift＋Enter で前の一致を選択してズーム"><span id="sfN"></span><button id="sfPrev" title="前の一致を選択してズーム（Shift＋Enter）">▲</button><button id="sfNext" title="次の一致を選択してズーム（Enter）">▼</button><button id="sfAll" title="一致した残基をすべて選択します（保存した選択にできます）">すべて選択</button><button id="sfX" title="検索を消す（Esc）">✕</button></div></div>
+  <div id="btabs"><button data-b="p-struct" class="pb">構造</button><button data-b="p-ana" class="pb">解析</button><button data-b="p-map" class="pb">電子密度</button><button data-b="p-view" class="pb pl">表示・出力</button><button data-b="seq">配列</button><button data-b="ix">相互作用<span id="btIxN"></span></button><button data-b="ifc" title="チェーン間の相互作用と界面面積の解析結果">チェーン間の相互作用と界面面積</button><button data-b="grp" title="保存した選択と最近の選択の履歴">保存した選択<span id="btGrN"></span></button><button data-b="scn" title="保存したシーンの一覧（押すとその表示に移ります）">シーン<span id="btScN"></span></button><button data-b="mut" title="「解析」タブの「変異の位置」と「構造上で置き換えてみる」の結果">変異</button><button data-b="meas" title="測った距離・角度・二面角の一覧">測定<span id="btMeN"></span></button><button data-b="dev" title="重ね合わせた構造どうしの、残基ごとの Cα 間距離・主鎖 RMSD のグラフ">残基ごとのずれ</button><button data-b="txt" title="解析の結果と表示中の図から、図の説明文（Figure legend）・本文（Results）・Methods の下書きを作ります">図の説明文</button><button data-b="log" title="これまでの操作とその結果の記録（新しいものが下）">操作の記録</button><div id="seqFind"><span class="sfI" title="Ctrl／⌘＋F でここにカーソルが入ります">🔍</span><input type="text" id="sfQ" placeholder="配列を検索" spellcheck="false" autocomplete="off" autocapitalize="characters" title="1文字表記の配列で探します（すべての構造・Chain）。X または . は任意の1残基、[ST] は S か T、[^P] または {P} は P 以外、x(2,4) は 2〜4 残基。未モデルの区間をまたぐ一致は数えません。Enter で次、Shift＋Enter で前の一致を選択してズーム"><span id="sfN"></span><button id="sfPrev" title="前の一致を選択してズーム（Shift＋Enter）">▲</button><button id="sfNext" title="次の一致を選択してズーム（Enter）">▼</button><button id="sfAll" title="一致した残基をすべて選択します（保存した選択にできます）">すべて選択</button><button id="sfX" title="検索を消す（Esc）">✕</button></div></div>
   <div id="bpane"><div id="seq"></div><div id="flist"></div><div id="ipane"><div class="row" id="ifTools" style="display:none">    <label><input type="checkbox" id="ifShow" checked> 3D表示</label><label class="small" title="界面の残基にラベル（残基名）を付けます。表記・大きさ・Chain名を付けるかは「表示・出力」タブのラベル設定で変えます"><input type="checkbox" id="ifLabels"> ラベル</label><span id="ifLblCh" title="ラベルを付ける Chain（押すと切り替え）"></span><label class="small"><input type="checkbox" id="ifDist"> 距離</label><label class="small" title="界面の残基から決めた距離の範囲だけをふつうに描き、ほかを薄くするか隠します。「相互作用する残基だけ」は、表示中の相互作用に関わる残基の部分だけカートゥーンをふつうに描き、ほかを薄くします（広い範囲にわたる相互作用を見渡すとき）">表示範囲 <select data-emph="zone"><option value="off">全体</option><option value="fade">界面の周りだけ（ほかは薄く）</option><option value="hide">界面の周りだけ（ほかは隠す）</option><option value="res">相互作用する残基だけ（ほかは薄く）</option></select></label><label class="small" id="ifZr">半径 <select data-emph="zr"><option value="6">6 Å</option><option value="8">8 Å</option><option value="10">10 Å</option><option value="12">12 Å</option><option value="15">15 Å</option></select></label><button id="ifOpts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button>        <button id="ifCopy" title="残した結果を1行ずつ並べた比較表（界面面積・埋没表面積・相互作用の数）をコピー（TSV）">比較表をコピー</button>    <button id="ifClear" title="残した結果をすべて消し、種類のチェックなどを初期値に戻します">すべて消す</button>  </div><div id="ifList"></div></div><div id="gpane"><div class="small" id="gdesc">残基を選んで分子ウィンドウ左上の「★ 選択を保存」を押すと、名前を付けてここに残せます。左のチェックを入れると、その残基を選んだ色で常に表示します。セッションにも入ります。</div><div id="groups"></div></div><div id="upane"><div id="upMm" style="display:none"><div class="uph">構造上で置き換えた結果</div><div id="mmRes"></div></div><div id="upMut" style="display:none"><div class="uph">変異の位置</div><div id="mutHist"></div><div class="row" id="mutTools" style="display:none">
     <label><input type="checkbox" id="mutShow" checked> 3D表示</label>
     <button id="mutSelAll" title="変異の位置をまとめて選択し、それぞれの相互作用を分子ウィンドウに出します">まとめて選択</button>
     <button id="mutCopy">表をコピー（TSV）</button>
-  </div><div id="mutList"></div></div></div><div id="spane"><div class="oph"><button id="scnAdd">＋ 今の表示を追加</button><button id="scnSpin" title="その場で回転するだけのシーンを追加します（角度・秒数・向きは行の中で変えられます）">＋ 回転を追加</button><button id="scnClear">すべて消す</button><span class="small" title="PgUp／PgDn で前後のシーンに移れます">名前を押すとその表示に移動（選択を示す青いハイライトは動画・画像には表示されません）</span></div><div id="vidBar"><b>🎥 動画</b><span class="small">チェックしたシーンを上から順に</span><label title="次のシーンへ移るのにかける時間">移動 <input type="number" id="vidMove" value="2" min="0.2" max="20" step="0.5"> 秒</label><label title="各シーンで止まっている時間">停止 <input type="number" id="vidHold" value="1.5" min="0" max="30" step="0.5"> 秒</label><label title="動画の大きさ。16:9 は分子ウィンドウの中に横長の枠をとって録画します">サイズ <select id="vidSize"><option value="1920x1080">1920×1080（16:9）</option><option value="1280x720">1280×720（16:9）</option><option value="view">画面のまま</option></select></label><label title="図用ラベル・測定値・スケールバーを動画に入れます"><input type="checkbox" id="vidLbl" checked> ラベルも入れる</label><span class="small" id="vidTotal" title="移動・停止・回転の時間の合計（表面などの計算を待つと少し長くなります）"></span><button id="vidPlay" title="録画せずに、動画と同じ流れで再生します">▶ 通して再生</button><button id="vidRec" class="pri" title="チェックしたシーンを順に再生しながら録画し、動画ファイルとして保存します（Esc で中止）">● 動画に書き出す</button></div><div id="scnList"></div></div><div id="mpane"><div class="oph"><button id="measCopy">一覧をコピー</button><button id="measAll">すべて隠す</button><button id="measClear">すべて消す</button><span class="small">分子ウィンドウ右上の「📏 測定」を押して原子をタップすると、ここに並びます</span></div><div id="measList"></div></div><div id="tpane"><div class="oph"><select id="txtSrc" title="何についての文か：表示中の図、または「チェーン間の相互作用と界面面積」の表の解析"></select><select id="txtDoc"><option value="leg">図の説明文（Legend）</option><option value="res">本文（Results）</option><option value="met">Methods と引用文献</option></select><select id="txtLang"><option value="en">English</option><option value="ja">日本語</option></select><button data-k="txtcopy">コピー</button><button data-k="txtall" title="説明文・本文・Methods・引用文献をまとめてコピーします">全部コピー</button><span class="small" id="txtNote"></span></div><textarea id="txtBox" spellcheck="false" data-notr title="下書きです。ここで書き直してからコピーできます（書き直した文は保存されません）"></textarea></div><div id="opane"><div class="oph"><button data-k="opcopy">コピー</button><button data-k="opclear">消去</button><span class="small">このページを開いてからの操作の記録です（新しいものが下）</span></div><div id="oplog" data-notr></div></div></div>
+  </div><div id="mutList"></div></div></div><div id="spane"><div class="oph"><button id="scnAdd">＋ 今の表示を追加</button><button id="scnSpin" title="その場で回転するだけのシーンを追加します（角度・秒数・向きは行の中で変えられます）">＋ 回転を追加</button><button id="scnClear">すべて消す</button><span class="small" title="PgUp／PgDn で前後のシーンに移れます">名前を押すとその表示に移動（選択を示す青いハイライトは動画・画像には表示されません）</span></div><div id="vidBar"><b>🎥 動画</b><span class="small">チェックしたシーンを上から順に</span><label title="次のシーンへ移るのにかける時間">移動 <input type="number" id="vidMove" value="2" min="0.2" max="20" step="0.5"> 秒</label><label title="各シーンで止まっている時間">停止 <input type="number" id="vidHold" value="1.5" min="0" max="30" step="0.5"> 秒</label><label title="動画の大きさ。16:9 は分子ウィンドウの中に横長の枠をとって録画します">サイズ <select id="vidSize"><option value="1920x1080">1920×1080（16:9）</option><option value="1280x720">1280×720（16:9）</option><option value="view">画面のまま</option></select></label><label title="図用ラベル・測定値・スケールバーを動画に入れます"><input type="checkbox" id="vidLbl" checked> ラベルも入れる</label><span class="small" id="vidTotal" title="移動・停止・回転の時間の合計（表面などの計算を待つと少し長くなります）"></span><button id="vidPlay" title="録画せずに、動画と同じ流れで再生します">▶ 通して再生</button><button id="vidRec" class="pri" title="チェックしたシーンを順に再生しながら録画し、動画ファイルとして保存します（Esc で中止）">● 動画に書き出す</button></div><div id="scnList"></div></div><div id="mpane"><div class="oph"><button id="measCopy">一覧をコピー</button><button id="measAll">すべて隠す</button><button id="measClear">すべて消す</button><span class="small">分子ウィンドウ右上の「📏 測定」を押して原子をタップすると、ここに並びます</span></div><div id="measList"></div></div><div id="dpane"><div class="oph"><select id="devSel" title="どの重ね合わせを見るか（動かした構造 → 基準）"></select><select id="devKind" title="Cα 距離：対応する残基の Cα 原子どうしの距離。主鎖 RMSD：対応する残基の N・Cα・C・O の 4 原子（両方にあるもの）の RMSD"><option value="ca">Cα 距離</option><option value="bb">主鎖 RMSD</option></select><select id="devScope" title="重ね合わせを一部の Chain だけで行ったときに、グラフと集計に入れる範囲。ほかの Chain は、配列が最もよく合う基準側の Chain（一致 30% 以上）と対応付けます"><option value="all">すべての Chain を比べる</option><option value="fit">重ね合わせに使った Chain だけ</option></select><label id="devOverL" class="small" title="同じ基準に重ね合わせた構造を、1 つのグラフに色を変えて重ねます。横軸は基準の構造の残基になります"><input type="checkbox" id="devOver"> 同じ基準の構造を重ねる</label><label class="small" title="この値に線を引き、超える残基の数を Chain ごとに数えます（0 で線なし）">しきい値 <input type="number" id="devThr" min="0" max="50" step="0.1" value="1.5" style="width:52px"> Å</label><button id="devColor" title="動かした構造を Cα 距離で塗ります（青 0 Å → 白 → 赤。対応のない残基は灰色）。もう一度押すと元の色に戻ります">ずれで色分け</button><span class="devBar" title="色分けの目盛り：0 Å＝青、右の値以上＝赤"><span>0</span><i></i><span id="devCapV">4 Å 以上</span></span><input type="range" id="devCap" min="1" max="10" step="0.5" value="4" title="赤にする距離（1〜10 Å）"><button id="devCopy" title="残基ごとの値を、表計算ソフトに貼れる形でコピーします">表をコピー</button><button id="devSave" title="グラフを SVG ファイルに保存します（Illustrator や Inkscape で手直しできます）">SVG を保存</button><span class="small">点を押すとその残基へ移動</span></div><div id="devSum" class="small"></div><div id="devPlot" data-notr></div></div><div id="tpane"><div class="oph"><select id="txtSrc" title="何についての文か：表示中の図、または「チェーン間の相互作用と界面面積」の表の解析"></select><select id="txtDoc"><option value="leg">図の説明文（Legend）</option><option value="res">本文（Results）</option><option value="met">Methods と引用文献</option></select><select id="txtLang"><option value="en">English</option><option value="ja">日本語</option></select><button data-k="txtcopy">コピー</button><button data-k="txtall" title="説明文・本文・Methods・引用文献をまとめてコピーします">全部コピー</button><span class="small" id="txtNote"></span></div><textarea id="txtBox" spellcheck="false" data-notr title="下書きです。ここで書き直してからコピーできます（書き直した文は保存されません）"></textarea></div><div id="opane"><div class="oph"><button data-k="opcopy">コピー</button><button data-k="opclear">消去</button><span class="small">このページを開いてからの操作の記録です（新しいものが下）</span></div><div id="oplog" data-notr></div></div></div>
 </main>
 </div>
 <div id="pop"></div>
@@ -1309,6 +1322,34 @@ const EXACT = new Map(Object.entries({
   'リガンド・イオンの表示名を変更': 'Rename ligand or ion display label', 'リガンド・イオンを構造から削除': 'Delete ligand or ion from structure',
   'この種類の表示名を変更': 'Rename this group display label', 'この種類をすべて構造から削除': 'Delete all of this group from structure',
   '構造から削除できませんでした': 'Could not delete from the structure',
+  "残基ごとのずれ": "Deviation per residue",
+  "同じ基準の構造を重ねる": "Overlay structures on the same reference",
+  "同じ基準に重ね合わせた構造を、1 つのグラフに色を変えて重ねます。横軸は基準の構造の残基になります": "Draws the structures superposed on the same reference in one plot, a colour each. The x axis is then the residues of the reference",
+  "しきい値": "Threshold",
+  "この値に線を引き、超える残基の数を Chain ごとに数えます（0 で線なし）": "Draws a line at this value and counts the residues above it for each chain (0: no line)",
+  "重ね合わせた構造どうしの、残基ごとの Cα 間距離・主鎖 RMSD のグラフ": "Plot of the Cα distance and main-chain RMSD of each residue between superposed structures",
+  "どの重ね合わせを見るか（動かした構造 → 基準）": "Which superposition to show (moved structure → reference)",
+  "Cα 距離：対応する残基の Cα 原子どうしの距離。主鎖 RMSD：対応する残基の N・Cα・C・O の 4 原子（両方にあるもの）の RMSD": "Cα distance: between the Cα atoms of the paired residues. Main-chain RMSD: over N, Cα, C and O of the paired residues (those present in both)",
+  "Cα 距離": "Cα distance",
+  "主鎖 RMSD": "Main-chain RMSD",
+  "重ね合わせを一部の Chain だけで行ったときに、グラフと集計に入れる範囲。ほかの Chain は、配列が最もよく合う基準側の Chain（一致 30% 以上）と対応付けます": "When only some chains were used for the superposition: what the plot and the summary include. Each other chain is paired with the reference chain of similar sequence (at least 30% identical) that lies closest after the superposition",
+  "すべての Chain を比べる": "Compare all chains",
+  "重ね合わせに使った Chain だけ": "Only the chains used for the fit",
+  "動かした構造を Cα 距離で塗ります（青 0 Å → 白 → 赤。対応のない残基は灰色）。もう一度押すと元の色に戻ります": "Colours the moved structure by Cα distance (blue 0 Å → white → red; unpaired residues grey). Press again for the colours it had",
+  "ずれで色分け": "Colour by deviation",
+  "色分けを戻す": "Back to its colours",
+  "色分けの目盛り：0 Å＝青、右の値以上＝赤": "Colour scale: 0 Å blue; the value on the right and more, red",
+  "赤にする距離（1〜10 Å）": "Distance drawn red (1–10 Å)",
+  "残基ごとの値を、表計算ソフトに貼れる形でコピーします": "Copies the values per residue, ready to paste into a spreadsheet",
+  "表をコピー": "Copy table",
+  "SVG を保存": "Save SVG",
+  "グラフを SVG ファイルに保存します（Illustrator や Inkscape で手直しできます）": "Saves the plot as an SVG file (editable in Illustrator or Inkscape)",
+  "点を押すとその残基へ移動": "Click a point to go to that residue",
+  "この値を計算できる残基がありません": "No residue has this value",
+  "残基ごとのずれの表をコピーしました（表計算ソフトに貼り付けられます）": "Copied the table of deviations per residue (paste it into a spreadsheet)",
+  "グラフを SVG で保存しました（Illustrator や Inkscape で手直しできます）": "Saved the plot as SVG (editable in Illustrator or Inkscape)",
+  "色: 重ね合わせのずれ（青→白→赤）": "Colour: deviation after superposition (blue→white→red)",
+  "重ね合わせたあとの、相手の残基との Cα 間距離で塗ります（画面下の「残基ごとのずれ」タブで切り替え）": "Colours by the Cα distance to the paired residue after a superposition (switched in the \"Deviation per residue\" tab below)",
   "見る・動かす": "View and move",
   "選ぶ": "Select",
   "選択を消す・全体表示に戻す": "Clear the selection, back to the whole view",
@@ -1799,6 +1840,9 @@ const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベー�
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
 const PATTERNS = [
   P(/^PNG を書き出します：(.+?) × (.+?) px（(\d+) dpi で (.+?) × (.+?) mm(、透過背景)?）。変えるときは ⚙（「表示・出力」タブ ④）$/, (m, w, h, d, a, b, t) => `Exports a PNG: ${w} × ${h} px (${a} × ${b} mm at ${d} dpi${t ? ', transparent background' : ''}). Change it with ⚙ (Display & export tab ④)`),
+  P(/^(\d+(?:\.\d+)?) Å 以上$/, (m, v) => `${v} Å and more`),
+  P(/^(.+) → (.+)（(.+)）　(すべての Chain|重ね合わせに使った Chain)：対応 (\d+) 残基　平均 ([\d.]+) Å・中央値 ([\d.]+) Å・最大 ([\d.]+) Å（(.+?)）(?:　([\d.]+) Å を超える残基 (\d+)\/(\d+)（([\d.]+)%）)?$/, (m, a, b, me, sc, n, av, md, mx, top, th, ov, tot, pc) => `${a} → ${b} (${tr(me)})   ${sc === 'すべての Chain' ? 'all chains' : 'chains used for the fit'}: ${n} residue pairs   mean ${av} Å, median ${md} Å, max ${mx} Å (${top})` + (th ? `   over ${th} Å: ${ov}/${tot} (${pc}%)` : '')),
+  P(/^(.+) を重ね合わせのずれ（Cα 距離）で塗りました：0 Å＝青、([\d.]+) Å＝白、([\d.]+) Å 以上＝赤、対応のない残基＝灰色$/, (m, a, w, r) => `${a} coloured by deviation after superposition (Cα distance): 0 Å blue, ${w} Å white, ${r} Å and more red, unpaired residues grey`),
   P(/^(.+)：水素原子を「(.+)」にしました$/, (m, n, v) => `${n}: hydrogens set to "${tr(v)}"`),
   P(/^([\d,]+) 個$/, (m, n) => `${n} atoms`),
   P(/^配列の一致 (\d+) か所（(\d+) 残基）を選択しました(?:（ほかの構造の (\d+) か所は含みません）)?$/, (m, a, b, c) => `Selected ${a} sequence match${a === '1' ? '' : 'es'} (${b} residues)${c ? ` (${c} in other structures not included)` : ''}`),
@@ -2199,7 +2243,7 @@ function setLang(l) {
 }
 $('#lang').onchange = e => setLang(e.target.value);
 /* sidebar tabs */
-var mobOn = false, mobReady = false, bpaneMode = () => {}, bpaneTall = () => {};
+var mobOn = false, mobReady = false, bpaneMode = () => {}, bpaneTall = () => {}, bpaneNeed = () => {};
 function showTab(t) {
   showTabRaw(t);
   if (mobOn && mobReady && btab !== 'p-' + t) { btab = 'p-' + t; bottomUpdate(); }
@@ -3376,7 +3420,7 @@ function caList(st, ch) {
   st.eachResidue(r => {
     const ca = r.getAtomIndexByName('CA'); if (ca === undefined) return;
     const a = st.getAtomProxy(ca);
-    out.push({chain: r.chainname, key: `${r.chainname}|${r.resno}|${r.inscode || ''}`, rkey: `${r.resno}|${r.inscode || ''}`, one: ONE[r.resname] || 'X', p: [a.x, a.y, a.z]});
+    out.push({ri: r.index, chain: r.chainname, key: `${r.chainname}|${r.resno}|${r.inscode || ''}`, rkey: `${r.resno}|${r.inscode || ''}`, one: ONE[r.resname] || 'X', p: [a.x, a.y, a.z]});
   }, new NGL.Selection((ch === '*' ? 'protein' : `:${ch} and protein`) + ' and /0'));
   return out;
 }
@@ -3477,6 +3521,7 @@ function superposeActive(refIdx, mode, chM, chR) {
   const prev = structs[active].xf || {R: [[1,0,0],[0,1,0],[0,0,1]], t: [0, 0, 0]};
   const Rm = [0, 1, 2].map(r => [0, 1, 2].map(c => res.rt.R[r][0]*prev.R[0][c] + res.rt.R[r][1]*prev.R[1][c] + res.rt.R[r][2]*prev.R[2][c]));
   structs[active].xf = {R: Rm, t: applyRT(res.rt, prev.t)};
+  devSet(structs[active], ref, A, B, aln, method, chM === '*' && chR === '*');
   return {...res, ident: 100 * ident / aln.length, method, tm, coverage: supCoverage(A, B, aln, res.rt)};
 }
 // Count geometrically close pairs under the transform that actually appears in the viewer.
@@ -3520,6 +3565,7 @@ $('#supRun').onclick = () => {
     `TM-score ${r.tm.toFixed(2)}（短い方の長さで規格化）。対応ペアの配列一致 ${r.ident.toFixed(0)}%。`);
   showSupCoverage($('#supInfo'), r.coverage);
   if (maps.length) appendSupLine($('#supInfo'), mapWarn().trim());
+  devShow(structs[active]);
   status(`${structs[active].name} を ${ref.name} に重ね合わせました（${SUP_NAME[r.method]}）: RMSD ${r.rmsd.toFixed(2)} Å（${r.n} Cα）、TM-score ${r.tm.toFixed(2)}`);
 };
 $('#supAll').onclick = () => {
@@ -3555,11 +3601,13 @@ $('#supAll').onclick = () => {
     showSupCoverage(info, r.coverage);
   }
   if (succeeded && maps.length) appendSupLine(info, mapWarn().trim());
+  if (succeeded) devShow(structs.find(S => S.supDev && S.supDev.refSid === ref.sid));
   status(summary, succeeded === 0);
 };
 $('#supUndo').onclick = () => {
   const st = structs[active]; if (!st || !st.orig) return status('この構造は動かしていません');
   setPositions(st, st.orig); st.xf = null;
+  devClear([st, ...devUsers(st)]);
   afterMove('元の位置に戻しました。');
   status(`${st.name} を元の位置に戻しました`);
 };
@@ -3570,6 +3618,227 @@ function applyXf(st, xf) {
   for (let i = 0; i < cur.length; i += 3) { const q = applyRT(xf, [cur[i], cur[i + 1], cur[i + 2]]); out[i] = q[0]; out[i + 1] = q[1]; out[i + 2] = q[2]; }
   setPositions(st, out); st.xf = xf;
 }
+
+/* ---------- deviation per residue after a superposition ----------
+   Every aligned residue pair (not only those within 5 Å: the far ones are what one looks for) keeps the distance between
+   its Cα atoms and the RMSD of its main-chain atoms N, Cα, C, O, read from the coordinates as superposed. Kept on the moved
+   structure (S.supDev, and structure.__dev: residue index -> Cα distance, for the colouring 'dev'); dropped when it or
+   its reference is moved again, since the numbers would no longer be those of the view. Not saved in sessions. */
+const DEV_BB = ['N', 'CA', 'C', 'O'], DEV_FIT = '#1f5fbf', DEV_REST = '#d0752a';
+function devSet(S, ref, A, B, aln, method, whole) {
+  devClear(devUsers(S));                      // S moved: what was superposed onto it no longer holds
+  const sa = S.comp.structure, sb = ref.comp.structure, ra = sa.getResidueProxy(), rb = sb.getResidueProxy(), pa = sa.getAtomProxy(), pb = sb.getAtomProxy();
+  /* Superposed on some chains only: the other protein chains are paired too (the question is often how far the rest
+     has moved when one chain is fixed). Candidates are the remaining chain pairs whose sequence alignment is at least
+     30% identical; among them the pairs lying closest as superposed (median Cα distance) are taken first, so that in a
+     complex of identical subunits each chain meets the subunit at its own place and not just any copy. */
+  const all = aln.map(([i, j]) => [A[i].ri, B[j].ri, true]);
+  if (!whole) {
+    const usedA = new Set(A.map(a => a.chain)), usedB = new Set(B.map(b => b.chain));
+    const byChain = (list, used) => { const m = new Map(); list.forEach(x => { if (used.has(x.chain)) return; if (!m.has(x.chain)) m.set(x.chain, []); m.get(x.chain).push(x); }); return m; };
+    const restA = byChain(caList(sa, '*'), usedA), restB = byChain(caList(sb, '*'), usedB), cand = [];
+    for (const [ca, la] of restA) for (const [cb, lb] of restB) {
+      const pr = alignSeq(la.map(x => x.one).join(''), lb.map(x => x.one).join(''));
+      if (pr.length < 3 || pr.filter(([i, j]) => la[i].one === lb[j].one).length < 0.3 * pr.length) continue;
+      const d = pr.map(([i, j]) => Math.hypot(la[i].p[0] - lb[j].p[0], la[i].p[1] - lb[j].p[1], la[i].p[2] - lb[j].p[2])).sort((x, y) => x - y);
+      cand.push({ca, cb, la, lb, pr, med: d[d.length >> 1]});
+    }
+    cand.sort((x, y) => x.med - y.med);
+    const doneA = new Set(), doneB = new Set();
+    for (const c of cand) {
+      if (doneA.has(c.ca) || doneB.has(c.cb)) continue;
+      doneA.add(c.ca); doneB.add(c.cb);
+      c.pr.forEach(([i, j]) => all.push([c.la[i].ri, c.lb[j].ri, false]));
+    }
+  }
+  const rows = all.map(([ia, ib, fit]) => {
+    ra.index = ia; rb.index = ib;
+    let sum = 0, n = 0, ca = null, ai = -1;
+    for (const nm of DEV_BB) {
+      const x = ra.getAtomIndexByName(nm), y = rb.getAtomIndexByName(nm); if (x === undefined || y === undefined) continue;
+      pa.index = x; pb.index = y;
+      const d2 = (pa.x - pb.x) ** 2 + (pa.y - pb.y) ** 2 + (pa.z - pb.z) ** 2;
+      if (nm === 'CA') { ca = Math.sqrt(d2); ai = x; }
+      sum += d2; n++;
+    }
+    return {ri: ia, ai, fit, ch: ra.chainname, rs: ra.resno, ic: ra.inscode || '', rn: ra.resname, rch: rb.chainname, rrs: rb.resno, ric: rb.inscode || '', rrn: rb.resname,
+      ca, bb: n ? Math.sqrt(sum / n) : null};
+  }).filter(r => r.ca !== null);
+  S.supDev = {refSid: ref.sid, refName: ref.name, method, rows};
+  sa.__dev = new Map(rows.map(r => [r.ri, r.ca]));
+  if (cmOf(S) === 'dev' && S === structs[active]) redrawColors();
+}
+const devUsers = X => structs.filter(T => T !== X && T.supDev && T.supDev.refSid === X.sid);
+function devClear(list) {
+  const back = active; let moved = false;
+  list.forEach(T => {
+    if (!T.supDev) return;
+    T.supDev = null;
+    const st = T.comp.structure; st.__dev = null;
+    if (st.__cmode === 'dev') { st.__cmode = ''; activate(structs.indexOf(T), true); redrawColors(); moved = true; }
+  });
+  if (moved) { activate(back, true); renderChains(); renderSeq(); }
+  dev.key = '';
+  try { bottomUpdate(); } catch (e) {}
+}
+const dev = {sid: null, kind: 'bb', scope: 'all', over: false, thr: 1.5, key: '', pts: [], at: -1};
+const devRows = S => S.supDev.rows.filter(r => devVal(r) != null && (dev.scope === 'all' || r.fit));
+/* bring the tab forward for the structure just superposed */
+function devShow(S) { if (!S || !S.supDev) return; dev.sid = S.sid; dev.key = ''; btab = 'dev'; bottomUpdate(); bpaneNeed(430); devRender(); }
+const devOf = () => structs.find(S => S.supDev && S.sid === dev.sid) || (structs[active] && structs[active].supDev ? structs[active] : structs.find(S => S.supDev));
+const devVal = r => dev.kind === 'bb' ? r.bb : r.ca;
+const devRes = (ch, rn, rs, ic) => `${ch ? ch + ':' : ''}${resLabel3(rn)}${rs}${ic}`;
+const devNice = v => { const p = 10 ** Math.floor(Math.log10(v)), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
+/* structures superposed on the same reference as S: drawn together along the reference's residues */
+const devMates = S => structs.filter(T => T.supDev && T.supDev.refSid === S.supDev.refSid);
+const DEV_SERIES = ['#1f5fbf', '#8a8f98', '#d0752a', '#2a9d5c', '#b0409a', '#c2a21a'];
+/* what is drawn: one series per structure. Alone, a structure is laid out along its own residues (chains used for the
+   fit blue, the others orange); several on one reference are laid out along the reference's residues, one colour each. */
+function devSeries(S) {
+  if (dev.over && devMates(S).length > 1) {
+    const list = [S, ...devMates(S).filter(T => T !== S)];
+    return list.map((T, k) => ({S: T, name: T.name, col: DEV_SERIES[k % DEV_SERIES.length],
+      pts: devRows(T).map(r => ({ch: r.rch, rs: r.rrs, ic: r.ric, rn: r.rrn, v: devVal(r), r}))}));
+  }
+  return [{S, name: S.name, col: null, pts: devRows(S).map(r => ({ch: r.ch, rs: r.rs, ic: r.ic, rn: r.rn, v: devVal(r), r}))}];
+}
+const devOver = (pts, ch) => { const q = ch === undefined ? pts : pts.filter(p => p.ch === ch), k = dev.thr > 0 ? q.filter(p => p.v > dev.thr).length : 0; return {k, n: q.length, t: q.length ? `${k}/${q.length} (${(100 * k / q.length).toFixed(1)}%)` : ''}; };
+function devStats(S) {
+  const rs = devRows(S), v = rs.map(devVal).sort((a, b) => a - b), n = v.length;
+  if (!n) return null;
+  const top = rs.reduce((a, r) => !a || devVal(r) > devVal(a) ? r : a, null);
+  return {n, mean: v.reduce((a, b) => a + b, 0) / n, med: n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2, max: v[n - 1], top, over: v.filter(x => x > dev.thr).length};
+}
+/* the plot as an SVG string: dark on white, as it is saved for a figure. One block per chain, a dot per residue pair,
+   residues named along x; a line at the threshold and, above each block, how many residues lie over it. */
+function devSvg(S, W) {
+  const en = LANG === 'en', ser = devSeries(S).filter(q => q.pts.length), multi = ser.length > 1, all = ser.flatMap(q => q.pts);
+  const single = !multi && ser[0], mixed = single && single.pts.some(p => p.r.fit) && single.pts.some(p => !p.r.fit);
+  const L = 50, R = 14, T = 34 + (dev.thr > 0 ? 12 * ser.length : 0), Bm = 78, H = T + 170 + Bm, GAP = 14;
+  const blocks = [];
+  all.forEach(p => { let b = blocks.find(x => x.ch === p.ch); if (!b) blocks.push(b = {ch: p.ch, lo: p.rs, hi: p.rs, names: new Map()}); b.lo = Math.min(b.lo, p.rs); b.hi = Math.max(b.hi, p.rs); if (!p.ic) b.names.set(p.rs, p.rn); });
+  const span = blocks.reduce((a, b) => a + (b.hi - b.lo + 1), 0), inner = W - L - R - GAP * (blocks.length - 1), k = inner / Math.max(1, span);
+  const ymax = Math.max(2, dev.thr * 1.2, devNice(Math.max(...all.map(p => p.v)) * 1.05)), ystep = devNice(ymax / 4), Y = v => T + (H - T - Bm) * (1 - v / ymax);
+  const f = x => x.toFixed(1), ink = '#222', pts = [], y0 = H - Bm;
+  let x0 = L, g = '', ax = '';
+  for (let v = 0; v <= ymax + 1e-9; v += ystep) ax += `<line x1="${L}" x2="${W - R}" y1="${f(Y(v))}" y2="${f(Y(v))}" stroke="${v ? '#e2e5ea' : ink}" stroke-width="1"/><text x="${L - 6}" y="${f(Y(v) + 3.5)}" text-anchor="end">${+v.toFixed(2)}</text>`;
+  ax += `<line x1="${L}" x2="${L}" y1="${T}" y2="${y0}" stroke="${ink}"/>`;
+  const tstep = Math.max(1, devNice(11.5 / k)), rad = Math.max(1.6, Math.min(2.6, k * 0.42));
+  blocks.forEach((b, bi) => {
+    const w = (b.hi - b.lo + 1) * k, X = rs => x0 + (rs - b.lo + 0.5) * k;
+    let dots = '', ticks = '', cnt = '';
+    ser.forEach((q, si) => {
+      let d = '';
+      q.pts.forEach(p => { if (p.ch !== b.ch) return; const x = X(p.rs), y = Y(p.v), col = q.col || (p.r.fit ? DEV_FIT : DEV_REST); d += `<circle cx="${f(x)}" cy="${f(y)}" r="${rad.toFixed(1)}" fill="${col}"/>`; pts.push({x, y, p, q}); });
+      dots += `<g id="${esc(('points-' + (multi ? q.name + '-' : '') + (b.ch || '_')).replace(/[^\w\-]+/g, '_'))}">${d}</g>`;
+      const o = devOver(q.pts, b.ch);
+      if (dev.thr > 0 && o.n) cnt += `<text x="${f(x0 + w / 2)}" y="${30 + 12 * si}" text-anchor="middle" font-size="10" fill="${q.col || ink}">${o.t}</text>`;
+    });
+    for (let t = Math.ceil(b.lo / tstep) * tstep; t <= b.hi; t += tstep) {
+      const nm = b.names.get(t);
+      ticks += `<line x1="${f(X(t))}" x2="${f(X(t))}" y1="${y0}" y2="${y0 + 4}" stroke="${ink}"/><text transform="translate(${f(X(t) + 3.2)} ${y0 + 7}) rotate(-90)" text-anchor="end" font-size="9.5">${nm ? esc(resLabel3(nm)) : ''}${t}</text>`;
+    }
+    g += `<g id="chain-${esc(b.ch || '_')}">${dots}<g id="ticks-${esc(b.ch || '_')}">${ticks}</g>${cnt}` +
+      (bi ? `<line x1="${f(x0 - GAP / 2)}" x2="${f(x0 - GAP / 2)}" y1="${T - 4}" y2="${y0 + 46}" stroke="#9aa0a8" stroke-width="0.8"/>` : '') +
+      `<text x="${f(x0 + w / 2)}" y="${H - 20}" text-anchor="middle" font-weight="600">${b.ch ? 'Chain ' + esc(b.ch) : ''}</text></g>`;
+    x0 += w + GAP;
+  });
+  dev.pts = pts;
+  const refName = S.supDev.refName, yl = dev.kind === 'bb' ? (en ? 'Main-chain RMSD (Å)' : '主鎖 RMSD (Å)') : (en ? 'Cα distance (Å)' : 'Cα 距離 (Å)');
+  const title = multi ? (en ? `Superposed on ${refName}` : `基準 ${refName} への重ね合わせ`) : (en ? `${S.name} superposed on ${refName}` : `${S.name} を ${refName} に重ね合わせ`);
+  let leg = '', lx = W - R;
+  const key = (col, text) => { const w = 22 + text.length * (/[^\x00-\x7f]/.test(text) ? 10.5 : 6.2); lx -= w; leg = `<circle cx="${f(lx + 6)}" cy="11" r="3" fill="${col}"/><text x="${f(lx + 13)}" y="14.5">${esc(text)}</text>` + leg; lx -= 6; };
+  if (multi) ser.slice().reverse().forEach(q => key(q.col, q.name));
+  else if (mixed) { key(DEV_REST, en ? 'other chains' : 'ほかの Chain'); key(DEV_FIT, en ? 'chains used for the fit' : '重ね合わせに使った Chain'); }
+  const thr = dev.thr > 0 && dev.thr < ymax ? `<line id="threshold" x1="${L}" x2="${W - R}" y1="${f(Y(dev.thr))}" y2="${f(Y(dev.thr))}" stroke="${ink}" stroke-width="1"/>` : '';
+  const cntHead = dev.thr > 0 ? `<text id="count-label" x="${L}" y="${T - 22 - 12 * (ser.length - 1) > 20 ? 30 : 30}" text-anchor="end" font-size="10" fill="#666">&gt; ${dev.thr} Å</text>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="${ink}">` +
+    `<rect width="${W}" height="${H}" fill="#fff"/><text id="title" x="${L}" y="15" font-size="12">${esc(title)}</text><g id="legend" font-size="10.5">${leg}</g><g id="axes">${ax}${thr}${cntHead}` +
+    `<text id="y-label" transform="translate(13 ${f((T + y0) / 2)}) rotate(-90)" text-anchor="middle">${yl}</text>` +
+    `<text id="x-label" x="${W - R}" y="${H - 5}" text-anchor="end" fill="#666">${en ? `Residues of ${multi ? refName : S.name}` : `${esc(multi ? refName : S.name)} の残基`}</text></g><g id="values">${g}</g></svg>`;
+}
+function devRender() {
+  const list = structs.filter(S => S.supDev), S = devOf();
+  if (!S) return;
+  dev.sid = S.sid;
+  const sel = $('#devSel'), W = Math.max(420, $('#dpane').clientWidth - 22), mates = devMates(S);
+  const key = [S.sid, dev.kind, dev.scope, dev.over, dev.thr, W, LANG, list.map(x => [x.sid, x.name, x.supDev.refSid, x.supDev.rows.length, x.supDev.rows[0] && x.supDev.rows[0].ca].join(':')).join()].join('|');
+  if (key === dev.key) return;
+  dev.key = key;
+  opts(sel, list.map(x => [String(x.sid), `${x.name} → ${x.supDev.refName}`])); sel.value = String(S.sid);
+  sel.style.display = list.length > 1 ? '' : 'none';
+  $('#devKind').value = dev.kind;
+  $('#devScope').value = dev.scope; $('#devScope').style.display = (dev.over ? mates : [S]).some(T => T.supDev.rows.some(r => !r.fit)) ? '' : 'none';   // overlaid: any of them
+  $('#devOverL').style.display = mates.length > 1 ? '' : 'none'; $('#devOver').checked = dev.over;
+  $('#devThr').value = dev.thr;
+  devColorUi();
+  const st = devStats(S);
+  $('#devSum').textContent = st ? `${S.name} → ${S.supDev.refName}（${SUP_NAME[S.supDev.method]}）　${dev.scope === 'all' && S.supDev.rows.some(r => !r.fit) ? 'すべての Chain' : '重ね合わせに使った Chain'}：対応 ${st.n} 残基　平均 ${st.mean.toFixed(2)} Å・中央値 ${st.med.toFixed(2)} Å・最大 ${st.max.toFixed(2)} Å（${devRes(st.top.ch, st.top.rn, st.top.rs, st.top.ic)}）` + (dev.thr > 0 ? `　${dev.thr} Å を超える残基 ${st.over}/${st.n}（${(100 * st.over / st.n).toFixed(1)}%）` : '') : '';
+  $('#devPlot').innerHTML = st ? devSvg(S, W) + '<div id="devMark"></div><div id="devTip"></div>' : '<div class="small">この値を計算できる残基がありません</div>';
+  dev.at = -1;
+}
+const devNear = e => {
+  const box = $('#devPlot').getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
+  let best = -1, bd = 14;
+  dev.pts.forEach((p, i) => { const d = Math.hypot(p.x - x, (p.y - y) * 0.5); if (d < bd) { bd = d; best = i; } });
+  return best;
+};
+$('#devPlot').addEventListener('mousemove', e => {
+  const i = devNear(e), mk = $('#devMark'), tip = $('#devTip'); if (!mk) return;
+  if (i < 0) { mk.style.display = tip.style.display = 'none'; dev.at = -1; return; }
+  const p = dev.pts[i], r = p.p.r; dev.at = i;
+  mk.style.display = 'block'; mk.style.left = (p.x - 5) + 'px'; mk.style.top = (p.y - 5) + 'px';
+  tip.style.display = 'block';
+  tip.textContent = (dev.pts.some(q => q.q !== p.q) ? p.q.name + '　' : '') + `${devRes(r.ch, r.rn, r.rs, r.ic)} → ${devRes(r.rch, r.rrn, r.rrs, r.ric)}　Cα ${r.ca.toFixed(2)} Å` + (r.bb != null ? `　${LANG === 'en' ? 'main chain' : '主鎖'} ${r.bb.toFixed(2)} Å` : '');
+  const w = tip.offsetWidth, W = $('#devPlot').clientWidth;
+  tip.style.left = Math.max(0, Math.min(W - w, p.x + 10)) + 'px'; tip.style.top = Math.max(0, p.y - 26) + 'px';
+});
+$('#devPlot').addEventListener('mouseleave', () => { const mk = $('#devMark'); if (mk) mk.style.display = $('#devTip').style.display = 'none'; });
+/* a click selects the residue in the moved structure and goes there, as a click on the sequence does */
+$('#devPlot').addEventListener('click', e => {
+  const i = devNear(e); if (i < 0) return;
+  const S = dev.pts[i].q.S, r = dev.pts[i].p.r, k = structs.indexOf(S); if (k < 0) return;
+  if (k !== active) activate(k);
+  const f = focusOf(comp.structure.getAtomProxy(r.ai));
+  focusRef = {...f, sid: S.sid};
+  applySelection([f], null);
+  btab = 'dev'; bottomUpdate();
+});
+$('#devOver').onchange = e => { dev.over = e.target.checked; devRender(); };
+$('#devThr').onchange = e => { dev.thr = Math.min(50, Math.max(0, +e.target.value || 0)); devRender(); };
+addEventListener('resize', () => { if ($('#dpane').style.display === 'block') setTimeout(devRender, 80); });
+$('#devSel').onchange = e => { dev.sid = +e.target.value; dev.key = ''; devRender(); };
+$('#devScope').onchange = e => { dev.scope = e.target.value === 'fit' ? 'fit' : 'all'; devRender(); };
+$('#devKind').onchange = e => { dev.kind = e.target.value === 'bb' ? 'bb' : 'ca'; devRender(); };
+$('#devColor').onclick = () => {
+  const S = devOf(); if (!S) return;
+  const k = structs.indexOf(S); if (k !== active) activate(k);
+  if (cmOf(S) === 'dev') setStructColor(S.devPrev && S.devPrev !== 'dev' ? S.devPrev : 'chain');
+  else { S.devPrev = stColorValue(S); setStructColor('dev'); status(`${S.name} を重ね合わせのずれ（Cα 距離）で塗りました：0 Å＝青、${devCap / 2} Å＝白、${devCap} Å 以上＝赤、対応のない残基＝灰色`); }
+  syncColorUI(); devColorUi(); dev.key = ''; devRender();
+};
+function devColorUi() { const S = devOf(), on = !!S && cmOf(S) === 'dev'; $('#devColor').textContent = on ? '色分けを戻す' : 'ずれで色分け'; $('#devColor').classList.toggle('on', on); $('#devCapV').textContent = `${devCap} Å 以上`; }
+$('#devCap').oninput = e => {
+  devCap = Math.min(20, Math.max(1, +e.target.value || 4));
+  const back = active; let any = false;
+  structs.forEach((S, i) => { if (S.comp && cmOf(S) === 'dev') { activate(i, true); redrawColors(); any = true; } });
+  if (any) { activate(back, true); renderSeq(); }
+  devColorUi();
+};
+$('#devCopy').onclick = async () => {
+  const S = devOf(); if (!S) return;
+  const en = LANG === 'en';
+  const head = en ? ['Moved structure', 'Chain', 'Residue no.', 'Residue', 'Reference', 'Chain', 'Residue no.', 'Residue', 'Calpha distance (A)', 'Main-chain RMSD (A)', 'Used for the fit']
+    : ['動かした構造', 'Chain', '残基番号', '残基', '基準', 'Chain', '残基番号', '残基', 'Cα 距離 (Å)', '主鎖 RMSD (Å)', '重ね合わせに使用'];
+  const t = [head.join('\t')].concat(devSeries(S).flatMap(q => q.pts.map(({r}) => [q.name, r.ch, r.rs + r.ic, r.rn, q.S.supDev.refName, r.rch, r.rrs + r.ric, r.rrn, r.ca.toFixed(3), r.bb != null ? r.bb.toFixed(3) : '', r.fit ? 1 : 0].join('\t')))).join('\n');
+  try { await navigator.clipboard.writeText(t); status('残基ごとのずれの表をコピーしました（表計算ソフトに貼り付けられます）'); } catch (e) { status('コピーできませんでした', true); }
+};
+$('#devSave').onclick = () => {
+  const S = devOf(); if (!S) return;
+  const W = Math.max(420, $('#dpane').clientWidth - 22);
+  downloadSession(new Blob([devSvg(S, W)], {type: 'image/svg+xml'}), `${S.name}_on_${S.supDev.refName}_${dev.kind === 'bb' ? 'mainchain-rmsd' : 'ca-distance'}.svg`.replace(/[^\w.\-]+/g, '_'));
+  status('グラフを SVG で保存しました（Illustrator や Inkscape で手直しできます）');
+};
 
 function setupChains() {
   const st = comp.structure, seen = new Map();
@@ -4225,8 +4494,13 @@ function rbT(a) {
 const stFlag = (s, k) => !!(s && (s[k] || (s.structure && s.structure[k]) || (s.comp && s.comp.structure && s.comp.structure[k])));
 const cmOf = s => (s && (s.__cmode ?? s.structure?.__cmode ?? s.comp?.structure?.__cmode)) || '';
 const rbFor = st => stFlag(st, '__plddt') ? 'plddt' : cmOf(st);
+/* 'dev': the Cα distance to the partner after a superposition (structure.__dev); blue 0 Å, white half of devCap, red devCap and more */
+const DEV_RAMP = [[0, 0x2f6fe0], [0.5, 0xffffff], [1, 0xe03a3a]];
+let devCap = 4;
+const devColor = a => { const s = a.structure, m = s.__dev || (s.structure && s.structure.__dev), v = m ? m.get(a.residueIndex) : undefined; return v === undefined ? 0x6a6a6a : rampColor(DEV_RAMP, v / devCap); };
 const rbColor = a => {
   const s = a.structure, mode = cmOf(s);
+  if (mode === 'dev') return devColor(a);
   if (stFlag(s, '__plddt')) return plddtColor(a.bfactor);
   if (mode === 'plddt') return stFlag(s, '__exp') ? 0xc8c8c8 : plddtColor(a.bfactor);   // entries opened by PDB ID (experimental) stay grey
   if (mode === 'ss') return ssColor(a);
@@ -4623,6 +4897,8 @@ function syncColorUI() {
   const S = structs[active];
   const pl = one.querySelector('option[value=plddt]');
   if (pl) pl.hidden = !!(S && S.comp && S.comp.structure.__exp && !S.comp.structure.__plddt && cmOf(S) !== 'plddt');   // B factors of an experimental structure are not pLDDT
+  const dv = one.querySelector('option[value=dev]');
+  if (dv) dv.hidden = !(S && S.supDev);          // offered only for a structure that has been superposed
   if (S) one.value = stColorValue(S);
 }
 /* put one structure into the colouring `v` (works on any structure: the caller redraws) */
@@ -4657,7 +4933,7 @@ const colorLabelJa = v => {
   const one = $('#stColor');
   one.innerHTML = [...$('#colorBy').options].filter(o => o.value !== 'mixed').map(o => {
     const t = AORIG.get(o)?.title, title = t && o.getAttribute('title') === t.en ? t.ja : o.getAttribute('title');
-    return `<option value="${o.value}"${o.value === 'struct' ? ' hidden' : ''}${title ? ` title="${esc(title)}"` : ''}>${esc(colorLabelJa(o.value))}</option>`;
+    return `<option value="${o.value}"${o.value === 'struct' || o.value === 'dev' ? ' hidden' : ''}${title ? ` title="${esc(title)}"` : ''}>${esc(colorLabelJa(o.value))}</option>`;
   }).join('');
 })();
 /* `quiet`: called by undo or a scene, which report for themselves */
@@ -8277,7 +8553,7 @@ async function restoreStruct(j, prepared) {
   if (j.cons) { S.cons = j.cons; consRebuild(S); renderCons(); }
   if (j.plddt !== undefined && !!j.plddt !== !!S.comp.structure.__plddt) setPlddt(!!j.plddt, true);
   // sessions from before each structure had its own colouring leave the one of the whole session (given at loading)
-  if (typeof j.cmode === 'string' && !S.comp.structure.__plddt) S.comp.structure.__cmode = j.cmode === 'rainbow' ? 'rainbowcb' : j.cmode;
+  if (typeof j.cmode === 'string' && j.cmode !== 'dev' && !S.comp.structure.__plddt) S.comp.structure.__cmode = j.cmode === 'rainbow' ? 'rainbowcb' : j.cmode;
   if (j.pal && PALETTES[j.pal]) S.palette = j.pal;
   if (j.pymolImport) {
     chains.forEach(c => { c.type = 'none'; chainReps(c); });
@@ -9210,7 +9486,7 @@ function applyCopiedAppearance(copy, source, mapped) {
     lig: u.lig, ion: u.ion, wat: u.wat, ligColor: u.ligColor});
   if (source.apbs) copy.apbs = {...source.apbs};
   target.__plddt = !!st.__plddt;
-  target.__cmode = st.__cmode || '';
+  target.__cmode = st.__cmode === 'dev' ? '' : st.__cmode || '';      // the copy has no deviations to colour by
   copy.palette = source.palette;
   if (source.cons) {
     copy.cons = structuredClone(source.cons);
@@ -9833,6 +10109,8 @@ function bottomUpdate() {
   const nMe = nMeas(), hasMm = mmNow(), hasMutR = !!(structs[active] && structs[active].mutRes), hasMut = hasMm || hasMutR;
   if (eff === 'mut' && !hasMut) eff = hasSeq ? 'seq' : hasGrp || !mobOn ? 'grp' : 'p-' + curTab();
   if (eff === 'meas' && !nMe) eff = hasSeq ? 'seq' : hasGrp || !mobOn ? 'grp' : 'p-' + curTab();
+  const hasDev = structs.some(S => S.supDev);
+  if (eff === 'dev' && !hasDev) eff = hasSeq ? 'seq' : hasGrp || !mobOn ? 'grp' : 'p-' + curTab();
   const nSc = nScenes();
   if (eff === 'scn' && !nSc) eff = hasSeq ? 'seq' : hasGrp || !mobOn ? 'grp' : 'p-' + curTab();
   const any = mobOn || hasSeq || hasIx || hasGrp || btab === 'log' || nMe > 0 || nSc > 0 || hasMut, pane = $('#bpane'), was = pane.style.display;
@@ -9848,6 +10126,9 @@ function bottomUpdate() {
   $('#opane').style.display = any && eff === 'log' ? 'block' : 'none';
   $('#tpane').style.display = any && eff === 'txt' ? 'flex' : 'none';
   $('#mpane').style.display = any && eff === 'meas' ? 'block' : 'none';
+  $('#dpane').style.display = any && eff === 'dev' ? 'block' : 'none';
+  $('#btabs button[data-b=dev]').style.display = hasDev ? '' : 'none';
+  if (any && eff === 'dev') try { devRender(); } catch (e) { log('残基ごとのずれ: ' + (e.message || e)); }
   $('#spane').style.display = any && eff === 'scn' ? 'block' : 'none';
   $('#btabs button[data-b=scn]').style.display = nSc ? '' : 'none';
   $('#btScN').textContent = nSc ? ` ${nSc}` : '';
@@ -11464,6 +11745,7 @@ function hoverAfterCanvasClick(pp, before) {
     let v = 0; try { v = +localStorage.getItem(KEY); } catch (e) {}
     setH(v || DEF);
   };
+  bpaneNeed = px => { if (h < px) setH(px); };          // room for a plot; not stored, the user's own height comes back next time
   bpaneTall = () => { const mainH = document.querySelector('main').clientHeight || innerHeight; if (h < mainH * 0.4) setH(mainH * 0.45); };
 }
 function scSync() {
@@ -13428,7 +13710,7 @@ function undoApplyStruct(t) {
   // works on the globals of the active structure
   if (t.surface) writeSurfaceUI(t.surface);
   // the structure's own colouring before its chains are redrawn (snapshots and links from before it have none)
-  if (typeof t.cm === 'string') comp.structure.__cmode = t.cm;
+  if (typeof t.cm === 'string') comp.structure.__cmode = t.cm === 'dev' && !structs[active].supDev ? '' : t.cm;
   if (t.pl !== undefined) comp.structure.__plddt = !!t.pl;
   if (t.pp && PALETTES[t.pp]) structs[active].palette = t.pp;
   if (t.hm && t.hm !== hModeOf(comp.structure)) { hApply(structs[active], t.hm); hUiSync(); }
