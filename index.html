@@ -177,6 +177,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 .ifchips button.ifrng{border-style:dashed}
 .ifchips button.link-hover{outline:1px solid #ffe14d;outline-offset:1px;opacity:1}
 #ifList tr.link-hover td{background:#58461c!important}
+#ifList details.ifcard>summary.link-hover{outline:1px solid #ffe14d;outline-offset:-1px;border-radius:4px}
 #ifRangeBox .row{gap:4px;flex-wrap:wrap}#ifRangeBox input{min-width:0}#ifRRes{flex:1 1 7em}#ifRName{flex:1 1 6em}
 .ifrdef{display:inline-flex;align-items:center;gap:2px;font-size:12px;margin:2px 6px 0 0}.ifrdef button{padding:0 4px;font-size:10px}
 .ifpair>span{align-self:center;line-height:1}
@@ -10703,7 +10704,7 @@ function syncChainHighlight(S) {
   const state = chainHighlightState.get(S.comp.structure);
   if (!state) return;
   const names = new Set();
-  if (hl?.st === S && hl.chainName !== undefined) names.add(hl.chainName);
+  if (hl?.st === S && hl.chainName !== undefined) [].concat(hl.chainName).forEach(n => names.add(n));     // one chain, or the chains of an interface result
   for (const ch of S.chains) if (!ch.visible) names.delete(ch.name);
   if (names.size === state.names.size && [...names].every(name => state.names.has(name))) return;
   state.names = names;
@@ -10840,6 +10841,22 @@ function updatePanelHover(target) {
   }
   // a row of an interface result: the residue of a buried-area row, the two residues of an interaction row
   if ($('#ifList').contains(target)) {
+    // the heading of a result: both sides. Whole chains are marked as in the chain list, ranges and selections as their
+    // residues; "everything else" is shown as the chains that take part in the interface
+    const head = target.closest('details.ifcard > summary'), he = head && ifcHist.find(x => x.id === +head.parentNode.dataset.id);
+    if (head) {
+      if (!he || !he.st || !he.st.comp) return clearHL();
+      const key = `h|${he.id}`;
+      if (hl && hl.key === key) { if (!hl.elements.includes(head)) { head.classList.add('link-hover'); hl.elements.push(head); } return; }
+      const S = he.st, toks = he.groups ? he.groups.flat() : [he.chA, he.chB], names = new Set(), rng = [];
+      toks.forEach(t => { if (t === '*' || t === '*p') (he.pairs || []).forEach(p => names.add(p.rb.key.split('|')[0])); else if (t.startsWith('r:')) rng.push(ifTokSel(t)); else names.add(t); });
+      const rows = [...names].map(n => { const ci = seqData.findIndex(r => r.sid === S.sid && r.ch === n); return $('#seq').querySelector(`.sqc[data-c="${ci}"]`)?.closest('.sqr'); });
+      const sele = rng.length ? '(' + rng.join(' or ') + ') and /0' : '', letters = [];
+      if (sele) try { S.comp.structure.eachResidue(r => { if (letters.length < 3000) letters.push($('#seq').querySelector(`i[data-k="${CSS.escape(`${S.sid}|${r.chainname}|${r.resno}|${r.inscode || ''}`)}"]`)); }, new NGL.Selection(sele)); } catch (e) {}
+      highlight(S, ':x', key, [head, ...rows, ...letters], [...names]);
+      if (sele && hl && hl.key === key && S.visible !== false) addLocalHover(S.comp, hl.reps, sele, 0.2);
+      return;
+    }
     const tr = target.closest('tr[data-k], tr[data-pair]'), card = tr && tr.closest('details.ifcard');
     const e = card && ifcHist.find(x => x.id === +card.dataset.id), pr = e && tr.dataset.pair != null && e.pairs[+tr.dataset.pair];
     const keys = !e ? [] : tr.dataset.k ? [tr.dataset.k] : pr ? [pr.ra.key, pr.rb.key] : [];
