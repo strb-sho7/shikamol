@@ -85,6 +85,11 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   - Drag and drop goes through `routeFiles` → `handleFile`.
   - A dropped `emd_N.map(.gz)` is shown whole at the EMDB recommended level.
 - **Chains and colours.** `setupChains`, `chainReps`, `renderChains`, `PALETTES`.
+- **Hydrogens.** `structure.__hmode` (none (default) | polar | all; `hModeOf`, `#hMode`, shown when `hCount` > 0). `hWrap(c)` wraps
+  `addRepresentation` of every structure component (and symmetry copy): atom-drawing types (`H_TYPES`) get the filter added to
+  their selection (`hSele`; the base selection is kept in `r.__hBase`, `r.setSelection` is wrapped too), so **do not write
+  `not hydrogen` in a display selection**. `hApply` changes it for the reps that exist. Atom lists of clicked residues stay
+  free of hydrogens (the analysis uses them); `focusDraw` adds the bonded ones with `hWith`. Saved as `hMode` (session), `hm` (undo).
 - **Maps** (banner "Maps"):
   - Creating and drawing them: `newMap`, `loadMap`, `mapReps`. Map surfaces use `side: 'double'`,
     because the winding follows the grid's handedness.
