@@ -767,7 +767,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="frow"><span class="fl">金属配位</span><select data-crit="metal"><option value="2.6">2.6 Å</option><option value="2.8">2.8 Å</option><option value="3">3.0 Å（PLIP・Mol*）</option></select></div>
   <div class="frow"><span class="fl">ハロゲン結合</span><select data-crit="hal"><option value="3.5">3.5 Å</option><option value="4">4.0 Å（PLIP・Mol*）</option></select></div>
   <div class="frow"><span class="fl">水を介した水素結合</span><span class="small">水素結合と同じ上限</span></div>
-  <div class="frow"><span class="fl">その他の接触<small>重原子間</small></span><div class="fc" style="white-space:nowrap;flex-wrap:nowrap;align-items:center;gap:4px" title="重原子どうしがこの距離以内で、ほかの種類に当たらない残基の組を「その他の接触」とします。Chain 間の解析・2D 相互作用図・クリックした残基・変異の解析・ShikaPlot のすべてでこの値を使います"><input type="number" id="ifCut" value="4.0" step="0.1" min="3" max="6" style="width:64px"> <span class="small">Å（共通）</span></div></div>
+  <div class="frow"><span class="fl">上記以外の接触<small>載せる範囲（水素以外の原子間）</small></span><div class="fc" style="white-space:nowrap;flex-wrap:nowrap;align-items:center;gap:4px" title="水素以外の原子どうしがこの距離以内で、上のどの種類にも当たらない残基の組です（ファンデルワールス接触など。表や図では「その他の接触」と表示）。Chain 間の解析・2D 相互作用図・クリックした残基・変異の解析・ShikaPlot のすべてでこの値を使います"><input type="number" id="ifCut" value="4.0" step="0.1" min="3" max="6" style="width:64px"> <span class="small">Å 以内</span></div></div>
+  <div class="small" style="margin:-2px 0 6px 34px">この距離は、Chain 間の解析・クリックした残基・変異の解析・2D 相互作用図・ShikaPlot のすべてで共通です</div>
     <div class="row small"><label title="Lys・Arg・His と Asp・Glu・リン酸のように、電荷をもつ基どうしの水素結合は塩橋と同じ相互作用です。オフにすると「水素結合」と「塩橋」の2行で表示します"><input type="checkbox" id="critMerge"> 塩橋と重なる水素結合は「塩橋（水素結合あり）」の1行にまとめる</label></div>
     <div class="row small"><button id="critReset">初期値に戻す</button><span>水を介した水素結合は水素結合と同じ上限です。設定はセッションにも保存されます。</span></div>
   </details>
@@ -783,7 +784,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
       ハロゲン結合: ハロゲン–受容体（O/N/S） ≤ 上で選んだ値、C–X···A 165 ± 30°、X···A–Y 120 ± 30°。<br>
       金属配位: 金属イオンと N/O/S ≤ 上で選んだ値（水分子は対象外）。<br>
       疎水性: 炭素とだけ結合している炭素どうし ≤ 上で選んだ値（残基の組ごとに最短の1本）。<br>
-      その他の接触: 上のどれにも当たらないが、重原子間が設定距離以内の残基の組。<br>
+      その他の接触: 上のどれにも当たらないが、水素以外の原子間が設定距離以内の残基の組（ファンデルワールス接触など）。<br>
       埋没表面積: Shrake–Rupley 法（プローブ 1.4 Å、球面 300 点、Bondi 型の原子半径）で、単独と複合体の溶媒露出表面積の差。界面面積は PISA と同じく合計の 1/2。PISA とは原子半径や手法が違うため、数 % 程度ずれます。<br>
       代替配座（altloc）がある原子は、ファイルで最初に書かれている配座だけを使います（PLIP と同じ）。NMR 構造などモデルが複数あるときは、最初のモデル（クリックしたときはクリックしたモデル）だけを対象にします。<br>
       論文の数値には PLIP・PISA などの結果を使い、ここでは確認と当たり付けに使ってください。
@@ -1335,7 +1336,7 @@ const EXACT = new Map(Object.entries({
   "表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）": "Style (sticks, CPK), thickness, side chain only and so on are set in the display settings of the Display & export tab (shared with clicked residues)", 
   "2Dマップの軸方向の図と同じ向きにしました（DNA の軸を手前から奥へ、0° を上）": "Turned to match the axial view of the 2D map (DNA axis pointing away, 0° up)", "Å 以内": "Å or closer", "核酸の Chain がありません": "No nucleic-acid chain", "2Dマップにデータを渡せませんでした（ブラウザの保存領域）": "Could not pass the data to the 2D map (browser storage)", "ポップアップがブロックされました。許可してからもう一度押してください": "The pop-up was blocked. Allow it and press again",
   "チェーン間の相互作用と界面面積の解析結果": "Chain interaction and interface area results", "結果は画面下の「チェーン間の相互作用と界面面積」タブに出ます。": "Results appear in the \"Chain interactions and interface area\" tab under the viewer.",
-  "Å（共通）": "Å (shared)", "重原子どうしがこの距離以内で、ほかの種類に当たらない残基の組を「その他の接触」とします。Chain 間の解析・2D 相互作用図・クリックした残基・変異の解析・ShikaPlot のすべてでこの値を使います": "Residue pairs with heavy atoms within this distance and no typed interaction count as \"Other contact\". Chain–chain analysis, 2D diagrams, clicked residues, mutations and ShikaPlot all use this value", "距離は「判定条件」の「その他の接触」で変えられます。すべての解析で同じ値を使います": "Change the distance under \"Other contacts\" in the criteria; every analysis uses the same value",
+  "Å（共通）": "Å (shared)", "Å 以内": "Å or less", "上記以外の接触": "Contacts other than the above", "載せる範囲（水素以外の原子間）": "listing range (non-hydrogen atoms)", "この距離は、Chain 間の解析・クリックした残基・変異の解析・2D 相互作用図・ShikaPlot のすべてで共通です": "This distance is shared by the chain–chain analysis, clicked residues, mutations, 2D diagrams and ShikaPlot", "水素以外の原子どうしがこの距離以内で、上のどの種類にも当たらない残基の組です（ファンデルワールス接触など。表や図では「その他の接触」と表示）。Chain 間の解析・2D 相互作用図・クリックした残基・変異の解析・ShikaPlot のすべてでこの値を使います": "Residue pairs with non-hydrogen atoms within this distance and none of the types above: van der Waals contacts and the like (shown as \"Other contact\" in tables and figures). Chain–chain analysis, 2D diagrams, clicked residues, mutations and ShikaPlot all use this value", "距離は「判定条件」の「その他の接触」で変えられます。すべての解析で同じ値を使います": "Change the distance under \"Other contacts\" in the criteria; every analysis uses the same value",
   "3D表示に付ける:": "Show in 3D:", "水を介した水素結合": "Water bridge", "水素結合と同じ上限": "same limit as H-bonds", "重原子間": "heavy atoms", "Å（Chain間の解析だけ）": "Å (chain–chain analysis only)", "左の ☑ は Chain 間の解析で表示する種類、右の数字は見つかった数です。": "☑ on the left: types shown in the chain–chain analysis; the number on the right: how many were found.", "Chain間の解析で表示する": "Show in the chain–chain analysis", 
   "図の説明文": "Figure text", "解析の結果と表示中の図から、図の説明文（Figure legend）・本文（Results）・Methods の下書きを作ります": "Drafts a figure legend, a Results paragraph and Methods from an analysis or the figure on screen",
   "何についての文か：表示中の図、または「チェーン間の相互作用と界面面積」の表の解析": "What the text is about: the figure on screen, or an analysis in the \"Chain interactions and interface area\" table",
@@ -1455,7 +1456,7 @@ const EXACT = new Map(Object.entries({
   'πスタッキング: 芳香環（Phe/Tyr/Trp/His と核酸塩基）の重心間 ≤ 5.5 Å、平行（面の角度 ≤ 30°、ずれ ≤ 2.0 Å）またはT字（≥ 60°）。': 'π-stacking: aromatic rings (Phe/Tyr/Trp/His and nucleobases), centroids ≤ 5.5 Å apart, parallel (planes ≤ 30°, offset ≤ 2.0 Å) or T-shaped (≥ 60°).',
   'カチオン-π: Lys NZ・Arg CZ と芳香環重心 ≤ 6.0 Å、ずれ ≤ 2.0 Å。': 'Cation–π: Lys NZ / Arg CZ to an aromatic ring centroid ≤ 6.0 Å, offset ≤ 2.0 Å.',
   '疎水性: 疎水性側鎖の炭素・チミンのメチル基炭素・リガンドの炭素の間 ≤ 4.0 Å（残基の組ごとに最短の1本）。': 'Hydrophobic: carbons of hydrophobic side chains, thymine methyl carbons and ligand carbons ≤ 4.0 Å (one, the shortest, per residue pair).',
-  'その他の接触: 上のどれにも当たらないが、重原子間が設定距離以内の残基の組。': 'Other contact: residue pairs with heavy atoms within the contact distance but none of the above.',
+  'その他の接触: 上のどれにも当たらないが、水素以外の原子間が設定距離以内の残基の組（ファンデルワールス接触など）。': 'Other contact (van der Waals contacts and the like): residue pairs with non-hydrogen atoms within the contact distance but none of the above.',
   '幾何学的な目安なので、論文に使うときはPISA・PLIP・LigPlot+などでも確認してください。': 'These are geometric estimates; check with PISA, PLIP or LigPlot+ before using them in a paper.',
   '対称分子（結晶）': 'Symmetry mates (crystal)',
   
