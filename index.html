@@ -11350,22 +11350,25 @@ function silSetup(V) {
       return rt;
     };
     sil.mat = new Mat({
-      uniforms: {tDepth: {value: null}, uRes: {value: [1, 1]}, uW: {value: 2}, uNear: {value: 1}, uFar: {value: 100}, uOrtho: {value: 0}, uJump: {value: 2}, uColor: {value: [0.07, 0.07, 0.07]}, uAlpha: {value: 1}},
+      uniforms: {tDepth: {value: null}, uRes: {value: [1, 1]}, uW: {value: 2}, uNear: {value: 1}, uFar: {value: 100}, uOrtho: {value: 0}, uJump: {value: 2}, uColor: {value: [0.07, 0.07, 0.07]}, uAlpha: {value: 1}, uN: {value: 16}},
       vertexShader: 'varying vec2 vUv;\nvoid main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-      fragmentShader: `uniform sampler2D tDepth; uniform vec2 uRes; uniform float uW, uNear, uFar, uOrtho, uJump, uAlpha; uniform vec3 uColor; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D tDepth; uniform vec2 uRes; uniform float uW, uNear, uFar, uOrtho, uJump, uAlpha, uN; uniform vec3 uColor; varying vec2 vUv;
 float lin(float d){ if (uOrtho > 0.5) return uNear + d * (uFar - uNear); float z = d * 2.0 - 1.0; return 2.0 * uNear * uFar / (uFar + uNear - z * (uFar - uNear)); }
 void main(){
   vec2 px = 1.0 / uRes; float d0 = texture2D(tDepth, vUv).x;
   // the line goes on the far side of a step (around the nearer shape), so thin sticks keep their own colour
   float l0 = d0 >= 1.0 ? 1e9 : lin(d0), e = 0.0;
-  for (int i = 0; i < 16; i++) {
-    float a = 6.2831853 * float(i) / 16.0;
+  // uN directions: 16 on screen; more for an exported image, where the line is many pixels wide and 16 directions
+  // would leave its outer edge scalloped
+  for (int i = 0; i < 32; i++) {
+    if (float(i) >= uN) break;
+    float a = 6.2831853 * float(i) / uN;
     vec2 o = vec2(cos(a), sin(a));
     float dn = texture2D(tDepth, vUv + o * uW * px).x;
     if (dn < 1.0 && l0 - lin(dn) > uJump) e += 1.0;
   }
   if (e < 0.5) discard;
-  gl_FragColor = vec4(uColor, clamp(e / 3.0, 0.35, 1.0) * uAlpha);     // softer where only a few directions see the step (smooth ends)
+  gl_FragColor = vec4(uColor, clamp(e * 16.0 / uN / 3.0, 0.35, 1.0) * uAlpha);     // softer where only a few directions see the step (smooth ends)
 }`,
       transparent: true, depthTest: false, depthWrite: false
     });
@@ -11401,6 +11404,7 @@ function silPass() {
     U.uAlpha.value = 1;
     U.tDepth.value = sil.rt.depthTexture; U.uRes.value = [w, h];
     U.uW.value = outlineLevel * (window.devicePixelRatio || 1) * silScale;
+    U.uN.value = Math.min(32, Math.max(16, Math.ceil(U.uW.value * 4.2)));     // 32 is enough for exports (64 looked the same and took twice as long)
     { const g = olGrey / 100; U.uColor.value = [g, g, g]; }
     U.uNear.value = cam.near; U.uFar.value = cam.far; U.uOrtho.value = cam.isOrthographicCamera ? 1 : 0; U.uJump.value = silJump;
     R.render(sil.scene, sil.cam);
@@ -11762,7 +11766,13 @@ function offerSave(files) {
    on screen and the camera in the offset of a tile (smeared outlines) with nothing in the log. Here each tile is
    guarded, the first error is logged and shown, and the camera, sampling and line widths are always put back.
    What NGL's makeImage does is kept: supersampling off, screen-space line widths and point sizes scaled by the
-   factor, antialiasing by rendering at twice the size and drawing each tile at half size. */
+   factor, antialiasing by rendering larger and drawing each tile reduced. NGL renders at twice the size, which on an
+   ordinary screen (pixel ratio 1) is 2 × 2 samples per pixel and leaves stepped edges, most of all on outlines; here
+   it is 4 × 4 (3 × 3 and 2 × 2 for very large images, to keep the time down), whatever the screen. */
+function imgSamples(W, H) {
+  const dpr = window.devicePixelRatio || 1, px = W * H;
+  return Math.max(2 * dpr, px <= 24e6 ? 4 : px <= 50e6 ? 3 : 2);
+}
 // the part of the view that is exported: the largest rectangle of the chosen aspect ratio, centred (CSS px of the viewer)
 function imgCrop(asp) {
   const V = stage.viewer, vw = V.width, vh = V.height;
@@ -11772,14 +11782,17 @@ function imgCrop(asp) {
 }
 async function makeImageSafe({W, H, crop, transparent}, what) {
   const V = stage.viewer, R = V.renderer, cam = V.camera, vw = V.width, vh = V.height;
-  // the whole view is treated as a picture r × its size; only the tiles over the crop are rendered, at twice the output
-  // size, and drawn at half size (antialiasing)
-  const sc = W / crop.w, r = 2 * sc, k = 0.5;
+  // the whole view is treated as a picture r × its size; only the tiles over the crop are rendered, S times the output
+  // size (a tile's canvas is the view × the screen's pixel ratio), and drawn reduced (antialiasing)
+  const dpr = window.devicePixelRatio || 1, S = imgSamples(W, H), sc = W / crop.w, k = dpr / S, r = sc / k;
   const FW = vw * r, FH = vh * r, X0 = crop.x * r, Y0 = crop.y * r;
   const nx = Math.ceil(crop.w * r / vw - 1e-6), ny = Math.ceil(crop.h * r / vh - 1e-6), n = nx * ny;
   const out = document.createElement('canvas'); out.width = W; out.height = H;
   const ctx = out.getContext('2d');
   if (!ctx) throw new Error(`${W} × ${H} px のキャンバスを作れませんでした（メモリ不足の可能性）`);
+  ctx.imageSmoothingQuality = 'high';
+  // a canvas reduced to less than half in one step keeps only some of its pixels in some browsers: halve first
+  const half = S / dpr > 2.01 ? document.createElement('canvas') : null, hctx = half && half.getContext('2d');
   const scaleLines = m => {
     V.scene.traverse(o => { const t = o.material; if (!t) return; if (t.linewidth) t.linewidth *= m;
       const u = t.uniforms; if (!u) return;
@@ -11796,7 +11809,13 @@ async function makeImageSafe({W, H, crop, transparent}, what) {
         cam.setViewOffset(FW, FH, X0 + tx * vw, Y0 + ty * vh, vw, vh);
         V.render();
         const dx = Math.round(tx * vw * k), dy = Math.round(ty * vh * k);
-        ctx.drawImage(R.domElement, dx, dy, Math.round((tx + 1) * vw * k) - dx, Math.round((ty + 1) * vh * k) - dy);
+        let src = R.domElement;
+        if (hctx) {
+          const hw = Math.ceil(src.width / 2), hh = Math.ceil(src.height / 2);
+          if (half.width !== hw || half.height !== hh) { half.width = hw; half.height = hh; }
+          hctx.globalCompositeOperation = 'copy'; hctx.drawImage(src, 0, 0, hw, hh); src = half;
+        }
+        ctx.drawImage(src, dx, dy, Math.round((tx + 1) * vw * k) - dx, Math.round((ty + 1) * vh * k) - dy);
       } catch (e) {
         bad++;
         if (!firstErr) { firstErr = e; log('画像の書き出し中のエラー: ' + (e && e.stack || e)); }
