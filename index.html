@@ -1276,7 +1276,7 @@ const EXACT = new Map(Object.entries({
   '構造の保存データがありません': 'The structure has no saved data', '原子がありません': 'No atoms',
   '自動保存に失敗しました。セッションを手動で保存してください': 'Auto-save failed. Save a session manually to keep your work.',
   '構造を複製': 'Duplicate structure', '構造の名前を変更': 'Rename structure',
-  '操作メニュー': 'Actions', '構造を削除…': 'Delete structure…',
+  '操作メニュー': 'Actions', '構造を削除': 'Delete structure',
   'Chain の表示名を変更': 'Rename chain display label', 'Chain を構造から削除…': 'Delete chain from structure…',
   'リガンド・イオンの表示名を変更': 'Rename ligand or ion display label', 'リガンド・イオンを構造から削除…': 'Delete ligand or ion from structure…',
   'この種類の表示名を変更': 'Rename this group display label', 'この種類をすべて構造から削除…': 'Delete all of this group from structure…',
@@ -3134,7 +3134,7 @@ $('#structs').addEventListener('click', e => {
     return showRowActions(e.target, S, [
       ['copy', '構造を複製', () => copyStructure(S)],
       ['rename', '構造の名前を変更', () => openStructureRename(S)],
-      ['delete', '構造を削除…', () => deleteStructurePart(S)],
+      ['delete', '構造を削除', () => deleteStructurePart(S)],
     ]);
   }
   if (k === 'zoom') { structs[i].comp.autoView(600); return activate(i); }
@@ -9169,9 +9169,10 @@ async function deleteStructurePart(S, target) {
   if (!structs.includes(S) || copyingStructure) return;
   const en = LANG === 'en';
   if (!target) {
-    if (confirm(en ? `Delete “${S.name}” from this session?\nThis cannot be reversed with Undo.`
-      : `このセッションから「${S.name}」を削除しますか？\n削除した構造は「戻す」では復元できません。`)) removeStruct(structs.indexOf(S));
-    return;
+    // no confirmation: the owner asked for none (this menu is rarely opened, so a slip is unlikely)
+    const name = S.name;
+    removeStruct(structs.indexOf(S));
+    return status(en ? `Deleted “${name}” (Undo does not bring it back)` : `「${name}」を削除しました（「戻す」では復元できません）`);
   }
   const st = S.comp.structure, excluded = new Set();
   let atoms = 0;
@@ -14946,7 +14947,7 @@ function openCtxMenu(cx, cy, anchor) {
     : cs.length && (chainMode || !ligand) ? chainPart(S, cs.map(c => c.name)) : null;
   T.partActions = part ? partActions(S, part).slice(1) : has ? [] : [
     ['rename', '構造の名前を変更', () => openStructureRename(S)],
-    ['delete', '構造を削除…', () => deleteStructurePart(S)],
+    ['delete', '構造を削除', () => deleteStructurePart(S)],
   ];
   let ligandItems = '';
   if (ligand) {
