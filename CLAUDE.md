@@ -158,6 +158,8 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     `#symMode` near | cell: 'cell' (`computeSym(…, 'cell')`) lists one copy of the whole asymmetric unit per operator, moved into
     the cell holding `structure.center` (where NGL draws the cell box); `asuColor(op)` colours them (`#symAsuCol`, `symAsuOn`),
     `#symAsuList` lists the operators; the info line gives their number (Z is not shown: the owner found the multiplicity enough).
+    `symCells()` (`#symNa`/`#symNb`/`#symNc`, 1–3 each; ui `symCells`, session `sym.cells` "a,b,c") repeats the cell contents along +a, +b, +c
+    (list entries carry `cell`; `list.cells`, `list.n0`; `sym.cellsKey` makes a change recompute); `cellsDraw` draws those extra cells faintly in cell mode.
     `symIfaceRun` switches back to near. Saved as `sym.mode` / `sym.asu` in the session.
     Interfaces with symmetry copies: `symIfaceRun` (rows in `sym.ifs`, drawn by `renderSymIf`; geometric counts and
     `sasaOf` on transformed coordinates; "加えて解析" calls `buildSymStruct([{i, ch}])`, then `queueIfc`). Added copies keep
