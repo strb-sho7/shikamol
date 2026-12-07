@@ -143,6 +143,12 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     `devColor`, `devCap`); chains not used for the fit are paired by sequence and closeness; `devClear` drops it when the structure or its
     reference moves; bottom tab `dev` (`#dpane`, `devRender`, `devSvg`: dots per residue, threshold `dev.thr` with counts per chain; `devSeries`: one structure along its own
     residues, or with `dev.over` every structure on the same reference along the reference's residues). Not saved in sessions. Legend entries (`data-dc`) open the colour picker: `devCols` ('fit', 'rest', 's:<name>'; localStorage `pdv_devcols`). The bar `#devWbar` sets the plot width `dev.w` (localStorage `pdv_devw`, double-click = automatic); `dev.W` is the width drawn, used by `#devSave` (SVG) and `#devPng` (PNG, 600 dpi).
+  - Morph (banner "morph between a superposed structure and its reference"; `#morphBox` in `#supBox`, shown by `morphUi` when the active
+    structure has `supDev`): `morphBuild` makes start and end coordinates (`mo.a`, `mo.b`) from `S.supDev.rows` (`rri` = reference residue;
+    atoms by name, `MORPH_FLIP` for symmetric side chains; the rest follows the nearest paired Cα of its chain; rows with `fit` only unless
+    `#morphAll`), `morphSet(t)` interpolates through `setPositions`, `morphPlay`, `morphRec` (one round trip with `vidRecorder`, the recorder
+    shared with `vidRun`). Every way out goes through `morphEnd` (real coordinates back; called by `superposeActive`, `#supUndo`,
+    `devClear`, `removeStruct`). Linear only so far; rigid domains and torsion-space interpolation are possible next steps.
   - Superposition (TM-align-like; sequence pairs over several chains come from `chainwisePairs`: chains aligned one against one, the assignment chosen in space from seeds on the longest chain, `CHAIN_NEAR`; the structure-based one from `superposeStructChains`, seeded by `superposeStruct` on single chain pairs and finished by `structFinish`; the alignment over the joined chains is kept when its TM-score is higher; auto goes to the structure at identity < 40% or RMSD > 3 Å); symmetry mates (`computeSym`). NGL ignores the file's SCALE matrix: `applyFileScale`
     (after loading, `S.scaleReady`) reads it (`fileText`, `parseScale`) and, when it differs, makes it the unit cell, keeping
     NGL's standard one in `S.symStd`; `computeSym` turns NGL's operators into exact fractional ones and places them with
