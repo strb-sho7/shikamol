@@ -2075,6 +2075,7 @@ const PATTERNS = [
   P(/^範囲が広すぎます（(\d+) 残基）。.*$/, (m, n) => `The box is too large (${n} residues). Up to 300; zoom in first to narrow it down`),
   P(/^追加選択: オン。.*$/, () => 'Add to selection: on. Tapped residues are added (press again to turn off)'),
   P(/^(\d+) 残基$/, (m, n) => `${n} res.`), P(/^最近の選択（(\d+) 件、自動）$/, (m, n) => `Recent selections (${n}, automatic)`),
+  P(/^薄い線：接する対称分子のある単位胞（(\d+) 個）$/, (m, n) => `Faint lines: the unit cells holding the touching symmetry mates (${n})`),
   P(/^PNG にできませんでした: (.*)$/, (m, e) => `Could not make the PNG: ${e}`),
   P(/^(.+)（編集中）$/, (m, n) => `${n} (being edited)`),
   P(/^選択を「(.+?)」として保存しました。.*$/, (m, n) => `Selection saved as "${n}". Rename or recall it in the "Selection history & saved" tab of the results panel`),
@@ -9451,7 +9452,7 @@ function symModeUi() {
   const cell = $('#symMode').value === 'cell';
   $('#symNearRow').style.display = cell ? 'none' : ''; $('#symCellRow').style.display = cell ? '' : 'none';
 }
-function clearSymComps() { if (sym) { sym.comps.forEach(c => stage.removeComponent(c)); sym.comps = []; } const b = document.getElementById('symPick'); if (b) b.style.display = 'none'; }
+function clearSymComps() { cellsClear(); if (sym) { sym.comps.forEach(c => stage.removeComponent(c)); sym.comps = []; } const b = document.getElementById('symPick'); if (b) b.style.display = 'none'; }
 function drawSym(maxChains = 80) {
   if (!sym || !comp) return;
   clearSymComps();
@@ -9486,6 +9487,33 @@ function drawSym(maxChains = 80) {
     sym.comps.push(c);
   }
   spotRefresh();
+  cellsDraw();
+}
+/* With the touching copies shown and the cell box on, the cells those copies come from are drawn faintly beside the box
+   (the cell holding each copied asymmetric unit's centre, as in 'cell' mode), so one sees in which direction and how
+   many cells away each neighbour sits. Made in the file's frame and moved with a superposed structure. */
+let cellsComp = null;
+function cellsClear() { if (cellsComp) { stage.removeComponent(cellsComp); cellsComp = null; } const n = document.getElementById('cellsNote'); if (n) n.remove(); }
+function cellsDraw() {
+  cellsClear();
+  const S = structs[active], uc = cellParams(S);
+  if (!uc || !S.cellRep || !sym || sym.mode === 'cell' || !$('#symOn').checked || !sym.comps.length) return;
+  const X = xfMat(S), Xi = X.clone().invert(), c = comp.structure.center;
+  const cellOf = v => v.clone().applyMatrix4(Xi).applyMatrix4(uc.cartToFrac).floor();
+  const k0 = cellOf(c).toArray().join(','), cells = new Map();
+  sym.comps.forEach(cp => {
+    const n = cellOf(c.clone().applyMatrix4(sym.list[cp.symIdx].m)), k = n.toArray().join(',');
+    if (k !== k0) cells.set(k, n);
+  });
+  if (!cells.size) return;
+  const sh = new NGL.Shape('unit cells'), v = new NGL.Vector3(), col = [1, 0.82, 0.4];
+  const P = (n, i, j, k) => v.set(n.x + i, n.y + j, n.z + k).applyMatrix4(uc.fracToCart).applyMatrix4(X).toArray();
+  const E = [[0,0,0,1,0,0],[0,0,0,0,1,0],[0,0,0,0,0,1],[1,0,0,1,1,0],[1,0,0,1,0,1],[0,1,0,1,1,0],[0,1,0,0,1,1],[0,0,1,1,0,1],[0,0,1,0,1,1],[1,1,0,1,1,1],[1,0,1,1,1,1],[0,1,1,1,1,1]];
+  cells.forEach(n => E.forEach(e => sh.addCylinder(P(n, e[0], e[1], e[2]), P(n, e[3], e[4], e[5]), col, 0.18)));
+  cellsComp = stage.addComponentFromObject(sh);
+  cellsComp.addRepresentation('buffer', {opacity: 0.55, disablePicking: true});
+  const el = $('#cellInfo');
+  if (el) { const d = document.createElement('div'); d.id = 'cellsNote'; d.textContent = `薄い線：接する対称分子のある単位胞（${cells.size} 個）`; el.appendChild(d); }
 }
 async function updateSym() {
   if (!comp) return;
@@ -16178,6 +16206,7 @@ function setCell(on) {
   if (on && cellParams(S)) cellFollow(S);
   if (on && cellParams(S)) S.cellRep = S.comp.addRepresentation('unitcell', {color: '#f0c040', radiusSize: 0.25, disablePicking: true});
   cellInfoSync();
+  cellsDraw();
 }
 $('#cellOn').onchange = e => { setCell(e.target.checked); status(e.target.checked ? '単位胞を表示しました' : '単位胞を隠しました'); };
 

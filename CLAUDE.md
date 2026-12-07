@@ -149,6 +149,8 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     A superposed structure (`S.xf`: current = R·file + t) keeps the crystal frame: `xfMat(S)` gives X, `computeSym` makes each operator
     X·m·X⁻¹ (`toCur`; the cell's centre is taken back with X⁻¹), `symOpText` undoes it, and `cellFollow(S)` patches that structure's
     `unitcell.getPosition` so the box is placed in the file's frame and moved by X; `afterMove` redraws the box.
+    In near mode with the box on, `cellsDraw` (end of `drawSym` and `setCell`; `cellsClear` in `clearSymComps`) draws the cells holding
+    each drawn copy's asymmetric-unit centre as a faint `NGL.Shape` (`cellsComp`), with a note `#cellsNote` under `#cellInfo`.
     `#symMode` near | cell: 'cell' (`computeSym(…, 'cell')`) lists one copy of the whole asymmetric unit per operator, moved into
     the cell holding `structure.center` (where NGL draws the cell box); `asuColor(op)` colours them (`#symAsuCol`, `symAsuOn`),
     `#symAsuList` lists the operators; the info line gives their number (Z is not shown: the owner found the multiplicity enough).
