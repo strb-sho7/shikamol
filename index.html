@@ -859,7 +859,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
       かっこ書きの細かい種類（疎水性・その他の接触の行に付く目安で、本数の数え方は変わりません）: CH–π は、水素をもつ炭素が相手の芳香環の重心から 4.5 Å 以内にあり、推定した水素が環の上（環の軸から 1.2 Å 以内）で C–H···重心 ≥ 120° のとき（糖と芳香環の接触など）。S–π は、硫黄が相手の芳香環の重心から 6.0 Å 以内のとき。π–アルキル は線の一方が芳香環の炭素、アルキル はどちらも環の外の炭素のとき。<br>
       埋没表面積: Shrake–Rupley 法（プローブ 1.4 Å、球面 300 点、Bondi 型の原子半径）で、単独と複合体の溶媒露出表面積の差。界面面積は PISA と同じく合計の 1/2。PISA とは原子半径や手法が違うため、数 % 程度ずれます。<br>
       代替配座（altloc）がある原子は、ファイルで最初に書かれている配座だけを使います（PLIP と同じ）。NMR 構造などモデルが複数あるときは、最初のモデル（クリックしたときはクリックしたモデル）だけを対象にします。<br>
-      論文の数値には PLIP・PISA などの結果を使い、ここでは確認と当たり付けに使ってください。
+      水素原子は付加せず、位置を重原子から推定しています。プロトン化状態は扱いません（His は常に正電荷）。論文に使うときは基準を明記し、結論に関わる相互作用は電子密度や PLIP・PISA などでも確認してください。
     </div>
   </details>
 
@@ -1629,13 +1629,11 @@ const EXACT = new Map(Object.entries({
   '表をコピー（TSV）': 'Copy table (TSV)',
   'リセット': 'Reset',
   '判定基準': 'Criteria',
-  '水素結合: N/O/S間 2.4–3.5 Å。残基と原子名から供与体／受容体を判定し、両方が供与体のみ・受容体のみの組は除外（角度は未考慮）。': 'H-bond: N/O/S pairs at 2.4–3.5 Å. Donors/acceptors are assigned from residue and atom names; donor–donor and acceptor–acceptor pairs are excluded (angles are not checked).',
   '塩橋: Lys NZ・Arg NE/NH1/NH2 と Asp/Glu のカルボキシ酸素・リン酸酸素（OP1/OP2）の間 ≤ 4.0 Å。': 'Salt bridge: Lys NZ / Arg NE, NH1, NH2 to Asp/Glu carboxylate or phosphate oxygens (OP1/OP2), ≤ 4.0 Å.',
   'πスタッキング: 芳香環（Phe/Tyr/Trp/His と核酸塩基）の重心間 ≤ 5.5 Å、平行（面の角度 ≤ 30°、ずれ ≤ 2.0 Å）またはT字（≥ 60°）。': 'π-stacking: aromatic rings (Phe/Tyr/Trp/His and nucleobases), centroids ≤ 5.5 Å apart, parallel (planes ≤ 30°, offset ≤ 2.0 Å) or T-shaped (≥ 60°).',
   'カチオン-π: Lys NZ・Arg CZ と芳香環重心 ≤ 6.0 Å、ずれ ≤ 2.0 Å。': 'Cation–π: Lys NZ / Arg CZ to an aromatic ring centroid ≤ 6.0 Å, offset ≤ 2.0 Å.',
   '疎水性: 疎水性側鎖の炭素・チミンのメチル基炭素・リガンドの炭素の間 ≤ 4.0 Å（残基の組ごとに最短の1本）。': 'Hydrophobic: carbons of hydrophobic side chains, thymine methyl carbons and ligand carbons ≤ 4.0 Å (one, the shortest, per residue pair).',
   'その他の接触: 上のどれにも当たらないが、水素以外の原子間が設定距離以内の残基の組（ファンデルワールス接触など）。ほかの相互作用がある組でも、CH–π・S–π が見つかったときは、その炭素・硫黄と環の重心を結ぶ行を出します。': 'Other contact (van der Waals contacts and the like): residue pairs with non-hydrogen atoms within the contact distance but none of the above. Pairs that have other interactions also get such a row, from the carbon or sulfur to the ring centroid, when a CH–π or S–π is found.',
-  '幾何学的な目安なので、論文に使うときはPISA・PLIP・LigPlot+などでも確認してください。': 'These are geometric estimates; check with PISA, PLIP or LigPlot+ before using them in a paper.',
   '対称分子（結晶）': 'Symmetry mates (crystal)',
   
   '接するChain': 'Touching chains', '単位胞の中身': 'Unit cell contents',
@@ -1846,7 +1844,7 @@ const EXACT = new Map(Object.entries({
   '疎水性: 炭素とだけ結合している炭素どうし ≤ 上で選んだ値（残基の組ごとに最短の1本）。': 'Hydrophobic: carbons bonded only to carbons, ≤ the value chosen above (the closest one per residue pair).',
   '埋没表面積: Shrake–Rupley 法（プローブ 1.4 Å、球面 300 点、Bondi 型の原子半径）で、単独と複合体の溶媒露出表面積の差。界面面積は PISA と同じく合計の 1/2。PISA とは原子半径や手法が違うため、数 % 程度ずれます。': 'Buried surface area: Shrake–Rupley (probe 1.4 Å, 300 points, Bondi-type radii), solvent-accessible area alone minus in the complex. Interface area = half the total, as in PISA. Radii and method differ from PISA, so values can differ by a few %.',
   '塩橋: 上の「判定条件」で選んだ方法。電荷をもつ基どうしの水素結合は塩橋と同じ相互作用なので、「塩橋（水素結合あり）」として1回だけ数え、水素結合の本数には入れません（判定条件で切り替え可）。電荷をもつ原子は、正が Arg（NE・NH1・NH2）・Lys（NZ）・His（ND1・NE2）、負が Asp（OD1・OD2）・Glu（OE1・OE2）と核酸のリン酸の O（OP1・OP2）。電荷中心はそれらの重心（核酸はリン）。His は常に正電荷として扱います。': 'Salt bridge: the method chosen under Criteria above. An H-bond between two charged groups is the same contact as their salt bridge, so it is counted once as "Salt bridge (with H-bond)" and not as an H-bond (switchable). Charged atoms: Arg (NE, NH1, NH2), Lys (NZ), His (ND1, NE2) positive; Asp (OD1, OD2), Glu (OE1, OE2) and nucleic-acid phosphate O (OP1, OP2) negative. Charge centres are their centroids (P for nucleic acids). His is always treated as positive.',
-  '論文の数値には PLIP・PISA などの結果を使い、ここでは確認と当たり付けに使ってください。': 'Use PLIP, PISA etc. for numbers in a paper; use this for checking and first impressions.',
+  '水素原子は付加せず、位置を重原子から推定しています。プロトン化状態は扱いません（His は常に正電荷）。論文に使うときは基準を明記し、結論に関わる相互作用は電子密度や PLIP・PISA などでも確認してください。': 'Hydrogen atoms are not built; their positions are estimated from the heavy atoms. Protonation states are not modelled (His is always taken as charged). In a paper, state the criteria, and check the interactions your conclusions rest on against the density and with PLIP, PISA etc.',
   '代替配座（altloc）がある原子は、ファイルで最初に書かれている配座だけを使います（PLIP と同じ）。NMR 構造などモデルが複数あるときは、最初のモデル（クリックしたときはクリックしたモデル）だけを対象にします。': 'For atoms with alternate conformations (altloc), only the first one listed in the file is used (as in PLIP). With several models (e.g. NMR), only the first model is analysed (for a click, the clicked model).',
   '界面面積を計算': 'Calculate interface area',
   '選んだチェーン全体と、表示中の相互作用の相手チェーンとの界面を計算します': 'Calculate the interface between the selected chains and their displayed interaction partners',
