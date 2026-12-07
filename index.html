@@ -1189,7 +1189,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <label><input type="checkbox" id="mutShow" checked> 3D表示</label>
     <button id="mutSelAll" title="変異の位置をまとめて選択し、それぞれの相互作用を分子表示画面に出します">まとめて選択</button>
     <button id="mutCopy">表をコピー（TSV）</button>
-  </div><div id="mutList"></div></div></div><div id="spane"><div class="oph"><button id="scnAdd">＋ 今の表示を追加</button><button id="scnSpin" title="その場で回転するだけのシーンを追加します（角度・秒数・向きは行の中で変えられます）">＋ 回転を追加</button><button id="scnClear">すべて消す</button><span class="small" title="PgUp／PgDn で前後のシーンに移れます">名前を押すとその表示に移動（選択を示す青いハイライトは動画・画像には表示されません）</span></div><div id="vidBar"><b>🎥 動画</b><span class="small">チェックしたシーンを上から順に</span><label title="次のシーンへ移るのにかける時間">移動 <input type="number" id="vidMove" value="2" min="0.2" max="20" step="0.5"> 秒</label><label title="各シーンで止まっている時間">停止 <input type="number" id="vidHold" value="1.5" min="0" max="30" step="0.5"> 秒</label><label title="動画の大きさ。16:9 は分子表示画面の中に横長の枠をとって録画します">サイズ <select id="vidSize"><option value="1920x1080">1920×1080（16:9）</option><option value="1280x720">1280×720（16:9）</option><option value="view">画面のまま</option></select></label><label title="図用ラベル・測定値・スケールバーを動画に入れます"><input type="checkbox" id="vidLbl" checked> ラベルも入れる</label><span class="small" id="vidTotal" title="移動・停止・回転の時間の合計（表面などの計算を待つと少し長くなります）"></span><button id="vidPlay" title="録画せずに、動画と同じ流れで再生します">▶ 通して再生</button><button id="vidRec" class="pri" title="チェックしたシーンを順に再生しながら録画し、動画ファイルとして保存します（Esc で中止）">● 動画に書き出す</button></div><div id="scnList"></div></div><div id="mpane"><div class="oph"><button id="measCopy">一覧をコピー</button><button id="measAll">すべて隠す</button><button id="measClear">すべて消す</button><span class="small">分子表示画面右上の「📏 測定」を押して原子をタップすると、ここに並びます</span></div><div id="measList"></div></div><div id="dpane"><div class="oph"><select id="devSel" title="どの重ね合わせを見るか（動かした構造 → 基準）"></select><select id="devKind" title="Cα 距離：対応する残基の Cα 原子どうしの距離。主鎖 RMSD：対応する残基の N・Cα・C・O の 4 原子（両方にあるもの）の RMSD"><option value="ca">Cα 距離</option><option value="bb">主鎖 RMSD</option></select><select id="devScope" title="重ね合わせを一部の Chain だけで行ったときに、グラフと集計に入れる範囲。ほかの Chain は、配列が最もよく合う基準側の Chain（一致 30% 以上）と対応付けます"><option value="all">すべての Chain を比べる</option><option value="fit">重ね合わせに使った Chain だけ</option></select><select id="devLay" title="Chain が多くて 1 つずつが小さくなるときは、Chain ごとに段を分けて縦に並べられます（縦軸の目盛りは共通。下へスクロールして見ます）"><option value="row">Chain を横に並べる</option><option value="col">Chain ごとに縦に並べる</option></select><label id="devOverL" class="small" title="同じ基準に重ね合わせた構造を、1 つのグラフに色を変えて重ねます。横軸は基準の構造の残基になります"><input type="checkbox" id="devOver"> 同じ基準の構造を重ねる</label><label class="small" title="この値に線を引き、超える残基の数を Chain ごとに数えます（0 で線なし）">しきい値 <input type="number" id="devThr" min="0" max="50" step="0.1" value="1.5" style="width:52px"> Å</label><button id="devColor" title="動かした構造を Cα 距離で塗ります（青 0 Å → 白 → 赤。対応のない残基は灰色）。もう一度押すと元の色に戻ります">ずれで色分け</button><span class="devBar" title="色分けの目盛り：0 Å＝青、右の値以上＝赤"><span>0</span><i></i><span id="devCapV">4 Å 以上</span></span><input type="range" id="devCap" min="1" max="10" step="0.5" value="4" title="赤にする距離（1〜10 Å）"><button id="devCopy" title="残基ごとの値を、表計算ソフトに貼れる形でコピーします">表をコピー</button><button id="devSave" title="グラフを SVG ファイルに保存します（Illustrator や Inkscape で手直しできます）">SVG を保存</button><button id="devPng" title="グラフを PNG 画像に保存します（600 dpi）">PNG を保存</button><span class="small">点を押すとその残基へ移動</span></div><div id="devBody"><div id="devText"><div id="devInfo" class="small"></div><div id="devDesc" class="small" data-notr></div></div><div id="devFig"><div id="devSum" class="small"></div><div id="devRow"><div id="devPlot" data-notr></div><div id="devWbar" title="ドラッグでグラフの幅を変更（ダブルクリックで自動の幅）"></div></div></div></div></div><div id="tpane"><div class="oph"><select id="txtSrc" title="何についての文か：表示中の図、または「チェーン間の相互作用と界面面積」の表の解析"></select><select id="txtDoc"><option value="leg">図の説明文（Legend）</option><option value="res">本文（Results）</option><option value="met">Methods と引用文献</option></select><select id="txtLang"><option value="en">English</option><option value="ja">日本語</option></select><button data-k="txtcopy">コピー</button><button data-k="txtall" title="説明文・本文・Methods・引用文献をまとめてコピーします">全部コピー</button><span class="small" id="txtNote"></span></div><textarea id="txtBox" spellcheck="false" data-notr title="下書きです。ここで書き直してからコピーできます（書き直した文は保存されません）"></textarea></div><div id="opane"><div class="oph"><button data-k="opcopy">コピー</button><button data-k="opclear">消去</button><span class="small">このページを開いてからの操作の記録です（新しいものが下）</span></div><div id="oplog" data-notr></div></div></div>
+  </div><div id="mutList"></div></div></div><div id="spane"><div class="oph"><button id="scnAdd">＋ 今の表示を追加</button><button id="scnSpin" title="その場で回転するだけのシーンを追加します（角度・秒数・向きは行の中で変えられます）">＋ 回転を追加</button><button id="scnClear">すべて消す</button><span class="small" title="PgUp／PgDn で前後のシーンに移れます">名前を押すとその表示に移動（選択を示す青いハイライトは動画・画像には表示されません）</span></div><div id="vidBar"><b>🎥 動画</b><span class="small">チェックしたシーンを上から順に</span><label title="次のシーンへ移るのにかける時間">移動 <input type="number" id="vidMove" value="2" min="0.2" max="20" step="0.5"> 秒</label><label title="各シーンで止まっている時間">停止 <input type="number" id="vidHold" value="1.5" min="0" max="30" step="0.5"> 秒</label><label title="動画の大きさ。16:9 は分子表示画面の中に横長の枠をとって録画します">サイズ <select id="vidSize"><option value="1920x1080">1920×1080（16:9）</option><option value="1280x720">1280×720（16:9）</option><option value="view">画面のまま</option></select></label><label title="図用ラベル・測定値・スケールバーを動画に入れます"><input type="checkbox" id="vidLbl" checked> ラベルも入れる</label><span class="small" id="vidTotal" title="移動・停止・回転の時間の合計（表面などの計算を待つと少し長くなります）"></span><button id="vidPlay" title="録画せずに、動画と同じ流れで再生します">▶ 通して再生</button><button id="vidRec" class="pri" title="チェックしたシーンを順に再生しながら録画し、動画ファイルとして保存します（Esc で中止）">● 動画に書き出す</button></div><div id="scnList"></div></div><div id="mpane"><div class="oph"><button id="measCopy">一覧をコピー</button><button id="measAll">すべて隠す</button><button id="measClear">すべて消す</button><span class="small">分子表示画面右上の「📏 測定」を押して原子をタップすると、ここに並びます</span></div><div id="measList"></div></div><div id="dpane"><div class="oph"><select id="devSel" title="どの重ね合わせを見るか（動かした構造 → 基準）"></select><select id="devKind" title="Cα 距離：対応する残基の Cα 原子どうしの距離。主鎖 RMSD：対応する残基の N・Cα・C・O の 4 原子（両方にあるもの）の RMSD"><option value="ca">Cα 距離</option><option value="bb">主鎖 RMSD</option></select><select id="devScope" title="重ね合わせを一部の Chain だけで行ったときに、グラフと集計に入れる範囲。ほかの Chain は、配列が最もよく合う基準側の Chain（一致 30% 以上）と対応付けます"><option value="all">すべての Chain を比べる</option><option value="fit">重ね合わせに使った Chain だけ</option></select><select id="devLay" title="Chain が多くて 1 つずつが小さくなるときは、Chain ごとに段を分けて縦に並べられます（縦軸の目盛りは共通。下へスクロールして見ます）"><option value="row">Chain を横に並べる</option><option value="col">Chain ごとに縦に並べる</option></select><select id="devXs" title="縦に並べたときの横軸。全幅：どの段も同じ幅に広げます。残基の間隔をそろえる：1 残基の幅をどの段も同じにするので、短い Chain の段は短くなり、長さを比べられます"><option value="fit">各段を全幅に</option><option value="same">残基の間隔をそろえる</option></select><label id="devOverL" class="small" title="同じ基準に重ね合わせた構造を、1 つのグラフに色を変えて重ねます。横軸は基準の構造の残基になります"><input type="checkbox" id="devOver"> 同じ基準の構造を重ねる</label><label class="small" title="この値に線を引き、超える残基の数を Chain ごとに数えます（0 で線なし）">しきい値 <input type="number" id="devThr" min="0" max="50" step="0.1" value="1.5" style="width:52px"> Å</label><label class="small" title="縦軸の上限。空欄で自動（いちばん大きい値に合わせます）。上限を超える残基は、グラフの上端に ▲ で描きます">縦軸の上限 <input type="number" id="devYmax" min="0.5" max="100" step="0.5" placeholder="自動" style="width:52px"> Å</label><button id="devColor" title="動かした構造を Cα 距離で塗ります（青 0 Å → 白 → 赤。対応のない残基は灰色）。もう一度押すと元の色に戻ります">ずれで色分け</button><span class="devBar" title="色分けの目盛り：0 Å＝青、右の値以上＝赤"><span>0</span><i></i><span id="devCapV">4 Å 以上</span></span><input type="range" id="devCap" min="1" max="10" step="0.5" value="4" title="赤にする距離（1〜10 Å）"><button id="devCopy" title="残基ごとの値を、表計算ソフトに貼れる形でコピーします">表をコピー</button><button id="devSave" title="グラフを SVG ファイルに保存します（Illustrator や Inkscape で手直しできます）">SVG を保存</button><button id="devPng" title="グラフを PNG 画像に保存します（600 dpi）">PNG を保存</button><span class="small">点を押すとその残基へ移動</span></div><div id="devBody"><div id="devText"><div id="devInfo" class="small"></div><div id="devDesc" class="small" data-notr></div></div><div id="devFig"><div id="devSum" class="small"></div><div id="devRow"><div id="devPlot" data-notr></div><div id="devWbar" title="ドラッグでグラフの幅を変更（ダブルクリックで自動の幅）"></div></div></div></div></div><div id="tpane"><div class="oph"><select id="txtSrc" title="何についての文か：表示中の図、または「チェーン間の相互作用と界面面積」の表の解析"></select><select id="txtDoc"><option value="leg">図の説明文（Legend）</option><option value="res">本文（Results）</option><option value="met">Methods と引用文献</option></select><select id="txtLang"><option value="en">English</option><option value="ja">日本語</option></select><button data-k="txtcopy">コピー</button><button data-k="txtall" title="説明文・本文・Methods・引用文献をまとめてコピーします">全部コピー</button><span class="small" id="txtNote"></span></div><textarea id="txtBox" spellcheck="false" data-notr title="下書きです。ここで書き直してからコピーできます（書き直した文は保存されません）"></textarea></div><div id="opane"><div class="oph"><button data-k="opcopy">コピー</button><button data-k="opclear">消去</button><span class="small">このページを開いてからの操作の記録です（新しいものが下）</span></div><div id="oplog" data-notr></div></div></div>
 </main>
 </div>
 <div id="pop"></div>
@@ -1363,6 +1363,9 @@ const EXACT = new Map(Object.entries({
   "すべての Chain を比べる": "Compare all chains",
   "Chain を横に並べる": "Chains side by side",
   "Chain ごとに縦に並べる": "One chain per row",
+  "各段を全幅に": "Each row full width", "残基の間隔をそろえる": "Same residue spacing", "縦軸の上限": "y-axis max",
+  "縦に並べたときの横軸。全幅：どの段も同じ幅に広げます。残基の間隔をそろえる：1 残基の幅をどの段も同じにするので、短い Chain の段は短くなり、長さを比べられます": "The x axis of the stacked rows. Full width: every row is stretched to the same width. Same residue spacing: one residue is as wide in every row, so a shorter chain gives a shorter row and lengths can be compared",
+  "縦軸の上限。空欄で自動（いちばん大きい値に合わせます）。上限を超える残基は、グラフの上端に ▲ で描きます": "Upper limit of the y axis. Empty: automatic (fitted to the largest value). Residues above it are drawn as ▲ on the top edge",
   "Chain が多くて 1 つずつが小さくなるときは、Chain ごとに段を分けて縦に並べられます（縦軸の目盛りは共通。下へスクロールして見ます）": "With many chains each block gets small; they can be stacked instead, one panel per chain (same y scale; scroll down to see them)",
   "重ね合わせに使った Chain だけ": "Only the chains used for the fit",
   "動かした構造を Cα 距離で塗ります（青 0 Å → 白 → 赤。対応のない残基は灰色）。もう一度押すと元の色に戻ります": "Colours the moved structure by Cα distance (blue 0 Å → white → red; unpaired residues grey). Press again for the colours it had",
@@ -3860,7 +3863,9 @@ function devClear(list) {
   dev.key = '';
   try { bottomUpdate(); } catch (e) {}
 }
-const dev = {w: (() => { try { return +localStorage.getItem('pdv_devw') || 0; } catch (e) { return 0; } })(), W: 0, sid: null, kind: 'bb', scope: 'all', lay: (() => { try { return localStorage.getItem('pdv_devlay') === 'col' ? 'col' : 'row'; } catch (e) { return 'row'; } })(), over: false, thr: 1.5, key: '', pts: [], at: -1, pick: null};
+const dev = {w: (() => { try { return +localStorage.getItem('pdv_devw') || 0; } catch (e) { return 0; } })(), W: 0, sid: null, kind: 'bb', scope: 'all', lay: (() => { try { return localStorage.getItem('pdv_devlay') === 'col' ? 'col' : 'row'; } catch (e) { return 'row'; } })(), over: false, thr: 1.5, key: '', pts: [], at: -1, pick: null,
+  xs: (() => { try { return localStorage.getItem('pdv_devxs') === 'same' ? 'same' : 'fit'; } catch (e) { return 'fit'; } })(),   // stacked panels: full width, or one residue as wide in every panel
+  ymax: (() => { try { return +localStorage.getItem('pdv_devymax') || 0; } catch (e) { return 0; } })()};   // 0 = automatic
 const devRows = S => S.supDev.rows.filter(r => devVal(r) != null && (dev.scope === 'all' || r.fit));
 /* bring the tab forward for the structure just superposed */
 function devShow(S) { if (!S || !S.supDev) return; dev.sid = S.sid; dev.key = ''; btab = 'dev'; bottomUpdate(); bpaneNeed(430); devRender(); }
@@ -3904,16 +3909,19 @@ function devSvg(S, W) {
      the plot, on the same y scale so that the panels can be compared (the pane scrolls). */
   const stack = dev.lay === 'col' && blocks.length > 1, panels = stack ? blocks.map(b => [b]) : [blocks];
   const plotH = stack ? 120 : 170, panelH = 14 + cntH + plotH + Bm, H = 48 + panels.length * panelH;
-  const ymax = Math.max(2, dev.thr * 1.2, devNice(Math.max(...all.map(p => p.v)) * 1.05)), ystep = devNice(ymax / 4);
+  const ymax = dev.ymax > 0 ? dev.ymax : Math.max(2, dev.thr * 1.2, devNice(Math.max(...all.map(p => p.v)) * 1.05)), ystep = devNice(ymax / 4);
+  const spanOf = pb => pb.reduce((a, b) => a + (b.hi - b.lo + 1), 0), maxSpan = Math.max(...panels.map(spanOf));
   const f = x => x.toFixed(1), ink = '#222', pts = [];
   const yl = dev.kind === 'bb' ? (en ? 'Main-chain RMSD (Å)' : '主鎖 RMSD (Å)') : (en ? 'Cα distance (Å)' : 'Cα 距離 (Å)');
   let g = '', ax = '';
   panels.forEach((pb, pi) => {
     const T = 48 + pi * panelH + 14 + cntH, y0 = T + plotH, Y = v => T + plotH * (1 - v / ymax);
-    const span = pb.reduce((a, b) => a + (b.hi - b.lo + 1), 0), k = (W - L - R - GAP * (pb.length - 1)) / Math.max(1, span);
-    for (let v = 0; v <= ymax + 1e-9; v += ystep) ax += `<line x1="${L}" x2="${W - R}" y1="${f(Y(v))}" y2="${f(Y(v))}" stroke="${v ? '#e2e5ea' : ink}" stroke-width="1"/><text x="${L - 6}" y="${f(Y(v) + 3.5)}" text-anchor="end">${+v.toFixed(2)}</text>`;
+    // stacked with 'same': the longest chain fills the width and the others keep its residue spacing, so lengths compare
+    const span = stack && dev.xs === 'same' ? maxSpan : spanOf(pb), k = (W - L - R - GAP * (pb.length - 1)) / Math.max(1, span);
+    const xr = Math.min(W - R, L + spanOf(pb) * k + GAP * (pb.length - 1));   // where this panel's residues end
+    for (let v = 0; v <= ymax + 1e-9; v += ystep) ax += `<line x1="${L}" x2="${f(xr)}" y1="${f(Y(v))}" y2="${f(Y(v))}" stroke="${v ? '#e2e5ea' : ink}" stroke-width="1"/><text x="${L - 6}" y="${f(Y(v) + 3.5)}" text-anchor="end">${+v.toFixed(2)}</text>`;
     ax += `<line x1="${L}" x2="${L}" y1="${T}" y2="${y0}" stroke="${ink}"/>`;
-    if (dev.thr > 0 && dev.thr < ymax) ax += `<line class="threshold" x1="${L}" x2="${W - R}" y1="${f(Y(dev.thr))}" y2="${f(Y(dev.thr))}" stroke="${ink}" stroke-width="1"/>`;
+    if (dev.thr > 0 && dev.thr < ymax) ax += `<line class="threshold" x1="${L}" x2="${f(xr)}" y1="${f(Y(dev.thr))}" y2="${f(Y(dev.thr))}" stroke="${ink}" stroke-width="1"/>`;
     if (dev.thr > 0) ax += `<text class="count-label" x="${L}" y="${T - cntH - 4}" text-anchor="end" font-size="10" fill="#666">&gt; ${dev.thr} Å</text>`;
     ax += `<text class="y-label" transform="translate(13 ${f((T + y0) / 2)}) rotate(-90)" text-anchor="middle">${yl}</text>`;
     const tstep = Math.max(1, devNice(11.5 / k)), rad = Math.max(1.6, Math.min(2.6, k * 0.42));
@@ -3923,7 +3931,13 @@ function devSvg(S, W) {
       let dots = '', ticks = '', cnt = '';
       ser.forEach((q, si) => {
         let d = '';
-        q.pts.forEach(p => { if (p.ch !== b.ch) return; const x = X(p.rs), y = Y(p.v), col = q.col || (p.r.fit ? devCol('fit', DEV_FIT) : devCol('rest', DEV_REST)); d += `<circle cx="${f(x)}" cy="${f(y)}" r="${rad.toFixed(1)}" fill="${col}"/>`; pts.push({x, y, p, q}); });
+        q.pts.forEach(p => {
+          if (p.ch !== b.ch) return;
+          const x = X(p.rs), off = p.v > ymax, y = off ? T : Y(p.v), col = q.col || (p.r.fit ? devCol('fit', DEV_FIT) : devCol('rest', DEV_REST));
+          // above a fixed upper limit: a small triangle on the top edge, so the residue is not lost
+          d += off ? `<path class="off-scale" d="M${f(x)} ${f(y - rad * 1.6)}l${f(rad * 1.4)} ${f(rad * 2.4)}h${f(-rad * 2.8)}z" fill="${col}"/>` : `<circle cx="${f(x)}" cy="${f(y)}" r="${rad.toFixed(1)}" fill="${col}"/>`;
+          pts.push({x, y, p, q});
+        });
         dots += `<g id="${esc(('points-' + (multi ? q.name + '-' : '') + (b.ch || '_')).replace(/[^\w\-]+/g, '_'))}">${d}</g>`;
         const o = devOver(q.pts, b.ch);
         if (dev.thr > 0 && o.n) cnt += `<text x="${f(x0 + w / 2)}" y="${T - cntH - 4 + 12 * si}" text-anchor="middle" font-size="10" fill="${q.col || ink}">${o.t}</text>`;
@@ -3963,7 +3977,7 @@ function devRender() {
   if (dev.w) { side = PW - dev.w - 354 >= 0; W = Math.max(420, Math.min(dev.w, PW - (side ? 354 : 0))); }
   dev.W = W;
   $('#devBody').classList.toggle('col', !side);
-  const key = [S.sid, dev.kind, dev.scope, dev.lay, dev.over, dev.thr, W, LANG, JSON.stringify(devCols), list.map(x => [x.sid, x.name, x.supDev.refSid, x.supDev.rows.length, x.supDev.rows[0] && x.supDev.rows[0].ca].join(':')).join()].join('|');
+  const key = [S.sid, dev.kind, dev.scope, dev.lay, dev.xs, dev.ymax, dev.over, dev.thr, W, LANG, JSON.stringify(devCols), list.map(x => [x.sid, x.name, x.supDev.refSid, x.supDev.rows.length, x.supDev.rows[0] && x.supDev.rows[0].ca].join(':')).join()].join('|');
   if (key === dev.key) return;
   dev.key = key;
   opts(sel, list.map(x => [String(x.sid), `${x.name} → ${x.supDev.refName}`])); sel.value = String(S.sid);
@@ -3972,7 +3986,8 @@ function devRender() {
   $('#devLay').value = dev.lay; $('#devLay').style.display = new Set((dev.over ? mates : [S]).flatMap(T => T.supDev.rows.map(r => dev.over ? r.rch : r.ch))).size > 1 ? '' : 'none';
   $('#devScope').value = dev.scope; $('#devScope').style.display = (dev.over ? mates : [S]).some(T => T.supDev.rows.some(r => !r.fit)) ? '' : 'none';   // overlaid: any of them
   $('#devOverL').style.display = mates.length > 1 ? '' : 'none'; $('#devOver').checked = dev.over;
-  $('#devThr').value = dev.thr;
+  $('#devThr').value = dev.thr; $('#devYmax').value = dev.ymax || '';
+  $('#devXs').value = dev.xs; $('#devXs').style.display = dev.lay === 'col' && $('#devLay').style.display !== 'none' ? '' : 'none';
   devColorUi();
   const st = devStats(S), box = $('#devInfo'), d = S.supDev, en = LANG === 'en';
   box.replaceChildren();
@@ -3985,10 +4000,10 @@ function devRender() {
     $('#devDesc').textContent = !st ? '' : en
       ? `Plot: after superposing ${who} on ${d.refName} (the reference, not moved), ${bb ? 'the RMSD of the main-chain atoms N, Cα, C and O' : 'the distance between the Cα atoms'} of each residue of ${who} and the residue of ${d.refName} paired with it. One dot per residue; x: chains and residue numbers of ${xn}.` +
         (multi ? ' One colour per structure.' : mixed ? (devCols.fit || devCols.rest ? ' Colours (legend): chains used for the superposition, and chains not used for it' : ' Blue: chains used for the superposition; orange: chains not used for it') + ' (paired by sequence, measured where the superposition left them).' : '') +
-        (dev.thr > 0 ? ` Line: ${dev.thr} Å; above each chain, residues over it / residues paired.` : '')
+        (dev.thr > 0 ? ` Line: ${dev.thr} Å; above each chain, residues over it / residues paired.` : '') + (dev.ymax > 0 ? ` y axis up to ${dev.ymax} Å; ▲ on the top edge: residues above it.` : '')
       : `図の見方：${who} を ${d.refName}（基準、動かさない側）に重ね合わせたあと、${who} の各残基と、それに対応する ${d.refName} の残基との${bb ? '主鎖原子（N・Cα・C・O）の RMSD' : 'Cα 原子間の距離'}。点 1 つが 1 残基、横軸は ${xn} の Chain と残基番号。` +
         (multi ? '色は構造ごと（凡例を押すと変えられます）。' : mixed ? (devCols.fit || devCols.rest ? '凡例の色で、重ね合わせに使った Chain と使っていない Chain' : '青は重ね合わせに使った Chain、橙は使っていない Chain') + '（配列で対応付け、重ね合わせた位置のまま測った値）。' : '') +
-        (dev.thr > 0 ? `横線は ${dev.thr} Å、各 Chain の上の数字は「それを超える残基数／対応した残基数」。` : '');
+        (dev.thr > 0 ? `横線は ${dev.thr} Å、各 Chain の上の数字は「それを超える残基数／対応した残基数」。` : '') + (dev.ymax > 0 ? `縦軸は ${dev.ymax} Å まで。上端の ▲ はそれを超える残基。` : '');
   }
   $('#devSum').textContent = st ? `${S.name} → ${S.supDev.refName}（${SUP_NAME[S.supDev.method]}）　${dev.scope === 'all' && S.supDev.rows.some(r => !r.fit) ? 'すべての Chain' : '重ね合わせに使った Chain'}：対応 ${st.n} 残基　平均 ${st.mean.toFixed(2)} Å・中央値 ${st.med.toFixed(2)} Å・最大 ${st.max.toFixed(2)} Å（${devRes(st.top.ch, st.top.rn, st.top.rs, st.top.ic)}）` + (dev.thr > 0 ? `　${dev.thr} Å を超える残基 ${st.over}/${st.n}（${(100 * st.over / st.n).toFixed(1)}%）` : '') : '';
   $('#devPlot').innerHTML = st ? devSvg(S, W) + '<div id="devMark"></div><div id="devTip"></div>' : '<div class="small">この値を計算できる残基がありません</div>';
@@ -4047,6 +4062,8 @@ function devPartner(list) {
   });
 }
 $('#devOver').onchange = e => { dev.over = e.target.checked; devRender(); };
+$('#devYmax').onchange = e => { const v = +e.target.value; dev.ymax = v > 0 ? Math.min(100, Math.max(0.5, v)) : 0; try { localStorage.setItem('pdv_devymax', dev.ymax || ''); } catch (err) {} devRender(); };
+$('#devXs').onchange = e => { dev.xs = e.target.value === 'same' ? 'same' : 'fit'; try { localStorage.setItem('pdv_devxs', dev.xs); } catch (err) {} devRender(); };
 $('#devThr').onchange = e => { dev.thr = Math.min(50, Math.max(0, +e.target.value || 0)); devRender(); };
 addEventListener('resize', () => { if ($('#dpane').style.display === 'block') setTimeout(devRender, 80); });
 $('#devSel').onchange = e => { dev.sid = +e.target.value; dev.key = ''; devRender(); };
