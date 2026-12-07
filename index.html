@@ -1131,6 +1131,12 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="small">PDB ID で開いた構造、Chainごとの色と表示形式、リガンド・水の表示、保存した選択、選んでいる残基、視点、見た目、サーバーから読み込んだ電子密度（レベルと色）がリンクに入ります。リンクを開いた人は同じ画面から始められます。手元のファイル（構造・マップ・MTZ）はリンクに入りません（全部渡すときはセッションの .json を送ってください）。</div>
   </div>
   </details>
+  <details class="sec" data-sec="fix"><summary><b>表示がおかしいとき</b><span class="sechint">見た目の設定を初期状態に戻す</span></summary>
+  <div class="secbody">
+  <div class="small">分子が表示されない、見た目が戻らないときに使います。背景・質感・陰影・奥行き・輪郭線・スティック・カートゥーンの設定をすぐに初期状態に戻し、このブラウザに覚えている ShikaMol の設定（ラベル・パネルの幅など）も消します。読み込んだ構造・選択・セッションのファイルはそのままです。</div>
+  <div class="row"><button id="lookReset" title="見た目の設定を初期状態に戻し、このブラウザに覚えている ShikaMol の設定を消します（最近開いた構造の一覧と言語は残します）">表示の設定を初期状態に戻す</button></div>
+  </div>
+  </details>
   <details style="margin-top:12px" id="logBox"><summary>エラーログ（<span id="logN">0</span>）</summary><div id="log" data-notr></div></details>
   </div>
 </aside>
@@ -1634,6 +1640,11 @@ const EXACT = new Map(Object.entries({
   '対称分子を、非対称単位（対称操作）ごとに 1 色で塗ります。外すと元のChainの色になります': 'Colours each symmetry copy of the asymmetric unit (each symmetry operation) with one colour. Off: the colours of the original chains',
   '接するChain: 元の構造に接する対称コピーを Chain 単位で表示します（結晶接触を見る）。単位胞の中身: 単位胞 1 つに入る非対称単位をすべて表示します（結晶の詰まり方を見る）': 'Touching chains: the symmetry copies touching the model, chain by chain (crystal contacts). Unit cell contents: every asymmetric unit of one unit cell (to see the crystal packing)',
   '元の非対称単位': 'the original asymmetric unit',
+  '表示がおかしいとき': 'If the view goes wrong', '見た目の設定を初期状態に戻す': 'Put the look back to the defaults', '表示の設定を初期状態に戻す': 'Reset the display settings',
+  '分子が表示されない、見た目が戻らないときに使います。背景・質感・陰影・奥行き・輪郭線・スティック・カートゥーンの設定をすぐに初期状態に戻し、このブラウザに覚えている ShikaMol の設定（ラベル・パネルの幅など）も消します。読み込んだ構造・選択・セッションのファイルはそのままです。': 'For when molecules do not show or the look will not come back. Puts the background, material, shading, depth fade, outlines, sticks and cartoon back to their defaults at once, and forgets the ShikaMol settings this browser keeps (labels, panel widths, …). Loaded structures, selections and session files stay.',
+  '見た目の設定を初期状態に戻し、このブラウザに覚えている ShikaMol の設定を消します（最近開いた構造の一覧と言語は残します）': 'Puts the look back to its defaults and forgets the ShikaMol settings this browser keeps (the recent structures and the language stay)',
+  '見た目の設定を初期状態に戻し、このブラウザに覚えている ShikaMol の設定を消します。よろしいですか？': 'Put the look back to its defaults and forget the ShikaMol settings this browser keeps?',
+  '表示の設定を初期状態に戻しました（ラベルやパネルの幅などの設定は、次にページを開いたときに初期状態になります）': 'Display settings reset (labels, panel widths and the like go back to their defaults the next time the page is opened)',
   '並べる単位胞': 'Cells side by side',
   '単位胞を a・b・c の向きにいくつ並べるか。2×2×1 なら a と b の向きに 2 個ずつ、計 4 個の単位胞の中身を表示します': 'How many unit cells to lay side by side along a, b and c. 2×2×1 shows the contents of 2 cells along a and 2 along b, 4 in all',
   '元の分子から': 'Chains within',
@@ -2126,6 +2137,7 @@ const PATTERNS = [
   P(/^単位胞の中身: 空間群 (.*?)。非対称単位の数（一般位置の多重度 ＝ 対称操作の数）＝ (\d+)。(単位胞 (\d+)×(\d+)×(\d+) 個で、非対称単位は合計 (\d+) 個。)?(多すぎるため近い順に (\d+) Chain分だけ表示しています。)?$/,
     (m, sg, n, cl, a, b, c, tot, more, max) => `Unit cell contents: space group ${sg}. Asymmetric units per cell (multiplicity of the general position = number of symmetry operations) = ${n}.` + (cl ? ` ${a}×${b}×${c} unit cells, ${tot} asymmetric units in all.` : '') + (more ? ` Too many; showing the nearest ${max} chains.` : '')),
   P(/^対称分子を計算中… (\d+)%$/, (m, n) => `Computing symmetry mates… ${n}%`),
+  P(/^表示の設定を戻す途中でエラー: (.*)$/, (m, e) => `Error while resetting the display settings: ${e}`),
   P(/^対称分子の表示に失敗: (.*)$/, (m, e) => `Could not show symmetry mates: ${tr(e)}`),
   P(/^セッションを保存しました（構造 (\d+) 個、(.+?)）$/, (m, n, size) => `Session saved (${n} structure(s), ${size})`),
   P(/^セッションのダウンロードを開始しました（構造 (\d+) 個、(.+?)）$/, (m, n, size) => `Session download started (${n} structure(s), ${size})`),
@@ -12859,6 +12871,28 @@ $('#spin').onchange = e => setSpinSpeed(e.target.checked ? (+$('#spinV').value |
 })();
 /* whole view: position and zoom, and the focus (near clipping and depth fade) that dragging with the wheel pressed
    or Shift + wheel changes, back to the start; also on a double-click (double-tap) on the background */
+/* the way out when the view breaks (once a stored setting left the molecule window empty in one browser, and which one
+   could not be found): put the look back to its defaults now, and forget every stored setting except the list of recent
+   structures, the language and the cached chemical component data */
+const LS_KEEP = new Set(['pdv_recent', 'pdv_lang', 'pdv_ccd_names', 'pdv_ccd_def']);
+function lookReset() {
+  if (!confirm(tr2('見た目の設定を初期状態に戻し、このブラウザに覚えている ShikaMol の設定を消します。よろしいですか？'))) return;
+  try {
+    $('#bg').value = 'black'; $('#bg').dispatchEvent(new Event('change')); bgSliderSync();
+    $('#look').value = 'std'; applyLook(false);
+    setOutline(0); olGrey = 0; silJump = 1.2; olColUI();
+    if (cartOp !== 1) setCartOp(1);
+    if (sheetArrow) setSheetArrow(0);
+    if (stickK !== 1) setStickK(1);
+    if (stickC !== 'chain') setStickC('chain');
+    if (!gapOn) { $('#gapOn').checked = true; $('#gapOn').dispatchEvent(new Event('change')); }
+    if (altMode !== 'all') { altMode = $('#altMode').value = 'all'; altApply(); }
+    fogV = 75; resetView();
+  } catch (e) { log('表示の設定を戻す途中でエラー: ' + (e.message || e)); }
+  try { Object.keys(localStorage).filter(k => /^(pdv_|shikamol_t)/.test(k) && !LS_KEEP.has(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  status('表示の設定を初期状態に戻しました（ラベルやパネルの幅などの設定は、次にページを開いたときに初期状態になります）');
+}
+$('#lookReset').onclick = lookReset;
 function resetView() {
   stage.setParameters({clipNear: 0, clipFar: 100});
   setFog(String(fogV));
