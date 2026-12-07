@@ -154,10 +154,14 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     Copies and these cells follow the structure's visibility (`setStructVisible`; `drawSym` hides what it redraws for a hidden structure).
     Near mode options: `#symWhole` (`symWhole()`: draw every chain of each touching copy; ui `symWhole`, session `sym.whole`) and
     `#symAsuColN` (ui `symAsuN`, session `sym.asuN`; off at first). `symAsuOn()` reads `#symAsuCol` in cell mode and `#symAsuColN` in near
-    mode; `symCol(s)` gives one colour per operator in cell mode and per copy (list index) in near mode.
+    mode; `symCol(s)` gives one colour per operator in cell mode and per copy (list index) in near mode. Copies drawn in such a
+    colour pass `__symCol` to `repSpecs`, which then uses `ovFixed(colour)` (one scheme per colour, residues painted by saved selections kept)
+    instead of the shared `st.__ovBase`.
     `#symMode` near | cell: 'cell' (`computeSym(…, 'cell')`) lists one copy of the whole asymmetric unit per operator, moved into
     the cell holding `structure.center` (where NGL draws the cell box); `asuColor(op)` colours them (`#symAsuCol`, `symAsuOn`),
     `#symAsuList` lists the operators; the info line gives their number (Z is not shown: the owner found the multiplicity enough).
+    `symCells()` (`#symNa`/`#symNb`/`#symNc`, 1–3 each; ui `symCells`, session `sym.cells` "a,b,c") repeats the cell contents along +a, +b, +c
+    (list entries carry `cell`; `list.cells`, `list.n0`; `sym.cellsKey` makes a change recompute); `cellsDraw` draws those extra cells faintly in cell mode.
     `symIfaceRun` switches back to near. Saved as `sym.mode` / `sym.asu` in the session.
     Interfaces with symmetry copies: `symIfaceRun` (rows in `sym.ifs`, drawn by `renderSymIf`; geometric counts and
     `sasaOf` on transformed coordinates; "加えて解析" calls `buildSymStruct([{i, ch}])`, then `queueIfc`). Added copies keep

@@ -772,8 +772,14 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <label title="接したChainだけでなく、その対称分子の非対称単位（元の構造のChainすべて）を表示します。解析に加える対称分子の一覧は、接したChainのままです"><input type="checkbox" id="symWhole"> 非対称単位ごと</label>
     <label title="対称分子を、写し（非対称単位）1 つずつ別の色で塗ります。Chainだけの表示でも、同じ写しのChainは同じ色です。外すと元のChainの色になります"><input type="checkbox" id="symAsuColN"> 非対称単位ごとに色分け</label>
   </div>
-  <div class="row" id="symCellRow" style="display:none">
+  <div id="symCellRow" style="display:none">
+   <div class="row">
     <label title="対称分子を、非対称単位（対称操作）ごとに 1 色で塗ります。外すと元のChainの色になります"><input type="checkbox" id="symAsuCol" checked> 非対称単位ごとに色分け</label>
+   </div>
+   <div class="row">
+    <span class="small" title="単位胞を a・b・c の向きにいくつ並べるか。2×2×1 なら a と b の向きに 2 個ずつ、計 4 個の単位胞の中身を表示します">並べる単位胞</span>
+    <span class="small">a</span><select id="symNa"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select><span class="small">× b</span><select id="symNb"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select><span class="small">× c</span><select id="symNc"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+  </div>
   </div>
   <div class="row"><span class="small">不透明度</span><input type="range" id="symOp" min="0.1" max="0.9" step="0.05" value="0.35"><span class="lv" id="symOpV" style="width:40px">0.35</span></div>
   <div class="row"><label title="結晶の単位胞を箱で表示します"><input type="checkbox" id="cellOn"> 単位胞を表示</label></div>
@@ -1625,6 +1631,8 @@ const EXACT = new Map(Object.entries({
   '対称分子を、非対称単位（対称操作）ごとに 1 色で塗ります。外すと元のChainの色になります': 'Colours each symmetry copy of the asymmetric unit (each symmetry operation) with one colour. Off: the colours of the original chains',
   '接するChain: 元の構造に接する対称コピーを Chain 単位で表示します（結晶接触を見る）。単位胞の中身: 単位胞 1 つに入る非対称単位をすべて表示します（結晶の詰まり方を見る）': 'Touching chains: the symmetry copies touching the model, chain by chain (crystal contacts). Unit cell contents: every asymmetric unit of one unit cell (to see the crystal packing)',
   '元の非対称単位': 'the original asymmetric unit',
+  '並べる単位胞': 'Cells side by side',
+  '単位胞を a・b・c の向きにいくつ並べるか。2×2×1 なら a と b の向きに 2 個ずつ、計 4 個の単位胞の中身を表示します': 'How many unit cells to lay side by side along a, b and c. 2×2×1 shows the contents of 2 cells along a and 2 along b, 4 in all',
   '元の分子から': 'Chains within',
   'Å以内のChain': 'Å of the model',
   '不透明度': 'Opacity',
@@ -2109,9 +2117,11 @@ const PATTERNS = [
   P(/^(.+?) Å以内の対称分子: (\d+) 個（Chain単位で (\d+)）。空間群 (.*?)(。多すぎるため近い順に (\d+) Chain分だけ表示しています)?$/, (m, c, n, k, sg, more, max) =>
     `${n} symmetry mates within ${c} Å (${k} chains). Space group ${sg}` + (more ? `. Too many; showing the nearest ${max} chains` : '')),
   P(/^対称分子を表示しました（(\d+) 個）$/, (m, n) => `Showing ${n} symmetry mates`),
+  P(/^単位胞 (\d+)×(\d+)×(\d+) 個の中身を表示しました（非対称単位 (\d+) 個）$/, (m, a, b, c, n) => `Showing the contents of ${a}×${b}×${c} unit cells (${n} asymmetric units)`),
+  P(/^薄い線：並べた単位胞（ほかに (\d+) 個）$/, (m, n) => `Faint lines: the other unit cells laid side by side (${n})`),
   P(/^単位胞の中身を表示しました（非対称単位 (\d+) 個）$/, (m, n) => `Showing the unit cell contents (${n} asymmetric units)`),
-  P(/^単位胞の中身: 空間群 (.*?)。非対称単位の数（一般位置の多重度 ＝ 対称操作の数）＝ (\d+)。(多すぎるため近い順に (\d+) Chain分だけ表示しています。)?$/,
-    (m, sg, n, more, max) => `Unit cell contents: space group ${sg}. Asymmetric units per cell (multiplicity of the general position = number of symmetry operations) = ${n}.` + (more ? ` Too many; showing the nearest ${max} chains.` : '')),
+  P(/^単位胞の中身: 空間群 (.*?)。非対称単位の数（一般位置の多重度 ＝ 対称操作の数）＝ (\d+)。(単位胞 (\d+)×(\d+)×(\d+) 個で、非対称単位は合計 (\d+) 個。)?(多すぎるため近い順に (\d+) Chain分だけ表示しています。)?$/,
+    (m, sg, n, cl, a, b, c, tot, more, max) => `Unit cell contents: space group ${sg}. Asymmetric units per cell (multiplicity of the general position = number of symmetry operations) = ${n}.` + (cl ? ` ${a}×${b}×${c} unit cells, ${tot} asymmetric units in all.` : '') + (more ? ` Too many; showing the nearest ${max} chains.` : '')),
   P(/^対称分子を計算中… (\d+)%$/, (m, n) => `Computing symmetry mates… ${n}%`),
   P(/^対称分子の表示に失敗: (.*)$/, (m, e) => `Could not show symmetry mates: ${tr(e)}`),
   P(/^セッションを保存しました（構造 (\d+) 個、(.+?)）$/, (m, n, size) => `Session saved (${n} structure(s), ${size})`),
@@ -2513,7 +2523,7 @@ const defaultUI = () => ({surfColor: 'chain', surfStyle: 'solid', surfType: 'ms'
 function uiRead() {
   return {surfColor: $('#surfColor').value, surfStyle: $('#surfStyle').value, surfType: $('#surfType').value, surfRes: +$('#surfRes').value, surfOp: +$('#surfOp').value, elec: +$('#elecRange').value, apbsR: +$('#apbsRange').value,
     lig: $('#showLig').checked, ion: $('#showIon').checked, wat: $('#showWat').checked, ligColor: $('#ligColor').dataset.v,
-    symOn: $('#symOn').checked, symCut: +$('#symCut').value, symOp: +$('#symOp').value, symMode: $('#symMode').value, symAsu: $('#symAsuCol').checked, symWhole: $('#symWhole').checked, symAsuN: $('#symAsuColN').checked, symInfo: $('#symInfo').textContent,
+    symOn: $('#symOn').checked, symCut: +$('#symCut').value, symOp: +$('#symOp').value, symMode: $('#symMode').value, symAsu: $('#symAsuCol').checked, symWhole: $('#symWhole').checked, symAsuN: $('#symAsuColN').checked, symCells: symCells().join(','), symInfo: $('#symInfo').textContent,
     ifA: ifPick.A.slice(), ifB: ifPick.B.slice(), ifLabels: $('#ifLabels').checked, ifDist: $('#ifDist').checked,
     ifShow: $('#ifShow').checked, ifOn: {...ifOn}};
 }
@@ -2539,7 +2549,7 @@ function uiWrite(u) {
   $('#ligColor').dataset.v = u.ligColor; $('#ligColor').style.background = u.ligColor;
   $('#symOn').checked = u.symOn; $('#symCut').value = u.symCut; $('#symOp').value = u.symOp; $('#symOpV').textContent = (+u.symOp).toFixed(2);
   $('#symInfo').textContent = u.symInfo;
-  $('#symMode').value = u.symMode === 'cell' ? 'cell' : 'near'; $('#symAsuCol').checked = u.symAsu !== false; $('#symWhole').checked = !!u.symWhole; $('#symAsuColN').checked = !!u.symAsuN; symModeUi();
+  $('#symMode').value = u.symMode === 'cell' ? 'cell' : 'near'; $('#symAsuCol').checked = u.symAsu !== false; $('#symWhole').checked = !!u.symWhole; $('#symAsuColN').checked = !!u.symAsuN; symCellsSet(u.symCells); symModeUi();
   $('#ifLabels').checked = u.ifLabels; $('#ifDist').checked = u.ifDist; $('#ifShow').checked = u.ifShow;
   Object.assign(ifOn, u.ifOn);
   const arr = v => Array.isArray(v) ? v.slice() : ifSplit(v);
@@ -4540,9 +4550,12 @@ function repSpecs(ch) {
   let c = cs ? CONS_SCHEME : rb ? RB_SCHEME : ch.color;
   const stc = comp && comp.structure;
   if (!cs && stc && stc.__resCol && stc.__resChains && stc.__resChains.has(n)) {
-    stc.__ovBase = stc.__ovBase || {};
-    const v = hexNum(ch.color); stc.__ovBase[n] = rb ? rbColor : () => v;
-    c = OV_SCHEME;
+    if (ch.__symCol && !rb) c = ovFixed(ch.color);   // a symmetry copy in its own colour: never touch the shared __ovBase
+    else {
+      stc.__ovBase = stc.__ovBase || {};
+      const v = hexNum(ch.color); stc.__ovBase[n] = rb ? rbColor : () => v;
+      c = OV_SCHEME;
+    }
   }
   const add = (t, p) => out.push([t, p]);
   const el = cs ? {color: CONS_SCHEME} : rb ? {color: RB_EL_SCHEME} : {color: 'element', colorValue: hexNum(ch.color)};
@@ -4809,6 +4822,20 @@ const OV_SCHEME = NGL.ColormakerRegistry.addScheme(function () {
   this.atomColor = a => { const st = a.structure, v = st.__resCol && st.__resCol.get(a.residueIndex); if (v !== undefined) return v;
     const f = st.__ovBase && st.__ovBase[a.chainname]; return f ? f(a) : 0xcccccc; };
 }, 'res-override');
+/* the same for a symmetry copy painted one colour per asymmetric unit: painted residues keep their colour, the rest takes
+   the copy's. One scheme per colour, since NGL builds representations later and a shared base would give every copy the last one */
+const OV_FIXED = new Map();
+function ovFixed(hex) {
+  let id = OV_FIXED.get(hex);
+  if (!id) {
+    const v = hexNum(hex);
+    id = NGL.ColormakerRegistry.addScheme(function () {
+      this.atomColor = a => { const st = a.structure, r = st.__resCol && st.__resCol.get(a.residueIndex); return r !== undefined ? r : v; };
+    }, 'res-override-' + hex);
+    OV_FIXED.set(hex, id);
+  }
+  return id;
+}
 // sticks: carbon in the N→C colour, other elements in their usual colours
 const RB_EL_SCHEME = NGL.ColormakerRegistry.addScheme(function () { this.atomColor = a => EL_COL[a.element] ?? rbColor(a); }, 'nc-rainbow-element');
 /* the same with the carbons darker / lighter ("炭素の色" of clicked residues) */
@@ -8581,7 +8608,7 @@ async function structToJSON(st) {
     ifc: {on: {...u.ifOn}, labels: u.ifLabels, dist: u.ifDist, show: u.ifShow, ...(st.ifRanges && st.ifRanges.length ? {ranges: st.ifRanges} : {})},
     ifcs: ifcHist.filter(e => e.st === st).map(e => ({A: e.chA, B: e.chB, cut: e.cut, groups: e.groups, ...(e.sel ? {sel: e.sel} : {}), n: e.n, ui: e.ui, open: e === ifcShown,
       lblOffCh: e.lblOffCh ? [...e.lblOffCh] : undefined, lblRes: e.lblRes && e.lblRes.size ? [...e.lblRes] : undefined})),
-    sym: {on: u.symOn, cut: u.symCut, opacity: u.symOp, ...(u.symMode === 'cell' ? {mode: 'cell', asu: u.symAsu !== false} : {...(u.symWhole ? {whole: true} : {}), ...(u.symAsuN ? {asuN: true} : {})})},
+    sym: {on: u.symOn, cut: u.symCut, opacity: u.symOp, ...(u.symMode === 'cell' ? {mode: 'cell', asu: u.symAsu !== false, ...(u.symCells && u.symCells !== '1,1,1' ? {cells: u.symCells} : {})} : {...(u.symWhole ? {whole: true} : {}), ...(u.symAsuN ? {asuN: true} : {})})},
     ...(st.cellRep ? {cell: true} : {}),
     focus: st.lastFocus,
     ...(st.lastFocus?.chainSel ? {focusChain: true} : {}), ...(st.lastFocus?.chainSur ? {focusSur: true} : {}),
@@ -8844,7 +8871,7 @@ async function restoreStruct(j, prepared) {
   if (j.xf) applyXf(S, j.xf);
   if (j.sym) {
     $('#symCut').value = j.sym.cut; $('#symOp').value = j.sym.opacity; $('#symOpV').textContent = (+j.sym.opacity).toFixed(2);
-    $('#symMode').value = j.sym.mode === 'cell' ? 'cell' : 'near'; $('#symAsuCol').checked = j.sym.asu !== false; $('#symWhole').checked = !!j.sym.whole; $('#symAsuColN').checked = !!j.sym.asuN; symModeUi();
+    $('#symMode').value = j.sym.mode === 'cell' ? 'cell' : 'near'; $('#symAsuCol').checked = j.sym.asu !== false; $('#symWhole').checked = !!j.sym.whole; $('#symAsuColN').checked = !!j.sym.asuN; symCellsSet(j.sym.cells); symModeUi();
     $('#symOn').checked = !!j.sym.on; if (j.sym.on) await updateSym();
   }
   if (j.cell) setCell(true);
@@ -9375,16 +9402,18 @@ async function computeSym(cut, job, onProgress, mode) {
     /* The contents of one unit cell: one copy of the whole asymmetric unit per operator, moved by whole cell edges into
        the cell that holds the model's centre. That is the cell NGL's unit cell box is drawn at (Unitcell.getPosition
        floors the same centre), so the box and the copies agree. */
-    const c0 = st.center.clone().applyMatrix4(Xi).applyMatrix4(uc.cartToFrac), n0 = c0.clone().floor(), list = [];
-    fracOps.forEach((F0, oi) => {
+    /* With several cells (symCells), the same contents are repeated by whole cell edges along +a, +b, +c from that cell,
+       since one cell alone looks gappy: molecules stick out of it and the neighbours' fill the room. */
+    const c0 = st.center.clone().applyMatrix4(Xi).applyMatrix4(uc.cartToFrac), n0 = c0.clone().floor(), list = [], [na, nb, nc] = symCells();
+    for (let k = 0; k < nc; k++) for (let j = 0; j < nb; j++) for (let i = 0; i < na; i++) fracOps.forEach((F0, oi) => {
       const F = F0.clone(), e = F.elements, c = c0.clone().applyMatrix4(F);
-      const t = [n0.x - Math.floor(c.x + 1e-6), n0.y - Math.floor(c.y + 1e-6), n0.z - Math.floor(c.z + 1e-6)];
+      const t = [n0.x - Math.floor(c.x + 1e-6) + i, n0.y - Math.floor(c.y + 1e-6) + j, n0.z - Math.floor(c.z + 1e-6) + k];
       e[12] += t[0]; e[13] += t[1]; e[14] += t[2];
       if ([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1].every((v, i) => Math.abs(e[i] - v) < 1e-3)) return;   // the model itself
       const m = toCur(new NGL.Matrix4().multiplyMatrices(uc.fracToCart, new NGL.Matrix4().multiplyMatrices(F, uc.cartToFrac)));
-      list.push({m, chains: chains.map(ch => ch.name), op: oi + 1, t});
+      list.push({m, chains: chains.map(ch => ch.name), op: oi + 1, t, cell: [i, j, k]});
     });
-    list.nOps = fracOps.length;
+    list.nOps = fracOps.length; list.cells = [na, nb, nc]; list.n0 = n0;
     return list;
   }
   const pts = sel => { const out = []; st.eachAtom(a => out.push([a.x, a.y, a.z]), new NGL.Selection(sel)); return out; };
@@ -9454,6 +9483,8 @@ const asuColor = op => { const c = new NGL.Color().setHSL(((op - 1) * 0.381966 +
 /* in the cell contents each operator gives one copy; among touching copies one operator recurs with other cell shifts,
    so there each copy gets its own colour */
 const symCol = s => asuColor(sym.mode === 'cell' ? s.op : sym.list.indexOf(s) + 2);
+const symCells = () => ['#symNa', '#symNb', '#symNc'].map(q => Math.min(3, Math.max(1, +$(q).value || 1)));   // cells laid side by side in 'cell' mode
+const symCellsSet = v => { const a = String(v || '1,1,1').split(','); ['#symNa', '#symNb', '#symNc'].forEach((q, i) => { $(q).value = String(Math.min(3, Math.max(1, +a[i] || 1))); }); };
 const symWhole = () => !!sym && sym.mode !== 'cell' && $('#symWhole').checked;   // touching copies drawn as whole asymmetric units
 // one colour per asymmetric unit: its own switch in each mode (on at first for the cell contents, off for touching chains)
 const symAsuOn = () => !!sym && (sym.mode === 'cell' ? $('#symAsuCol') : $('#symAsuColN')).checked;
@@ -9464,7 +9495,7 @@ function symModeUi() {
 function clearSymComps() { cellsClear(); if (sym) { sym.comps.forEach(c => stage.removeComponent(c)); sym.comps = []; } const b = document.getElementById('symPick'); if (b) b.style.display = 'none'; }
 function drawSym(maxChains) {
   if (!sym || !comp) return;
-  if (maxChains == null) maxChains = sym.mode === 'cell' || symWhole() ? 300 : 80;
+  if (maxChains == null) maxChains = sym.mode === 'cell' ? 600 : symWhole() ? 300 : 80;
   clearSymComps();
   if (!$('#symOn').checked) return;
   const cen = comp.structure.center, ligandLayers = hetSpecs(structs[active]);
@@ -9485,7 +9516,7 @@ function drawSym(maxChains) {
       const ch = chains.find(x => x.name === n);
       if (!ch || !ch.visible) continue;
       const o = symOpacity(c.symIdx, n), rs = c.symReps[n] = [];
-      repSpecs(col ? {...ch, color: col} : ch).forEach(([t, p]) => rs.push(addSpec(c, t, p, {opacity: o})));
+      repSpecs(col ? {...ch, color: col, __symCol: true} : ch).forEach(([t, p]) => rs.push(addSpec(c, t, p, {opacity: o})));
       ligandLayers.forEach(([t, sele0, p]) => {
         const sele = hetVisSele(structs[active], sele0);
         const opacity = (p.opacity ?? 1) * o;
@@ -9510,11 +9541,17 @@ function cellsClear() { const S = structs[active]; if (S && S.cellsComp) { stage
 function cellsDraw() {
   cellsClear();
   const S = structs[active], uc = cellParams(S);
-  if (!uc || !S.cellRep || !sym || sym.mode === 'cell' || !$('#symOn').checked || !sym.comps.length) return;
+  if (!uc || !S.cellRep || !sym || !$('#symOn').checked || !sym.comps.length) return;
   const X = xfMat(S), Xi = X.clone().invert(), c = comp.structure.center;
   const cellOf = v => v.clone().applyMatrix4(Xi).applyMatrix4(uc.cartToFrac).floor();
-  const k0 = cellOf(c).toArray().join(','), cells = new Map();
-  sym.comps.forEach(cp => {
+  const k0 = cellOf(c).toArray().join(','), cells = new Map(), lay = sym.mode === 'cell';
+  if (lay) {   // the cells laid side by side, beside the one NGL draws
+    const [na, nb, nc] = sym.list.cells, n0 = sym.list.n0;
+    for (let k = 0; k < nc; k++) for (let j = 0; j < nb; j++) for (let i = 0; i < na; i++) {
+      const n = n0.clone().add(new NGL.Vector3(i, j, k)), key = n.toArray().join(',');
+      if (key !== k0) cells.set(key, n);
+    }
+  } else sym.comps.forEach(cp => {
     const n = cellOf(c.clone().applyMatrix4(sym.list[cp.symIdx].m)), k = n.toArray().join(',');
     if (k !== k0) cells.set(k, n);
   });
@@ -9527,7 +9564,7 @@ function cellsDraw() {
   cc.addRepresentation('buffer', {opacity: 0.55, disablePicking: true});
   if (S.visible === false) cc.setVisibility(false);
   const el = $('#cellInfo');
-  if (el) { const d = document.createElement('div'); d.id = 'cellsNote'; d.textContent = `薄い線：接する対称分子のある単位胞（${cells.size} 個）`; el.appendChild(d); }
+  if (el) { const d = document.createElement('div'); d.id = 'cellsNote'; d.textContent = lay ? `薄い線：並べた単位胞（ほかに ${cells.size} 個）` : `薄い線：接する対称分子のある単位胞（${cells.size} 個）`; el.appendChild(d); }
 }
 async function updateSym() {
   if (!comp) return;
@@ -9542,7 +9579,8 @@ async function updateSym() {
   $('#symCut').value = cut;
   try {
     const mode = $('#symMode').value === 'cell' ? 'cell' : 'near';
-    if (!sym || sym.cut !== cut || sym.mode !== mode) {
+    const cellsKey = symCells().join('x');
+    if (!sym || sym.cut !== cut || sym.mode !== mode || (mode === 'cell' && sym.cellsKey !== cellsKey)) {
       clearSymComps();
       symOwner = structs[active];
       $('#symInfo').textContent = '対称分子を計算中…';
@@ -9551,16 +9589,17 @@ async function updateSym() {
         if (symOwner && symOwner !== structs[active]) { symOwner.ui.symOn = false; symOwner.ui.symInfo = SYM_INFO; }
         return;
       }
-      sym = {cut, mode, list, comps: []};
+      sym = {cut, mode, list, comps: [], cellsKey};
     }
     if (!$('#symOn').checked) return;
-    const MAXC = mode === 'cell' || symWhole() ? 300 : 80, n = sym.list.reduce((a, x) => a + (symWhole() ? chains.length : x.chains.length), 0);
+    const MAXC = mode === 'cell' ? 600 : symWhole() ? 300 : 80, n = sym.list.reduce((a, x) => a + (symWhole() ? chains.length : x.chains.length), 0);
     drawSym(MAXC); renderSymList();
     if (mode === 'cell') {
-      const nOps = sym.list.nOps;
+      const nOps = sym.list.nOps, [na, nb, nc] = sym.list.cells, nCell = na * nb * nc;
       $('#symInfo').textContent = `単位胞の中身: 空間群 ${comp.structure.unitcell.spacegroup || '?'}。非対称単位の数（一般位置の多重度 ＝ 対称操作の数）＝ ${nOps}。` +
+        (nCell > 1 ? `単位胞 ${na}×${nb}×${nc} 個で、非対称単位は合計 ${nOps * nCell} 個。` : '') +
         (n > MAXC ? `多すぎるため近い順に ${MAXC} Chain分だけ表示しています。` : '');
-      status(`単位胞の中身を表示しました（非対称単位 ${nOps} 個）`);
+      status(nCell > 1 ? `単位胞 ${na}×${nb}×${nc} 個の中身を表示しました（非対称単位 ${nOps * nCell} 個）` : `単位胞の中身を表示しました（非対称単位 ${nOps} 個）`);
       return;
     }
     $('#symInfo').textContent = `${cut} Å以内の対称分子: ${sym.list.length} 個（Chain単位で ${n}）。空間群 ${comp.structure.unitcell.spacegroup || ''}` +
@@ -9578,7 +9617,8 @@ $('#symMode').onchange = () => {
   const op = $('#symOp'); op.value = $('#symMode').value === 'cell' ? 0.9 : 0.35; $('#symOpV').textContent = (+op.value).toFixed(2);
   symModeUi(); if ($('#symOn').checked) updateSym();
 };
-$('#symAsuCol').onchange = () => { if (sym && $('#symOn').checked) { drawSym(sym.mode === 'cell' || symWhole() ? 300 : 80); renderSymList(); } };
+$('#symAsuCol').onchange = () => { if (sym && $('#symOn').checked) { drawSym(); renderSymList(); } };
+['#symNa', '#symNb', '#symNc'].forEach(q => { $(q).onchange = () => { if ($('#symOn').checked && $('#symMode').value === 'cell') updateSym(); }; });
 $('#symAsuColN').onchange = $('#symAsuCol').onchange;
 $('#symWhole').onchange = () => { symModeUi(); if (sym && $('#symOn').checked) { drawSym(symWhole() ? 300 : 80); renderSymList(); } };
 $('#symOp').oninput = e => {
@@ -9639,7 +9679,7 @@ function renderSymList() {
   if (sym && sym.mode === 'cell' && $('#symOn').checked && !(S && S.symBuilt)) {
     const sw = c => `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;background:${c};vertical-align:-1px"></span>`;
     al.innerHTML = `<div>${sw('transparent')}<code>x,y,z</code> ${esc(tr2('元の非対称単位'))}</div>` +
-      sym.list.map(s => `<div>${symAsuOn() ? sw(asuColor(s.op)) : sw('transparent')}<code>${esc(s.text = s.text || symOpText(s.m))}</code></div>`).join('');
+      sym.list.filter(s => !s.cell || s.cell.every(x => !x)).map(s => `<div>${symAsuOn() ? sw(asuColor(s.op)) : sw('transparent')}<code>${esc(s.text = s.text || symOpText(s.m))}</code></div>`).join('');
     al.style.display = '';
   } else al.style.display = 'none';
   if (!sym || !$('#symOn').checked || !sym.list.length) { box.style.display = 'none'; return; }
