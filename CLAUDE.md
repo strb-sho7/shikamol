@@ -149,7 +149,8 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     lacks go rigidly with the residue's matched atoms; residues without a partner follow `lead(rp)`: the paired residue next along the
     chain, rigidly with the main chain of it and its neighbours; rows with `fit` only unless `#morphAll`). The motion:
     one screw motion per paired residue (`screwFit` on the paired Cα around it, `MORPH_SIGMA` 7 Å; `screwAt`; `mo.mot`, `mo.am`,
-    left-over `mo.res` added linearly), then `morphTidy` puts bonds, 1–3 distances and successive Cα back to the distance between the two
+    left-over `mo.res` added linearly; the side chain beyond Cβ gets a motion of its own, fitted to its atoms and Cβ), `morphBonds` (links
+    between residues, `mo.brk`, are pointed at one atom twice in the bond store, i.e. not drawn, while `MORPH_BREAK` longer than at the start), then `morphTidy` puts bonds, 1–3 distances and successive Cα back to the distance between the two
     ends' (`mo.con`; conditions with an atom the reference lacks, `mo.conF`, keep the start distance, only that atom gives way, and get
     many more passes). Fitting motions per atom instead of per residue was tried and tore neighbours apart. `morphSet(t)` goes through
     `setPositions`, `morphPlay`, `morphRec` (one round trip with `vidRecorder`, the recorder shared with `vidRun`). Every way out goes

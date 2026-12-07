@@ -3917,24 +3917,39 @@ function morphBuild(S) {
   /* One rigid motion per paired residue, fitted to the paired Cα around it (weights falling off over MORPH_SIGMA), and
      played as a screw (turn about an axis, slide along it), so that residues sharing a motion, a domain or a turning
      loop, keep their shape on the way; what the motion leaves over (res) is added in a straight line. */
-  const nC = cas.length, mot = new Float64Array(nC * 8), am = new Int32Array(sa.atomCount).fill(-1), res = new Float32Array(a.length);
+  const nC = cas.length, mot = [], am = new Int32Array(sa.atomCount).fill(-1), res = new Float32Array(a.length);
   {
     const P = cas.map(c => [a[3 * c], a[3 * c + 1], a[3 * c + 2]]), Q = cas.map(c => [b[3 * c], b[3 * c + 1], b[3 * c + 2]]), w = new Float64Array(nC);
     const s2 = 2 * MORPH_SIGMA * MORPH_SIGMA, far = 9 * MORPH_SIGMA * MORPH_SIGMA;
     for (let i = 0; i < nC; i++) {
       for (let j = 0; j < nC; j++) { const d = (P[i][0] - P[j][0]) ** 2 + (P[i][1] - P[j][1]) ** 2 + (P[i][2] - P[j][2]) ** 2; w[j] = d < far ? Math.exp(-d / s2) : 0; }
-      mot.set(screwFit(P, Q, w, i), i * 8);
+      mot.push(...screwFit(P, Q, w, i));
     }
     const caMot = new Map(cas.map((c, i) => [c, i])), o = [0, 0, 0], late = [];
     sa.eachResidue(rp => {
       const lo = rp.atomOffset, hi = lo + rp.atomCount;
       let k = -1;
       for (let i = lo; i < hi; i++) if (caMot.has(i) && done[i]) { k = caMot.get(i); break; }
+      const own = k >= 0;
       if (k < 0) { const c = lead(rp); if (c < 0) return; k = caMot.get(c); late.push(lo, hi, c); }
+      for (let i = lo; i < hi; i++) am[i] = k;
+      /* the side chain beyond Cβ is a block of its own, turned as its own atoms say (fitted together with Cβ, which
+         stays with the main chain): a ring that swings over, or another rotamer, then turns about its bond instead of
+         being dragged through itself by the main chain's motion (Trp743 of 24PU on 7DA2) */
+      if (own) {
+        const g = [], P = [], Q = [];
+        for (let i = lo; i < hi; i++) {
+          if (!same[i]) continue;
+          pa.index = i; const nm = pa.atomname;
+          if (pa.element === 'H' || (MORPH_MAIN.has(nm) && nm !== 'CB')) continue;
+          P.push([a[3 * i], a[3 * i + 1], a[3 * i + 2]]); Q.push([b[3 * i], b[3 * i + 1], b[3 * i + 2]]);
+          if (nm !== 'CB') g.push(i);
+        }
+        if (g.length >= 2 && P.length >= 3) { const m = mot.length / 8; mot.push(...screwFit(P, Q, P.map(() => 1), 0)); g.forEach(i => { am[i] = m; }); }
+      }
       for (let i = lo; i < hi; i++) {
-        am[i] = k;
         if (!done[i]) continue;
-        screwAt(mot, k, 1, a, i, o);
+        screwAt(mot, am[i], 1, a, i, o);
         res[3 * i] = b[3 * i] - o[0]; res[3 * i + 1] = b[3 * i + 1] - o[1]; res[3 * i + 2] = b[3 * i + 2] - o[2];
       }
     });
@@ -3978,7 +3993,7 @@ function morphBuild(S) {
      An atom the reference lacks has no end of its own: it keeps its distances and is the one that gives way, which keeps
      chain ends, half-modelled side chains and ligands on their bonds. Its bonds to other residues count only along the
      chain (a disulphide to a Cys that is none in the reference is left to stretch). */
-  const e = new Float32Array(a.length), o = [0, 0, 0], con = [], pb2 = sa.getAtomProxy();
+  const e = new Float32Array(a.length), o = [0, 0, 0], con = [], brk = [], pb2 = sa.getAtomProxy();
   for (let i = 0; i < am.length; i++) {
     if (am[i] < 0) { e[3 * i] = a[3 * i]; e[3 * i + 1] = a[3 * i + 1]; e[3 * i + 2] = a[3 * i + 2]; continue; }
     screwAt(mot, am[i], 1, a, i, o);
@@ -3996,7 +4011,10 @@ function morphBuild(S) {
     for (let k = 0; k < bs.count; k++) {
       const i = bs.atomIndex1[k], j = bs.atomIndex2[k];
       if (am[i] < 0 || am[j] < 0) continue;
-      if (!same[i] || !same[j]) { pa.index = i; pb2.index = j; if (pa.residueIndex !== pb2.residueIndex && !LINK.has(pa.atomname + '|' + pb2.atomname)) continue; }
+      pa.index = i; pb2.index = j;
+      const cross = pa.residueIndex !== pb2.residueIndex && !LINK.has(pa.atomname + '|' + pb2.atomname);
+      if (cross) brk.push(k, i, j, D(a, i, j));               // a disulphide or other link: may not be there at the other end
+      if (cross && (!same[i] || !same[j])) continue;
       if (put(i, j, 2.7)) { add(i, j); add(j, i); }           // a bond far too long at either end (a bond of one structure only) is left alone
     }
     nbr.forEach(l => { for (let x = 0; x < l.length; x++) for (let y = x + 1; y < l.length; y++) put(l[x], l[y], 4.5); });
@@ -4008,7 +4026,7 @@ function morphBuild(S) {
   }
   const conF = [];
   for (let k = 0; k < con.length; k += 5) if (!same[con[k]] || !same[con[k + 1]]) conF.push(con[k], con[k + 1], con[k + 2], con[k + 3], con[k + 4]);
-  return {ref, a, b, mot, am, res, con: new Float64Array(con), conF: new Float64Array(conF), n: cas.length, nAtoms};
+  return {ref, a, b, mot: new Float64Array(mot), am, res, brk, con: new Float64Array(con), conF: new Float64Array(conF), n: cas.length, nAtoms};
 }
 function morphUi() {
   const box = $('#morphBox'); if (!box) return;
@@ -4039,13 +4057,26 @@ function morphBegin() {
   if (!m) { status('モーフに使える対応原子がありません（先に重ね合わせをしてください）', true); return false; }
   if (sym) { clearSymComps(); sym = null; $('#symOn').checked = false; $('#symInfo').textContent = '構造を動かしたため、対称分子の表示を解除しました（もう一度オンにすると、動かした位置に合わせて置き直します）。'; }
   dropFocus();
-  Object.assign(mo, {S, ref: m.ref, a: m.a, b: m.b, mot: m.mot, am: m.am, res: m.res, con: m.con, conF: m.conF, t: 0, raf: 0, hid: false, cur: new Float32Array(m.a.length)});
+  Object.assign(mo, {S, ref: m.ref, a: m.a, b: m.b, mot: m.mot, am: m.am, res: m.res, brk: m.brk, con: m.con, conF: m.conF, t: 0, raf: 0, hid: false, cur: new Float32Array(m.a.length)});
   S.notes = (S.notes || []).filter(n => !n.morph);
   S.notes.unshift({t: 'モーフ表示中：補間した座標です', d: '2 つの構造から補間した座標で、実験で得た構造ではありません。「終了」で元の座標に戻ります。', morph: true});
   vnoteUpdate();
   morphHideRef();
   status(`モーフ：${S.name} ⇄ ${m.ref.name}（対応 ${m.n} 残基・${m.nAtoms} 原子を補間）`);
   return true;
+}
+/* A bond between residues that grows on the way (a disulphide the reference does not have) is not drawn once it is
+   MORPH_BREAK longer than at the start. NGL reads the bond list at every redraw, so the bond is pointed at one atom
+   twice meanwhile (nothing to draw) and put back when it is short again or the morph ends. */
+const MORPH_BREAK = 0.35;
+function morphBonds(c) {
+  const S = mo.S, brk = mo.brk; if (!S || !brk || !structs.includes(S)) return;
+  const bs = S.comp.structure.bondStore;
+  for (let q = 0; q < brk.length; q += 4) {
+    const k = brk[q], i = brk[q + 1], j = brk[q + 2];
+    const cut = !!c && Math.hypot(c[3 * i] - c[3 * j], c[3 * i + 1] - c[3 * j + 1], c[3 * i + 2] - c[3 * j + 2]) > brk[q + 3] + MORPH_BREAK;
+    bs.atomIndex2[k] = cut ? i : j;
+  }
 }
 function morphSet(t) {
   const S = mo.S; if (!S) return;
@@ -4064,6 +4095,7 @@ function morphSet(t) {
     morphTidy(c, mo.con, t);
     morphTidy(c, mo.conF, t, 600);       // chain ends without a partner swing in as a whole, which takes many more passes; they are few
   }
+  morphBonds(t === 0 ? null : c);
   setPositions(S, c);
   try { measRefresh(); } catch (e) {}
   $('#morphT').value = Math.round(t * 1000);
@@ -4086,6 +4118,7 @@ function morphPlay() {
 function morphEnd() {
   const S = mo.S; if (!S) return;
   if (mo.raf) cancelAnimationFrame(mo.raf);
+  morphBonds(null);
   mo.S = null; mo.raf = 0;
   if (structs.includes(S)) {
     if (mo.t !== 0) { setPositions(S, mo.a); try { measRefresh(); } catch (e) {} }
@@ -4093,7 +4126,7 @@ function morphEnd() {
     try { vnoteUpdate(); } catch (e) {}
   }
   if (mo.hid && structs.includes(mo.ref)) { setStructVisible(structs.indexOf(mo.ref), true); try { renderStructs(); } catch (e) {} }
-  Object.assign(mo, {ref: null, a: null, b: null, mot: null, am: null, res: null, con: null, conF: null, cur: null, t: 0, hid: false});
+  Object.assign(mo, {ref: null, a: null, b: null, mot: null, am: null, res: null, brk: null, con: null, conF: null, cur: null, t: 0, hid: false});
   morphUi();
 }
 /* one round trip, with a short rest at both ends, recorded with the scene video's recorder */
