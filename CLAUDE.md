@@ -111,7 +111,7 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
 - **Interactions and interfaces.** Banner "Interface analysis"; PLIP thresholds; buried surface area (`SASA`).
   Hydrogen bonds: `hbGeom` = PLIP's donor angle (`donorAngle`) and, with `HBSET.acc` (`#hbAcc`, default on, sent as `crit.acc`),
   the acceptor's side as in HBPLUS (`accOk`: D···A–AA ≥ 90°). Finer kinds in brackets (`CHPI`, `chPi`, `chDirs`, end of `analyseSel`):
-  the `hyd` item's `sub`, or `p.csub` for a pair with only a plain contact, is CH–π / S–π / π–アルキル / アルキル (joined by ・); a pair with
+  the `hyd` item's `sub`, or `p.csub` for a pair with only a plain contact, is CH–π / S–π / π–アルキル / アルキル (joined by `/`); a pair with
   other items but no `hyd` gets a `cont` item (carbon or sulfur to the ring centroid, `ring: true`) in `p.items`, so `cont` can now sit
   beside other types (the mutation analysis skips it). A note, not a type: ShikaPlot's data format is unchanged (the owner's choice). π–anion and amide–π are not done.
   The chain pickers `#ifA` / `#ifB` are chip rows (`ifPick`, `renderIfPick`, `fillIfSelects`); one chain per side runs the pair
