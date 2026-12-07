@@ -770,7 +770,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="row" id="symNearRow">
     <span class="small">元の分子から</span><input type="number" id="symCut" value="5" step="1" min="2" max="30" style="width:58px"><span class="small">Å以内のChain</span>
     <label title="接したChainだけでなく、その対称分子の非対称単位（元の構造のChainすべて）を表示します。解析に加える対称分子の一覧は、接したChainのままです"><input type="checkbox" id="symWhole"> 非対称単位ごと</label>
-    <label title="対称分子を、写し（非対称単位）1 つずつ別の色で塗ります。外すと元のChainの色になります"><input type="checkbox" id="symAsuColN"> 非対称単位ごとに色分け</label>
+    <label title="対称分子を、写し（非対称単位）1 つずつ別の色で塗ります。Chainだけの表示でも、同じ写しのChainは同じ色です。外すと元のChainの色になります"><input type="checkbox" id="symAsuColN"> 非対称単位ごとに色分け</label>
   </div>
   <div class="row" id="symCellRow" style="display:none">
     <label title="対称分子を、非対称単位（対称操作）ごとに 1 色で塗ります。外すと元のChainの色になります"><input type="checkbox" id="symAsuCol" checked> 非対称単位ごとに色分け</label>
@@ -1366,7 +1366,7 @@ const EXACT = new Map(Object.entries({
   "赤にする距離（1〜10 Å）": "Distance drawn red (1–10 Å)",
   "残基ごとの値を、表計算ソフトに貼れる形でコピーします": "Copies the values per residue, ready to paste into a spreadsheet",
   "表をコピー": "Copy table",
-  "SVG を保存": "Save SVG", "対称分子を、写し（非対称単位）1 つずつ別の色で塗ります。外すと元のChainの色になります": "Paints each symmetry copy (asymmetric unit) in its own colour; untick for the chain colours", "非対称単位ごと": "Whole asymmetric units", "接したChainだけでなく、その対称分子の非対称単位（元の構造のChainすべて）を表示します。解析に加える対称分子の一覧は、接したChainのままです": "Show the whole asymmetric unit of each touching symmetry mate (every chain of the structure), not only the chains that touch. The list of mates to add for analysis keeps the touching chains", "ドラッグで操作パネルの幅を変更（ダブルクリックで元の幅）": "Drag to change the width of the control panel (double-click for the default width)", "ドラッグでグラフの幅を変更（ダブルクリックで自動の幅）": "Drag to change the width of the plot (double-click for the automatic width)", "PNG を保存": "Save PNG", "グラフを PNG 画像に保存します（600 dpi）": "Save the plot as a PNG image (600 dpi)", "グラフを PNG で保存しました（600 dpi）": "Plot saved as PNG (600 dpi)", "クリックで色を変える": "Click to change the colour",
+  "SVG を保存": "Save SVG", "対称分子を、写し（非対称単位）1 つずつ別の色で塗ります。Chainだけの表示でも、同じ写しのChainは同じ色です。外すと元のChainの色になります": "Paints each symmetry copy (asymmetric unit) in its own colour, also when only the touching chains are shown (chains of one copy share it); untick for the chain colours", "非対称単位ごと": "Whole asymmetric units", "接したChainだけでなく、その対称分子の非対称単位（元の構造のChainすべて）を表示します。解析に加える対称分子の一覧は、接したChainのままです": "Show the whole asymmetric unit of each touching symmetry mate (every chain of the structure), not only the chains that touch. The list of mates to add for analysis keeps the touching chains", "ドラッグで操作パネルの幅を変更（ダブルクリックで元の幅）": "Drag to change the width of the control panel (double-click for the default width)", "ドラッグでグラフの幅を変更（ダブルクリックで自動の幅）": "Drag to change the width of the plot (double-click for the automatic width)", "PNG を保存": "Save PNG", "グラフを PNG 画像に保存します（600 dpi）": "Save the plot as a PNG image (600 dpi)", "グラフを PNG で保存しました（600 dpi）": "Plot saved as PNG (600 dpi)", "クリックで色を変える": "Click to change the colour",
   "グラフを SVG ファイルに保存します（Illustrator や Inkscape で手直しできます）": "Saves the plot as an SVG file (editable in Illustrator or Inkscape)",
   "点を押すとその残基へ移動": "Click a point to go to that residue",
   "この値を計算できる残基がありません": "No residue has this value",
