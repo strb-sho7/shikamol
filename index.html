@@ -4550,9 +4550,12 @@ function repSpecs(ch) {
   let c = cs ? CONS_SCHEME : rb ? RB_SCHEME : ch.color;
   const stc = comp && comp.structure;
   if (!cs && stc && stc.__resCol && stc.__resChains && stc.__resChains.has(n)) {
-    stc.__ovBase = stc.__ovBase || {};
-    const v = hexNum(ch.color); stc.__ovBase[n] = rb ? rbColor : () => v;
-    c = OV_SCHEME;
+    if (ch.__symCol && !rb) c = ovFixed(ch.color);   // a symmetry copy in its own colour: never touch the shared __ovBase
+    else {
+      stc.__ovBase = stc.__ovBase || {};
+      const v = hexNum(ch.color); stc.__ovBase[n] = rb ? rbColor : () => v;
+      c = OV_SCHEME;
+    }
   }
   const add = (t, p) => out.push([t, p]);
   const el = cs ? {color: CONS_SCHEME} : rb ? {color: RB_EL_SCHEME} : {color: 'element', colorValue: hexNum(ch.color)};
@@ -4819,6 +4822,20 @@ const OV_SCHEME = NGL.ColormakerRegistry.addScheme(function () {
   this.atomColor = a => { const st = a.structure, v = st.__resCol && st.__resCol.get(a.residueIndex); if (v !== undefined) return v;
     const f = st.__ovBase && st.__ovBase[a.chainname]; return f ? f(a) : 0xcccccc; };
 }, 'res-override');
+/* the same for a symmetry copy painted one colour per asymmetric unit: painted residues keep their colour, the rest takes
+   the copy's. One scheme per colour, since NGL builds representations later and a shared base would give every copy the last one */
+const OV_FIXED = new Map();
+function ovFixed(hex) {
+  let id = OV_FIXED.get(hex);
+  if (!id) {
+    const v = hexNum(hex);
+    id = NGL.ColormakerRegistry.addScheme(function () {
+      this.atomColor = a => { const st = a.structure, r = st.__resCol && st.__resCol.get(a.residueIndex); return r !== undefined ? r : v; };
+    }, 'res-override-' + hex);
+    OV_FIXED.set(hex, id);
+  }
+  return id;
+}
 // sticks: carbon in the N→C colour, other elements in their usual colours
 const RB_EL_SCHEME = NGL.ColormakerRegistry.addScheme(function () { this.atomColor = a => EL_COL[a.element] ?? rbColor(a); }, 'nc-rainbow-element');
 /* the same with the carbons darker / lighter ("炭素の色" of clicked residues) */
@@ -9499,7 +9516,7 @@ function drawSym(maxChains) {
       const ch = chains.find(x => x.name === n);
       if (!ch || !ch.visible) continue;
       const o = symOpacity(c.symIdx, n), rs = c.symReps[n] = [];
-      repSpecs(col ? {...ch, color: col} : ch).forEach(([t, p]) => rs.push(addSpec(c, t, p, {opacity: o})));
+      repSpecs(col ? {...ch, color: col, __symCol: true} : ch).forEach(([t, p]) => rs.push(addSpec(c, t, p, {opacity: o})));
       ligandLayers.forEach(([t, sele0, p]) => {
         const sele = hetVisSele(structs[active], sele0);
         const opacity = (p.opacity ?? 1) * o;
