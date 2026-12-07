@@ -53,7 +53,8 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   - `ana` 解析
   - `map` 電子密度
   - `view` 表示・出力, in folding sections `details.sec[data-sec=look|label|focus|img|ses]`
-- Bottom pane tabs (`#btabs button[data-b=…]`): sequence, interactions, saved selections, scenes (`scn`), operation log.
+- Bottom pane tabs (`#btabs button[data-b=…]`): sequence, interactions, 選択の履歴と保存 (`grp`: recent and saved selections of every
+  structure, `renderGroups`; rows carry `data-s`, the structure's index, and pressing 選択 / ★ 保存 / カートゥーンも activates it), scenes (`scn`), operation log.
 - Molecule window: `#vwrap` contains the NGL canvas, `#lblLayer` (HTML labels, scale bar), `#chainLegend`,
   `#info` (status line), `#deerRun` (busy indicator) and `#vtools` (buttons on the view).
 
@@ -140,7 +141,7 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     pairs' Cα distance and main-chain RMSD on the moved structure (`S.supDev`, rows with `fit`; `structure.__dev` for the colouring `'dev'`:
     `devColor`, `devCap`); chains not used for the fit are paired by sequence and closeness; `devClear` drops it when the structure or its
     reference moves; bottom tab `dev` (`#dpane`, `devRender`, `devSvg`: dots per residue, threshold `dev.thr` with counts per chain; `devSeries`: one structure along its own
-    residues, or with `dev.over` every structure on the same reference along the reference's residues). Not saved in sessions.
+    residues, or with `dev.over` every structure on the same reference along the reference's residues). Not saved in sessions. Legend entries (`data-dc`) open the colour picker: `devCols` ('fit', 'rest', 's:<name>'; localStorage `pdv_devcols`). The bar `#devWbar` sets the plot width `dev.w` (localStorage `pdv_devw`, double-click = automatic); `dev.W` is the width drawn, used by `#devSave` (SVG) and `#devPng` (PNG, 600 dpi).
   - Superposition (TM-align-like; sequence pairs over several chains come from `chainwisePairs`: chains aligned one against one, the assignment chosen in space from seeds on the longest chain, `CHAIN_NEAR`; the structure-based one from `superposeStructChains`, seeded by `superposeStruct` on single chain pairs and finished by `structFinish`; the alignment over the joined chains is kept when its TM-score is higher; auto goes to the structure at identity < 40% or RMSD > 3 Å); symmetry mates (`computeSym`). NGL ignores the file's SCALE matrix: `applyFileScale`
     (after loading, `S.scaleReady`) reads it (`fileText`, `parseScale`) and, when it differs, makes it the unit cell, keeping
     NGL's standard one in `S.symStd`; `computeSym` turns NGL's operators into exact fractional ones and places them with
