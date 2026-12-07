@@ -855,7 +855,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
       ハロゲン結合: ハロゲン–受容体（O/N/S） ≤ 上で選んだ値、C–X···A 165 ± 30°、X···A–Y 120 ± 30°。<br>
       金属配位: 金属イオンと N/O/S ≤ 上で選んだ値（水分子は対象外）。<br>
       疎水性: 炭素とだけ結合している炭素どうし ≤ 上で選んだ値（残基の組ごとに最短の1本）。<br>
-      その他の接触: 上のどれにも当たらないが、水素以外の原子間が設定距離以内の残基の組（ファンデルワールス接触など）。<br>
+      その他の接触: 上のどれにも当たらないが、水素以外の原子間が設定距離以内の残基の組（ファンデルワールス接触など）。ほかの相互作用がある組でも、CH–π・S–π が見つかったときは、その炭素・硫黄と環の重心を結ぶ行を出します。<br>
       かっこ書きの細かい種類（疎水性・その他の接触の行に付く目安で、本数の数え方は変わりません）: CH–π は、水素をもつ炭素が相手の芳香環の重心から 4.5 Å 以内にあり、推定した水素が環の上（環の軸から 1.2 Å 以内）で C–H···重心 ≥ 120° のとき（糖と芳香環の接触など）。S–π は、硫黄が相手の芳香環の重心から 6.0 Å 以内のとき。π–アルキル は線の一方が芳香環の炭素、アルキル はどちらも環の外の炭素のとき。<br>
       埋没表面積: Shrake–Rupley 法（プローブ 1.4 Å、球面 300 点、Bondi 型の原子半径）で、単独と複合体の溶媒露出表面積の差。界面面積は PISA と同じく合計の 1/2。PISA とは原子半径や手法が違うため、数 % 程度ずれます。<br>
       代替配座（altloc）がある原子は、ファイルで最初に書かれている配座だけを使います（PLIP と同じ）。NMR 構造などモデルが複数あるときは、最初のモデル（クリックしたときはクリックしたモデル）だけを対象にします。<br>
@@ -1634,7 +1634,7 @@ const EXACT = new Map(Object.entries({
   'πスタッキング: 芳香環（Phe/Tyr/Trp/His と核酸塩基）の重心間 ≤ 5.5 Å、平行（面の角度 ≤ 30°、ずれ ≤ 2.0 Å）またはT字（≥ 60°）。': 'π-stacking: aromatic rings (Phe/Tyr/Trp/His and nucleobases), centroids ≤ 5.5 Å apart, parallel (planes ≤ 30°, offset ≤ 2.0 Å) or T-shaped (≥ 60°).',
   'カチオン-π: Lys NZ・Arg CZ と芳香環重心 ≤ 6.0 Å、ずれ ≤ 2.0 Å。': 'Cation–π: Lys NZ / Arg CZ to an aromatic ring centroid ≤ 6.0 Å, offset ≤ 2.0 Å.',
   '疎水性: 疎水性側鎖の炭素・チミンのメチル基炭素・リガンドの炭素の間 ≤ 4.0 Å（残基の組ごとに最短の1本）。': 'Hydrophobic: carbons of hydrophobic side chains, thymine methyl carbons and ligand carbons ≤ 4.0 Å (one, the shortest, per residue pair).',
-  'その他の接触: 上のどれにも当たらないが、水素以外の原子間が設定距離以内の残基の組（ファンデルワールス接触など）。': 'Other contact (van der Waals contacts and the like): residue pairs with non-hydrogen atoms within the contact distance but none of the above.',
+  'その他の接触: 上のどれにも当たらないが、水素以外の原子間が設定距離以内の残基の組（ファンデルワールス接触など）。ほかの相互作用がある組でも、CH–π・S–π が見つかったときは、その炭素・硫黄と環の重心を結ぶ行を出します。': 'Other contact (van der Waals contacts and the like): residue pairs with non-hydrogen atoms within the contact distance but none of the above. Pairs that have other interactions also get such a row, from the carbon or sulfur to the ring centroid, when a CH–π or S–π is found.',
   '幾何学的な目安なので、論文に使うときはPISA・PLIP・LigPlot+などでも確認してください。': 'These are geometric estimates; check with PISA, PLIP or LigPlot+ before using them in a paper.',
   '対称分子（結晶）': 'Symmetry mates (crystal)',
   
@@ -6298,14 +6298,26 @@ function analyseSel(selA, selB, cut) {
       const p = pairs.get(flip ? x.key + '##' + r.key : r.key + '##' + x.key);
       if (!p || d3(x, r.c) > CHPI.S) continue;
       const k = x.el === 'C' ? (chPi(x, r, inRing(x)) ? 'CH–π' : null) : !inRing(x) ? 'S–π' : null;
-      if (k) { if (!kinds.has(p)) kinds.set(p, new Set()); kinds.get(p).add(k); }
+      if (!k) continue;
+      // the closest atom of each kind is kept: a pair that has other interactions gets a row of its own from it
+      const d = d3(x, r.c), m = kinds.get(p) || new Map(), cur = m.get(k);
+      kinds.set(p, m);
+      if (!cur || d < cur.d) m.set(k, {d, a: flip ? x : r.c, b: flip ? r.c : x});
     }
   };
   mark(RA, B, false);
   mark(RB, A, true);
   for (const p of pairs.values()) {
-    const k = kinds.get(p) || new Set(), h = p.items.find(it => it.t === 'hyd');
-    if (!h && p.items.length) continue;
+    const k = kinds.get(p) || new Map(), h = p.items.find(it => it.t === 'hyd');
+    if (!h && p.items.length) {
+      // hydrogen-bonded (or otherwise named) pairs have neither row to carry the note, and a tyrosine lying on the sugar
+      // of the nucleotide whose phosphate it binds is such a pair: the note gets an "other contact" row from the
+      // carbon or sulfur to the ring centroid
+      // (a ring's own CH on the other ring is the T-shaped stacking already listed)
+      const stacked = p.items.some(it => it.t === 'pi');
+      for (const [name, v] of k) if (!(stacked && name === 'CH–π' && inRing(v.a.an ? v.a : v.b))) p.items.push({t: 'cont', d: v.d, a: v.a, b: v.b, sub: name, ring: true});
+      continue;
+    }
     const sub = [];
     if (k.has('CH–π')) sub.push('CH–π');
     else if (h) { const n = inRing(h.a) + inRing(h.b); if (n < 2) sub.push(n ? 'π–アルキル' : 'アルキル'); }
@@ -15319,7 +15331,7 @@ function mutAnalyse(st, r) {
       const b = p.rb, who = mutPartnerName(b, r.ch);
       if (b.ch !== r.ch || b.kind !== 'prot') info.contacts.add(b.kind === 'nuc' ? `Chain ${b.ch}（核酸）` : b.kind === 'lig' ? `${b.rn}（リガンド・イオン）` : `Chain ${b.ch}`);
       for (const it of p.items) {
-        if (it.t === 'hyd') continue;
+        if (it.t === 'hyd' || it.t === 'cont') continue;
         const sc = !(it.a && it.a.an && (PROT_BB.has(it.a.an) || it.a.an === 'CA'));
         info.ix.push({t: it.t, who, sc, sub: it.sub || '', d: it.d, pch: b.kind === 'prot' ? (AA_CHG[ONE[b.rn]] || 0) : b.kind === 'nuc' ? -1 : 0});
       }
