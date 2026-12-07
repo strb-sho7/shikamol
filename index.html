@@ -3892,7 +3892,7 @@ function devSvg(S, W) {
   const refName = S.supDev.refName;
   const what = dev.kind === 'bb' ? (en ? 'Main-chain RMSD (N, Cα, C, O)' : '主鎖（N・Cα・C・O）RMSD') : (en ? 'Cα–Cα distance' : 'Cα 間距離');
   const who = multi ? ser.map(q => q.name).join(en ? ', ' : '、') : S.name;
-  const title = en ? `${what} of each residue of ${who} from its paired residue in ${refName} (reference)` : `${who} の各残基の、${refName}（基準）の対応する残基からのずれ：${what}`;
+  const title = en ? `${what} of each residue of ${who} from its paired residue in ${refName} (reference)` : `${refName}（基準）に対する ${who} の各残基のずれ：${what}`;
   const sub = en ? `after superposing ${who} on ${refName}; x: residues of ${multi ? refName + ' (reference)' : S.name}` : `${who} を ${refName} に重ね合わせた後の値。横軸：${multi ? refName + '（基準）' : S.name} の残基`;
   const tw = t => [...t].reduce((a, c) => a + (c > '\u00ff' ? 1 : 0.56), 0);
   let leg = '', lx = W - R;
