@@ -1133,8 +1133,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </details>
   <details class="sec" data-sec="fix"><summary><b>表示がおかしいとき</b><span class="sechint">見た目の設定を初期状態に戻す</span></summary>
   <div class="secbody">
-  <div class="small">分子が表示されない、見た目が戻らないときに使います。背景・質感・陰影・奥行き・輪郭線・スティック・カートゥーンの設定をすぐに初期状態に戻し、このブラウザに覚えている ShikaMol の設定（ラベル・パネルの幅など）も消します。読み込んだ構造・選択・セッションのファイルはそのままです。</div>
-  <div class="row"><button id="lookReset" title="見た目の設定を初期状態に戻し、このブラウザに覚えている ShikaMol の設定を消します（最近開いた構造の一覧と言語は残します）">表示の設定を初期状態に戻す</button></div>
+  <div class="small">分子が表示されないときなどに使います。読み込んだ構造・選択・セッションはそのままです。</div>
+  <div class="row"><button id="lookReset" title="背景・質感・陰影・奥行き・輪郭線・スティック・カートゥーン・交互配座・欠けた残基の点線と視点を初期状態に戻し、このブラウザに覚えている ShikaMol の設定（ラベル・パネルの幅など）を消します。最近開いた構造の一覧と言語は残します">表示の設定を初期状態に戻す</button></div>
   </div>
   </details>
   <details style="margin-top:12px" id="logBox"><summary>エラーログ（<span id="logN">0</span>）</summary><div id="log" data-notr></div></details>
@@ -1641,8 +1641,8 @@ const EXACT = new Map(Object.entries({
   '接するChain: 元の構造に接する対称コピーを Chain 単位で表示します（結晶接触を見る）。単位胞の中身: 単位胞 1 つに入る非対称単位をすべて表示します（結晶の詰まり方を見る）': 'Touching chains: the symmetry copies touching the model, chain by chain (crystal contacts). Unit cell contents: every asymmetric unit of one unit cell (to see the crystal packing)',
   '元の非対称単位': 'the original asymmetric unit',
   '表示がおかしいとき': 'If the view goes wrong', '見た目の設定を初期状態に戻す': 'Put the look back to the defaults', '表示の設定を初期状態に戻す': 'Reset the display settings',
-  '分子が表示されない、見た目が戻らないときに使います。背景・質感・陰影・奥行き・輪郭線・スティック・カートゥーンの設定をすぐに初期状態に戻し、このブラウザに覚えている ShikaMol の設定（ラベル・パネルの幅など）も消します。読み込んだ構造・選択・セッションのファイルはそのままです。': 'For when molecules do not show or the look will not come back. Puts the background, material, shading, depth fade, outlines, sticks and cartoon back to their defaults at once, and forgets the ShikaMol settings this browser keeps (labels, panel widths, …). Loaded structures, selections and session files stay.',
-  '見た目の設定を初期状態に戻し、このブラウザに覚えている ShikaMol の設定を消します（最近開いた構造の一覧と言語は残します）': 'Puts the look back to its defaults and forgets the ShikaMol settings this browser keeps (the recent structures and the language stay)',
+  '分子が表示されないときなどに使います。読み込んだ構造・選択・セッションはそのままです。': 'For example when molecules no longer show. Loaded structures, selections and sessions stay.',
+  '背景・質感・陰影・奥行き・輪郭線・スティック・カートゥーン・交互配座・欠けた残基の点線と視点を初期状態に戻し、このブラウザに覚えている ShikaMol の設定（ラベル・パネルの幅など）を消します。最近開いた構造の一覧と言語は残します': 'Puts the background, material, shading, depth fade, outlines, sticks, cartoon, alternate conformations, the dotted lines over missing residues and the viewpoint back to their defaults, and forgets the ShikaMol settings this browser keeps (labels, panel widths, …). The recent structures and the language stay',
   '見た目の設定を初期状態に戻し、このブラウザに覚えている ShikaMol の設定を消します。よろしいですか？': 'Put the look back to its defaults and forget the ShikaMol settings this browser keeps?',
   '表示の設定を初期状態に戻しました（ラベルやパネルの幅などの設定は、次にページを開いたときに初期状態になります）': 'Display settings reset (labels, panel widths and the like go back to their defaults the next time the page is opened)',
   '並べる単位胞': 'Cells side by side',
