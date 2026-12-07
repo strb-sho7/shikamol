@@ -150,7 +150,8 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     X·m·X⁻¹ (`toCur`; the cell's centre is taken back with X⁻¹), `symOpText` undoes it, and `cellFollow(S)` patches that structure's
     `unitcell.getPosition` so the box is placed in the file's frame and moved by X; `afterMove` redraws the box.
     In near mode with the box on, `cellsDraw` (end of `drawSym` and `setCell`; `cellsClear` in `clearSymComps`) draws the cells holding
-    each drawn copy's asymmetric-unit centre as a faint `NGL.Shape` (`cellsComp`), with a note `#cellsNote` under `#cellInfo`.
+    each drawn copy's asymmetric-unit centre as a faint `NGL.Shape` (kept on the structure as `S.cellsComp`), with a note `#cellsNote` under `#cellInfo`.
+    Copies and these cells follow the structure's visibility (`setStructVisible`; `drawSym` hides what it redraws for a hidden structure).
     Near mode options: `#symWhole` (`symWhole()`: draw every chain of each touching copy; ui `symWhole`, session `sym.whole`) and
     `#symAsuColN` (ui `symAsuN`, session `sym.asuN`; off at first). `symAsuOn()` reads `#symAsuCol` in cell mode and `#symAsuColN` in near
     mode; `symCol(s)` gives one colour per operator in cell mode and per copy (list index) in near mode.

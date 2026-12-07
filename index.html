@@ -2994,6 +2994,7 @@ async function loadStructure(src, o, srcInfo, pid, prepared, ssMode) {
 }
 function disposeStructDrawings(st) {
   if (st.sym) st.sym.comps.forEach(c => stage.removeComponent(c));
+  if (st.cellsComp) { stage.removeComponent(st.cellsComp); st.cellsComp = null; }
   if (st.ifc && st.ifc.shape) stage.removeComponent(st.ifc.shape);
   if (ifcShown && ifcShown.st === st) ifcShown = null;
   ifcHist = ifcHist.filter(e => e.st !== st);
@@ -3037,6 +3038,7 @@ function setStructVisible(i, on) {
   const st = structs[i]; st.visible = on;
   st.comp.setVisibility(on);
   if (st.sym) st.sym.comps.forEach(c => c.setVisibility(on));
+  if (st.cellsComp) st.cellsComp.setVisibility(on);
   if (st.ifc) {              // the interface sticks, lines and labels follow the structure (and the 3D switch)
     const v = on && st.ui.ifShow;
     st.ifc.reps.forEach(r => r.setVisibility(v));
@@ -9460,8 +9462,9 @@ function symModeUi() {
   $('#symNearRow').style.display = cell ? 'none' : ''; $('#symCellRow').style.display = cell ? '' : 'none';
 }
 function clearSymComps() { cellsClear(); if (sym) { sym.comps.forEach(c => stage.removeComponent(c)); sym.comps = []; } const b = document.getElementById('symPick'); if (b) b.style.display = 'none'; }
-function drawSym(maxChains = 80) {
+function drawSym(maxChains) {
   if (!sym || !comp) return;
+  if (maxChains == null) maxChains = sym.mode === 'cell' || symWhole() ? 300 : 80;
   clearSymComps();
   if (!$('#symOn').checked) return;
   const cen = comp.structure.center, ligandLayers = hetSpecs(structs[active]);
@@ -9492,6 +9495,8 @@ function drawSym(maxChains = 80) {
         rs.push(r);
       });
     }
+    // redrawn (colours, display options …) while its structure is hidden: the copies stay hidden with it
+    if (structs[active] && structs[active].visible === false) c.setVisibility(false);
     sym.comps.push(c);
   }
   spotRefresh();
@@ -9500,8 +9505,8 @@ function drawSym(maxChains = 80) {
 /* With the touching copies shown and the cell box on, the cells those copies come from are drawn faintly beside the box
    (the cell holding each copied asymmetric unit's centre, as in 'cell' mode), so one sees in which direction and how
    many cells away each neighbour sits. Made in the file's frame and moved with a superposed structure. */
-let cellsComp = null;
-function cellsClear() { if (cellsComp) { stage.removeComponent(cellsComp); cellsComp = null; } const n = document.getElementById('cellsNote'); if (n) n.remove(); }
+// kept on the structure (S.cellsComp), like its symmetry copies, so it follows that structure's visibility
+function cellsClear() { const S = structs[active]; if (S && S.cellsComp) { stage.removeComponent(S.cellsComp); S.cellsComp = null; } const n = document.getElementById('cellsNote'); if (n) n.remove(); }
 function cellsDraw() {
   cellsClear();
   const S = structs[active], uc = cellParams(S);
@@ -9518,8 +9523,9 @@ function cellsDraw() {
   const P = (n, i, j, k) => v.set(n.x + i, n.y + j, n.z + k).applyMatrix4(uc.fracToCart).applyMatrix4(X).toArray();
   const E = [[0,0,0,1,0,0],[0,0,0,0,1,0],[0,0,0,0,0,1],[1,0,0,1,1,0],[1,0,0,1,0,1],[0,1,0,1,1,0],[0,1,0,0,1,1],[0,0,1,1,0,1],[0,0,1,0,1,1],[1,1,0,1,1,1],[1,0,1,1,1,1],[0,1,1,1,1,1]];
   cells.forEach(n => E.forEach(e => sh.addCylinder(P(n, e[0], e[1], e[2]), P(n, e[3], e[4], e[5]), col, 0.18)));
-  cellsComp = stage.addComponentFromObject(sh);
-  cellsComp.addRepresentation('buffer', {opacity: 0.55, disablePicking: true});
+  const cc = S.cellsComp = stage.addComponentFromObject(sh);
+  cc.addRepresentation('buffer', {opacity: 0.55, disablePicking: true});
+  if (S.visible === false) cc.setVisibility(false);
   const el = $('#cellInfo');
   if (el) { const d = document.createElement('div'); d.id = 'cellsNote'; d.textContent = `薄い線：接する対称分子のある単位胞（${cells.size} 個）`; el.appendChild(d); }
 }
