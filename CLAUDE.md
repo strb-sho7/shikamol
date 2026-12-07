@@ -151,6 +151,9 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     `unitcell.getPosition` so the box is placed in the file's frame and moved by X; `afterMove` redraws the box.
     In near mode with the box on, `cellsDraw` (end of `drawSym` and `setCell`; `cellsClear` in `clearSymComps`) draws the cells holding
     each drawn copy's asymmetric-unit centre as a faint `NGL.Shape` (`cellsComp`), with a note `#cellsNote` under `#cellInfo`.
+    Near mode options: `#symWhole` (`symWhole()`: draw every chain of each touching copy; ui `symWhole`, session `sym.whole`) and
+    `#symAsuColN` (ui `symAsuN`, session `sym.asuN`; off at first). `symAsuOn()` reads `#symAsuCol` in cell mode and `#symAsuColN` in near
+    mode; `symCol(s)` gives one colour per operator in cell mode and per copy (list index) in near mode.
     `#symMode` near | cell: 'cell' (`computeSym(…, 'cell')`) lists one copy of the whole asymmetric unit per operator, moved into
     the cell holding `structure.center` (where NGL draws the cell box); `asuColor(op)` colours them (`#symAsuCol`, `symAsuOn`),
     `#symAsuList` lists the operators; the info line gives their number (Z is not shown: the owner found the multiplicity enough).
