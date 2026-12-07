@@ -1739,7 +1739,7 @@ const EXACT = new Map(Object.entries({
   '対応するCαが3個未満です。対応付けの方法やChainを変えてください': 'Fewer than 3 paired Cα atoms. Change the pairing method or chains',
   '構造全体の範囲を決めるため、先に構造を読み込んでください': 'Load a structure first to define the whole-model range',
   '対称分子を計算中…': 'Computing symmetry mates…',
-  '構造を動かしたため、対称分子の表示を解除しました（元の位置に戻すと再び使えます）。': 'Symmetry mates were turned off because the structure was moved (restore its position to use them again).',
+  '構造を動かしたため、対称分子の表示を解除しました（もう一度オンにすると、動かした位置に合わせて置き直します）。': 'Symmetry mates were turned off because the structure was moved (turn them on again to place them where the structure now is).',
   '元の位置に戻しました。': 'Position restored.',
   'この構造には結晶の格子・空間群の情報がありません（クライオEM・NMR構造など）': 'This structure has no unit cell / space group (cryo-EM, NMR, …)',
   '特定の相互作用なし': 'no specific interactions',
@@ -3502,7 +3502,9 @@ function setPositions(S, arr) {
 }
 function afterMove(msg) {
   dropFocus();
-  if (sym) { clearSymComps(); sym = null; $('#symOn').checked = false; $('#symInfo').textContent = '構造を動かしたため、対称分子の表示を解除しました（元の位置に戻すと再び使えます）。'; }
+  if (sym) { clearSymComps(); sym = null; $('#symOn').checked = false; $('#symInfo').textContent = '構造を動かしたため、対称分子の表示を解除しました（もう一度オンにすると、動かした位置に合わせて置き直します）。'; }
+  // the cell box goes with the structure (cellFollow); NGL does not redraw it by itself
+  if (structs[active] && structs[active].cellRep) setCell(true);
   // contacts do not change when a structure is moved, but the drawn positions do
   ifcHist.forEach(e => { if (e.st === structs[active]) e.stale = true; });
   if (ifc) ifcRerun(ifc);
@@ -3748,6 +3750,27 @@ $('#supUndo').onclick = () => {
   afterMove('元の位置に戻しました。');
   status(`${st.name} を元の位置に戻しました`);
 };
+/* A superposition rewrites the coordinates (current = R·file + t, kept as S.xf), but the unit cell and the space group's
+   operators belong to the file's frame. Symmetry copies and the cell box are therefore made in the file's frame and moved
+   the same way: an operator m becomes X·m·X⁻¹. */
+function xfMat(S) {
+  const m = new NGL.Matrix4(), x = S && S.xf; if (!x) return m;
+  const R = x.R, t = x.t;
+  return m.set(R[0][0], R[0][1], R[0][2], t[0], R[1][0], R[1][1], R[1][2], t[1], R[2][0], R[2][1], R[2][2], t[2], 0, 0, 0, 1);
+}
+/* NGL draws the cell box at the cell holding the structure's centre, in the file's frame; for a moved structure take the
+   centre back to the file's frame and move the box with the structure (installed once per structure, read live) */
+function cellFollow(S) {
+  const uc = S && S.comp && S.comp.structure.unitcell; if (!uc || uc.__follow) return;
+  const base = Object.getPrototypeOf(uc).getPosition;
+  uc.getPosition = function (e) {
+    if (!S.xf) return base.call(this, e);
+    const X = xfMat(S), p = base.call(this, {unitcell: this, center: e.center.clone().applyMatrix4(X.clone().invert())}), v = new NGL.Vector3();
+    for (let i = 0; i < p.length; i += 3) v.fromArray(p, i).applyMatrix4(X).toArray(p, i);
+    return p;
+  };
+  uc.__follow = true;
+}
 function applyXf(st, xf) {
   const s = st.comp.structure, cur = positionsOf(s);
   if (!st.orig) st.orig = cur.slice();
@@ -8553,7 +8576,7 @@ async function structToJSON(st) {
     ifc: {on: {...u.ifOn}, labels: u.ifLabels, dist: u.ifDist, show: u.ifShow, ...(st.ifRanges && st.ifRanges.length ? {ranges: st.ifRanges} : {})},
     ifcs: ifcHist.filter(e => e.st === st).map(e => ({A: e.chA, B: e.chB, cut: e.cut, groups: e.groups, ...(e.sel ? {sel: e.sel} : {}), n: e.n, ui: e.ui, open: e === ifcShown,
       lblOffCh: e.lblOffCh ? [...e.lblOffCh] : undefined, lblRes: e.lblRes && e.lblRes.size ? [...e.lblRes] : undefined})),
-    sym: {on: u.symOn && !st.xf, cut: u.symCut, opacity: u.symOp, ...(u.symMode === 'cell' ? {mode: 'cell', asu: u.symAsu !== false} : {})},
+    sym: {on: u.symOn, cut: u.symCut, opacity: u.symOp, ...(u.symMode === 'cell' ? {mode: 'cell', asu: u.symAsu !== false} : {})},
     ...(st.cellRep ? {cell: true} : {}),
     focus: st.lastFocus,
     ...(st.lastFocus?.chainSel ? {focusChain: true} : {}), ...(st.lastFocus?.chainSur ? {focusSur: true} : {}),
@@ -9342,17 +9365,18 @@ async function computeSym(cut, job, onProgress, mode) {
     for (let i = 0; i < 16; i++) e[i] = i >= 12 && i < 15 ? Math.round(e[i] * 12) / 12 : Math.round(e[i]);
     return F;
   });
+  const X = xfMat(own), Xi = X.clone().invert(), toCur = m => own && own.xf ? new NGL.Matrix4().multiplyMatrices(X, new NGL.Matrix4().multiplyMatrices(m, Xi)) : m;
   if (mode === 'cell') {
     /* The contents of one unit cell: one copy of the whole asymmetric unit per operator, moved by whole cell edges into
        the cell that holds the model's centre. That is the cell NGL's unit cell box is drawn at (Unitcell.getPosition
        floors the same centre), so the box and the copies agree. */
-    const c0 = st.center.clone().applyMatrix4(uc.cartToFrac), n0 = c0.clone().floor(), list = [];
+    const c0 = st.center.clone().applyMatrix4(Xi).applyMatrix4(uc.cartToFrac), n0 = c0.clone().floor(), list = [];
     fracOps.forEach((F0, oi) => {
       const F = F0.clone(), e = F.elements, c = c0.clone().applyMatrix4(F);
       const t = [n0.x - Math.floor(c.x + 1e-6), n0.y - Math.floor(c.y + 1e-6), n0.z - Math.floor(c.z + 1e-6)];
       e[12] += t[0]; e[13] += t[1]; e[14] += t[2];
       if ([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1].every((v, i) => Math.abs(e[i] - v) < 1e-3)) return;   // the model itself
-      const m = new NGL.Matrix4().multiplyMatrices(uc.fracToCart, new NGL.Matrix4().multiplyMatrices(F, uc.cartToFrac));
+      const m = toCur(new NGL.Matrix4().multiplyMatrices(uc.fracToCart, new NGL.Matrix4().multiplyMatrices(F, uc.cartToFrac)));
       list.push({m, chains: chains.map(ch => ch.name), op: oi + 1, t});
     });
     list.nOps = fracOps.length;
@@ -9396,7 +9420,7 @@ async function computeSym(cut, job, onProgress, mode) {
     done++;
     if (performance.now() - last > 40) { onProgress && onProgress(done / total); await tick(); last = performance.now(); if (job !== symJob) return null; }
     const F = fracOps[oi].clone(); F.elements[12] += ti; F.elements[13] += tj; F.elements[14] += tk;
-    const m = new NGL.Matrix4().multiplyMatrices(uc.fracToCart, new NGL.Matrix4().multiplyMatrices(F, uc.cartToFrac)), e = m.elements;
+    const m = toCur(new NGL.Matrix4().multiplyMatrices(uc.fracToCart, new NGL.Matrix4().multiplyMatrices(F, uc.cartToFrac))), e = m.elements;
     if (isIdentity(e)) continue;
     const hits = [];
     for (const ch of chainPts) {
@@ -9536,7 +9560,8 @@ const symKey = (i, ch) => `${i}|${ch}`;
 const symOpacity = (i, ch) => sym && sym.pick && sym.pick.has(symKey(i, ch)) ? Math.max(0.85, +$('#symOp').value) : +$('#symOp').value;
 /* the symmetry operator as text (-x,y+1/2,-z+1), from the Cartesian matrix via fractional coordinates */
 function symOpText(m) {
-  const uc = comp.structure.unitcell;
+  const uc = comp.structure.unitcell, own = structs[active];
+  if (own && own.xf) { const X = xfMat(own); m = new NGL.Matrix4().multiplyMatrices(X.clone().invert(), new NGL.Matrix4().multiplyMatrices(m, X)); }
   const F = new NGL.Matrix4().multiplyMatrices(uc.cartToFrac, new NGL.Matrix4().multiplyMatrices(m, uc.fracToCart)), e = F.elements;
   const frac = t => {
     const n = Math.round(t * 12); if (!n) return '';
@@ -16150,6 +16175,7 @@ function cellInfoSync() {
 function setCell(on) {
   const S = structs[active]; if (!S || !S.comp) return;
   if (S.cellRep) { try { S.comp.removeRepresentation(S.cellRep); } catch (e) {} S.cellRep = null; }
+  if (on && cellParams(S)) cellFollow(S);
   if (on && cellParams(S)) S.cellRep = S.comp.addRepresentation('unitcell', {color: '#f0c040', radiusSize: 0.25, disablePicking: true});
   cellInfoSync();
 }
