@@ -45,6 +45,9 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
 
 ### Overall layout
 
+- Names of the three parts of the screen, used in the UI text and both READMEs (the owner chose them; do not
+  write 左パネル, 分子ウィンドウ, 画面下のタブ, viewer or side panel in user-facing text):
+  操作パネル / control panel (left), 分子表示画面 / molecule window (top right), 結果パネル / results panel (bottom right).
 - Side-panel tabs (`<div class="tabpane" data-tab="…">`):
   - `struct` 構造
   - `ana` 解析
