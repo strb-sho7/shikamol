@@ -147,13 +147,13 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     structure has `supDev`): `morphBuild` makes start and end coordinates (`mo.a`, `mo.b`) from `S.supDev.rows` (`rri` = reference residue;
     atoms by name, `MORPH_FLIP` for symmetric side chains, `same[i]` = the atom itself is in the reference; atoms the reference residue
     lacks go rigidly with the residue's matched atoms; residues without a partner follow `lead(rp)`: the paired residue next along the
-    chain, rigidly with the main chain of it and its neighbours; rows with `fit` only unless `#morphAll`). `#morphKind` rigid | lin:
-    rigid = one screw motion per paired residue (`screwFit` on the paired Cα around it, `MORPH_SIGMA` 7 Å; `screwAt`; `mo.mot`, `mo.am`,
+    chain, rigidly with the main chain of it and its neighbours; rows with `fit` only unless `#morphAll`). The motion:
+    one screw motion per paired residue (`screwFit` on the paired Cα around it, `MORPH_SIGMA` 7 Å; `screwAt`; `mo.mot`, `mo.am`,
     left-over `mo.res` added linearly), then `morphTidy` puts bonds, 1–3 distances and successive Cα back to the distance between the two
     ends' (`mo.con`; conditions with an atom the reference lacks, `mo.conF`, keep the start distance, only that atom gives way, and get
     many more passes). Fitting motions per atom instead of per residue was tried and tore neighbours apart. `morphSet(t)` goes through
     `setPositions`, `morphPlay`, `morphRec` (one round trip with `vidRecorder`, the recorder shared with `vidRun`). Every way out goes
-    through `morphEnd` (real coordinates back; called by `superposeActive`, `#supUndo`, `devClear`, `removeStruct`). No clash avoidance.
+    through `morphEnd` (real coordinates back; called by `superposeActive`, `#supUndo`, `devClear`, `removeStruct`). No clash avoidance. A straight-line choice was removed (the owner saw no use for it).
   - Superposition (TM-align-like; sequence pairs over several chains come from `chainwisePairs`: chains aligned one against one, the assignment chosen in space from seeds on the longest chain, `CHAIN_NEAR`; the structure-based one from `superposeStructChains`, seeded by `superposeStruct` on single chain pairs and finished by `structFinish`; the alignment over the joined chains is kept when its TM-score is higher; auto goes to the structure at identity < 40% or RMSD > 3 Å); symmetry mates (`computeSym`). NGL ignores the file's SCALE matrix: `applyFileScale`
     (after loading, `S.scaleReady`) reads it (`fileText`, `parseScale`) and, when it differs, makes it the unit cell, keeping
     NGL's standard one in `S.symStd`; `computeSym` turns NGL's operators into exact fractional ones and places them with

@@ -682,7 +682,6 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div id="morphBox" style="display:none;border-top:1px solid var(--line, #8884);margin:6px 0 4px;padding-top:4px">
       <div class="row"><b style="font-size:13px">モーフ</b><span class="small" id="morphWho" style="flex:1"></span></div>
       <div class="row"><button id="morphPlay" title="重ね合わせた構造を、基準の構造の形まで動かして戻します（くり返し）">▶ 再生</button><input type="range" id="morphT" min="0" max="1000" value="0" style="flex:1;min-width:0" title="左端：この構造　右端：基準の構造の形"><label class="small" title="片道にかける時間">片道 <input type="number" id="morphSec" value="2" min="0.5" max="20" step="0.5" style="width:3.6em"> 秒</label></div>
-      <div class="row"><span class="small">動かし方</span><select id="morphKind" style="flex:1;min-width:0" title="かたまりごと：各残基を、まわり（約 7 Å）の残基と一緒に回しながら動かします。ドメインやループが形を保ったまま動き、途中で縮みません。直線：すべての原子をまっすぐ動かします（大きく回る部分は途中で縮みます）"><option value="rigid">かたまりごとに回す（おすすめ）</option><option value="lin">直線</option></select></div>
       <div class="row"><label class="small" title="動かしているあいだ、基準の構造を隠します（終了すると元に戻します）"><input type="checkbox" id="morphHide" checked> 基準を隠す</label><label class="small" id="morphAllL" title="重ね合わせに使わなかった Chain も、対応する Chain の位置まで動かします。オフのときは、その場に残ります"><input type="checkbox" id="morphAll"> ほかの Chain も動かす</label><button id="morphRec" title="往復 1 回を録画して動画ファイルに保存します。大きさとラベルは、結果パネルの「シーン」タブの動画の設定に従います（Esc で中止）">● 動画に書き出す</button><button id="morphEnd" title="元の座標に戻して、モーフを終わります">終了</button></div>
       <div class="small">途中の形は 2 つの構造から補間したもので、実験で得た構造ではありません。</div>
     </div>
@@ -1334,8 +1333,6 @@ const EXACT = new Map(Object.entries({
   "往復 1 回を録画して動画ファイルに保存します。大きさとラベルは、結果パネルの「シーン」タブの動画の設定に従います（Esc で中止）": "Records one round trip and saves it as a video file. Size and labels follow the video settings in the Scenes tab of the results panel (Esc to cancel)",
   "元の座標に戻して、モーフを終わります": "Puts the original coordinates back and ends the morph",
   "途中の形は 2 つの構造から補間したもので、実験で得た構造ではありません。": "The shapes in between are interpolated from the two structures; they are not experimental structures.",
-  "動かし方": "Motion", "かたまりごとに回す（おすすめ）": "Turn block by block (recommended)", "直線": "Straight lines",
-  "かたまりごと：各残基を、まわり（約 7 Å）の残基と一緒に回しながら動かします。ドメインやループが形を保ったまま動き、途中で縮みません。直線：すべての原子をまっすぐ動かします（大きく回る部分は途中で縮みます）": "Block by block: each residue turns and moves together with the residues around it (about 7 Å), so domains and loops keep their shape and do not shrink on the way. Straight lines: every atom moves straight (parts that turn far shrink on the way)",
   "モーフ表示中：補間した座標です": "Morph on: interpolated coordinates",
   "2 つの構造から補間した座標で、実験で得た構造ではありません。「終了」で元の座標に戻ります。": "Coordinates interpolated from the two structures, not an experimental structure. \"End\" puts the original coordinates back.",
   "モーフに使える対応原子がありません（先に重ね合わせをしてください）": "No matching atoms for a morph (superpose the structures first)",
@@ -4023,7 +4020,7 @@ function morphUi() {
   $('#morphPlay').textContent = on && mo.raf ? '■ 止める' : '▶ 再生';
   $('#morphT').value = on ? Math.round(mo.t * 1000) : 0;
   $('#morphAllL').style.display = S.supDev.rows.some(r => !r.fit) ? '' : 'none';
-  ['#morphPlay', '#morphT', '#morphSec', '#morphKind', '#morphHide', '#morphAll', '#morphEnd'].forEach(q => { $(q).disabled = mo.busy || (q === '#morphEnd' && !on); });
+  ['#morphPlay', '#morphT', '#morphSec', '#morphHide', '#morphAll', '#morphEnd'].forEach(q => { $(q).disabled = mo.busy || (q === '#morphEnd' && !on); });
   $('#morphRec').disabled = mo.busy || vid.on;
 }
 function morphHideRef() {
@@ -4054,9 +4051,8 @@ function morphSet(t) {
   const S = mo.S; if (!S) return;
   if (!structs.includes(S) || !structs.includes(mo.ref)) return morphEnd();
   mo.t = t = Math.min(1, Math.max(0, t));
-  const a = mo.a, b = mo.b, c = mo.cur;
+  const a = mo.a, c = mo.cur;
   if (t === 0) c.set(a);
-  else if ($('#morphKind').value === 'lin') for (let i = 0; i < c.length; i++) c[i] = a[i] + (b[i] - a[i]) * t;
   else {
     const am = mo.am, res = mo.res, o = [0, 0, 0];
     for (let i = 0, n = am.length; i < n; i++) {
@@ -4141,7 +4137,6 @@ async function morphRec() {
 $('#morphPlay').onclick = morphPlay;
 $('#morphT').oninput = () => { const v = +$('#morphT').value / 1000; if (!morphBegin()) return; morphStop(); morphSet(v); };   // read first: starting redraws the panel
 $('#morphHide').onchange = morphHideRef;
-$('#morphKind').onchange = () => { if (mo.S && !mo.raf) morphSet(mo.t); };
 $('#morphAll').onchange = () => { if (!mo.S) return; const t = mo.t, play = !!mo.raf; morphEnd(); if (!morphBegin()) return; morphSet(t); if (play) morphPlay(); };
 $('#morphEnd').onclick = () => { morphEnd(); status('モーフを終了し、元の座標に戻しました'); };
 $('#morphRec').onclick = morphRec;
