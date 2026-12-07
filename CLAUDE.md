@@ -109,6 +109,11 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   - EMDB: `openEm` (density server), `openEmFile` (whole file, with progress, a 30 s stall timeout and a
     mirror fallback), `emdbInfo`, `renderEmManual`, `applyPendingAbs`.
 - **Interactions and interfaces.** Banner "Interface analysis"; PLIP thresholds; buried surface area (`SASA`).
+  Hydrogen bonds: `hbGeom` = PLIP's donor angle (`donorAngle`) and, with `HBSET.acc` (`#hbAcc`, default on, sent as `crit.acc`),
+  the acceptor's side as in HBPLUS (`accOk`: D···A–AA ≥ 90°). Finer kinds in brackets (`CHPI`, `chPi`, `chDirs`, end of `analyseSel`):
+  the `hyd` item's `sub`, or `p.csub` for a pair with only a plain contact, is CH–π / S–π / π–アルキル / アルキル (joined by ・); a pair with
+  other items but no `hyd` gets a `cont` item (carbon or sulfur to the ring centroid, `ring: true`) in `p.items`, so `cont` can now sit
+  beside other types (the mutation analysis skips it). A note, not a type: ShikaPlot's data format is unchanged (the owner's choice). π–anion and amide–π are not done.
   The chain pickers `#ifA` / `#ifB` are chip rows (`ifPick`, `renderIfPick`, `fillIfSelects`); one chain per side runs the pair
   analysis, more run `analyseInterface(…, groups)` (`groups[1] = ['*']` for everything else). `chainsJa` / `chainsEn` word a side. Pointing at a chip, or at a row of a result in `#ifList`, highlights it like a chain-list row (`updatePanelHover`, `hoverPanels`).
   Side tokens: chain name, `'r:<label>|<NGL sele>'` (ranges `S.ifRanges`, saved in the session's `ifc.ranges`, and saved selections
