@@ -4545,12 +4545,13 @@ function setSheetArrow(on) {
 }
 function repSpecs(ch) {
   const out = [];
-  const n = ch.name, s = `:${n} and polymer`, cs = consActive(ch);
-  const rb = !cs && rbFor(comp && comp.structure);
+  // a symmetry copy painted one colour per asymmetric unit (__symCol) takes that colour over the structure's colouring
+  const n = ch.name, s = `:${n} and polymer`, cs = !ch.__symCol && consActive(ch);
+  const rb = !cs && !ch.__symCol && rbFor(comp && comp.structure);
   let c = cs ? CONS_SCHEME : rb ? RB_SCHEME : ch.color;
   const stc = comp && comp.structure;
   if (!cs && stc && stc.__resCol && stc.__resChains && stc.__resChains.has(n)) {
-    if (ch.__symCol && !rb) c = ovFixed(ch.color);   // a symmetry copy in its own colour: never touch the shared __ovBase
+    if (ch.__symCol) c = ovFixed(ch.color);   // a symmetry copy in its own colour: never touch the shared __ovBase
     else {
       stc.__ovBase = stc.__ovBase || {};
       const v = hexNum(ch.color); stc.__ovBase[n] = rb ? rbColor : () => v;
