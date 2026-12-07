@@ -13667,16 +13667,17 @@ const TX_REFS = {
   sr: 'Shrake A, Rupley JA (1973) Environment and exposure to solvent of protein atoms. Lysozyme and insulin. J Mol Biol 79:351–371. doi:10.1016/0022-2836(73)90011-9',
   hbplus: 'McDonald IK, Thornton JM (1994) Satisfying hydrogen bonding potential in proteins. J Mol Biol 238:777–793. PMID:8182748',
   ngl: 'Rose AS, Bradley AR, Valasatava Y, Duarte JM, Prlić A, Rose PW (2018) NGL viewer: web-based molecular graphics for large complexes. Bioinformatics 34:3755–3758. doi:10.1093/bioinformatics/bty419'};
+// every condition the analysis applies, angles and offsets too: a Methods text with the distances alone reads looser than it was
 function txCrit(c, t, en) {
   const num = v => v != null && isFinite(+v) && +v > 0 ? (+v).toFixed(1) : null, X = (ja, e) => en ? e : ja;
   switch (t) {
-    case 'hb': return num(c.hb) && X(`供与体–受容体 ≤ ${num(c.hb)} Å${c.sExtra ? '（S は +0.6 Å）' : ''}${c.acc ? '、受容体側の角度 ≥ 90°（HBPLUS；McDonald & Thornton, 1994）' : ''}`, `donor–acceptor ≤ ${num(c.hb)} Å${c.sExtra ? ' (+0.6 Å with S)' : ''}${c.acc ? ', angle at the acceptor ≥ 90° (as in HBPLUS; McDonald & Thornton, 1994)' : ''}`);
-    case 'water': return num(c.hb) && X(`水の O と両側の極性原子 2.5–${num(c.hb)} Å`, `water O to the polar atoms on both sides 2.5–${num(c.hb)} Å`);
+    case 'hb': return num(c.hb) && X(`供与体–受容体 ≤ ${num(c.hb)} Å${c.sExtra ? '（S は +0.6 Å）' : ''}、D–H···A ≥ 100°（水素の位置は供与体に結合した重原子から推定）${c.acc ? '、受容体側の角度 ≥ 90°（HBPLUS；McDonald & Thornton, 1994）' : ''}`, `donor–acceptor ≤ ${num(c.hb)} Å${c.sExtra ? ' (+0.6 Å with S)' : ''}, D–H···A ≥ 100° with the hydrogen position estimated from the heavy atoms bonded to the donor${c.acc ? ', angle at the acceptor ≥ 90° (as in HBPLUS; McDonald & Thornton, 1994)' : ''}`);
+    case 'water': return num(c.hb) && X(`水の O と両側の極性原子 2.5–${num(c.hb)} Å、極性原子–水–極性原子の角度 71–140°`, `water O to the polar atoms on both sides 2.5–${num(c.hb)} Å, polar atom–water–polar atom angle 71–140°`);
     case 'salt': return TX_SALT[c.salt] && TX_SALT[c.salt][en ? 1 : 0];
     case 'metal': return num(c.metal) && X(`金属–N/O/S ≤ ${num(c.metal)} Å`, `metal–N/O/S ≤ ${num(c.metal)} Å`);
-    case 'pi': return num(c.pi) && X(`環の重心間 ≤ ${num(c.pi)} Å`, `ring centroids ≤ ${num(c.pi)} Å`);
-    case 'catpi': return num(c.catpi) && X(`正電荷中心–環の重心 ≤ ${num(c.catpi)} Å`, `cation–ring centroid ≤ ${num(c.catpi)} Å`);
-    case 'halogen': return num(c.hal) && X(`ハロゲン–受容体 ≤ ${num(c.hal)} Å`, `halogen–acceptor ≤ ${num(c.hal)} Å`);
+    case 'pi': return num(c.pi) && X(`環の重心間 ≤ ${num(c.pi)} Å、ずれ < 2.0 Å、環の面の角度 < 30°（平行）または > 60°（T字）`, `ring centroids ≤ ${num(c.pi)} Å, offset < 2.0 Å, angle between the ring planes < 30° (parallel) or > 60° (T-shaped)`);
+    case 'catpi': return num(c.catpi) && X(`正電荷中心–環の重心 ≤ ${num(c.catpi)} Å、ずれ < 2.0 Å`, `cation–ring centroid ≤ ${num(c.catpi)} Å, offset < 2.0 Å`);
+    case 'halogen': return num(c.hal) && X(`ハロゲン–受容体 ≤ ${num(c.hal)} Å、C–X···A 165 ± 30°、X···A–Y 120 ± 30°`, `halogen–acceptor ≤ ${num(c.hal)} Å, C–X···A 165 ± 30° and X···A–Y 120 ± 30°`);
     case 'hyd': return num(c.hyd) && X(`炭素どうし ≤ ${num(c.hyd)} Å`, `carbon–carbon ≤ ${num(c.hyd)} Å`);
   }
   return null;
