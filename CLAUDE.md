@@ -154,8 +154,8 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     Copies and these cells follow the structure's visibility (`setStructVisible`; `drawSym` hides what it redraws for a hidden structure).
     Near mode options: `#symWhole` (`symWhole()`: draw every chain of each touching copy; ui `symWhole`, session `sym.whole`) and
     `#symAsuColN` (ui `symAsuN`, session `sym.asuN`; off at first). `symAsuOn()` reads `#symAsuCol` in cell mode and `#symAsuColN` in near
-    mode; `symCol(s)` gives one colour per operator in cell mode and per copy (list index) in near mode. Copies drawn in such a
-    colour pass `__symCol` to `repSpecs`, which then uses `ovFixed(colour)` (one scheme per colour, residues painted by saved selections kept)
+    mode; `symCol(s)` gives one colour per operator in cell mode (null for x,y,z, i.e. the original's copies in the next cells keep the chain colours) and per copy (list index) in near mode. Copies drawn in such a
+    colour pass `__symCol` to `repSpecs`, which then ignores the structure's colouring (rainbow, secondary structure, conservation …) and uses `ovFixed(colour)` (one scheme per colour, residues painted by saved selections kept)
     instead of the shared `st.__ovBase`.
     `#symMode` near | cell: 'cell' (`computeSym(…, 'cell')`) lists one copy of the whole asymmetric unit per operator, moved into
     the cell holding `structure.center` (where NGL draws the cell box); `asuColor(op)` colours them (`#symAsuCol`, `symAsuOn`),
