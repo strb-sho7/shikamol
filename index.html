@@ -9482,7 +9482,8 @@ function symSafeDispose() {
 const asuColor = op => { const c = new NGL.Color().setHSL(((op - 1) * 0.381966 + 0.08) % 1, 0.55, 0.62); return '#' + c.getHexString(); };
 /* in the cell contents each operator gives one copy; among touching copies one operator recurs with other cell shifts,
    so there each copy gets its own colour */
-const symCol = s => asuColor(sym.mode === 'cell' ? s.op : sym.list.indexOf(s) + 2);
+// in cell mode the original's copies in the next cells (operator x,y,z) keep the chain colours, like the original itself
+const symCol = s => sym.mode === 'cell' ? (s.op === 1 ? null : asuColor(s.op)) : asuColor(sym.list.indexOf(s) + 2);
 const symCells = () => ['#symNa', '#symNb', '#symNc'].map(q => Math.min(3, Math.max(1, +$(q).value || 1)));   // cells laid side by side in 'cell' mode
 const symCellsSet = v => { const a = String(v || '1,1,1').split(','); ['#symNa', '#symNb', '#symNc'].forEach((q, i) => { $(q).value = String(Math.min(3, Math.max(1, +a[i] || 1))); }); };
 const symWhole = () => !!sym && sym.mode !== 'cell' && $('#symWhole').checked;   // touching copies drawn as whole asymmetric units
@@ -9692,7 +9693,7 @@ function renderSymList() {
     s.text = s.text || symOpText(s.m);
     s.chains.forEach(n => {
       const on = sym.pick.has(symKey(i, n));
-      const sw = symAsuOn() ? `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:2px;background:${symCol(s)};vertical-align:-1px"></span>` : '';
+      const sw = symAsuOn() ? `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:2px;background:${symCol(s) || (chains.find(c => c.name === n) || {}).color};vertical-align:-1px"></span>` : '';
       rows.push(`<label class="${on ? 'on' : ''}"><input type="checkbox" data-k="${esc(symKey(i, n))}"${on ? ' checked' : ''}> ${sw}Chain ${esc(n)} <code>${esc(s.text)}</code></label>`);
     });
   });
