@@ -850,7 +850,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
       受容体側の角度（上のチェックがオンのとき）: 供与体···受容体–受容体に結合した原子 の角度が、どの結合についても 90° 以上（HBPLUS の D···A–AA ≥ 90° と同じ）。<br>
       水を介した水素結合: 水の酸素と両側の極性原子が 2.5 Å〜水素結合の上限（PLIP は 4.1 Å）、極性原子–水–極性原子の角度 71–140°（PLIPの ω 角の近似）。<br>
       塩橋: 上の「判定条件」で選んだ方法。電荷をもつ基どうしの水素結合は塩橋と同じ相互作用なので、「塩橋（水素結合あり）」として1回だけ数え、水素結合の本数には入れません（判定条件で切り替え可）。電荷をもつ原子は、正が Arg（NE・NH1・NH2）・Lys（NZ）・His（ND1・NE2）、負が Asp（OD1・OD2）・Glu（OE1・OE2）と核酸のリン酸の O（OP1・OP2）。電荷中心はそれらの重心（核酸はリン）。His は常に正電荷として扱います。<br>
-      πスタッキング: 芳香環の重心間 ≤ 上で選んだ値、ずれ &lt; 2.0 Å。平行（面の角度 &lt; 30°）またはT字（60–120°）。<br>
+      πスタッキング: 芳香環の重心間 ≤ 上で選んだ値、ずれ &lt; 2.0 Å。平行（面の角度 &lt; 30°）またはT字（60–90°）。<br>
       カチオン-π: 正電荷中心と芳香環重心 &lt; 上で選んだ値、ずれ &lt; 2.0 Å。<br>
       ハロゲン結合: ハロゲン–受容体（O/N/S） ≤ 上で選んだ値、C–X···A 165 ± 30°、X···A–Y 120 ± 30°。<br>
       金属配位: 金属イオンと N/O/S ≤ 上で選んだ値（水分子は対象外）。<br>
@@ -1835,7 +1835,7 @@ const EXACT = new Map(Object.entries({
   '水素結合: 供与体–受容体 2.2 Å〜上で選んだ上限（初期値 3.5 Å。PLIP の既定は 4.1 Å）。供与体・受容体は残基と原子名から判定。角度は PLIP と同じ D–H···A ≥ 100°。水素の位置は、供与体の隣の重原子の配置から決めています（2個なら sp2 の固定位置、1個なら結合のまわりで最も良い向き）。Lys の NZ は −NH3⁺ として供与体のみ扱います。': 'H-bond: donor–acceptor from 2.2 Å up to the limit chosen above (default 3.5 Å; PLIP uses 4.1 Å). Donors/acceptors from residue and atom names. Angle as in PLIP, D–H···A ≥ 100°, with the H placed from the donor\'s heavy neighbours (two neighbours: fixed sp2 position; one: best orientation around the bond). Lys NZ is treated as −NH3⁺ (donor only).',
   '水を介した水素結合: 水の酸素と両側の極性原子が 2.5 Å〜水素結合の上限（PLIP は 4.1 Å）、極性原子–水–極性原子の角度 71–140°（PLIPの ω 角の近似）。': 'Water bridge: water oxygen from 2.5 Å up to the H-bond limit (PLIP: 4.1 Å) from polar atoms on both sides, polar–water–polar angle 71–140° (approximating PLIP\'s ω angle).',
   '塩橋: 電荷中心どうし ≤ 5.5 Å（正: Arg・Lys・His 側鎖の N の重心、負: Asp・Glu 側鎖の O の重心、核酸のリン）。': 'Salt bridge: charge centres ≤ 5.5 Å apart (positive: centroid of Arg/Lys/His side-chain N; negative: centroid of Asp/Glu side-chain O, nucleotide P).',
-  'πスタッキング: 芳香環の重心間 ≤ 上で選んだ値、ずれ < 2.0 Å。平行（面の角度 < 30°）またはT字（60–120°）。': 'π-stacking: ring centroids ≤ the value chosen above, offset < 2.0 Å; parallel (planes < 30°) or T-shaped (60–120°).',
+  'πスタッキング: 芳香環の重心間 ≤ 上で選んだ値、ずれ < 2.0 Å。平行（面の角度 < 30°）またはT字（60–90°）。': 'π-stacking: ring centroids ≤ the value chosen above, offset < 2.0 Å; parallel (planes < 30°) or T-shaped (60–90°).',
   'カチオン-π: 正電荷中心と芳香環重心 < 上で選んだ値、ずれ < 2.0 Å。': 'Cation–π: positive charge centre to ring centroid < the value chosen above, offset < 2.0 Å.',
   'ハロゲン結合: ハロゲン–受容体（O/N/S） ≤ 上で選んだ値、C–X···A 165 ± 30°、X···A–Y 120 ± 30°。': 'Halogen bond: halogen–acceptor (O/N/S) ≤ the value chosen above, C–X···A 165 ± 30°, X···A–Y 120 ± 30°.',
   '金属配位: 金属イオンと N/O/S ≤ 上で選んだ値（水分子は対象外）。': 'Metal coordination: metal ion to N/O/S ≤ the value chosen above (water not included).',
@@ -6249,7 +6249,8 @@ function analyseSel(selA, selB, cut) {
     }
     p.items.push(salt);
   }
-  // π-stacking (PLIP: centroids ≤ 5.5 Å; parallel < 30°, T-shaped 60–120°; offset < 2.0 Å for both)
+  // π-stacking (PLIP: centroids ≤ 5.5 Å; parallel < 30°, T-shaped 60–120°; offset < 2.0 Å for both). The angle between
+  // the planes is folded to 0–90° here, so the texts say 60–90° for what PLIP writes as 90 ± 30°
   const RA = ringsOf(resMaps[0]), RB = ringsOf(resMaps[1]);
   for (const r1 of RA) for (const r2 of RB) {
     const d = d3(r1.c, r2.c); if (d > HBSET.pi) continue;
@@ -13675,7 +13676,7 @@ function txCrit(c, t, en) {
     case 'water': return num(c.hb) && X(`水の O と両側の極性原子 2.5–${num(c.hb)} Å、極性原子–水–極性原子の角度 71–140°`, `water O to the polar atoms on both sides 2.5–${num(c.hb)} Å, polar atom–water–polar atom angle 71–140°`);
     case 'salt': return TX_SALT[c.salt] && TX_SALT[c.salt][en ? 1 : 0];
     case 'metal': return num(c.metal) && X(`金属–N/O/S ≤ ${num(c.metal)} Å`, `metal–N/O/S ≤ ${num(c.metal)} Å`);
-    case 'pi': return num(c.pi) && X(`環の重心間 ≤ ${num(c.pi)} Å、ずれ < 2.0 Å、環の面の角度 < 30°（平行）または > 60°（T字）`, `ring centroids ≤ ${num(c.pi)} Å, offset < 2.0 Å, angle between the ring planes < 30° (parallel) or > 60° (T-shaped)`);
+    case 'pi': return num(c.pi) && X(`環の重心間 ≤ ${num(c.pi)} Å、ずれ < 2.0 Å、環の面の角度 < 30°（平行）または 60–90°（T字）`, `ring centroids ≤ ${num(c.pi)} Å, offset < 2.0 Å, angle between the ring planes < 30° (parallel) or 60–90° (T-shaped)`);
     case 'catpi': return num(c.catpi) && X(`正電荷中心–環の重心 ≤ ${num(c.catpi)} Å、ずれ < 2.0 Å`, `cation–ring centroid ≤ ${num(c.catpi)} Å, offset < 2.0 Å`);
     case 'halogen': return num(c.hal) && X(`ハロゲン–受容体 ≤ ${num(c.hal)} Å、C–X···A 165 ± 30°、X···A–Y 120 ± 30°`, `halogen–acceptor ≤ ${num(c.hal)} Å, C–X···A 165 ± 30° and X···A–Y 120 ± 30°`);
     case 'hyd': return num(c.hyd) && X(`炭素どうし ≤ ${num(c.hyd)} Å`, `carbon–carbon ≤ ${num(c.hyd)} Å`);
