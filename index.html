@@ -830,6 +830,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
       <option value="4.1">4.1 Å（PLIP）</option>
     </select></div>
   <div class="frow"><span class="fl"></span><label title="硫黄は原子が大きく、S が関わる水素結合は長めになるため（Mol* は 4.1 Å まで）"><input type="checkbox" id="hbS"> S が関わるときは +0.6 Å</label></div>
+  <div class="frow"><span class="fl"></span><label title="受容体の裏側（受容体に結合した原子の側）から近づいている組を除きます。供与体···受容体–受容体に結合した原子 の角度が、どの結合についても 90° 以上のときだけ水素結合とします（HBPLUS の D···A–AA ≥ 90° と同じ。水素の位置は使いません）"><input type="checkbox" id="hbAcc"> 受容体側の角度も見る（≥ 90°）</label></div>
   <div class="frow"><span class="fl">塩橋</span><select data-crit="salt">
       <option value="molstar">電荷をもつ原子間 &lt; 5.0 Å（Mol*）</option>
       <option value="bt">電荷をもつ N–O 原子間 &lt; 4.0 Å（Barlow &amp; Thornton 1983）</option>
@@ -852,6 +853,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div class="small" style="margin-top:4px">
       PLIP（Salentin et al., 2015）の判定基準（plip/basic/config.py の値）に合わせています。結晶構造には水素原子がないため、水素の角度を使う条件は重原子の角度で近似しています。<br>
       水素結合: 供与体–受容体 2.2 Å〜上で選んだ上限（初期値 3.5 Å。PLIP の既定は 4.1 Å）。供与体・受容体は残基と原子名から判定。角度は PLIP と同じ D–H···A ≥ 100°。水素の位置は、供与体の隣の重原子の配置から決めています（2個なら sp2 の固定位置、1個なら結合のまわりで最も良い向き）。Lys の NZ は −NH3⁺ として供与体のみ扱います。<br>
+      受容体側の角度（上のチェックがオンのとき）: 供与体···受容体–受容体に結合した原子 の角度が、どの結合についても 90° 以上（HBPLUS の D···A–AA ≥ 90° と同じ）。<br>
       水を介した水素結合: 水の酸素と両側の極性原子が 2.5 Å〜水素結合の上限（PLIP は 4.1 Å）、極性原子–水–極性原子の角度 71–140°（PLIPの ω 角の近似）。<br>
       塩橋: 上の「判定条件」で選んだ方法。電荷をもつ基どうしの水素結合は塩橋と同じ相互作用なので、「塩橋（水素結合あり）」として1回だけ数え、水素結合の本数には入れません（判定条件で切り替え可）。電荷をもつ原子は、正が Arg（NE・NH1・NH2）・Lys（NZ）・His（ND1・NE2）、負が Asp（OD1・OD2）・Glu（OE1・OE2）と核酸のリン酸の O（OP1・OP2）。電荷中心はそれらの重心（核酸はリン）。His は常に正電荷として扱います。<br>
       πスタッキング: 芳香環の重心間 ≤ 上で選んだ値、ずれ &lt; 2.0 Å。平行（面の角度 &lt; 30°）またはT字（60–120°）。<br>
@@ -859,7 +861,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
       ハロゲン結合: ハロゲン–受容体（O/N/S） ≤ 上で選んだ値、C–X···A 165 ± 30°、X···A–Y 120 ± 30°。<br>
       金属配位: 金属イオンと N/O/S ≤ 上で選んだ値（水分子は対象外）。<br>
       疎水性: 炭素とだけ結合している炭素どうし ≤ 上で選んだ値（残基の組ごとに最短の1本）。<br>
-      その他の接触: 上のどれにも当たらないが、水素以外の原子間が設定距離以内の残基の組（ファンデルワールス接触など）。<br>
+      その他の接触: 上のどれにも当たらないが、水素以外の原子間が設定距離以内の残基の組（ファンデルワールス接触など）。ほかの相互作用がある組でも、CH–π・S–π が見つかったときは、その炭素・硫黄と環の重心を結ぶ行を出します。<br>
+      かっこ書きの細かい種類（疎水性・その他の接触の行に付く目安で、本数の数え方は変わりません）: CH–π は、水素をもつ炭素が相手の芳香環の重心から 4.5 Å 以内にあり、推定した水素が環の上（環の軸から 1.2 Å 以内）で C–H···重心 ≥ 120° のとき（糖と芳香環の接触など）。S–π は、硫黄が相手の芳香環の重心から 6.0 Å 以内のとき。π–アルキル は線の一方が芳香環の炭素、アルキル はどちらも環の外の炭素のとき。<br>
       埋没表面積: Shrake–Rupley 法（プローブ 1.4 Å、球面 300 点、Bondi 型の原子半径）で、単独と複合体の溶媒露出表面積の差。界面面積は PISA と同じく合計の 1/2。PISA とは原子半径や手法が違うため、数 % 程度ずれます。<br>
       代替配座（altloc）がある原子は、ファイルで最初に書かれている配座だけを使います（PLIP と同じ）。NMR 構造などモデルが複数あるときは、最初のモデル（クリックしたときはクリックしたモデル）だけを対象にします。<br>
       論文の数値には PLIP・PISA などの結果を使い、ここでは確認と当たり付けに使ってください。
@@ -1656,7 +1659,7 @@ const EXACT = new Map(Object.entries({
   'πスタッキング: 芳香環（Phe/Tyr/Trp/His と核酸塩基）の重心間 ≤ 5.5 Å、平行（面の角度 ≤ 30°、ずれ ≤ 2.0 Å）またはT字（≥ 60°）。': 'π-stacking: aromatic rings (Phe/Tyr/Trp/His and nucleobases), centroids ≤ 5.5 Å apart, parallel (planes ≤ 30°, offset ≤ 2.0 Å) or T-shaped (≥ 60°).',
   'カチオン-π: Lys NZ・Arg CZ と芳香環重心 ≤ 6.0 Å、ずれ ≤ 2.0 Å。': 'Cation–π: Lys NZ / Arg CZ to an aromatic ring centroid ≤ 6.0 Å, offset ≤ 2.0 Å.',
   '疎水性: 疎水性側鎖の炭素・チミンのメチル基炭素・リガンドの炭素の間 ≤ 4.0 Å（残基の組ごとに最短の1本）。': 'Hydrophobic: carbons of hydrophobic side chains, thymine methyl carbons and ligand carbons ≤ 4.0 Å (one, the shortest, per residue pair).',
-  'その他の接触: 上のどれにも当たらないが、水素以外の原子間が設定距離以内の残基の組（ファンデルワールス接触など）。': 'Other contact (van der Waals contacts and the like): residue pairs with non-hydrogen atoms within the contact distance but none of the above.',
+  'その他の接触: 上のどれにも当たらないが、水素以外の原子間が設定距離以内の残基の組（ファンデルワールス接触など）。ほかの相互作用がある組でも、CH–π・S–π が見つかったときは、その炭素・硫黄と環の重心を結ぶ行を出します。': 'Other contact (van der Waals contacts and the like): residue pairs with non-hydrogen atoms within the contact distance but none of the above. Pairs that have other interactions also get such a row, from the carbon or sulfur to the ring centroid, when a CH–π or S–π is found.',
   '幾何学的な目安なので、論文に使うときはPISA・PLIP・LigPlot+などでも確認してください。': 'These are geometric estimates; check with PISA, PLIP or LigPlot+ before using them in a paper.',
   '対称分子（結晶）': 'Symmetry mates (crystal)',
   
@@ -1861,6 +1864,10 @@ const EXACT = new Map(Object.entries({
   'カチオン-π: 正電荷中心と芳香環重心 < 上で選んだ値、ずれ < 2.0 Å。': 'Cation–π: positive charge centre to ring centroid < the value chosen above, offset < 2.0 Å.',
   'ハロゲン結合: ハロゲン–受容体（O/N/S） ≤ 上で選んだ値、C–X···A 165 ± 30°、X···A–Y 120 ± 30°。': 'Halogen bond: halogen–acceptor (O/N/S) ≤ the value chosen above, C–X···A 165 ± 30°, X···A–Y 120 ± 30°.',
   '金属配位: 金属イオンと N/O/S ≤ 上で選んだ値（水分子は対象外）。': 'Metal coordination: metal ion to N/O/S ≤ the value chosen above (water not included).',
+  '受容体側の角度も見る（≥ 90°）': 'Also test the angle at the acceptor (≥ 90°)',
+  '受容体の裏側（受容体に結合した原子の側）から近づいている組を除きます。供与体···受容体–受容体に結合した原子 の角度が、どの結合についても 90° 以上のときだけ水素結合とします（HBPLUS の D···A–AA ≥ 90° と同じ。水素の位置は使いません）': 'Leaves out pairs in which the donor approaches from behind the acceptor (the side of the atoms bonded to it). A hydrogen bond needs the angle donor···acceptor–(atom bonded to the acceptor) to be 90° or more for every such bond (as HBPLUS: D···A–AA ≥ 90°; no hydrogen positions are used)',
+  '受容体側の角度（上のチェックがオンのとき）: 供与体···受容体–受容体に結合した原子 の角度が、どの結合についても 90° 以上（HBPLUS の D···A–AA ≥ 90° と同じ）。': 'Angle at the acceptor (when ticked above): donor···acceptor–(atom bonded to the acceptor) is 90° or more for every such bond (as HBPLUS: D···A–AA ≥ 90°).',
+  'かっこ書きの細かい種類（疎水性・その他の接触の行に付く目安で、本数の数え方は変わりません）: CH–π は、水素をもつ炭素が相手の芳香環の重心から 4.5 Å 以内にあり、推定した水素が環の上（環の軸から 1.2 Å 以内）で C–H···重心 ≥ 120° のとき（糖と芳香環の接触など）。S–π は、硫黄が相手の芳香環の重心から 6.0 Å 以内のとき。π–アルキル は線の一方が芳香環の炭素、アルキル はどちらも環の外の炭素のとき。': 'Finer kinds in brackets (a guide added to the hydrophobic and other-contact rows; the counts do not change): CH–π when a carbon carrying a hydrogen is within 4.5 Å of the centroid of an aromatic ring of the partner, with the estimated hydrogen over the ring (within 1.2 Å of its axis) and C–H···centroid ≥ 120° (e.g. a sugar on an aromatic ring). S–π when a sulfur is within 6.0 Å of the centroid of an aromatic ring of the partner. π–alkyl when one end of the line is a carbon of an aromatic ring, alkyl when both are carbons outside rings.',
   '疎水性: 炭素とだけ結合している炭素どうし ≤ 上で選んだ値（残基の組ごとに最短の1本）。': 'Hydrophobic: carbons bonded only to carbons, ≤ the value chosen above (the closest one per residue pair).',
   '埋没表面積: Shrake–Rupley 法（プローブ 1.4 Å、球面 300 点、Bondi 型の原子半径）で、単独と複合体の溶媒露出表面積の差。界面面積は PISA と同じく合計の 1/2。PISA とは原子半径や手法が違うため、数 % 程度ずれます。': 'Buried surface area: Shrake–Rupley (probe 1.4 Å, 300 points, Bondi-type radii), solvent-accessible area alone minus in the complex. Interface area = half the total, as in PISA. Radii and method differ from PISA, so values can differ by a few %.',
   '塩橋: 上の「判定条件」で選んだ方法。電荷をもつ基どうしの水素結合は塩橋と同じ相互作用なので、「塩橋（水素結合あり）」として1回だけ数え、水素結合の本数には入れません（判定条件で切り替え可）。電荷をもつ原子は、正が Arg（NE・NH1・NH2）・Lys（NZ）・His（ND1・NE2）、負が Asp（OD1・OD2）・Glu（OE1・OE2）と核酸のリン酸の O（OP1・OP2）。電荷中心はそれらの重心（核酸はリン）。His は常に正電荷として扱います。': 'Salt bridge: the method chosen under Criteria above. An H-bond between two charged groups is the same contact as their salt bridge, so it is counted once as "Salt bridge (with H-bond)" and not as an H-bond (switchable). Charged atoms: Arg (NE, NH1, NH2), Lys (NZ), His (ND1, NE2) positive; Asp (OD1, OD2), Glu (OE1, OE2) and nucleic-acid phosphate O (OP1, OP2) negative. Charge centres are their centroids (P for nucleic acids). His is always treated as positive.',
@@ -2261,7 +2268,7 @@ const FRAGS = Object.entries({
   "表面（露出 ": "surface (exposed ", "保存度 データ不足": "conservation: insufficient data", "保存度 ": "conservation ", "相互作用: ": "Interactions: ", "（主鎖）": " (main chain)", "（核酸）": " (nucleic acid)", "（リガンド・イオン）": " (ligand/ion)", "埋もれている": "buried", "一部露出": "partly exposed", "（露出 ": " (exposed ", "、Chain 単独では ": ", chain alone ", "αヘリックス": "α-helix", "3₁₀ヘリックス": "3₁₀-helix", "πヘリックス": "π-helix", "βストランド": "β-strand", "βブリッジ": "β-bridge", "ループ": "loop", "；": "; ", " ・ ": " · ",
   '（重ね合わせ済み）': ' (superposed)', '（非表示）': ' (hidden)', '（PDBeファイル）': ' (PDBe file)', '（RCSBファイル）': ' (RCSB file)',
   '水を介した水素結合': 'Water bridge', 'ハロゲン結合': 'Halogen bond', '金属配位': 'Metal coordination', 'πスタッキング': 'π-stacking', 'カチオン-π': 'Cation–π', 'その他の接触': 'Other contact', '水素結合': 'H-bond', '塩橋': 'Salt bridge',
-  '疎水性': 'Hydrophobic', '環の重心': 'ring centroid', '平行': 'parallel', 'T字': 'T-shaped', '接触': 'contact', '最短': 'closest',
+  '疎水性': 'Hydrophobic', '環の重心': 'ring centroid', '平行': 'parallel', 'T字': 'T-shaped', 'π–アルキル': 'π–alkyl', 'アルキル': 'alkyl', '接触': 'contact', '最短': 'closest',
   '半径': 'radius', '密度': 'density', '構造全体': 'whole model', 'マップ全体': 'whole map', '周囲表示': 'Neighbourhood', '図の読み取り': 'Reading the figure',
   '対応するチャンネルが応答にありません': 'channel missing in the response', 'サーバーエラー': 'server error', '原子がありません': 'no atoms',
   'ほかのタンパク質': 'other proteins', '核酸': 'nucleic acids', '＋': '+', '（': ' (', '）': ')', '、': ', ', '。': '. ', '・': '·', '｜': '|', '：': ': ', '　': '  '
@@ -6383,18 +6390,57 @@ function donorAngle(D, A) {
   const pr = phi * Math.PI / 180, dHA = Math.sqrt(1 + dDA * dDA - 2 * dDA * Math.cos(pr));
   return Math.acos(Math.max(-1, Math.min(1, (1 + dHA * dHA - dDA * dDA) / (2 * dHA)))) * 180 / Math.PI;
 }
-const hbGeom = (D, A) => donorAngle(D, A) >= 100;     // PLIP HBOND_DON_ANGLE_MIN
+/* The acceptor's side, which PLIP does not test: a donor behind the acceptor (on the side of the atoms bonded to it) is
+   no hydrogen bond. As in HBPLUS (D···A–AA ≥ 90° for every atom AA bonded to the acceptor); needs no hydrogen positions.
+   An option (HBSET.acc), so that results from before it existed can be had again */
+const accOk = (D, A) => !HBSET.acc || A.nb.every(n => angDeg(n, A, D) >= 90);
+const hbGeom = (D, A) => donorAngle(D, A) >= 100 && accOk(D, A);     // PLIP HBOND_DON_ANGLE_MIN
+/* Finer kinds of the weak contacts, written in brackets after 疎水性 / その他の接触 and not counted on their own (the
+   owner wanted a note, not new interaction types, so nothing changes for ShikaPlot):
+   - CH–π: a carbon that carries a hydrogen, ≤ 4.5 Å from a ring centroid, a hydrogen placed from the heavy neighbours
+     lying over the ring (≤ 1.2 Å from its axis) with C–H···centroid ≥ 120°. A hydrogen that can turn (methyl) takes
+     its best direction, as donorAngle does. This is what a sugar on an aromatic side chain is;
+   - S–π: a sulfur ≤ 6.0 Å from a ring centroid (the Met–aromatic distance Arpeggio uses). */
+const CHPI = {D: 4.5, OFF: 1.2, ANG: 120, S: 6.0, CH: 1.09};
+function chDirs(C, u, sp2) {            // unit directions of the hydrogens C can carry; u = unit vector towards the ring
+  const v = C.nb.map(n => { const w = [C.x - n[0], C.y - n[1], C.z - n[2]], L = Math.hypot(...w) || 1; return w.map(q => q / L); });
+  if (!v.length || v.length > 3) return [];
+  if (v.length === 1) {                 // on a cone 70.5° from the bond's continuation, turned towards the ring
+    const b = v[0], p = dot(u, b), t = [u[0] - p * b[0], u[1] - p * b[1], u[2] - p * b[2]], L = Math.hypot(...t);
+    if (L < 1e-6) return [];
+    const c = Math.cos(70.5 * Math.PI / 180), s = Math.sin(70.5 * Math.PI / 180);
+    return [b.map((q, k) => c * q + s * t[k] / L)];
+  }
+  const sum = [0, 1, 2].map(k => v.reduce((a, w) => a + w[k], 0)), L = Math.hypot(...sum);
+  if (v.length === 3) return L < 0.5 ? [] : [sum.map(q => q / L)];      // three bonds in one plane: no hydrogen
+  if (L < 1e-6) return [];
+  const h = sum.map(q => q / L);
+  if (sp2) return [h];                  // aromatic CH: in the ring plane, pointing outwards
+  let n = [v[0][1]*v[1][2] - v[0][2]*v[1][1], v[0][2]*v[1][0] - v[0][0]*v[1][2], v[0][0]*v[1][1] - v[0][1]*v[1][0]];
+  const Ln = Math.hypot(...n) || 1; n = n.map(q => q / Ln);
+  const c = Math.cos(54.75 * Math.PI / 180), s = Math.sin(54.75 * Math.PI / 180);
+  return [1, -1].map(g => h.map((q, k) => c * q + g * s * n[k]));       // CH2: the two hydrogens of a tetrahedral carbon
+}
+function chPi(C, ring, sp2) {
+  const X = ring.c, d = d3(C, X);
+  if (d > CHPI.D || d < 1e-6) return false;
+  const u = [(X.x - C.x) / d, (X.y - C.y) / d, (X.z - C.z) / d];
+  return chDirs(C, u, sp2).some(h => {
+    const H = {x: C.x + CHPI.CH * h[0], y: C.y + CHPI.CH * h[1], z: C.z + CHPI.CH * h[2]};
+    return angDeg(C, H, X) >= CHPI.ANG && offset(X, H, ring.n) <= CHPI.OFF;
+  });
+}
 /* donor–acceptor distance limit, user-selectable (PLIP 4.1 Å is generous; 3.5 Å as in Mol* / WHAT IF by default).
    Optionally +0.6 Å when S is involved (Mol* uses 4.1 Å for sulfur). Water bridges use the same limit. */
 const HB_KEY = 'pdv_crit2';
-const CRIT_DEFAULT = {max: 3.5, sExtra: true, merge: true, salt: 'molstar', hyd: 4.0, pi: 5.5, catpi: 6.0, metal: 3.0, hal: 4.0, cont: 4.0};
+const CRIT_DEFAULT = {max: 3.5, sExtra: true, acc: true, merge: true, salt: 'molstar', hyd: 4.0, pi: 5.5, catpi: 6.0, metal: 3.0, hal: 4.0, cont: 4.0};
 // the distance for "other contacts" is one criterion for every analysis (chain interfaces, the 2D section, clicked residues,
 // mutations, ShikaPlot), so a table and a figure made from the same structure always count the same contacts
 const contCut = () => Math.min(6, Math.max(3, +HBSET.cont || 4));
 const HBSET = (() => { const d = {...CRIT_DEFAULT}; try { Object.assign(d, JSON.parse(localStorage.getItem(HB_KEY) || '{}')); } catch (e) {} return d; })();
 // every criterion goes with a 2D-map analysis, so ShikaPlot can state under the figure what was counted
 // (older ShikaPlot versions read only hb, salt and merge)
-const mapCrit = () => ({hb: HBSET.max, salt: HBSET.salt, merge: HBSET.merge, sExtra: !!HBSET.sExtra, hyd: +HBSET.hyd, pi: +HBSET.pi,
+const mapCrit = () => ({hb: HBSET.max, salt: HBSET.salt, merge: HBSET.merge, sExtra: !!HBSET.sExtra, acc: !!HBSET.acc, hyd: +HBSET.hyd, pi: +HBSET.pi,
   catpi: +HBSET.catpi, metal: +HBSET.metal, hal: +HBSET.hal});
 const hbLimit = (a, b) => HBSET.max + (HBSET.sExtra && (a.el === 'S' || b.el === 'S') ? 0.6 : 0);
 
@@ -6635,6 +6681,44 @@ function analyseSel(selA, selB, cut) {
     }
     for (const [p, it] of best) p.items.push(it);
   }, new NGL.Selection('water and /0 and not hydrogen'));
+  // finer kinds for the hydrophobic contact, or for the plain contact of a pair that has nothing else (see CHPI)
+  const ringAt = new Set();
+  for (const r of [...RA, ...RB]) for (const n of r.c.names) ringAt.add(r.key + '|' + n);
+  const inRing = a => ringAt.has(a.key + '|' + a.an);
+  const kinds = new Map();
+  const mark = (rings, atoms, flip) => {
+    for (const r of rings) for (const x of atoms) {
+      if (x.el !== 'C' && x.el !== 'S') continue;
+      const p = pairs.get(flip ? x.key + '##' + r.key : r.key + '##' + x.key);
+      if (!p || d3(x, r.c) > CHPI.S) continue;
+      const k = x.el === 'C' ? (chPi(x, r, inRing(x)) ? 'CH–π' : null) : !inRing(x) ? 'S–π' : null;
+      if (!k) continue;
+      // the closest atom of each kind is kept: a pair that has other interactions gets a row of its own from it
+      const d = d3(x, r.c), m = kinds.get(p) || new Map(), cur = m.get(k);
+      kinds.set(p, m);
+      if (!cur || d < cur.d) m.set(k, {d, a: flip ? x : r.c, b: flip ? r.c : x});
+    }
+  };
+  mark(RA, B, false);
+  mark(RB, A, true);
+  for (const p of pairs.values()) {
+    const k = kinds.get(p) || new Map(), h = p.items.find(it => it.t === 'hyd');
+    if (!h && p.items.length) {
+      // hydrogen-bonded (or otherwise named) pairs have neither row to carry the note, and a tyrosine lying on the sugar
+      // of the nucleotide whose phosphate it binds is such a pair: the note gets an "other contact" row from the
+      // carbon or sulfur to the ring centroid
+      // (a ring's own CH on the other ring is the T-shaped stacking already listed)
+      const stacked = p.items.some(it => it.t === 'pi');
+      for (const [name, v] of k) if (!(stacked && name === 'CH–π' && inRing(v.a.an ? v.a : v.b))) p.items.push({t: 'cont', d: v.d, a: v.a, b: v.b, sub: name, ring: true});
+      continue;
+    }
+    const sub = [];
+    if (k.has('CH–π')) sub.push('CH–π');
+    else if (h) { const n = inRing(h.a) + inRing(h.b); if (n < 2) sub.push(n ? 'π–アルキル' : 'アルキル'); }
+    if (k.has('S–π')) sub.push('S–π');
+    if (!sub.length) continue;
+    if (h) h.sub = sub.join('・'); else p.csub = sub.join('・');
+  }
   const list = [...pairs.values()].filter(p => p.items.length || p.min <= cut);
   list.forEach(p => p.items.sort((x, y) => x.d - y.d));
   list.sort((x, y) => x.ra.rs - y.ra.rs || x.ra.ic.localeCompare(y.ra.ic) || x.rb.ch.localeCompare(y.rb.ch) || x.rb.rs - y.rb.rs || x.rb.ic.localeCompare(y.rb.ic));
@@ -7020,7 +7104,7 @@ function ifcBody(e, C) {
   e.pairs.forEach((p, pi) => {
     if (p.twin && e.sym2 && e.ui.fold2) return;
     if (p.items.length) p.items.forEach((it, ii) => rows.push({it, pi, ii, on: ifOn[it.t] && (isBBBB(it) ? ifCat.bb : ifCat.other)}));
-    else rows.push({it: {t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min}, pi, ii: -1, on: !!ifOn.cont && p.min <= e.cut});
+    else rows.push({it: {t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min, sub: p.csub}, pi, ii: -1, on: !!ifOn.cont && p.min <= e.cut});
   });
   const cnt = {}; rows.forEach(x => cnt[x.it.t] = (cnt[x.it.t] || 0) + 1);
   const order = Object.keys(IT).filter(t => cnt[t]);
@@ -7345,7 +7429,7 @@ function dnaMapData(cut, pre) {
     const hit = ntIdx.get(p.ra.key);
     if (hit === undefined) continue;
     const n = typeof hit === 'number' ? hit : hit.n;
-    const items = p.items.length ? p.items : p.min <= cut ? [{t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min}] : [];
+    const items = p.items.length ? p.items : p.min <= cut ? [{t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min, sub: p.csub}] : [];
     for (const it of items) {
       // in a nucleotide with no base ring (an abasic site such as ORP), atoms named C1–C5 and O1–O5 belong to the sugar
       const an = it.a.an || 'ring', part = typeof hit === 'number' ? (p3an.has(n) && an.split('/').some(x => p3an.get(n).has(x)) ? 'P3' : !nts[n].xb && /^[CO][1-5]$/.test(an) ? 'S' : nucPart(an)) : hit.part;
@@ -7470,7 +7554,7 @@ function ligMapData(comps, cut, pre) {
     return a.key;
   };
   for (const p of r.pairs) {
-    const items = p.items.length ? p.items : p.min <= cut ? [{t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min}] : [];
+    const items = p.items.length ? p.items : p.min <= cut ? [{t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min, sub: p.csub}] : [];
     for (const it of items) {
       const la = ligEnd(it.a);
       contacts.push({r: resOf(p.rb), la, t: it.t, d: +it.d.toFixed(2), na: nameOf(la), ra: it.b.an || 'ring',
@@ -7601,7 +7685,7 @@ function ppMapData(e) {
   };
   const nm = x => !x ? '' : x.names ? x.names.join('/') : x.an || 'ring';
   for (const p of e.pairs) {
-    const items = p.items.length ? p.items : p.min <= e.cut ? [{t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min}] : [];
+    const items = p.items.length ? p.items : p.min <= e.cut ? [{t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min, sub: p.csub}] : [];
     if (!items.length) continue;
     const a = side(p.ra, 0), b = side(p.rb, 1);
     for (const it of items) contacts.push({a, b, t: it.t, d: +(it.d ?? it.d1).toFixed(2), aa: nm(it.a), ba: nm(it.b), sub: it.sub || '',
@@ -7763,7 +7847,7 @@ function applyHbSetting() {
   if (lastFocus) focusOn(lastFocus, false);
 }
 function writeCritUI() {
-  $('#hbMax').value = String(HBSET.max); $('#hbS').checked = !!HBSET.sExtra; $('#critMerge').checked = HBSET.merge !== false;
+  $('#hbMax').value = String(HBSET.max); $('#hbS').checked = !!HBSET.sExtra; $('#hbAcc').checked = !!HBSET.acc; $('#critMerge').checked = HBSET.merge !== false;
   document.querySelectorAll('[data-crit]').forEach(el => { const k = el.dataset.crit; el.value = k === 'salt' ? HBSET.salt : String(+HBSET[k]); });
   $('#ifCut').value = contCut().toFixed(1);
   const n = $('#dnaMapCutNote'); if (n) n.textContent = `その他の接触：${contCut().toFixed(1)} Å 以内（「判定条件」で変更。すべての解析で共通）`;
@@ -7771,6 +7855,7 @@ function writeCritUI() {
 writeCritUI();
 $('#hbMax').onchange = e => { HBSET.max = +e.target.value; applyHbSetting(); };
 $('#hbS').onchange = e => { HBSET.sExtra = e.target.checked; applyHbSetting(); };
+$('#hbAcc').onchange = e => { HBSET.acc = e.target.checked; applyHbSetting(); };
 $('#critMerge').onchange = e => { HBSET.merge = e.target.checked; applyHbSetting(); };
 document.querySelectorAll('[data-crit]').forEach(el => el.onchange = () => { const k = el.dataset.crit; HBSET[k] = k === 'salt' ? el.value : +el.value; applyHbSetting(); });
 $('#ifCut').onchange = () => { HBSET.cont = Math.min(6, Math.max(3, +$('#ifCut').value || 4)); writeCritUI(); applyHbSetting(); fillMapWith(); mapState(); };
@@ -7852,7 +7937,7 @@ function ifcCopy(e) {
     ['ChainA','ResidueA','AtomA','ChainB','ResidueB','AtomB','Type','Distance_A']];
   e.pairs.filter(p => pairShown(p, e)).forEach(p => {
     const its = visibleItems(p);
-    if (!its.length) rows.push([p.ra.ch, resLabel(p.ra), p.mp[0].an, p.rb.ch, resLabel(p.rb), p.mp[1].an, '接触', p.min.toFixed(2)]);
+    if (!its.length) rows.push([p.ra.ch, resLabel(p.ra), p.mp[0].an, p.rb.ch, resLabel(p.rb), p.mp[1].an, '接触' + (p.csub ? '(' + p.csub + ')' : ''), p.min.toFixed(2)]);
     its.forEach(it => rows.push([p.ra.ch, resLabel(p.ra), it.a.an || 'ring', p.rb.ch, resLabel(p.rb), it.b.an || 'ring',
       IT[it.t].n + (it.sub ? '(' + it.sub + ')' : '') + (it.w ? ` via HOH${it.w.rs}` : ''), it.w ? `${it.d1.toFixed(2)}/${it.d2.toFixed(2)}` : it.d.toFixed(2)]));
   });
@@ -13978,7 +14063,7 @@ const TX_REFS = {
 function txCrit(c, t, en) {
   const num = v => v != null && isFinite(+v) && +v > 0 ? (+v).toFixed(1) : null, X = (ja, e) => en ? e : ja;
   switch (t) {
-    case 'hb': return num(c.hb) && X(`供与体–受容体 ≤ ${num(c.hb)} Å${c.sExtra ? '（S は +0.6 Å）' : ''}`, `donor–acceptor ≤ ${num(c.hb)} Å${c.sExtra ? ' (+0.6 Å with S)' : ''}`);
+    case 'hb': return num(c.hb) && X(`供与体–受容体 ≤ ${num(c.hb)} Å${c.sExtra ? '（S は +0.6 Å）' : ''}${c.acc ? '、受容体側の角度 ≥ 90°' : ''}`, `donor–acceptor ≤ ${num(c.hb)} Å${c.sExtra ? ' (+0.6 Å with S)' : ''}${c.acc ? ', angle at the acceptor ≥ 90°' : ''}`);
     case 'water': return num(c.hb) && X(`水の O と両側の極性原子 2.5–${num(c.hb)} Å`, `water O to the polar atoms on both sides 2.5–${num(c.hb)} Å`);
     case 'salt': return TX_SALT[c.salt] && TX_SALT[c.salt][en ? 1 : 0];
     case 'metal': return num(c.metal) && X(`金属–N/O/S ≤ ${num(c.metal)} Å`, `metal–N/O/S ≤ ${num(c.metal)} Å`);
@@ -15657,7 +15742,7 @@ function mutAnalyse(st, r) {
       const b = p.rb, who = mutPartnerName(b, r.ch);
       if (b.ch !== r.ch || b.kind !== 'prot') info.contacts.add(b.kind === 'nuc' ? `Chain ${b.ch}（核酸）` : b.kind === 'lig' ? `${b.rn}（リガンド・イオン）` : `Chain ${b.ch}`);
       for (const it of p.items) {
-        if (it.t === 'hyd') continue;
+        if (it.t === 'hyd' || it.t === 'cont') continue;
         const sc = !(it.a && it.a.an && (PROT_BB.has(it.a.an) || it.a.an === 'CA'));
         info.ix.push({t: it.t, who, sc, sub: it.sub || '', d: it.d, pch: b.kind === 'prot' ? (AA_CHG[ONE[b.rn]] || 0) : b.kind === 'nuc' ? -1 : 0});
       }
