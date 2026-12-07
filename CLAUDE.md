@@ -146,6 +146,9 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     (after loading, `S.scaleReady`) reads it (`fileText`, `parseScale`) and, when it differs, makes it the unit cell, keeping
     NGL's standard one in `S.symStd`; `computeSym` turns NGL's operators into exact fractional ones and places them with
     the file's axes (`opsFromNgl` gets `S.symStd`).
+    A superposed structure (`S.xf`: current = R·file + t) keeps the crystal frame: `xfMat(S)` gives X, `computeSym` makes each operator
+    X·m·X⁻¹ (`toCur`; the cell's centre is taken back with X⁻¹), `symOpText` undoes it, and `cellFollow(S)` patches that structure's
+    `unitcell.getPosition` so the box is placed in the file's frame and moved by X; `afterMove` redraws the box.
     `#symMode` near | cell: 'cell' (`computeSym(…, 'cell')`) lists one copy of the whole asymmetric unit per operator, moved into
     the cell holding `structure.center` (where NGL draws the cell box); `asuColor(op)` colours them (`#symAsuCol`, `symAsuOn`),
     `#symAsuList` lists the operators; the info line gives their number (Z is not shown: the owner found the multiplicity enough).
