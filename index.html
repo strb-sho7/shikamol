@@ -679,6 +679,12 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
       <button id="supUndo">元の位置に戻す</button>
     </div>
     <div class="row"><button id="supAll">全構造をこの基準に一括で重ね合わせ</button></div>
+    <div id="morphBox" style="display:none;border-top:1px solid var(--line, #8884);margin:6px 0 4px;padding-top:4px">
+      <div class="row"><b style="font-size:13px">モーフ</b><span class="small" id="morphWho" style="flex:1"></span></div>
+      <div class="row"><button id="morphPlay" title="重ね合わせた構造を、基準の構造の形まで動かして戻します（くり返し）">▶ 再生</button><input type="range" id="morphT" min="0" max="1000" value="0" style="flex:1;min-width:0" title="左端：この構造　右端：基準の構造の形"><label class="small" title="片道にかける時間">片道 <input type="number" id="morphSec" value="2" min="0.5" max="20" step="0.5" style="width:3.6em"> 秒</label></div>
+      <div class="row"><label class="small" title="動かしているあいだ、基準の構造を隠します（終了すると元に戻します）"><input type="checkbox" id="morphHide" checked> 基準を隠す</label><label class="small" id="morphAllL" title="重ね合わせに使わなかった Chain も、対応する Chain の位置まで動かします。オフのときは、その場に残ります"><input type="checkbox" id="morphAll"> ほかの Chain も動かす</label><button id="morphRec" title="往復 1 回を録画して動画ファイルに保存します。大きさとラベルは、結果パネルの「シーン」タブの動画の設定に従います（Esc で中止）">● 動画に書き出す</button><button id="morphEnd" title="元の座標に戻して、モーフを終わります">終了</button></div>
+      <div class="small">途中の形は 2 つの構造から補間したもので、実験で得た構造ではありません。</div>
+    </div>
     <div class="small" id="supInfo">自動：BLOSUM62 の配列アライメントで Cα を対応付け、配列一致度が 40% 未満のときや当てはまりが悪いときは構造ベース（TM-align と同じ考え方）も試し、よく合う方を使います。Chain が複数あるときは Chain を 1 本ずつ対応付けます。外れ値（RMSD の2倍を超えるずれ）を除きながら5回まで当てはめ直します（PyMOL の align と同じ）。</div>
   </div>
 
@@ -1316,6 +1322,25 @@ const JPRE = /[　-ヿ㐀-鿿＀-￯]/;
 let LANG = 'ja';
 try { LANG = localStorage.getItem('pdv_lang') || 'ja'; } catch (e) {}
 const EXACT = new Map(Object.entries({
+  "ほかの Chain も動かす": "Move the other chains too",
+  "重ね合わせに使わなかった Chain も、対応する Chain の位置まで動かします。オフのときは、その場に残ります": "Chains not used for the superposition also go to the place of their partner chain. When off, they stay where they are",
+  "モーフ": "Morph",
+  "▶ 再生": "▶ Play",
+  "終了": "End",
+  "基準を隠す": "Hide reference",
+  "片道": "One way",
+  "重ね合わせた構造を、基準の構造の形まで動かして戻します（くり返し）": "Moves the superposed structure to the shape of the reference and back (repeating)",
+  "左端：この構造　右端：基準の構造の形": "Left end: this structure. Right end: the shape of the reference",
+  "片道にかける時間": "Time for one way",
+  "動かしているあいだ、基準の構造を隠します（終了すると元に戻します）": "Hides the reference structure during the morph (shown again when the morph ends)",
+  "往復 1 回を録画して動画ファイルに保存します。大きさとラベルは、結果パネルの「シーン」タブの動画の設定に従います（Esc で中止）": "Records one round trip and saves it as a video file. Size and labels follow the video settings in the Scenes tab of the results panel (Esc to cancel)",
+  "元の座標に戻して、モーフを終わります": "Puts the original coordinates back and ends the morph",
+  "途中の形は 2 つの構造から補間したもので、実験で得た構造ではありません。": "The shapes in between are interpolated from the two structures; they are not experimental structures.",
+  "モーフ表示中：補間した座標です": "Morph on: interpolated coordinates",
+  "2 つの構造から補間した座標で、実験で得た構造ではありません。「終了」で元の座標に戻ります。": "Coordinates interpolated from the two structures, not an experimental structure. \"End\" puts the original coordinates back.",
+  "モーフに使える対応原子がありません（先に重ね合わせをしてください）": "No matching atoms for a morph (superpose the structures first)",
+  "録画中… モーフ（Esc で中止）": "Recording… morph (Esc to cancel)",
+  "モーフを終了し、元の座標に戻しました": "Morph ended; original coordinates restored",
   '⬇ セッション': '⬇ Session',
   'PNG を書き出します。大きさと解像度は「表示・出力」タブの「④ 画像の書き出し」の設定に従います（初期値は幅 85 mm・600 dpi・縦横比は画面と同じ）': 'Exports a PNG. Size and resolution follow "④ Image export" in the Display & export tab (default: 85 mm wide, 600 dpi, aspect ratio of the screen)',
   '画像の設定を開く（「表示・出力」タブ ④：幅・解像度・縦横比・透過背景）': 'Open the image settings (Display & export tab ④: width, resolution, aspect ratio, transparent background)',
@@ -1892,6 +1917,7 @@ const P = (re, f) => [re, f];
 const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベース': 'structure-based', '残基番号': 'residue numbers', '自動': 'auto'};
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
 const PATTERNS = [
+  P(/^モーフ：(.+) ⇄ (.+)（対応 (\d+) 残基・(\d+) 原子を補間）$/, (m, a, b, n, k) => `Morph: ${a} ⇄ ${b} (${n} residue pairs, ${k} atoms interpolated)`),
   P(/^PNG を書き出します：(.+?) × (.+?) px（(\d+) dpi で (.+?) × (.+?) mm(、透過背景)?）。変えるときは ⚙（「表示・出力」タブ ④）$/, (m, w, h, d, a, b, t) => `Exports a PNG: ${w} × ${h} px (${a} × ${b} mm at ${d} dpi${t ? ', transparent background' : ''}). Change it with ⚙ (Display & export tab ④)`),
   P(/^(.+) の (\S+) と、(.+) の (\S+) をスティックで表示しました（主鎖 RMSD (\S+) Å、Cα 距離 (\S+) Å）$/, (m, a, x, b, y, bb, ca) => `Sticks for ${x} of ${a} and ${y} of ${b} (main-chain RMSD ${bb} Å, Cα distance ${ca} Å)`),
   P(/^(\d+(?:\.\d+)?) Å 以上$/, (m, v) => `${v} Å and more`),
@@ -3033,6 +3059,7 @@ function disposeStructDrawings(st) {
   if (st.focusShape) stage.removeComponent(st.focusShape);
 }
 function removeStruct(i) {
+  if (mo.S) morphEnd();
   clearHL();
   if (i === active) dropFocus();          // also undoes the spotlight (other structures' hidden representations come back)
   if (i === active) { stash(); symJob++; }
@@ -3511,6 +3538,7 @@ function renderSup() {
   const chOpts = cs => [['*', '全タンパク質Chain'], ...cs.map(c => [c.name, 'Chain ' + c.name])];
   const mv = $('#supMovCh').value; opts($('#supMovCh'), chOpts(chains)); if ([...$('#supMovCh').options].some(o => o.value === mv)) $('#supMovCh').value = mv;
   const ref = structs.find(st => st.sid === +refSel.value);
+  morphUi();
   const rv = $('#supRefCh').value; opts($('#supRefCh'), chOpts(ref ? ref.chains : [])); if ([...$('#supRefCh').options].some(o => o.value === rv)) $('#supRefCh').value = rv;
 }
 let supRefSid = null;          // the reference the user picked (structure id); null: automatic
@@ -3641,6 +3669,7 @@ function superposeStructChains(A, B) {
   return structFinish(A, B, best, L, d0);
 }
 function superposeActive(refIdx, mode, chM, chR) {
+  morphEnd();                                // a fit has to start from real coordinates, not from interpolated ones
   const ref = structs[refIdx];
   const A = caList(comp.structure, chM), B = caList(ref.comp.structure, chR);
   if (A.length < 3 || B.length < 3) return 'Cα原子が足りません（タンパク質Chainを選んでください）';
@@ -3782,11 +3811,375 @@ $('#supAll').onclick = () => {
 };
 $('#supUndo').onclick = () => {
   const st = structs[active]; if (!st || !st.orig) return status('この構造は動かしていません');
+  morphEnd();
   setPositions(st, st.orig); st.xf = null;
   devClear([st, ...devUsers(st)]);
   afterMove('元の位置に戻しました。');
   status(`${st.name} を元の位置に戻しました`);
 };
+/* ---------- morph between a superposed structure and its reference ----------
+   The moved structure's atoms go in straight lines to the places of the same atoms in the reference (residue pairs of
+   the superposition, S.supDev.rows; atoms by name). What has no partner (unaligned residues, ligands, waters, atoms of
+   a mutated side chain) is carried along by the nearest paired Cα of its chain, so loops and ligands stay with their domain.
+   One morph at a time (mo); every way out puts the real coordinates back (morphEnd), so analyses and sessions
+   never keep interpolated ones. */
+var mo = {S: null, ref: null, a: null, b: null, t: 0, raf: 0, hid: false, busy: false};
+/* names that can be exchanged without changing the molecule; exchanged when that makes the way shorter (a Phe ring
+   would otherwise turn through itself) */
+const MORPH_FLIP = {PHE: [['CD1', 'CD2'], ['CE1', 'CE2']], TYR: [['CD1', 'CD2'], ['CE1', 'CE2']], ASP: [['OD1', 'OD2']], GLU: [['OE1', 'OE2']], ARG: [['NH1', 'NH2']]};
+const MORPH_SIGMA = 7;
+const MORPH_MAIN = new Set(['N', 'CA', 'C', 'O', 'CB']);
+/* weighted fit of P onto Q, as a screw: [axis x, y, z, angle, point on the axis x, y, z, slide along the axis];
+   angle 0 stands for a plain shift, kept in the three "point" numbers */
+function screwFit(P, Q, w, self) {
+  let W = 0; const pc = [0, 0, 0], qc = [0, 0, 0];
+  for (let i = 0; i < P.length; i++) { if (!w[i]) continue; W += w[i]; for (let k = 0; k < 3; k++) { pc[k] += w[i] * P[i][k]; qc[k] += w[i] * Q[i][k]; } }
+  for (let k = 0; k < 3; k++) { pc[k] /= W; qc[k] /= W; }
+  const shift = [0, 0, 0, 0, Q[self][0] - P[self][0], Q[self][1] - P[self][1], Q[self][2] - P[self][2], 0];
+  if (W < 2.5) return shift;                                  // hardly a neighbour: nothing to fit a turn to
+  const S = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  for (let i = 0; i < P.length; i++) if (w[i]) for (let x = 0; x < 3; x++) for (let y = 0; y < 3; y++) S[x][y] += w[i] * (P[i][x] - pc[x]) * (Q[i][y] - qc[y]);
+  const [[xx, xy, xz], [yx, yy, yz], [zx, zy, zz]] = S;
+  let [q0, q1, q2, q3] = jacobi4([[xx + yy + zz, yz - zy, zx - xz, xy - yx], [yz - zy, xx - yy - zz, xy + yx, zx + xz], [zx - xz, xy + yx, -xx + yy - zz, yz + zy], [xy - yx, zx + xz, yz + zy, -xx - yy + zz]]);
+  if (q0 < 0) { q0 = -q0; q1 = -q1; q2 = -q2; q3 = -q3; }     // the short way round
+  const sh = Math.hypot(q1, q2, q3), th = 2 * Math.atan2(sh, q0);
+  const R = [[q0*q0 + q1*q1 - q2*q2 - q3*q3, 2*(q1*q2 - q0*q3), 2*(q1*q3 + q0*q2)], [2*(q1*q2 + q0*q3), q0*q0 - q1*q1 + q2*q2 - q3*q3, 2*(q2*q3 - q0*q1)], [2*(q1*q3 - q0*q2), 2*(q2*q3 + q0*q1), q0*q0 - q1*q1 - q2*q2 + q3*q3]];
+  const T = [0, 1, 2].map(k => qc[k] - (R[k][0] * pc[0] + R[k][1] * pc[1] + R[k][2] * pc[2]));
+  if (th < 1e-3) return [0, 0, 0, 0, T[0], T[1], T[2], 0];
+  const n = [q1 / sh, q2 / sh, q3 / sh], d = T[0] * n[0] + T[1] * n[1] + T[2] * n[2];
+  const tp = [T[0] - d * n[0], T[1] - d * n[1], T[2] - d * n[2]], ct = 1 / Math.tan(th / 2);
+  const cr = [n[1] * tp[2] - n[2] * tp[1], n[2] * tp[0] - n[0] * tp[2], n[0] * tp[1] - n[1] * tp[0]];
+  return [n[0], n[1], n[2], th, 0.5 * (tp[0] + ct * cr[0]), 0.5 * (tp[1] + ct * cr[1]), 0.5 * (tp[2] + ct * cr[2]), d];
+}
+/* atom i of the coordinates a, moved the fraction t of motion k; written to o */
+function screwAt(mot, k, t, a, i, o) {
+  const m = 8 * k, x = a[3 * i], y = a[3 * i + 1], z = a[3 * i + 2], th = mot[m + 3];
+  if (!th) { o[0] = x + t * mot[m + 4]; o[1] = y + t * mot[m + 5]; o[2] = z + t * mot[m + 6]; return; }
+  const nx = mot[m], ny = mot[m + 1], nz = mot[m + 2], vx = x - mot[m + 4], vy = y - mot[m + 5], vz = z - mot[m + 6];
+  const c = Math.cos(t * th), s = Math.sin(t * th), k1 = (nx * vx + ny * vy + nz * vz) * (1 - c), sl = t * mot[m + 7];
+  o[0] = mot[m + 4] + vx * c + (ny * vz - nz * vy) * s + nx * k1 + nx * sl;
+  o[1] = mot[m + 5] + vy * c + (nz * vx - nx * vz) * s + ny * k1 + ny * sl;
+  o[2] = mot[m + 6] + vz * c + (nx * vy - ny * vx) * s + nz * k1 + nz * sl;
+}
+function morphTidy(c, con, t, max = 40) {
+  // passes until nothing is more than 0.02 Å off; 40 at most (a frame of a 4,000-atom complex then takes a few ms)
+  for (let it = 0, worst = 1; it < max && worst > 0.02; it++) {
+    worst = 0;
+    for (let k = 0; k < con.length; k += 5) {
+      const i = 3 * con[k], j = 3 * con[k + 1], L = con[k + 2] + (con[k + 3] - con[k + 2]) * t;
+      const dx = c[j] - c[i], dy = c[j + 1] - c[i + 1], dz = c[j + 2] - c[i + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (d < 1e-6) continue;
+      if (Math.abs(d - L) > worst) worst = Math.abs(d - L);
+      const who = con[k + 4], f = (d - L) / d, fi = who === 0 ? 0.5 * f : who === 1 ? f : 0, fj = f - fi;
+      c[i] += fi * dx; c[i + 1] += fi * dy; c[i + 2] += fi * dz; c[j] -= fj * dx; c[j + 1] -= fj * dy; c[j + 2] -= fj * dz;
+    }
+  }
+}
+function morphBuild(S) {
+  const ref = structs.find(x => x.sid === S.supDev.refSid); if (!ref) return null;
+  const sa = S.comp.structure, sb = ref.comp.structure, ra = sa.getResidueProxy(), rb = sb.getResidueProxy(), pa = sa.getAtomProxy(), pb = sb.getAtomProxy();
+  const a = positionsOf(sa), b = a.slice(), done = new Uint8Array(sa.atomCount), same = new Uint8Array(sa.atomCount), cas = [];   // same: the atom itself is in the reference
+  let nAtoms = 0;
+  const rest = $('#morphAll').checked;          // chains outside the fit often lie elsewhere in the other crystal: only on request
+  for (const r of S.supDev.rows) {
+    if (r.rri == null || r.ai < 0 || !(r.fit || rest)) continue;
+    ra.index = r.ri; rb.index = r.rri;
+    const to = new Map();                     // atom index in S -> atom index in the reference
+    for (let i = ra.atomOffset, e = ra.atomOffset + ra.atomCount; i < e; i++) {
+      pa.index = i; const j = rb.getAtomIndexByName(pa.atomname);
+      if (j !== undefined) to.set(i, j);
+    }
+    const fl = ra.resname === rb.resname && MORPH_FLIP[ra.resname];
+    if (fl) {
+      const d2 = (i, j) => { pb.index = j; return (a[3 * i] - pb.x) ** 2 + (a[3 * i + 1] - pb.y) ** 2 + (a[3 * i + 2] - pb.z) ** 2; };
+      const prs = fl.map(([x, y]) => [ra.getAtomIndexByName(x), ra.getAtomIndexByName(y)]).filter(([x, y]) => to.has(x) && to.has(y));
+      const cost = sw => prs.reduce((s, [x, y]) => s + d2(x, to.get(sw ? y : x)) + d2(y, to.get(sw ? x : y)), 0);
+      if (prs.length && cost(true) < cost(false)) prs.forEach(([x, y]) => { const k = to.get(x); to.set(x, to.get(y)); to.set(y, k); });
+    }
+    to.forEach((j, i) => { pb.index = j; b[3 * i] = pb.x; b[3 * i + 1] = pb.y; b[3 * i + 2] = pb.z; done[i] = same[i] = 1; nAtoms++; });
+    /* atoms the reference residue lacks (a side chain modelled only in part, the Sγ of a Cys that is a Gln there) go
+       with the residue's atoms that have a partner, as one rigid piece; left to the Cα they were torn off their bond */
+    if (to.size >= 3 && to.size < ra.atomCount) {
+      const P = [], Q = [];
+      to.forEach((j, i) => { P.push([a[3 * i], a[3 * i + 1], a[3 * i + 2]]); Q.push([b[3 * i], b[3 * i + 1], b[3 * i + 2]]); });
+      const rt = fitRT(P, Q);
+      for (let i = ra.atomOffset, e = ra.atomOffset + ra.atomCount; i < e; i++) if (!to.has(i)) { const q = applyRT(rt, [a[3 * i], a[3 * i + 1], a[3 * i + 2]]); b[3 * i] = q[0]; b[3 * i + 1] = q[1]; b[3 * i + 2] = q[2]; done[i] = 1; }
+    }
+    if (done[r.ai]) cas.push(r.ai);
+  }
+  if (cas.length < 3) return null;
+  /* the rest: one shift per residue, that of the paired Cα nearest to the residue's first atom. Only Cα of the same
+     chain count, and a chain without any stays where it is: following another chain's moving domain tore it apart */
+  const byCh = new Map();
+  cas.forEach(c => { pa.index = c; const k = pa.chainname; if (!byCh.has(k)) byCh.set(k, []); byCh.get(k).push(c); });
+  /* whom a residue without a partner follows: the paired residue next to it along the chain (a chain end follows its
+     neighbour, not whatever lies closest), and for ligands and waters the one nearest in space */
+  const caRes = new Map(cas.map(c => { pa.index = c; return [c, pa.residueIndex]; }));
+  const lead = rp => {
+    const cc = byCh.get(rp.chainname); if (!cc) return -1;
+    const lo = 3 * rp.atomOffset, poly = rp.isProtein() || rp.isNucleic(); let best = -1, bd = Infinity;
+    for (const c of cc) { const d = poly ? Math.abs(caRes.get(c) - rp.index) : (a[lo] - a[3 * c]) ** 2 + (a[lo + 1] - a[3 * c + 1]) ** 2 + (a[lo + 2] - a[3 * c + 2]) ** 2; if (d < bd) { bd = d; best = c; } }
+    return best;
+  };
+  /* One rigid motion per paired residue, fitted to the paired Cα around it (weights falling off over MORPH_SIGMA), and
+     played as a screw (turn about an axis, slide along it), so that residues sharing a motion, a domain or a turning
+     loop, keep their shape on the way; what the motion leaves over (res) is added in a straight line. */
+  const nC = cas.length, mot = [], am = new Int32Array(sa.atomCount).fill(-1), res = new Float32Array(a.length);
+  {
+    const P = cas.map(c => [a[3 * c], a[3 * c + 1], a[3 * c + 2]]), Q = cas.map(c => [b[3 * c], b[3 * c + 1], b[3 * c + 2]]), w = new Float64Array(nC);
+    const s2 = 2 * MORPH_SIGMA * MORPH_SIGMA, far = 9 * MORPH_SIGMA * MORPH_SIGMA;
+    for (let i = 0; i < nC; i++) {
+      for (let j = 0; j < nC; j++) { const d = (P[i][0] - P[j][0]) ** 2 + (P[i][1] - P[j][1]) ** 2 + (P[i][2] - P[j][2]) ** 2; w[j] = d < far ? Math.exp(-d / s2) : 0; }
+      mot.push(...screwFit(P, Q, w, i));
+    }
+    const caMot = new Map(cas.map((c, i) => [c, i])), o = [0, 0, 0], late = [];
+    sa.eachResidue(rp => {
+      const lo = rp.atomOffset, hi = lo + rp.atomCount;
+      let k = -1;
+      for (let i = lo; i < hi; i++) if (caMot.has(i) && done[i]) { k = caMot.get(i); break; }
+      const own = k >= 0;
+      if (k < 0) { const c = lead(rp); if (c < 0) return; k = caMot.get(c); late.push(lo, hi, c); }
+      for (let i = lo; i < hi; i++) am[i] = k;
+      /* the side chain beyond Cβ is a block of its own, turned as its own atoms say (fitted together with Cβ, which
+         stays with the main chain): a ring that swings over, or another rotamer, then turns about its bond instead of
+         being dragged through itself by the main chain's motion (Trp743 of 24PU on 7DA2) */
+      if (own) {
+        const g = [], P = [], Q = [];
+        for (let i = lo; i < hi; i++) {
+          if (!same[i]) continue;
+          pa.index = i; const nm = pa.atomname;
+          if (pa.element === 'H' || (MORPH_MAIN.has(nm) && nm !== 'CB')) continue;
+          P.push([a[3 * i], a[3 * i + 1], a[3 * i + 2]]); Q.push([b[3 * i], b[3 * i + 1], b[3 * i + 2]]);
+          if (nm !== 'CB') g.push(i);
+        }
+        if (g.length >= 2 && P.length >= 3) { const m = mot.length / 8; mot.push(...screwFit(P, Q, P.map(() => 1), 0)); g.forEach(i => { am[i] = m; }); }
+      }
+      for (let i = lo; i < hi; i++) {
+        if (!done[i]) continue;
+        screwAt(mot, am[i], 1, a, i, o);
+        res[3 * i] = b[3 * i] - o[0]; res[3 * i + 1] = b[3 * i + 1] - o[1]; res[3 * i + 2] = b[3 * i + 2] - o[2];
+      }
+    });
+    /* followers end where the rigid move of their leader's own atoms takes them: a chain end stays whole and on its
+       bond to the neighbour (the leader's neighbourhood motion alone left it up to 3 Å off, more than the tidying mends) */
+    const rts = new Map();
+    for (let q = 0; q < late.length; q += 3) {
+      const c = late[q + 2];
+      if (!rts.has(c)) {
+        // main chain of the leader and its paired neighbours along the chain: one residue alone, and a side chain in
+        // another rotamer, would swing the whole follower about
+        pa.index = c; const r0 = pa.residueIndex, ch = pa.chainname, P = [], Q = [];
+        for (let r = Math.max(0, r0 - 2); r <= Math.min(sa.residueStore.count - 1, r0 + 2); r++) {
+          ra.index = r; if (ra.chainname !== ch) continue;
+          for (let i = ra.atomOffset, e = ra.atomOffset + ra.atomCount; i < e; i++) if (same[i] && (pa.index = i, MORPH_MAIN.has(pa.atomname))) { P.push([a[3 * i], a[3 * i + 1], a[3 * i + 2]]); Q.push([b[3 * i], b[3 * i + 1], b[3 * i + 2]]); }
+        }
+        rts.set(c, P.length >= 3 ? fitRT(P, Q) : null);
+      }
+      const rt = rts.get(c);
+      for (let i = late[q]; i < late[q + 1]; i++) {
+        const to = rt ? applyRT(rt, [a[3 * i], a[3 * i + 1], a[3 * i + 2]]) : [0, 1, 2].map(k => a[3 * i + k] + b[3 * c + k] - a[3 * c + k]);
+        screwAt(mot, am[i], 1, a, i, o);
+        for (let k = 0; k < 3; k++) { b[3 * i + k] = to[k]; res[3 * i + k] = to[k] - o[k]; }
+        done[i] = 1;
+      }
+    }
+  }
+  sa.eachResidue(rp => {
+    const cas = byCh.get(rp.chainname); if (!cas) return;
+    let need = false;
+    for (let i = rp.atomOffset, e = rp.atomOffset + rp.atomCount; i < e; i++) if (!done[i]) { need = true; break; }
+    if (!need) return;
+    const best = lead(rp);
+    const dx = b[3 * best] - a[3 * best], dy = b[3 * best + 1] - a[3 * best + 1], dz = b[3 * best + 2] - a[3 * best + 2];
+    for (let i = rp.atomOffset, e = rp.atomOffset + rp.atomCount; i < e; i++) if (!done[i]) { b[3 * i] = a[3 * i] + dx; b[3 * i + 1] = a[3 * i + 1] + dy; b[3 * i + 2] = a[3 * i + 2] + dz; }
+  });
+  /* Motions fitted to whole neighbourhoods miss what turns within a residue (a peptide flip, another rotamer), and there
+     straight lines shorten the bonds on the way. So every frame is tidied afterwards (morphTidy): bonded atoms, atoms two
+     bonds apart (the angles) and successive Cα (the peptide plane) are put back to the distance lying between those of
+     the two ends. con: [atom, atom, distance at the start, distance at the end, who moves (0 both, 1 the first, 2 the second)].
+     An atom the reference lacks has no end of its own: it keeps its distances and is the one that gives way, which keeps
+     chain ends, half-modelled side chains and ligands on their bonds. Its bonds to other residues count only along the
+     chain (a disulphide to a Cys that is none in the reference is left to stretch). */
+  const e = new Float32Array(a.length), o = [0, 0, 0], con = [], brk = [], pb2 = sa.getAtomProxy();
+  for (let i = 0; i < am.length; i++) {
+    if (am[i] < 0) { e[3 * i] = a[3 * i]; e[3 * i + 1] = a[3 * i + 1]; e[3 * i + 2] = a[3 * i + 2]; continue; }
+    screwAt(mot, am[i], 1, a, i, o);
+    for (let k = 0; k < 3; k++) e[3 * i + k] = o[k] + res[3 * i + k];
+  }
+  {
+    const D = (p, i, j) => Math.hypot(p[3 * i] - p[3 * j], p[3 * i + 1] - p[3 * j + 1], p[3 * i + 2] - p[3 * j + 2]);
+    const bs = sa.bondStore, nbr = new Map(), add = (i, j) => { if (!nbr.has(i)) nbr.set(i, []); nbr.get(i).push(j); };
+    const put = (i, j, max) => {
+      const d0 = D(a, i, j), free = !same[i] || !same[j], d1 = free ? d0 : D(e, i, j);
+      if (d0 < max && d1 < max && d0 > 0.4 && d1 > 0.4) { con.push(i, j, d0, d1, same[i] === same[j] ? 0 : same[i] ? 2 : 1); return true; }
+      return false;
+    };
+    const LINK = new Set(['C|N', 'N|C', "O3'|P", "P|O3'"]);
+    for (let k = 0; k < bs.count; k++) {
+      const i = bs.atomIndex1[k], j = bs.atomIndex2[k];
+      if (am[i] < 0 || am[j] < 0) continue;
+      pa.index = i; pb2.index = j;
+      const cross = pa.residueIndex !== pb2.residueIndex && !LINK.has(pa.atomname + '|' + pb2.atomname);
+      if (cross) brk.push(k, i, j, D(a, i, j));               // a disulphide or other link: may not be there at the other end
+      if (cross && (!same[i] || !same[j])) continue;
+      if (put(i, j, 2.7)) { add(i, j); add(j, i); }           // a bond far too long at either end (a bond of one structure only) is left alone
+    }
+    nbr.forEach(l => { for (let x = 0; x < l.length; x++) for (let y = x + 1; y < l.length; y++) put(l[x], l[y], 4.5); });
+    const isCA = i => { pa.index = i; return pa.atomname === 'CA'; }, isC = i => { pa.index = i; return pa.atomname === 'C'; }, isN = i => { pa.index = i; return pa.atomname === 'N'; };
+    nbr.forEach((l, i) => {                                   // Cα – C – N – Cα
+      if (!isCA(i)) return;
+      for (const c of l) if (isC(c)) for (const n of nbr.get(c)) if (n !== i && isN(n)) for (const x of nbr.get(n)) if (x !== c && isCA(x)) put(i, x, 4.5);
+    });
+  }
+  const conF = [];
+  for (let k = 0; k < con.length; k += 5) if (!same[con[k]] || !same[con[k + 1]]) conF.push(con[k], con[k + 1], con[k + 2], con[k + 3], con[k + 4]);
+  return {ref, a, b, mot: new Float64Array(mot), am, res, brk, con: new Float64Array(con), conF: new Float64Array(conF), n: cas.length, nAtoms};
+}
+function morphUi() {
+  const box = $('#morphBox'); if (!box) return;
+  const S = structs[active], ok = !!(S && S.supDev && structs.some(x => x.sid === S.supDev.refSid));
+  box.style.display = ok ? '' : 'none';
+  if (!ok) return;
+  const on = mo.S === S;
+  $('#morphWho').textContent = `${S.name} ⇄ ${S.supDev.refName}`;
+  $('#morphPlay').textContent = on && mo.raf ? '■ 止める' : '▶ 再生';
+  $('#morphT').value = on ? Math.round(mo.t * 1000) : 0;
+  $('#morphAllL').style.display = S.supDev.rows.some(r => !r.fit) ? '' : 'none';
+  ['#morphPlay', '#morphT', '#morphSec', '#morphHide', '#morphAll', '#morphEnd'].forEach(q => { $(q).disabled = mo.busy || (q === '#morphEnd' && !on); });
+  $('#morphRec').disabled = mo.busy || vid.on;
+}
+function morphHideRef() {
+  if (!mo.S) return;
+  const i = structs.indexOf(mo.ref), want = $('#morphHide').checked;
+  if (want && !mo.hid && mo.ref.visible !== false) { setStructVisible(i, false); mo.hid = true; renderStructs(); }
+  else if (!want && mo.hid) { setStructVisible(i, true); mo.hid = false; renderStructs(); }
+}
+/* start a morph for the active structure (or keep the one running for it) */
+function morphBegin() {
+  const S = structs[active];
+  if (mo.S === S) return true;
+  morphEnd();
+  if (!S || !S.supDev) return false;
+  const m = morphBuild(S);
+  if (!m) { status('モーフに使える対応原子がありません（先に重ね合わせをしてください）', true); return false; }
+  if (sym) { clearSymComps(); sym = null; $('#symOn').checked = false; $('#symInfo').textContent = '構造を動かしたため、対称分子の表示を解除しました（もう一度オンにすると、動かした位置に合わせて置き直します）。'; }
+  dropFocus();
+  Object.assign(mo, {S, ref: m.ref, a: m.a, b: m.b, mot: m.mot, am: m.am, res: m.res, brk: m.brk, con: m.con, conF: m.conF, t: 0, raf: 0, hid: false, cur: new Float32Array(m.a.length)});
+  S.notes = (S.notes || []).filter(n => !n.morph);
+  S.notes.unshift({t: 'モーフ表示中：補間した座標です', d: '2 つの構造から補間した座標で、実験で得た構造ではありません。「終了」で元の座標に戻ります。', morph: true});
+  vnoteUpdate();
+  morphHideRef();
+  status(`モーフ：${S.name} ⇄ ${m.ref.name}（対応 ${m.n} 残基・${m.nAtoms} 原子を補間）`);
+  return true;
+}
+/* A bond between residues that grows on the way (a disulphide the reference does not have) is not drawn once it is
+   MORPH_BREAK longer than at the start. NGL reads the bond list at every redraw, so the bond is pointed at one atom
+   twice meanwhile (nothing to draw) and put back when it is short again or the morph ends. */
+const MORPH_BREAK = 0.35;
+function morphBonds(c) {
+  const S = mo.S, brk = mo.brk; if (!S || !brk || !structs.includes(S)) return;
+  const bs = S.comp.structure.bondStore;
+  for (let q = 0; q < brk.length; q += 4) {
+    const k = brk[q], i = brk[q + 1], j = brk[q + 2];
+    const cut = !!c && Math.hypot(c[3 * i] - c[3 * j], c[3 * i + 1] - c[3 * j + 1], c[3 * i + 2] - c[3 * j + 2]) > brk[q + 3] + MORPH_BREAK;
+    bs.atomIndex2[k] = cut ? i : j;
+  }
+}
+function morphSet(t) {
+  const S = mo.S; if (!S) return;
+  if (!structs.includes(S) || !structs.includes(mo.ref)) return morphEnd();
+  mo.t = t = Math.min(1, Math.max(0, t));
+  const a = mo.a, c = mo.cur;
+  if (t === 0) c.set(a);
+  else {
+    const am = mo.am, res = mo.res, o = [0, 0, 0];
+    for (let i = 0, n = am.length; i < n; i++) {
+      const k = am[i], j = 3 * i;
+      if (k < 0) { c[j] = a[j]; c[j + 1] = a[j + 1]; c[j + 2] = a[j + 2]; continue; }
+      screwAt(mo.mot, k, t, a, i, o);
+      c[j] = o[0] + t * res[j]; c[j + 1] = o[1] + t * res[j + 1]; c[j + 2] = o[2] + t * res[j + 2];
+    }
+    morphTidy(c, mo.con, t);
+    morphTidy(c, mo.conF, t, 600);       // chain ends without a partner swing in as a whole, which takes many more passes; they are few
+  }
+  morphBonds(t === 0 ? null : c);
+  setPositions(S, c);
+  try { measRefresh(); } catch (e) {}
+  $('#morphT').value = Math.round(t * 1000);
+}
+function morphStop() { if (mo.raf) cancelAnimationFrame(mo.raf); mo.raf = 0; morphUi(); }
+const morphSecs = () => Math.min(20, Math.max(0.5, +$('#morphSec').value || 2));
+function morphPlay() {
+  if (!morphBegin()) return;
+  if (mo.raf) return morphStop();
+  // go on from where the slider stands, towards the reference first
+  const T = morphSecs() * 1000, ph0 = Math.acos(1 - 2 * mo.t) / Math.PI, t0 = performance.now();
+  const f = now => {
+    if (!mo.S) return;
+    const ph = ph0 + (now - t0) / T;                       // 0 → 1 → 2 (= back at the start), eased at both ends
+    morphSet(0.5 - 0.5 * Math.cos(Math.PI * ph));
+    if (mo.S) mo.raf = requestAnimationFrame(f);
+  };
+  mo.raf = requestAnimationFrame(f); morphUi();
+}
+function morphEnd() {
+  const S = mo.S; if (!S) return;
+  if (mo.raf) cancelAnimationFrame(mo.raf);
+  morphBonds(null);
+  mo.S = null; mo.raf = 0;
+  if (structs.includes(S)) {
+    if (mo.t !== 0) { setPositions(S, mo.a); try { measRefresh(); } catch (e) {} }
+    S.notes = (S.notes || []).filter(n => !n.morph);
+    try { vnoteUpdate(); } catch (e) {}
+  }
+  if (mo.hid && structs.includes(mo.ref)) { setStructVisible(structs.indexOf(mo.ref), true); try { renderStructs(); } catch (e) {} }
+  Object.assign(mo, {ref: null, a: null, b: null, mot: null, am: null, res: null, brk: null, con: null, conF: null, cur: null, t: 0, hid: false});
+  morphUi();
+}
+/* one round trip, with a short rest at both ends, recorded with the scene video's recorder */
+async function morphRec() {
+  if (vid.on || mo.busy) return;
+  if (!morphBegin()) return;
+  morphStop();
+  const S = mo.S, T = morphSecs() * 1000, REST = 600;
+  let R = null;
+  vid.on = true; vid.abort = false; vid.rec = true; vidUI(); mo.busy = true; morphUi();
+  try { clearHL(); } catch (e) {}
+  rimSuspend++;
+  try {
+    morphSet(0);
+    R = await vidRecorder();
+    await R.start();
+    status('録画中… モーフ（Esc で中止）');
+    const leg = dir => new Promise(res => {
+      const t0 = performance.now();
+      const f = now => {
+        if (vid.abort || mo.S !== S) return res();
+        const x = Math.min(1, (now - t0) / T), e = 0.5 - 0.5 * Math.cos(Math.PI * x);
+        morphSet(dir > 0 ? e : 1 - e);
+        x < 1 ? requestAnimationFrame(f) : res();
+      };
+      requestAnimationFrame(f);
+    });
+    await vidWait(REST); await leg(1); await vidWait(REST); await leg(-1); await vidWait(REST);
+    const blob = await R.stop();
+    if (vid.abort || mo.S !== S || !blob) status('録画を中止しました');
+    else vidSave(blob, R, `morph_to_${mo.ref.name}`);
+  } catch (e) { status('動画の書き出しに失敗: ' + (e.message || e), true); }
+  finally {
+    if (R) R.cleanup();
+    vid.on = false; vid.abort = false; vid.rec = false; vidUI(); mo.busy = false;
+    if (mo.S) morphSet(0);
+    morphUi();
+    rimSuspend = Math.max(0, rimSuspend - 1); stage.viewer.requestRender();
+  }
+}
+$('#morphPlay').onclick = morphPlay;
+$('#morphT').oninput = () => { const v = +$('#morphT').value / 1000; if (!morphBegin()) return; morphStop(); morphSet(v); };   // read first: starting redraws the panel
+$('#morphHide').onchange = morphHideRef;
+$('#morphAll').onchange = () => { if (!mo.S) return; const t = mo.t, play = !!mo.raf; morphEnd(); if (!morphBegin()) return; morphSet(t); if (play) morphPlay(); };
+$('#morphEnd').onclick = () => { morphEnd(); status('モーフを終了し、元の座標に戻しました'); };
+$('#morphRec').onclick = morphRec;
 /* A superposition rewrites the coordinates (current = R·file + t, kept as S.xf), but the unit cell and the space group's
    operators belong to the file's frame. Symmetry copies and the cell box are therefore made in the file's frame and moved
    the same way: an operator m becomes X·m·X⁻¹. */
@@ -3862,7 +4255,7 @@ function devSet(S, ref, A, B, aln, method, whole) {
       if (nm === 'CA') { ca = Math.sqrt(d2); ai = x; }
       sum += d2; n++;
     }
-    return {ri: ia, ai, fit, ch: ra.chainname, rs: ra.resno, ic: ra.inscode || '', rn: ra.resname, rch: rb.chainname, rrs: rb.resno, ric: rb.inscode || '', rrn: rb.resname,
+    return {ri: ia, rri: ib, ai, fit, ch: ra.chainname, rs: ra.resno, ic: ra.inscode || '', rn: ra.resname, rch: rb.chainname, rrs: rb.resno, ric: rb.inscode || '', rrn: rb.resname,
       ca, bb: n ? Math.sqrt(sum / n) : null};
   }).filter(r => r.ca !== null);
   S.supDev = {refSid: ref.sid, refName: ref.name, method, rows, extra: extra.join('、'), info: null};
@@ -3874,13 +4267,14 @@ function devClear(list) {
   const back = active; let moved = false;
   list.forEach(T => {
     if (!T.supDev) return;
+    if (mo.S === T) morphEnd();
     T.supDev = null;
     const st = T.comp.structure; st.__dev = null;
     if (st.__cmode === 'dev') { st.__cmode = ''; activate(structs.indexOf(T), true); redrawColors(); moved = true; }
   });
   if (moved) { activate(back, true); renderChains(); renderSeq(); }
   dev.key = '';
-  try { bottomUpdate(); } catch (e) {}
+  try { bottomUpdate(); morphUi(); } catch (e) {}
 }
 const dev = {w: (() => { try { return +localStorage.getItem('pdv_devw') || 0; } catch (e) { return 0; } })(), W: 0, sid: null, kind: 'bb', scope: 'all', lay: (() => { try { return localStorage.getItem('pdv_devlay') === 'col' ? 'col' : 'row'; } catch (e) { return 'row'; } })(), over: false, thr: 1.5, key: '', pts: [], at: -1, pick: null,
   xs: (() => { try { return localStorage.getItem('pdv_devxs') === 'same' ? 'same' : 'fit'; } catch (e) { return 'fit'; } })(),   // stacked panels: full width, or one residue as wide in every panel
@@ -14567,71 +14961,97 @@ const vidBuilt = () => new Promise(res => {
   setTimeout(f, 60);
 });
 const vidWait = ms => new Promise(res => { const t0 = performance.now(); const f = () => (vid.abort || performance.now() - t0 >= ms) ? res() : setTimeout(f, 30); f(); });
-async function vidRun(record) {
-  if (vid.on) { vid.abort = true; return; }
-  const list = scenes.map((s, i) => i).filter(i => scenes[i].use !== false);
-  if (!list.length) return status('動画に使うシーンにチェックを入れてください', true);
-  if (!list.some(i => !scenes[i].spin)) return status('回転だけでは始められません。最初に表示のシーンを1つ入れてください', true);
-  const T = Math.min(20, Math.max(0.2, +$('#vidMove').value || 2)) * 1000, HOLD = Math.min(30, Math.max(0, +$('#vidHold').value || 0)) * 1000;
-  let mime = '', rec = null, chunks = [], raf = 0, onR = null, restore = null, W = 0, H = 0;
-  vid.on = true; vid.abort = false; vid.rec = !!record; vidUI();
-  try { clearHL(); } catch (e) {}
-  rimSuspend++;
-  try {
-    if (record) {
-      mime = vidMime();
-      if (mime === null) throw new Error('このブラウザは動画の録画に対応していません');
-      const V = stage.viewer, cont = V.container, vw0 = V.width, vh0 = V.height, keep = {w: cont.style.width, h: cont.style.height};
-      const dpr0 = window.devicePixelRatio || 1, dprDesc = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio');
-      const size = $('#vidSize').value;
-      let cw = vw0, ch = vh0;
-      if (size !== 'view') {
-        [W, H] = size.split('x').map(Number);
-        ch = Math.round(vw0 * H / W); if (ch > vh0) { ch = vh0; cw = Math.round(vh0 * W / H); } else cw = vw0;
-      } else { W = Math.round(vw0 * dpr0 / 2) * 2; H = Math.round(vh0 * dpr0 / 2) * 2; }
-      const pr = W / cw;
-      if (IOS && W * H > 16.7e6) throw new Error('この端末では大きすぎます');
-      cont.style.width = cw + 'px'; cont.style.height = ch + 'px';
-      try { Object.defineProperty(window, 'devicePixelRatio', {configurable: true, get: () => pr}); } catch (e) {}
-      silScale = pr / dpr0;
-      stage.handleResize();
-      restore = () => {
-        try { if (dprDesc) Object.defineProperty(window, 'devicePixelRatio', dprDesc); else delete window.devicePixelRatio; } catch (e) {}
-        silScale = 1; cont.style.width = keep.w; cont.style.height = keep.h; stage.handleResize();
-      };
-      const gl = V.renderer.domElement;
-      const base = document.createElement('canvas'); base.width = W; base.height = H; const bctx = base.getContext('2d');
-      const out = document.createElement('canvas'); out.width = W; out.height = H; const ctx = out.getContext('2d');
-      onR = () => { try { bctx.clearRect(0, 0, W, H); bctx.drawImage(gl, 0, 0, W, H); } catch (e) {} };
-      V.signals.rendered.add(onR);
-      const withLbl = $('#vidLbl').checked;
-      const paint = () => {
-        ctx.fillStyle = $('#bg').value || '#000'; ctx.fillRect(0, 0, W, H);
-        ctx.drawImage(base, 0, 0);
-        if (withLbl) {
-          try { lblDraw(ctx, W, H, lblSnapshot()); } catch (e) {}
-          if (!camMoving()) try {
-            const ov = ovlSnapshot();
-            if (ov.length) { const s = H / V.height, ox = (W - V.width * s) / 2, bgc = lblColors().bg;
-              ctx.save(); ctx.font = `bold ${13 * s}px Arial, Helvetica, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-              ov.forEach(o => { const x = ox + o.c[0] * s, y = o.c[1] * s; ctx.strokeStyle = bgc; ctx.lineWidth = 3 * s; ctx.strokeText(o.text, x, y); ctx.fillStyle = o.col; ctx.fillText(o.text, x, y); });
-              ctx.restore(); }
-          } catch (e) {}
-          try { scaleDraw(ctx, W, H, scaleSnapshot()); } catch (e) {}
-        }
-        try { legDraw(ctx, W, H, legSnapshot()); } catch (e) {}
-        raf = requestAnimationFrame(paint);
-      };
-      V.requestRender();
-      await new Promise(r => setTimeout(r, 120));
-      // the first scene is set before recording starts, so the video opens on it
-      if (!scenes[list[0]].spin) await sceneGo(list[0], {dur: 0, quiet: true, wait: vidBuilt});
+/* The recorder shared by the scene video and the morph video: sizes the molecule window, copies each frame NGL draws
+   and paints the overlays on top. start() begins recording, stop() resolves to the video, cleanup() puts the window back. */
+async function vidRecorder() {
+  const mime = vidMime();
+  if (mime === null) throw new Error('このブラウザは動画の録画に対応していません');
+  let rec = null, chunks = [], raf = 0, W = 0, H = 0;
+  const V = stage.viewer, cont = V.container, vw0 = V.width, vh0 = V.height, keep = {w: cont.style.width, h: cont.style.height};
+  const dpr0 = window.devicePixelRatio || 1, dprDesc = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio');
+  const size = $('#vidSize').value;
+  let cw = vw0, ch = vh0;
+  if (size !== 'view') {
+    [W, H] = size.split('x').map(Number);
+    ch = Math.round(vw0 * H / W); if (ch > vh0) { ch = vh0; cw = Math.round(vh0 * W / H); } else cw = vw0;
+  } else { W = Math.round(vw0 * dpr0 / 2) * 2; H = Math.round(vh0 * dpr0 / 2) * 2; }
+  const pr = W / cw;
+  if (IOS && W * H > 16.7e6) throw new Error('この端末では大きすぎます');
+  cont.style.width = cw + 'px'; cont.style.height = ch + 'px';
+  try { Object.defineProperty(window, 'devicePixelRatio', {configurable: true, get: () => pr}); } catch (e) {}
+  silScale = pr / dpr0;
+  stage.handleResize();
+  const restore = () => {
+    try { if (dprDesc) Object.defineProperty(window, 'devicePixelRatio', dprDesc); else delete window.devicePixelRatio; } catch (e) {}
+    silScale = 1; cont.style.width = keep.w; cont.style.height = keep.h; stage.handleResize();
+  };
+  const gl = V.renderer.domElement;
+  const base = document.createElement('canvas'); base.width = W; base.height = H; const bctx = base.getContext('2d');
+  const out = document.createElement('canvas'); out.width = W; out.height = H; const ctx = out.getContext('2d');
+  const onR = () => { try { bctx.clearRect(0, 0, W, H); bctx.drawImage(gl, 0, 0, W, H); } catch (e) {} };
+  V.signals.rendered.add(onR);
+  const withLbl = $('#vidLbl').checked;
+  const paint = () => {
+    ctx.fillStyle = $('#bg').value || '#000'; ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(base, 0, 0);
+    if (withLbl) {
+      try { lblDraw(ctx, W, H, lblSnapshot()); } catch (e) {}
+      if (!camMoving()) try {
+        const ov = ovlSnapshot();
+        if (ov.length) { const s = H / V.height, ox = (W - V.width * s) / 2, bgc = lblColors().bg;
+          ctx.save(); ctx.font = `bold ${13 * s}px Arial, Helvetica, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+          ov.forEach(o => { const x = ox + o.c[0] * s, y = o.c[1] * s; ctx.strokeStyle = bgc; ctx.lineWidth = 3 * s; ctx.strokeText(o.text, x, y); ctx.fillStyle = o.col; ctx.fillText(o.text, x, y); });
+          ctx.restore(); }
+      } catch (e) {}
+      try { scaleDraw(ctx, W, H, scaleSnapshot()); } catch (e) {}
+    }
+    try { legDraw(ctx, W, H, legSnapshot()); } catch (e) {}
+    raf = requestAnimationFrame(paint);
+  };
+  V.requestRender();
+  await new Promise(r => setTimeout(r, 120));
+  return {W, H,
+    async start() {
       V.requestRender(); await new Promise(r => setTimeout(r, 200));
       paint();
       const stream = out.captureStream(30);
       rec = new MediaRecorder(stream, {...(mime ? {mimeType: mime} : {}), videoBitsPerSecond: Math.round(Math.min(16e6, Math.max(4e6, W * H * 5)))});
       rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
       rec.start(250);
+    },
+    async stop() {
+      if (!rec || rec.state === 'inactive') return null;
+      const stopped = new Promise(r => { rec.onstop = r; });
+      rec.stop(); await stopped;
+      return new Blob(chunks, {type: rec.mimeType || mime || 'video/webm'});
+    },
+    cleanup() {
+      try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) {}
+      cancelAnimationFrame(raf); V.signals.rendered.remove(onR); restore();
+    }};
+}
+function vidSave(blob, R, tag) {
+  const ext = /mp4/.test(blob.type) ? 'mp4' : 'webm';
+  const nm = (structs[active] && structs[active].name) || 'structure';
+  NGL.download(blob, `${nm}_${tag}_${R.W}x${R.H}.${ext}`);
+  status(`動画を書き出しました（${R.W} × ${R.H}、${ext.toUpperCase()}、${(blob.size / 1048576).toFixed(1)} MB）` + (ext === 'webm' ? '。PowerPoint に貼るなら MP4 に変換するか、Chrome・Edge の新しい版をお使いください' : ''));
+}
+async function vidRun(record) {
+  if (vid.on) { vid.abort = true; return; }
+  const list = scenes.map((s, i) => i).filter(i => scenes[i].use !== false);
+  if (!list.length) return status('動画に使うシーンにチェックを入れてください', true);
+  if (!list.some(i => !scenes[i].spin)) return status('回転だけでは始められません。最初に表示のシーンを1つ入れてください', true);
+  const T = Math.min(20, Math.max(0.2, +$('#vidMove').value || 2)) * 1000, HOLD = Math.min(30, Math.max(0, +$('#vidHold').value || 0)) * 1000;
+  let R = null;
+  vid.on = true; vid.abort = false; vid.rec = !!record; vidUI();
+  try { clearHL(); } catch (e) {}
+  rimSuspend++;
+  try {
+    if (record) {
+      R = await vidRecorder();
+      // the first scene is set before recording starts, so the video opens on it
+      if (!scenes[list[0]].spin) await sceneGo(list[0], {dur: 0, quiet: true, wait: vidBuilt});
+      await R.start();
     }
     for (let n = 0; n < list.length && !vid.abort; n++) {
       const i = list[n], sc = scenes[i];
@@ -14642,23 +15062,14 @@ async function vidRun(record) {
       else { await sceneGo(i, {dur: Ti, quiet: true, wait: vidBuilt}); await vidWait(Ti + 60); }
       await vidWait(Hi);
     }
-    if (rec) {
-      const stopped = new Promise(r => { rec.onstop = r; });
-      rec.stop(); await stopped;
+    if (R) {
+      const blob = await R.stop();
       if (vid.abort) status('録画を中止しました');
-      else {
-        const type = rec.mimeType || mime || 'video/webm', ext = /mp4/.test(type) ? 'mp4' : 'webm';
-        const blob = new Blob(chunks, {type});
-        const nm = (structs[active] && structs[active].name) || 'structure';
-        NGL.download(blob, `${nm}_scenes_${W}x${H}.${ext}`);
-        status(`動画を書き出しました（${W} × ${H}、${ext.toUpperCase()}、${(blob.size / 1048576).toFixed(1)} MB）` + (ext === 'webm' ? '。PowerPoint に貼るなら MP4 に変換するか、Chrome・Edge の新しい版をお使いください' : ''));
-      }
+      else vidSave(blob, R, 'scenes');
     } else status(vid.abort ? '再生を止めました' : '最後まで再生しました');
-  } catch (e) { status('動画の書き出しに失敗: ' + (e.message || e), true); try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (er) {} }
+  } catch (e) { status('動画の書き出しに失敗: ' + (e.message || e), true); }
   finally {
-    cancelAnimationFrame(raf);
-    if (onR) stage.viewer.signals.rendered.remove(onR);
-    if (restore) restore();
+    if (R) R.cleanup();
     vid.on = false; vid.abort = false; vid.rec = false; vidUI();
     rimSuspend = Math.max(0, rimSuspend - 1); stage.viewer.requestRender();
   }
