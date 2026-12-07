@@ -136,12 +136,12 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   - The bottom tab 図の説明文 (`#tpane`, `data-b="txt"`): `txtRender` (cached by `txtKey`, called from `bottomUpdate`), `anaText(e, en)`
     writes legend / Results / Methods from `mapPayload(e)` (same wording as ShikaPlot's `draftText` / `resultsText`), `figTexts()` reuses `figInfo`.
 - **Other.**
-  - Deviation per residue after a superposition (banner "deviation per residue"): `superposeActive` calls `devSet`, which keeps the aligned
+  - Superposition result tab, deviation per residue (banner "deviation per residue"; bottom tab `dev`, named 重ね合わせ結果: the result text `#devInfo` from `S.supDev.info` (`supMsg`, `showSupCoverage`; `#supInfo` in the side panel only points there, `supPointer`), how to read the plot `#devDesc` (written in both languages in `devRender`, `data-notr`), beside the plot when the pane is ≥ 980 px wide; chains a whole-structure fit left unpaired are paired for the plot too (`S.supDev.extra`); `dev.lay` row | col (`#devLay`, localStorage `pdv_devlay`): chains side by side or one panel per chain in `devSvg`; a click on a dot sets `dev.pick` and `devPartner` (called after `linkMirror` in `focusOn`) draws the partner residue in the reference into `linkDrawn`): `superposeActive` calls `devSet`, which keeps the aligned
     pairs' Cα distance and main-chain RMSD on the moved structure (`S.supDev`, rows with `fit`; `structure.__dev` for the colouring `'dev'`:
     `devColor`, `devCap`); chains not used for the fit are paired by sequence and closeness; `devClear` drops it when the structure or its
     reference moves; bottom tab `dev` (`#dpane`, `devRender`, `devSvg`: dots per residue, threshold `dev.thr` with counts per chain; `devSeries`: one structure along its own
     residues, or with `dev.over` every structure on the same reference along the reference's residues). Not saved in sessions.
-  - Superposition (TM-align-like); symmetry mates (`computeSym`). NGL ignores the file's SCALE matrix: `applyFileScale`
+  - Superposition (TM-align-like; sequence pairs over several chains come from `chainwisePairs`: chains aligned one against one, the assignment chosen in space from seeds on the longest chain, `CHAIN_NEAR`; the structure-based one from `superposeStructChains`, seeded by `superposeStruct` on single chain pairs and finished by `structFinish`; the alignment over the joined chains is kept when its TM-score is higher; auto goes to the structure at identity < 40% or RMSD > 3 Å); symmetry mates (`computeSym`). NGL ignores the file's SCALE matrix: `applyFileScale`
     (after loading, `S.scaleReady`) reads it (`fileText`, `parseScale`) and, when it differs, makes it the unit cell, keeping
     NGL's standard one in `S.symStd`; `computeSym` turns NGL's operators into exact fractional ones and places them with
     the file's axes (`opsFromNgl` gets `S.symStd`).
