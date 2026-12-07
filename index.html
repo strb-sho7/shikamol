@@ -3498,6 +3498,46 @@ function afterMove(msg) {
   if (msg) $('#supInfo').textContent = msg;
 }
 /* superpose the active structure onto structs[refIdx]; returns a result object or a string error */
+/* Sequence pairs for lists holding several chains. One alignment over the chains joined end to end pairs them only
+   where they come in the same order in both files (24PU: A B E C D against 7DA2: A C B D E left chain E out), so the
+   chains are aligned one against one instead. Which chain goes with which is decided in space, since a complex often
+   holds the same protein more than once: starting from each possible partner of the longest chain, the fit on that
+   one pair shows which of the other chain pairs fall on each other (median Cα distance, nearest first, each chain
+   once, within CHAIN_NEAR); the set with the best TM-score after fitting on all of it is kept. Null when no two
+   chains are alike (30% identical), so that the caller falls back on the joined alignment. */
+const CHAIN_NEAR = 15;
+function chainwisePairs(A, B) {
+  const split = L => { const m = new Map(); L.forEach((x, i) => { if (!m.has(x.chain)) m.set(x.chain, []); m.get(x.chain).push(i); }); return [...m.values()]; };
+  const ca = split(A), cb = split(B);
+  if (ca.length < 2 && cb.length < 2) return null;
+  const cand = [];
+  ca.forEach((ia, x) => cb.forEach((ib, y) => {
+    const pr = alignSeq(ia.map(i => A[i].one).join(''), ib.map(j => B[j].one).join('')).map(([i, j]) => [ia[i], ib[j]]);
+    if (pr.length >= 3 && pr.filter(([i, j]) => A[i].one === B[j].one).length >= 0.3 * pr.length) cand.push({x, y, pr});
+  }));
+  if (!cand.length) return null;
+  const Lm = Math.min(A.length, B.length), d0 = tmD0(Lm);
+  const fit = pr => pr.length >= 3 ? fitWithRejection(pr.map(([i]) => A[i].p), pr.map(([, j]) => B[j].p)) : null;
+  const gather = (rt, seed) => {
+    const med = c => { const d = c.pr.map(([i, j]) => { const a = applyRT(rt, A[i].p), b = B[j].p; return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }).sort((p, q) => p - q); return d[d.length >> 1]; };
+    const ux = new Set([seed.x]), uy = new Set([seed.y]), out = [...seed.pr];
+    cand.filter(c => c !== seed && c.x !== seed.x && c.y !== seed.y).map(c => ({c, m: med(c)})).filter(o => o.m <= CHAIN_NEAR).sort((p, q) => p.m - q.m)
+      .forEach(({c}) => { if (ux.has(c.x) || uy.has(c.y)) return; ux.add(c.x); uy.add(c.y); out.push(...c.pr); });
+    return out;
+  };
+  // seeds: the partners of the longest chain that has any (those of the next one too, should the longest have moved)
+  const byLen = [...new Set(cand.map(c => c.x))].sort((p, q) => ca[q].length - ca[p].length).slice(0, 2);
+  let best = null;
+  for (const seed of cand.filter(c => byLen.includes(c.x))) {
+    let r = fit(seed.pr); if (!r) continue;
+    let pr = gather(r.rt, seed);
+    const r2 = fit(pr);
+    if (r2) { pr = gather(r2.rt, seed); r = fit(pr) || r2; }       // once more with the fit on all of it
+    const tm = tmScoreOf(r.rt, pr, A, B, Lm, d0);
+    if (!best || tm > best.tm) best = {tm, pr};
+  }
+  return best ? best.pr.sort((p, q) => p[0] - q[0]) : null;
+}
 function superposeActive(refIdx, mode, chM, chR) {
   const ref = structs[refIdx];
   const A = caList(comp.structure, chM), B = caList(ref.comp.structure, chR);
@@ -3510,7 +3550,7 @@ function superposeActive(refIdx, mode, chM, chR) {
     const m = new Map(B.map((b, j) => [b[k], j]));
     A.forEach((a, i) => { if (m.has(a[k])) pairs.push([i, m.get(a[k])]); });
   } else {
-    const seqPairs = alignSeq(A.map(a => a.one).join(''), B.map(b => b.one).join(''));
+    const seqPairs = chainwisePairs(A, B) || alignSeq(A.map(a => a.one).join(''), B.map(b => b.one).join(''));
     const idSeq = seqPairs.length ? seqPairs.filter(([i, j]) => A[i].one === B[j].one).length / seqPairs.length : 0;
     const seqRes = seqPairs.length >= 3 ? fitWithRejection(seqPairs.map(([i]) => A[i].p), seqPairs.map(([, j]) => B[j].p)) : null;
     let useStruct = mode === 'struct';
