@@ -2208,7 +2208,7 @@ const PATTERNS = [
     `${n} symmetry mates within ${c} Å (${k} chains). Space group ${sg}` + (more ? `. Too many; showing the nearest ${max} chains` : '')),
   P(/^対称分子を表示しました（(\d+) 個）$/, (m, n) => `Showing ${n} symmetry mates`),
   P(/^単位胞 (\d+)×(\d+)×(\d+) 個の中身を表示しました（非対称単位 (\d+) 個）$/, (m, a, b, c, n) => `Showing the contents of ${a}×${b}×${c} unit cells (${n} asymmetric units)`),
-  P(/^並べた単位胞：計 (\d+) 個（薄い線が追加した分）$/, (m, n) => `Unit cells side by side: ${n} in all (faint lines: the added ones)`),
+  P(/^並べた単位胞：(\S+) ＝ 計 (\d+) 個（太い線が元の箱）$/, (m, k, n) => `Unit cells side by side: ${k} = ${n} in all (thick lines: the original box)`),
   P(/^単位胞の中身を表示しました（非対称単位 (\d+) 個）$/, (m, n) => `Showing the unit cell contents (${n} asymmetric units)`),
   P(/^単位胞の中身: 空間群 (.*?)。非対称単位の数（一般位置の多重度 ＝ 対称操作の数）＝ (\d+)。(単位胞 (\d+)×(\d+)×(\d+) 個で、非対称単位は合計 (\d+) 個。)?(多すぎるため近い順に (\d+) Chain分だけ表示しています。)?$/,
     (m, sg, n, cl, a, b, c, tot, more, max) => `Unit cell contents: space group ${sg}. Asymmetric units per cell (multiplicity of the general position = number of symmetry operations) = ${n}.` + (cl ? ` ${a}×${b}×${c} unit cells, ${tot} asymmetric units in all.` : '') + (more ? ` Too many; showing the nearest ${max} chains.` : '')),
@@ -10502,7 +10502,7 @@ function cellsDraw() {
   cc.addRepresentation('buffer', {opacity: 0.55, disablePicking: true});
   if (S.visible === false) cc.setVisibility(false);
   const el = $('#cellInfo');
-  if (el) { const d = document.createElement('div'); d.id = 'cellsNote'; d.textContent = lay ? `並べた単位胞：計 ${cells.size + 1} 個（薄い線が追加した分）` : `薄い線：接する対称分子のある単位胞（${cells.size} 個）`; el.appendChild(d); }
+  if (el) { const d = document.createElement('div'); d.id = 'cellsNote'; d.textContent = lay ? `並べた単位胞：${sym.list.cells.join('×')} ＝ 計 ${cells.size + 1} 個（太い線が元の箱）` : `薄い線：接する対称分子のある単位胞（${cells.size} 個）`; el.appendChild(d); }
 }
 async function updateSym() {
   if (!comp) return;
