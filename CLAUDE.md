@@ -70,7 +70,7 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   - `structs[]` holds every loaded structure, and `active` is the one being edited.
   - `stash()` saves the globals into `structs[active]`; `activate(i)` switches to another structure.
 - **Messages.** `status(msg, err)` shows a message at the bottom and in the operation log. A message
-  ending in `…` means work is going on (the deer runs). `log()` writes an error into the operation log (`oplog(msg, true)`; counted on its tab as `#btLgN`, filtered by `#opErr`; there is no separate error log).
+  ending in `…` means work is going on (the deer runs). `log()` writes an error into the operation log (`oplog(msg, true)`; counted on its tab as `#btLgN`, filtered by `#opErr`; there is no separate error log). `notice()` writes a yellow line that is not an error and not counted.
 - **Language switch.** The page is written in Japanese; English mode translates text as it appears.
   - Fixed text goes in the `EXACT` map. Text with variable parts goes in `PATTERNS` (`P(/regex/, fn)`),
     and single words in `FRAGS`. `tr()` translates, `tr2()` translates only when `LANG === 'en'`.
