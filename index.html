@@ -845,6 +845,10 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div class="ifpair" title="Chain を押して加える・外す。各側に複数の Chain を選ぶと、それらをまとめた界面を解析します"><div class="ifchips" id="ifA"></div><span class="small">と</span><div class="ifchips" id="ifB"></div></div>
     <button class="pri" id="ifRun">解析</button>
   </div>
+  <div class="row" id="ifQuick" style="display:none;margin-top:2px"><button id="ifNucRun" title="側Aを「核酸」（すべての DNA・RNA）、側Bを「それ以外すべて」にして、すぐ解析します">核酸 ⇄ それ以外 をすぐ解析</button></div>
+  <div class="row" style="margin-top:2px"><select id="ifLig" style="max-width:100%" title="選んだリガンドを側Aにし、側Bを「それ以外すべて」にします。側Aにリガンドだけを選ぶと、ShikaPlot ではその構造式のまわりに残基を並べた図になります"></select></div>
+  <div class="small" id="ifLigNear" style="margin:2px 0 0;display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center"></div>
+  <div class="small" style="margin:2px 0 4px">結果の表の各行の「ShikaPlot で図にする」で 2D 図にできます。図の種類は側の中身で決まります：片側が核酸だけなら核酸の模式図、リガンドだけならリガンドの図、それ以外は2列の図。</div>
   <details class="card" id="ifRangeBox" style="margin:4px 0"><summary>範囲（ドメイン）や保存した選択も側にする</summary>
     <div class="row"><select id="ifRCh" title="範囲の Chain"></select><input type="text" id="ifRRes" placeholder="45-120" title="残基番号の範囲。複数は 45-80, 95-120。ほかの Chain も入れるなら B:10-30"><input type="text" id="ifRName" placeholder="名前（任意）例 DBD"><button id="ifRAdd">加える</button></div>
     <div id="ifRList"></div>
@@ -899,6 +903,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     </div>
   </details>
 
+  <!-- the old 2D-map section: hidden, its controls are still what ShikaPlot's hidden frame (?embed=shikaplot) drives -->
+  <div id="dnaMapSec" style="display:none">
   <h2>2D 相互作用図（ShikaPlot） <span class="small an"></span></h2>
   <div class="small" style="margin:2px 0 4px">相手を選んで「相互作用と界面面積を計算」を押すと、結果が結果パネルの表に出ます。その同じ結果を「ShikaPlot で図にする」で論文用の 2D 図にします。判定は上の「判定条件」と同じです。</div>
   <div class="small" style="margin:0 0 4px">タンパク質どうし（Chain 間・対称分子との界面）の図は、結果パネルの表の各行の「ShikaPlot で図にする」から作れます。</div>
@@ -907,6 +913,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="small" id="dnaMapCutNote" style="margin:2px 0 4px" title="距離は「判定条件」の「その他の接触」で変えられます。すべての解析で同じ値を使います"></div>
   <div class="row"><button class="pri" id="dnaMapRun" title="選んだ相手とそのまわりの相互作用と埋没表面積を計算し、結果パネルの「チェーン間の相互作用と界面面積」の表に載せます">相互作用と界面面積を計算</button><button id="dnaMapBtn" disabled title="計算した結果を、そのまま ShikaPlot で図にします（計算し直しはしません）">ShikaPlot で図にする</button></div>
   <div class="small" id="dnaMapState" style="margin:2px 0 4px"></div>
+  </div>
 
   <h2>保存度（ConSurf風） <span class="small an"></span></h2>
   <div class="row"><span class="small">Chain</span><select id="consChain"></select></div>
@@ -1699,6 +1706,15 @@ const EXACT = new Map(Object.entries({
   '相手や条件が変わりました。「相互作用と界面面積を計算」を押し直してください': 'The partner or the criteria changed. Press "Compute interactions and interface area" again',
   '先に「相互作用と界面面積を計算」を押してください': 'Press "Compute interactions and interface area" first',
   '相互作用と界面面積を計算中…': 'Computing interactions and interface area…',
+  '核酸 ⇄ それ以外 をすぐ解析': 'Nucleic acids ⇄ everything else: analyse now',
+  '側Aを「核酸」（すべての DNA・RNA）、側Bを「それ以外すべて」にして、すぐ解析します': 'Sets side A to the nucleic acids (all DNA and RNA) and side B to everything else, and analyses at once',
+  '選んだリガンドを側Aにし、側Bを「それ以外すべて」にします。側Aにリガンドだけを選ぶと、ShikaPlot ではその構造式のまわりに残基を並べた図になります': 'Makes the chosen ligand side A and everything else side B. With only ligands on side A, ShikaPlot draws its structure with the residues around it',
+  'リガンドを側Aにする…': 'Make a ligand side A…', '（リガンドはありません）': '(no ligands)',
+  '結果の表の各行の「ShikaPlot で図にする」で 2D 図にできます。図の種類は側の中身で決まります：片側が核酸だけなら核酸の模式図、リガンドだけならリガンドの図、それ以外は2列の図。': 'Each row of the results table has "ShikaPlot で図にする" for a 2D figure. Its kind follows the sides: a side of nucleic acids only gives the nucleic-acid schematic, ligands only the ligand figure, anything else the two-column figure.',
+  'すべての DNA・RNA（鎖の中の脱塩基部位などの類似体も含む）': 'All DNA and RNA (with analogues built into the strands, such as abasic sites)',
+  'リガンド': 'Ligand', '加えたリガンド：': 'Ligands added:', '側のボタンから外す': 'Remove from the side buttons',
+  '近くのリガンド・イオンも側Aに加える（同じ図に構造式で描きます）：': 'Add nearby ligands and ions to side A too (drawn as structures in the same figure):',
+  '核酸を含みますが、どちらの側も核酸だけではないので、ShikaPlot では2列の図になります。核酸の模式図にするには、片側を核酸の Chain（または「核酸」）だけにして解析してください': 'This includes nucleic acids, but neither side is nucleic acid only, so ShikaPlot draws two columns. For the nucleic-acid schematic, put only nucleic-acid chains (or "Nucleic acids") on one side and analyse again',
   'この結果をそのまま ShikaPlot で図にします': 'Draws this result in ShikaPlot as it is',
   'これは Chain どうしの解析です。核酸やリガンドの 2D 図は、「解析」タブの「2D 相互作用図」で相手を選んで計算すると、表と同じ結果で描けます': 'This is a chain–chain analysis. For a 2D figure of nucleic acids or a ligand, choose the partner under "2D interaction diagram" in the Analysis tab and compute it there: the figure then uses the same result as the table', '核酸（DNA・RNA）': 'Nucleic acids (DNA, RNA)', '（核酸もリガンドもありません）': '(no nucleic acids or ligands)',
   'リガンドの原子が見つかりません': 'No atoms found for the ligand',
@@ -2229,6 +2245,9 @@ const PATTERNS = [
   P(/^保存度を計算中: (.*)$/, (m, a) => `Computing conservation: ${a}`),
   P(/^(.+?)（([\d,]+) 原子）を読み込みました。構造は (\d+) 個。ファイルに記録のない S–S 結合を (\d+) 本、距離（2\.35 Å 以内）から追加しました（(.+)）$/, (m, a, n, k, ss, l) => `Loaded ${a} (${n} atoms). ${k} structure(s) open. Added ${ss} S–S bond(s) not recorded in the file, from distances within 2.35 Å (${l.replace(/、/g, ', ').replace(/ ほか$/, ' and more')})`),
   P(/^(.+?)（([\d,]+) 原子）を読み込みました。構造は (\d+) 個$/, (m, a, n, k) => `Loaded ${a} (${n} atoms). ${k} structure(s) open`),
+  P(/^(.+?) ⇄ (.+?): 接触する残基の組 (\d+)。「ShikaPlot で図にする」で(核酸の模式図|リガンドの図)になります$/, (m, a, b, n, k) => `${tr(a)} ⇄ ${tr(b)}: ${n} residue pairs in contact. "ShikaPlot で図にする" draws the ${k === '核酸の模式図' ? 'nucleic-acid schematic' : 'ligand figure'}`),
+  P(/^側Aを (.+)、側Bを「それ以外すべて」にしました。「解析」を押してください$/, (m, a) => `Side A is now ${a} and side B everything else. Press "解析"`),
+  P(/^(.+)に原子がありません$/, (m, a) => `No atoms in ${a === '相手側' ? 'the partner side' : tr(a)}`),
   P(/^(.+?) ⇄ (.+?): 接触する残基の組 (\d+)$/, (m, a, b, n) => `${a} ⇄ ${b === 'それ以外' ? 'everything else' : b}: ${n} residue pairs in contact`),
   P(/^(.+?) ⇄ (.+?): 残基の組 (\d+)（関与する残基 (\d+)）$/, (m, a, b, n, r) => `${a} ⇄ ${b.replace(/以外すべて$/, ' – everything else')}: ${n} residue pairs (${r} residues)`),
   P(/^(.+?) を (.+?) に重ね合わせました: RMSD (.+?) Å（(\d+) Cα）$/, (m, a, b, r, n) => `Superposed ${a} onto ${b}: RMSD ${r} Å (${n} Cα)`),
@@ -7164,7 +7183,8 @@ function analyseInterface(chA, chB, cut, groups) {
   const groupSel = names => '(' + names.map(ifTokSel).join(' or ') + ')';
   const selA = (groups ? groupSel(groups[0]) : `:${chA}`) + base;
   // side B never holds what side A has, so a domain against its own chain meets the rest of that chain
-  const selB = (groups ? (groups[1][0] === '*' ? `not ${groupSel(groups[0])}` : `${groupSel(groups[1])} and not ${groupSel(groups[0])}`) : chB === '*' ? `not :${chA}` : `:${chB}`) + base;
+  // "(not (…))": NGL misreads a bare "not (…)" whose inside holds a "not" (the nucleic-acid token's selection does)
+  const selB = (groups ? (groups[1][0] === '*' ? `(not ${groupSel(groups[0])})` : `${groupSel(groups[1])} and (not ${groupSel(groups[0])})`) : chB === '*' ? `not :${chA}` : `:${chB}`) + base;
   const r = analyseSel(selA, selB, cut);
   if (!r.all[0].length || !r.all[1].length) throw new Error(`${r.all[0].length ? '側B' : '側A'}に原子がありません（範囲や選択を確かめてください）`);
   let bsa = null;
@@ -7573,9 +7593,9 @@ const IFC_TYPES = ['hb', 'salt', 'pi', 'catpi', 'metal', 'water', 'halogen', 'hy
 const ifIsCh = p => /^[A-Za-z0-9]+$/.test(p);     // range and selection labels always hold a space or ★
 const chainsJa = v => { const l = ifSplit(v); return l.every(ifIsCh) ? 'Chain ' + l.join(' + ') : l.map(p => ifIsCh(p) ? 'Chain ' + p : p).join(' + '); };
 const chainsEn = v => { const l = ifSplit(v); return l.every(ifIsCh) ? (l.length > 1 ? 'chains ' : 'chain ') + l.join(' + ')
-  : l.map(p => ifIsCh(p) ? 'chain ' + p : p === IF_OTHERP ? 'the other proteins' : p.replace(/^(.+) \((.+)\)$/, '$1 ($2)')).join(' + '); };
+  : l.map(p => ifIsCh(p) ? 'chain ' + p : p === IF_OTHERP ? 'the other proteins' : p === '核酸' ? 'the nucleic acids' : p.replace(/^(.+) \((.+)\)$/, '$1 ($2)')).join(' + '); };
 const ifcTitle = e => `${e.chA} ⇄ ${e.chB === '*' ? e.chA + '以外すべて' : e.chB}`;
-const ifcKey = e => e.sel ? `map|${e.sel.tv}|${(e.sel.with || []).join(';')}|${e.cut}` : (e.groups ? e.groups.map(g => [...g].sort().join('+')).join('|') : e.chA + '|' + e.chB) + '|' + e.cut;
+const ifcKey = e => e.sel ? `map|${e.sel.tv}|${(e.sel.with || []).join(';')}|${(e.sel.nuc || []).join('+')}|${(e.sel.other || []).join('+')}|${e.cut}` : (e.groups ? e.groups.map(g => [...g].sort().join('+')).join('|') : e.chA + '|' + e.chB) + '|' + e.cut;
 // run fn with another structure's globals loaded (analyseInterface and drawIfc work on the active structure's globals)
 function withStruct(st, fn) {
   const cur = structs[active];
@@ -7711,7 +7731,7 @@ function ifcBody(e, C) {
     : '<div class="small">表示対象の相互作用がありません。種類のチェックや距離を変えてみてください。</div>';
   const isNuc = ch => chains.some(c => c.name === ch && c.nucleic);
   const hint = !e.sel && (e.groups ? ifcChainsOf(e).some(isNuc) : isNuc(e.chA) || isNuc(e.chB))
-    ? '<div class="small ifhint">これは Chain どうしの解析です。核酸やリガンドの 2D 図は、「解析」タブの「2D 相互作用図」で相手を選んで計算すると、表と同じ結果で描けます</div>' : '';
+    ? '<div class="small ifhint">核酸を含みますが、どちらの側も核酸だけではないので、ShikaPlot では2列の図になります。核酸の模式図にするには、片側を核酸の Chain（または「核酸」）だけにして解析してください</div>' : '';
   const sn = ifcSymNote(e), symHtml = sn ? `<div class="small ifhint">対称分子：${esc(sn)}${e.sym2 ? `。2 回軸の関係なので、同じ残基の組が向きを変えて 2 回出ます（どちらも実在する接触です）　<label title="論文の表などで、組の種類を 1 回ずつ並べたいときに"><input type="checkbox" data-fold="1"${e.ui.fold2 ? ' checked' : ''}> 1 回だけ表示</label>` : ''}</div>` : '';
   return hint + symHtml + bsaHtml + `<details class="ifsub" data-sub="ix"${e.ui.ix ? ' open' : ''}><summary><b>相互作用の詳細</b></summary><div class="ifix">${head}${table}</div></details>`;
 }
@@ -7749,10 +7769,27 @@ function renderIfc() {
    which side B never includes what side A has: a domain against its own chain is the domain against the rest of it. */
 const ifSplit = v => String(v || '').split('+').map(x => x.trim()).filter(Boolean);
 const IF_OTHERP = 'ほかのタンパク質';
-const ifTokSel = t => t.startsWith('r:') ? '(' + t.slice(t.indexOf('|') + 1) + ')' : t === '*p' ? 'protein' : ':' + t;
-const ifTokLabel = t => t === '*' ? 'それ以外すべて' : t === '*p' ? IF_OTHERP : t.startsWith('r:') ? t.slice(2, t.indexOf('|')) : t;
+/* Side tokens besides chain names, '*' and '*p': 'r:<label>|<sele>' (a range or saved selection), 'n:*' (every nucleic
+   acid, with the strand residues NGL does not call nucleic) and 'l:<resCode>;<resCode>…' (a ligand: one residue or a
+   bonded group). A side made only of nucleic acids or only of ligands makes the row a 2D-map row (ifRowSpec) */
+const IF_NUC = 'n:*';
+const ifTokIsSel = t => /^[rnl]:/.test(t);
+const ifLigRes = t => t.slice(2).split(';').map(parseRes);
+const ifLigLabel = l => l.length === 1 ? `${l[0].rn} ${l[0].ch}${l[0].rs}${l[0].ic}` : `${l.map(x => x.rn).join('–')} ${l[0].ch}${l[0].rs}${l[0].ic}`;
+const ifTokSel = t => t.startsWith('r:') ? '(' + t.slice(t.indexOf('|') + 1) + ')' : t === IF_NUC ? '(' + nucSels().selN + ')'
+  : t.startsWith('l:') ? ligSel(ifLigRes(t)) : t === '*p' ? 'protein' : ':' + t;
+const ifTokLabel = t => t === '*' ? 'それ以外すべて' : t === '*p' ? IF_OTHERP : t === IF_NUC ? '核酸' : t.startsWith('l:') ? ifLigLabel(ifLigRes(t))
+  : t.startsWith('r:') ? t.slice(2, t.indexOf('|')) : t;
 const ifTokChains = t => t === '*' ? [] : t === '*p' ? chains.filter(c => !c.nucleic).map(c => c.name)
+  : t === IF_NUC ? chains.filter(c => c.nucleic).map(c => c.name) : t.startsWith('l:') ? [...new Set(ifLigRes(t).map(x => x.ch))]
   : t.startsWith('r:') ? [...new Set([...t.slice(t.indexOf('|') + 1).matchAll(/:([A-Za-z0-9]+)/g)].map(m => m[1]))] : [t];
+// what a side holds: 'nuc' (nucleic-acid chains or 'n:*' only), 'lig' (ligands only) or null (anything else)
+function ifSideKind(toks) {
+  if (!toks || !toks.length) return null;
+  if (toks.every(t => t === IF_NUC || chains.some(c => c.name === t && c.nucleic))) return 'nuc';
+  if (toks.every(t => t.startsWith('l:'))) return 'lig';
+  return null;
+}
 const ifcChainsOf = e => e.groups ? [...new Set(e.groups.flat().flatMap(ifTokChains))] : [e.chA, e.chB];
 // residues as a short NGL selection: runs along each chain become ranges
 function listSele(list) {
@@ -7775,11 +7812,12 @@ function ifItems() {
   const S = structs[active]; if (!S) return [];
   const rg = (S.ifRanges || []).map(t => ({t, kind: 'rng'}));
   const sv = (S.groups || []).filter(g => g.res && g.res.length).map(g => ({t: `r:★${ifClean(g.name) || selLabel(g.res, 2)}|${listSele(g.res)}`, kind: 'sel', color: g.color}));
-  return [...rg, ...sv];
+  const lg = (S.ifLigs || []).map(t => ({t, kind: 'lig'}));
+  return [...rg, ...sv, ...lg];
 }
 function fillIfSelects() {
   const names = chains.map(c => c.name), items = new Set(ifItems().map(x => x.t));
-  const keep = l => l.filter(n => n === '*' || n === '*p' || names.includes(n) || items.has(n));
+  const keep = l => l.filter(n => n === '*' || n === '*p' || names.includes(n) || items.has(n) || (n === IF_NUC && chains.some(c => c.nucleic)));
   let A = keep(ifPick.A).filter(n => n !== '*' && n !== '*p'), B = keep(ifPick.B).filter(n => !A.includes(n));
   if (!A.length && names.length) A = [names.find(n => !B.includes(n)) || names[0]];
   B = B.filter(n => !A.includes(n));
@@ -7793,13 +7831,70 @@ function renderIfPick() {
   if (!chains.length) { $('#ifA').innerHTML = $('#ifB').innerHTML = '<span class="small">（構造なし）</span>'; if (box) box.innerHTML = ''; return; }
   const items = ifItems();
   const chip = (s, n, lab, ttl, col, cls = '') => `<button data-side="${s}" data-ch="${esc(n)}" class="${cls}${ifPick[s].includes(n) ? ' on' : ''}" title="${esc(ttl)}">${col ? `<span class="sw" style="background:${col}"></span>` : ''}${esc(lab)}</button>`;
+  const nuc = chains.some(c => c.nucleic);
   for (const s of ['A', 'B']) $('#if' + s).innerHTML = `<span class="ifs">側${s}</span>` + chains.map(c => chip(s, c.name, c.name, `Chain ${c.name}${c.desc ? ' ' + c.desc : ''}`, c.color)).join('')
-    + items.map(x => chip(s, x.t, ifTokLabel(x.t), (x.kind === 'sel' ? '保存した選択: ' : '範囲: ') + x.t.slice(x.t.indexOf('|') + 1), x.kind === 'sel' ? x.color : null, 'ifrng')).join('')
+    + (nuc ? chip(s, IF_NUC, '核酸', 'すべての DNA・RNA（鎖の中の脱塩基部位などの類似体も含む）') : '')
+    + items.map(x => chip(s, x.t, ifTokLabel(x.t), x.kind === 'lig' ? 'リガンド' : (x.kind === 'sel' ? '保存した選択: ' : '範囲: ') + x.t.slice(x.t.indexOf('|') + 1), x.kind === 'sel' ? x.color : null, 'ifrng')).join('')
     + (s === 'B' ? chip('B', '*', 'それ以外すべて', '側Aに選んだもの以外のすべて（リガンド含む）') + chip('B', '*p', IF_OTHERP, '側Aに選んだもの以外のタンパク質（核酸・リガンドは除く）') : '');
   if (chSel) { const v = chSel.value; chSel.innerHTML = chains.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join(''); if (chains.some(c => c.name === v)) chSel.value = v; }
   const rg = (structs[active].ifRanges || []);
   if (box) box.innerHTML = rg.map((t, i) => `<span class="ifrdef">${esc(ifTokLabel(t))}<button data-rdel="${i}" title="この範囲を消す">✕</button></span>`).join('');
+  $('#ifQuick').style.display = nuc ? '' : 'none';
+  ifLigUi();
 }
+/* ligands for the sides: picked from the list (a ligand copy or a group of bonded ligand residues), they become side A
+   against everything else, as the 2D-map section did. While side A holds only ligands, the ligands and ions near them
+   are offered as buttons to add (drawn in the same figure as structures) */
+function ifLigUi() {
+  const sel = $('#ifLig'), near = $('#ifLigNear'), S = structs[active]; if (!sel || !near) return;
+  const list = [];
+  if (comp && S) {
+    for (const g of ligGroups(S)) list.push(['l:' + g.map(resCode).join(';'), `まとまり ${g.map(t => `${t.rn} ${t.ch}${t.rs}${t.ic}`).join(' – ')}（${g.length} 残基）`]);
+    for (const g of hetGroups(S)) if (g.kind === 'lig') for (const c of g.copies)
+      list.push(['l:' + resCode({ch: c.chain, rs: c.resno, ic: c.ins, rn: g.rn}), `${g.rn} ${c.chain}${c.resno}${c.ins}${g.name ? ' — ' + g.name.slice(0, 28) : ''}`]);
+  }
+  sel.innerHTML = `<option value="">${list.length ? 'リガンドを側Aにする…' : '（リガンドはありません）'}</option>` + list.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  sel.disabled = !list.length;
+  const A = ifPick.A, mineL = S ? S.ifLigs || [] : [];
+  const listed = mineL.length ? '<span>加えたリガンド：</span>' + mineL.map((t, i) => `<span class="ifrdef">${esc(ifTokLabel(t))}<button data-ldel="${i}" title="側のボタンから外す">✕</button></span>`).join('') : '';
+  near.innerHTML = listed;
+  if (!comp || !A.length || !A.every(t => t.startsWith('l:'))) return;
+  const mine = new Set(A.flatMap(t => t.slice(2).split(';'))), found = new Map();
+  try {
+    const nearSet = comp.structure.getAtomSetWithinSelection(new NGL.Selection(ligSel([...mine].map(parseRes))), 5);
+    comp.structure.eachAtom(a => {
+      if (!nearSet.isSet(a.index)) return;
+      const t = {ch: a.chainname, rs: a.resno, ic: a.inscode || '', rn: a.resname}, k = resCode(t);
+      if (!mine.has(k) && !found.has(k)) found.set(k, t);
+    }, new NGL.Selection('/0 and (ligand or ion) and not water and not hydrogen' + (S && S.hetHiddenSele ? ' and not ' + S.hetHiddenSele : '')));
+  } catch (e) {}
+  if (found.size) near.innerHTML = listed + '<span style="flex-basis:100%"></span><span>近くのリガンド・イオンも側Aに加える（同じ図に構造式で描きます）：</span>' + [...found].map(([k, t]) => `<button data-lig="${esc('l:' + k)}" style="padding:0 6px;font-size:11px">＋ ${esc(`${t.rn} ${t.ch}${t.rs}${t.ic}`)}</button>`).join('');
+}
+function ifLigAdd(t, only) {
+  const S = structs[active]; if (!S || !t) return;
+  S.ifLigs = (S.ifLigs || []).filter(x => x !== t).concat(t);
+  if (only) ifPick = {A: [t], B: ['*']};
+  else { ifPick.A = [...ifPick.A.filter(x => x !== t), t]; ifPick.B = ifPick.B.filter(x => x !== t); }
+  renderIfPick();
+}
+$('#ifLig').addEventListener('change', ev => {
+  const t = ev.target.value; ev.target.value = ''; if (!t) return;
+  ifLigAdd(t, true);
+  status(`側Aを ${ifTokLabel(t)}、側Bを「それ以外すべて」にしました。「解析」を押してください`);
+});
+$('#ifLigNear').addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-lig]'); if (b) return ifLigAdd(b.dataset.lig, false);
+  const d = ev.target.closest('button[data-ldel]'), S = structs[active]; if (!d || !S) return;
+  const t = (S.ifLigs || [])[+d.dataset.ldel]; if (!t) return;
+  S.ifLigs = S.ifLigs.filter(x => x !== t);
+  ifPick.A = ifPick.A.filter(x => x !== t); ifPick.B = ifPick.B.filter(x => x !== t);
+  fillIfSelects();
+});
+$('#ifNucRun').onclick = () => {
+  if (!comp || !chains.some(c => c.nucleic)) return;
+  ifPick = {A: [IF_NUC], B: ['*']}; renderIfPick();
+  $('#ifRun').click();
+};
 ['#ifA', '#ifB'].forEach(id => $(id).addEventListener('click', ev => {
   const b = ev.target.closest('button[data-ch]'); if (!b) return;
   const s = b.dataset.side, o = s === 'A' ? 'B' : 'A', n = b.dataset.ch, L = ifPick[s];
@@ -7850,11 +7945,14 @@ $('#ifRList').addEventListener('click', ev => {
 
 $('#ifRun').onclick = () => {
   if (!comp) return status('先に構造を読み込んでください', true);
-  const pos = new Map([...chains.map(c => c.name), ...ifItems().map(x => x.t)].map((n, i) => [n, i]));
+  const pos = new Map([...chains.map(c => c.name), IF_NUC, ...ifItems().map(x => x.t)].map((n, i) => [n, i]));
   const ord = l => l.filter(n => pos.has(n)).sort((x, y) => pos.get(x) - pos.get(y));
   const A = ord(ifPick.A), B = ifPick.B.includes('*') ? ['*'] : ifPick.B.includes('*p') ? ['*p'] : ord(ifPick.B);
   if (!A.length || !B.length) return status('両方の側に1つ以上選んでください', true);
   const plain = t => chains.some(c => c.name === t);
+  // a side of nucleic acids only or of ligands only: the row is made for ShikaPlot's nucleic-acid or ligand figure
+  const spec = ifRowSpec(A, B, contCut());
+  if (spec) return queueMapRow(spec);
   if (A.length === 1 && B.length === 1 && plain(A[0]) && (plain(B[0]) || B[0] === '*')) return queueIfc(A[0], B[0], true);
   queueIfc(A.map(ifTokLabel).join(' + '), B[0] === '*' ? '*' : B.map(ifTokLabel).join(' + '), true, [A, B]);
 };
@@ -7888,15 +7986,24 @@ function mapSS(res, selP) {
   for (const x of res.values()) { x.ss = x.kind === 'prot' ? ssOf.get(x.key) || 'L' : ''; if (sseOf.has(x.key)) x.sse = sseOf.get(x.key); }
 }
 // the two sides of a nucleic-acid analysis: nucleotides of the nucleic-acid chains, and everything else that is not nucleic
-function nucSels() {
+// chs: the nucleic-acid chains to take (all when null); other: the partner side's tokens (everything that is not
+// nucleic acid when null, as the 2D-map section always did)
+function nucSels(chs, other) {
   const S = structs[active];
   const base = ' and /0 and not water and not hydrogen' + (S && S.hetHiddenSele ? ' and not ' + S.hetHiddenSele : '');
-  const nucCh = chains.filter(c => c.nucleic).map(c => c.name);
+  const nucCh = chains.filter(c => c.nucleic && (!chs || chs.includes(c.name))).map(c => c.name);
   if (!nucCh.length) throw new Error('核酸の Chain がありません');
   const ex = nucExtras(nucCh), exSel = ex.length ? '(' + ex.map(x => `${x.rs}${x.ic ? '^' + x.ic : ''}:${x.ch}`).join(' or ') + ')' : '';
-  return {base, extras: ex,
-    selN: '((' + nucCh.map(n => ':' + n).join(' or ') + ') and nucleic' + base + ')' + (exSel ? ' or (' + exSel + base + ')' : ''),
-    selP: 'not nucleic' + base + (exSel ? ' and not ' + exSel : '')};
+  const selN = '((' + nucCh.map(n => ':' + n).join(' or ') + ') and nucleic' + base + ')' + (exSel ? ' or (' + exSel + base + ')' : '');
+  return {base, extras: ex, selN, selP: ifPartnerSel(other, selN, base) || 'not nucleic' + base + (exSel ? ' and not ' + exSel : '')};
+}
+// the partner side of a 2D-map row chosen with the side buttons: those tokens without what the main side holds.
+// "everything else" with only some strands taken also holds the other strands
+function ifPartnerSel(other, main, base) {
+  if (!other || !other.length) return null;
+  // NGL reads "not (x and not water) and y" wrongly (waters came through): each "not (…)" gets parentheses of its own
+  if (other[0] === '*') return `(not (${main}))` + base;
+  return '(' + other.map(ifTokSel).join(' or ') + `) and (not (${main}))` + base;
 }
 // Residues NGL does not count as nucleic (an abasic-site analogue such as NRI or ORP, a modified sugar) that are built
 // into a nucleic-acid strand: joined by a phosphate to the nucleotide before or after them in the same chain. They
@@ -7925,9 +8032,9 @@ function ringMid(at) {
   return [0, 1, 2].map(k => q.reduce((s, p) => s + p[k], 0) / q.length);
 }
 // pre: the analysis already made for the interface table, so the figure shows exactly what the table lists
-function dnaMapData(cut, pre) {
+function dnaMapData(cut, pre, chs, other) {
   const S = structs[active];
-  const {base, selN, selP} = nucSels();
+  const {base, selN, selP} = nucSels(chs, other);
   // nucleotides in file order, with the atoms used to find Watson–Crick pairs. A residue holding only a phosphate
   // (no C1′) is not a nucleotide: it becomes the 3′-terminal phosphate of the nucleotide before it or the 5′ phosphate
   // of the one after it (below)
@@ -8096,13 +8203,13 @@ const ligTag = t => `${t.rn}${t.rs}${t.ic}`;
    structures: the chosen ligand (one residue, or a group of bonded residues) first, then anything added to draw with
    it. Each contact names the ligand atoms it starts from: one atom, or the atoms of a ring or a charged group. With
    more than one residue every atom carries its residue (r), since atom names repeat between residues */
-function ligSels(comps) {
+function ligSels(comps, other) {
   const S = structs[active], hid = S && S.hetHiddenSele ? ' and not ' + S.hetHiddenSele : '', selAll = ligSel(comps.flat());
-  return {selAll, selP: `not ${selAll} and /0 and not water and not hydrogen` + hid};
+  return {selAll, selP: ifPartnerSel(other, selAll, ' and /0 and not water and not hydrogen' + hid) || `not ${selAll} and /0 and not water and not hydrogen` + hid};
 }
-function ligMapData(comps, cut, pre) {
+function ligMapData(comps, cut, pre, other) {
   const S = structs[active], all = comps.flat(), multi = all.length > 1;
-  const {selAll, selP} = ligSels(comps);
+  const {selAll, selP} = ligSels(comps, other);
   // residue tags, with the chain when the same name and number occur in two chains
   const dupTag = new Set(all.map(ligTag).filter((t, i, a) => a.indexOf(t) !== i));
   const tagOf = new Map(all.map(t => [`${t.ch}|${t.rs}|${t.ic}|${t.rn}`, dupTag.has(ligTag(t)) ? `${t.ch}:${ligTag(t)}` : ligTag(t)]));
@@ -8227,25 +8334,50 @@ $('#dnaMapWith').addEventListener('change', mapState);
    was chosen (target, ticked ligands, distance), so it can be computed again after hiding copies or changing criteria. */
 const mapCut = contCut;
 const mapWithUI = () => [...document.querySelectorAll('#dnaMapWith input:checked')].map(x => x.value).sort();
+/* sel: {tv: 'nuc' | 'lig|<code>' | 'grp|<codes>', with: [codes], cut}. Rows made with the side buttons also carry
+   sides: [A tokens, B tokens] as chosen (sel.nuc: the nucleic chains, null for all; sel.other: the partner's tokens);
+   rows of the old 2D-map section have neither and take everything else as the partner */
 function mapSpec(sel) {
-  const {tv, cut} = sel, w = sel.with || [];
-  if (tv === 'nuc') { const {selN, selP} = nucSels(); return {kind: 'nuc', A: selN, B: selP, label: '核酸'}; }
+  const {tv, cut} = sel, w = sel.with || [], other = sel.other || null;
+  if (tv === 'nuc') { const {selN, selP} = nucSels(sel.nuc || null, other); return {kind: 'nuc', A: selN, B: selP, label: '核酸', chs: sel.nuc || null, other}; }
   const main = tv.slice(4).split(';').map(parseRes), comps = [main, ...w.map(v => [parseRes(v)])];
-  const {selAll, selP} = ligSels(comps);
-  return {kind: 'lig', comps, A: selAll + ' and not hydrogen', B: selP, label: comps.flat().map(t => `${t.rn} ${t.ch}${t.rs}${t.ic}`).join(' + '), cut};
+  const {selAll, selP} = ligSels(comps, other);
+  return {kind: 'lig', comps, A: selAll + ' and not hydrogen', B: selP, label: comps.flat().map(t => `${t.rn} ${t.ch}${t.rs}${t.ic}`).join(' + '), cut, other};
 }
-const mapSig = (sel, st) => [st ? st.sid : '', sel.tv, (sel.with || []).join(';'), sel.cut, JSON.stringify(HBSET)].join('#');
+const mapSig = (sel, st) => [st ? st.sid : '', sel.tv, (sel.with || []).join(';'), sel.cut, JSON.stringify(HBSET), (sel.nuc || []).join('+'), (sel.other || []).join('+')].join('#');
 // the analysis and the ShikaPlot data from it, for a row of the interface table (run on the active structure)
 function mapCompute(sel, st) {
   const sp = mapSpec(sel), r = analyseSel(sp.A, sp.B, sel.cut);
   let bsa = null;
   try { bsa = buriedArea(r.all[0], r.all[1], sp.A, sp.B); } catch (e) { log('埋没表面積の計算に失敗: ' + (e.message || e)); }
-  const mapData = sp.kind === 'nuc' ? dnaMapData(sel.cut, r) : ligMapData(sp.comps, sel.cut, r);
+  if (!r.all[0].length || !r.all[1].length) throw new Error(`${r.all[0].length ? '相手側' : sp.label}に原子がありません`);
+  const mapData = sp.kind === 'nuc' ? dnaMapData(sel.cut, r, sp.chs, sp.other) : ligMapData(sp.comps, sel.cut, r, sp.other);
   return {pairs: r.pairs, resMaps: r.resMaps, bsa, mapData, sig: mapSig(sel, st)};
+}
+// a 2D-map row of the interface table: the analysis and the data for ShikaPlot. Rows chosen with the side buttons keep
+// the sides as chosen (groups, for the title, the chain emphasis and hovering)
+function mapRow(sel, st) {
+  const sd = sel.sides;
+  const head = sd ? {chA: sd[0].map(ifTokLabel).join(' + '), chB: sd[1][0] === '*' ? '*' : sd[1].map(ifTokLabel).join(' + '), groups: sd}
+    : {chA: mapSpec(sel).label, chB: '*'};
+  return Object.assign(head, {cut: sel.cut, sel, reps: [], shape: null}, mapCompute(sel, st));
+}
+/* the 2D-map selection for the sides chosen with the buttons, or null for a plain chain–chain row. A side of ligands
+   only makes a ligand figure (also against nucleic acids: a drug in DNA); else a side of nucleic acids only makes a
+   nucleic-acid figure; both sides nucleic stays a two-column row */
+function ifRowSpec(A, B, cut) {
+  const kA = ifSideKind(A), kB = B[0] === '*' || B[0] === '*p' ? null : ifSideKind(B);
+  const main = kA === 'lig' ? 0 : kB === 'lig' ? 1 : kA === 'nuc' && kB !== 'nuc' ? 0 : kB === 'nuc' && kA !== 'nuc' ? 1 : -1;
+  if (main < 0) return null;
+  const mt = main ? B : A, ot = main ? A : B, kind = main ? kB : kA;
+  const sel = {cut, sides: [A, B], other: ot};
+  if (kind === 'nuc') return Object.assign(sel, {tv: 'nuc', with: [], nuc: mt.includes(IF_NUC) ? null : mt.slice()});
+  const codes = mt.map(t => t.slice(2).split(';'));
+  return Object.assign(sel, {tv: (codes[0].length > 1 ? 'grp|' : 'lig|') + codes[0].join(';'), with: codes.slice(1).flat()});
 }
 function mapRunNow() {
   const st = structs[active], sel = {tv: $('#dnaMapTarget').value || 'nuc', with: mapWithUI(), cut: mapCut()};
-  return ifcAdd(Object.assign({chA: mapSpec(sel).label, chB: '*', cut: sel.cut, sel, reps: [], shape: null}, mapCompute(sel, st)), st);
+  return ifcAdd(mapRow(sel, st), st);
 }
 // the row computed for what the section shows now, if any
 function mapReady() {
@@ -8295,11 +8427,18 @@ function ppMapData(e) {
     pp: {chA: e.groups ? e.groups[0].map(ifTokLabel).join('+') : e.chA, chB: e.groups ? (e.groups[1][0] === '*' ? '*' : e.groups[1].map(ifTokLabel).join('+')) : e.chB === '*' ? '*' : e.chB, sym: sn || '', sym2: !!e.sym2},
     crit: mapCrit(), colors, res: [...res.values()], contacts};
 }
+// buried area per residue and nucleotide for a nucleic-acid or ligand figure (ShikaPlot's two-column view of nucleic
+// acids shows it, as the interface figure does); the stored data are left as they are
+function mapWithBsa(d, B) {
+  if (!B || !d) return d;
+  const per = new Map(B.perRes.map(r => [r.key, r])), add = (x, k) => { const p = per.get(k); return p ? {...x, bsa: +p.bsa.toFixed(1), sasa: +p.sasa.toFixed(1)} : x; };
+  return {...d, res: d.res.map(r => add(r, r.key)), ...(d.nts ? {nts: d.nts.map(n => add(n, `${n.ch}|${n.rs}|${n.ic || ''}|${n.rn}`))} : {})};
+}
 // what ShikaPlot receives: the row's data, with the row's number, title and areas so the figure can name its source
 function mapPayload(e) {
   if (e.stale) ifcRerun(e);
   const B = e.bsa;
-  return {...(e.sel ? e.mapData : withStruct(e.st, () => ppMapData(e))), ana: {n: e.n, title: ifcTitle(e), cut: e.cut, iface: B ? Math.round(B.iface) : null, total: B ? Math.round(B.total) : null,
+  return {...(e.sel ? mapWithBsa(e.mapData, B) : withStruct(e.st, () => ppMapData(e))), ana: {n: e.n, title: ifcTitle(e), cut: e.cut, iface: B ? Math.round(B.iface) : null, total: B ? Math.round(B.total) : null,
     sideA: B ? Math.round(B.totA) : null, sideB: B ? Math.round(B.totB) : null}};
 }
 $('#dnaMapRun').onclick = () => {
@@ -8348,6 +8487,19 @@ function mapSend(e) {
   status(data.kind === 'lig' ? `リガンド ${nm} の2D図を開きました（相互作用 ${data.contacts.length} 件、残基 ${data.res.length}）`
     : `2Dマップを開きました（相互作用 ${data.contacts.length} 件、残基 ${data.res.length}）`);
 };
+function queueMapRow(sel) {
+  const target = comp, st = structs[active];
+  status('相互作用と界面面積を計算中…');
+  setTimeout(() => {
+    if (comp !== target) return;
+    try {
+      const e = ifcAdd(mapRow(sel, st), st);
+      showIfc(e, true); mapState();
+      $('#ipane').scrollTop = 0;
+      status(`${ifcTitle(e)}: 接触する残基の組 ${e.pairs.length}。「ShikaPlot で図にする」で${sel.tv === 'nuc' ? '核酸の模式図' : 'リガンドの図'}になります`);
+    } catch (err) { status('解析に失敗: ' + (err.message || err), true); }
+  }, 20);
+}
 function queueIfc(A, B, zoom, groups) {
   const target = comp, cut = contCut();
   status('相互作用を解析中…');
@@ -9706,7 +9858,7 @@ async function structToJSON(st) {
     surface: surfaceToJSON(u), prevColors: st.prevColors || null,
     apbs: st.apbs ? {name: st.apbs.name, data: st.apbs.file.size <= MAX_EMBED ? await fileToDataURL(st.apbs.file) : null} : null,
     extras: st.extras.map(extraToJSON),
-    ifc: {on: {...u.ifOn}, labels: u.ifLabels, dist: u.ifDist, show: u.ifShow, ...(st.ifRanges && st.ifRanges.length ? {ranges: st.ifRanges} : {})},
+    ifc: {on: {...u.ifOn}, labels: u.ifLabels, dist: u.ifDist, show: u.ifShow, ...(st.ifRanges && st.ifRanges.length ? {ranges: st.ifRanges} : {}), ...(st.ifLigs && st.ifLigs.length ? {ligs: st.ifLigs} : {})},
     ifcs: ifcHist.filter(e => e.st === st).map(e => ({A: e.chA, B: e.chB, cut: e.cut, groups: e.groups, ...(e.sel ? {sel: e.sel} : {}), n: e.n, ui: e.ui, open: e === ifcShown,
       lblOffCh: e.lblOffCh ? [...e.lblOffCh] : undefined, lblRes: e.lblRes && e.lblRes.size ? [...e.lblRes] : undefined})),
     sym: {on: u.symOn, cut: u.symCut, opacity: u.symOp, ...(u.symMode === 'cell' ? {mode: 'cell', asu: u.symAsu !== false, ...(u.symCells && u.symCells !== '1,1,1' ? {cells: u.symCells} : {})} : {...(u.symWhole ? {whole: true} : {}), ...(u.symAsuN ? {asuN: true} : {})}), ...(u.symMid ? {mid: true} : {})},
@@ -9981,6 +10133,7 @@ async function restoreStruct(j, prepared) {
     const o = j.ifc || {};
     Object.assign(ifOn, o.on || {});
     if (Array.isArray(o.ranges)) S.ifRanges = o.ranges.filter(t => typeof t === 'string' && t.startsWith('r:'));
+    if (Array.isArray(o.ligs)) S.ifLigs = o.ligs.filter(t => typeof t === 'string' && t.startsWith('l:'));
     $('#ifLabels').checked = o.labels === true; $('#ifDist').checked = !!o.dist;
     fillIfSelects();
     // sessions before the result history held one analysis in j.ifc
@@ -9988,7 +10141,7 @@ async function restoreStruct(j, prepared) {
     if (o.A) { ifPick = o.groups ? {A: o.groups[0], B: o.groups[1]} : {A: [o.A], B: [o.B]}; fillIfSelects(); }
     for (const x of list) {
       try {
-        const e = ifcAdd(x.sel ? Object.assign({chA: mapSpec(x.sel).label, chB: '*', cut: x.sel.cut, sel: x.sel, reps: [], shape: null}, mapCompute(x.sel, S))
+        const e = ifcAdd(x.sel ? mapRow(x.sel, S)
           : analyseInterface(x.A, x.B, x.cut, x.groups), S);
         e.n = x.n || 0; if (x.ui) e.ui = {...e.ui, ...x.ui};
         if (x.lblOffCh) e.lblOffCh = new Set(x.lblOffCh);
@@ -13095,7 +13248,7 @@ function updatePanelHover(target) {
   if (chip) {
     const S = structs[active], t = chip.dataset.ch;
     if (!S || t === '*' || t === '*p') return clearHL();
-    if (!t.startsWith('r:')) {
+    if (!ifTokIsSel(t)) {
       hoverSeqChain(S, t);
       if (hl && !hl.elements.includes(chip)) { chip.classList.add('link-hover'); hl.elements.push(chip); }
       return;
@@ -13116,7 +13269,7 @@ function updatePanelHover(target) {
       const key = `h|${he.id}`;
       if (hl && hl.key === key) { if (!hl.elements.includes(head)) { head.classList.add('link-hover'); hl.elements.push(head); } return; }
       const S = he.st, toks = he.groups ? he.groups.flat() : [he.chA, he.chB], names = new Set(), rng = [];
-      toks.forEach(t => { if (t === '*' || t === '*p') (he.pairs || []).forEach(p => names.add(p.rb.key.split('|')[0])); else if (t.startsWith('r:')) rng.push(ifTokSel(t)); else names.add(t); });
+      toks.forEach(t => { if (t === '*' || t === '*p') (he.pairs || []).forEach(p => names.add(p.rb.key.split('|')[0])); else if (ifTokIsSel(t)) rng.push(ifTokSel(t)); else names.add(t); });
       const rows = [...names].map(n => { const ci = seqData.findIndex(r => r.sid === S.sid && r.ch === n); return $('#seq').querySelector(`.sqc[data-c="${ci}"]`)?.closest('.sqr'); });
       const sele = rng.length ? '(' + rng.join(' or ') + ') and /0' : '', letters = [];
       if (sele) try { S.comp.structure.eachResidue(r => { if (letters.length < 3000) letters.push($('#seq').querySelector(`i[data-k="${CSS.escape(`${S.sid}|${r.chainname}|${r.resno}|${r.inscode || ''}`)}"]`)); }, new NGL.Selection(sele)); } catch (e) {}
@@ -14443,7 +14596,7 @@ function figRead(F, en = true) {
       const nm = list.length > 4 ? selLabel(foc, 4) : frByChain(list, 4, true, en);
       what = X(`${nm} 周辺の拡大図`, `Close-up view around ${nm}`);
     } else if (ifc && ifc.shape && $('#ifShow').checked) {
-      const many = ifc.groups && (ifc.groups[0].length > 1 || ifc.groups[1].length > 1);
+      const many = ifc.groups && (ifc.groups[0].length > 1 || ifc.groups[1].length > 1) || !ifIsCh(ifc.chA) || !ifIsCh(ifc.chB);
       what = ifc.chB === '*' ? X(`${chainsJa(ifc.chA)} とそれ以外の界面の拡大図`, `Close-up view of the interface between ${chainsEn(ifc.chA)} and the rest of the structure`)
         : many ? X(`${chainsJa(ifc.chA)} と ${chainsJa(ifc.chB)} の界面の拡大図`, `Close-up view of the interface between ${chainsEn(ifc.chA)} and ${chainsEn(ifc.chB)}`)
         : X(`Chain ${ifc.chA} と Chain ${ifc.chB} の界面の拡大図`, `Close-up view of the interface between chains ${ifc.chA} and ${ifc.chB}`);
