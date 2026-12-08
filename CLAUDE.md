@@ -56,7 +56,10 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   - `view` 表示・出力, in folding sections `details.sec[data-sec=look|label|focus|img|ses|fix]`; `fix` (表示がおかしいとき) holds
     `#lookReset` (`lookReset`: the look back to its defaults now, then every `pdv_`/`shikamol_t` localStorage key removed except `LS_KEEP`)
 - Bottom pane tabs (`#btabs button[data-b=…]`): sequence, interactions, 選択の履歴と保存 (`grp`: recent and saved selections of every
-  structure, `renderGroups`; rows carry `data-s`, the structure's index, and pressing 選択 / ★ 保存 / カートゥーンも activates it), scenes (`scn`), operation log.
+  structure, `renderGroups`; rows carry `data-s`, the structure's index, and pressing 選択 / ★ 保存 / カートゥーンも activates it), scenes (`scn`), 構造の注意 (`note`, red, shown when any structure has `st.notes`:
+  `#npane`, `noteRender`; `noteText(n, en)` gives what it means / what it affects per note kind `n.k` (alt | ssGone | lkGone | ssAdded | morph);
+  `n.list` rows `{txt, at}` select the atoms' residues; `altResidues` lists conformations, occupancies and the one used; written in both
+  languages, `data-notr`; a click on `#vnote` opens it), operation log.
 - Molecule window: `#vwrap` contains the NGL canvas, `#lblLayer` (HTML labels, scale bar), `#chainLegend`,
   `#info` (status line), `#deerRun` (busy indicator) and `#vtools` (buttons on the view).
 
