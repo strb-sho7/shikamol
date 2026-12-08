@@ -187,6 +187,8 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     `#symAsuList` lists the operators; the info line gives their number (Z is not shown: the owner found the multiplicity enough).
     `symCells()` (`#symNa`/`#symNb`/`#symNc`, 1–3 each; ui `symCells`, session `sym.cells` "a,b,c") repeats the cell contents along +a, +b, +c
     (list entries carry `cell`; `list.cells`, `list.n0`; `sym.cellsKey` makes a change recompute); `cellsDraw` draws those extra cells faintly in cell mode.
+    `#symMid` (`cellMid()`, ui `symMid`, session `sym.mid`; kept on the structure as `S.cellMid` by `cellMidSync` / `setCell`): the box's corner `list.n0` is the centre minus half a cell instead of a lattice point, and `cellFollow`'s `getPosition` shifts NGL's box the same way.
+    Hover: `hoverSym(i, ch)` links a row of `#symList` and the copy in the molecule window (`hl.keep`: the outline uses the copy's own representations, `clearHL` removes nothing; from `updatePanelHover` and, through `symCompAt`, `hoverCanvasPick`).
     `symIfaceRun` switches back to near. Saved as `sym.mode` / `sym.asu` in the session.
     Interfaces with symmetry copies: `symIfaceRun` (rows in `sym.ifs`, drawn by `renderSymIf`; geometric counts and
     `sasaOf` on transformed coordinates; "加えて解析" calls `buildSymStruct([{i, ch}])`, then `queueIfc`). Added copies keep

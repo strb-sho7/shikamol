@@ -58,6 +58,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 #symList{max-height:170px;overflow:auto;border:1px solid #2c313b;border-radius:4px;margin:4px 0;padding:2px 4px}
 #symList label{display:flex;gap:6px;align-items:center;font-size:12px;padding:2px 0;cursor:pointer}
 #symList label.on{color:#ffd27a}
+#symList label.link-hover{background:#58461c;outline:1px solid #ffe14d;outline-offset:-1px;border-radius:4px}
 #symList code{font-size:11px;opacity:.85}
 #lblLayer{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;transition:opacity .2s}
 #lblLayer.hold{opacity:0;transition:none}
@@ -10428,7 +10429,7 @@ function symModeUi() {
   const cell = $('#symMode').value === 'cell';
   $('#symNearRow').style.display = cell ? 'none' : ''; $('#symCellRow').style.display = cell ? '' : 'none';
 }
-function clearSymComps() { cellsClear(); if (sym) { sym.comps.forEach(c => stage.removeComponent(c)); sym.comps = []; } const b = document.getElementById('symPick'); if (b) b.style.display = 'none'; }
+function clearSymComps() { if (hl && hl.keep) clearHL(); cellsClear(); if (sym) { sym.comps.forEach(c => stage.removeComponent(c)); sym.comps = []; } const b = document.getElementById('symPick'); if (b) b.style.display = 'none'; }
 function drawSym(maxChains) {
   if (!sym || !comp) return;
   if (maxChains == null) maxChains = sym.mode === 'cell' ? 600 : symWhole() ? 300 : 80;
@@ -10635,6 +10636,7 @@ function renderSymList() {
     });
   });
   $('#symList').innerHTML = rows.join('');
+  if (hl && hl.keep) { const row = symRow(hl.key.slice(2)); hl.elements = row ? [row] : []; if (row) row.classList.add('link-hover'); }
   $('#symBuild').disabled = !sym.pick.size;
   $('#symBuild').textContent = sym.pick.size ? `選んだ対称分子 ${sym.pick.size} 本を加えた構造を作る` : '選んだ対称分子を加えた構造を作る';
 }
@@ -12749,9 +12751,10 @@ addEventListener('keydown', e => {
 let hl = null;
 function clearHL() {
   if (!hl) return;
-  const {st, chainName, reps, elements} = hl;
+  const hl0 = hl, {st, chainName, reps, elements} = hl;
   hl = null;
-  try { reps.forEach(r => st.comp.removeRepresentation(r)); } catch (e) {}
+  if (hl0.keep) { try { stage.viewer.requestRender(); } catch (e) {} }   // a symmetry copy's own representations: only the outline goes
+  else try { reps.forEach(r => st.comp.removeRepresentation(r)); } catch (e) {}
   elements.forEach(el => el.classList.remove('link-hover'));
   if (chainName !== undefined) syncChainHighlight(st);
 }
@@ -12815,6 +12818,19 @@ function highlight(st, sele, key, elements, chainName, ligandSelections) {
     for (const {sele, probe} of ligandSelections) addLocalHover(c, reps, sele, probe);
   } else addLocalHover(c, reps, sele, 0.2);
 }
+/* A chain of a symmetry copy: the row of the list and the copy in the molecule window are marked together, so one sees
+   which row is which copy. The outline is drawn from the copy's own representations (nothing is added to the scene). */
+const symRow = k => [...$('#symList').querySelectorAll('input[data-k]')].find(x => x.dataset.k === k)?.closest('label');
+function hoverSym(i, ch, reveal) {
+  const k = symKey(i, ch), key = 'y|' + k, row = symRow(k);
+  if (hl && hl.key === key) { if (row && !hl.elements.includes(row)) { row.classList.add('link-hover'); hl.elements.push(row); } return; }
+  clearHL();
+  const c = sym && sym.comps.find(x => x.symIdx === i);
+  if (!c || !c.symReps[ch]) return;
+  if (row) { row.classList.add('link-hover'); if (reveal) row.scrollIntoView({block: 'nearest'}); }
+  hl = {st: structs[active], reps: c.symReps[ch].filter(r => r.visible), key, elements: row ? [row] : [], keep: true};
+  stage.viewer.requestRender();
+}
 const resSele = (ch, rs, ic, model = 0) => `${rs}${ic ? '^' + ic : ''}:${ch} and /${model}`;
 function revealSequenceRow(row) {
   const box = $('#seq');
@@ -12848,7 +12864,7 @@ function hoverLigands(S, g, copy) {
   })) : [{sele, probe: 0.2}];
   highlight(S, sele, key, [sideRow, ...seqItems], undefined, surfaces);
 }
-const hoverPanels = ['#chains', '#hetList', '#seq', '#ifA', '#ifB', '#ifList'].map(q => $(q));
+const hoverPanels = ['#chains', '#hetList', '#seq', '#ifA', '#ifB', '#ifList', '#symList'].map(q => $(q));
 let panelPointer = null, panelHoverFrame = 0;
 function refreshPanelHoverSoon() {
   if (!panelPointer || panelHoverFrame) return;
@@ -12870,6 +12886,10 @@ function hoverSeqResidue(S, chain, resno, inscode, model = 0) {
   highlight(S, resSele(chain, resno, inscode, model), `r|${key}|${model}`, [structureChainRow(S, chain), letter]);
 }
 function updatePanelHover(target) {
+  if ($('#symList').contains(target)) {
+    const k = target.closest('label')?.querySelector('input[data-k]')?.dataset.k;
+    return k && sym ? hoverSym(+k.split('|')[0], k.slice(k.indexOf('|') + 1)) : clearHL();
+  }
   if ($('#chains').contains(target)) {
     const row = target.closest('.chain[data-i]'), ch = row && chains[+row.dataset.i];
     return ch ? hoverSeqChain(structs[active], ch.name) : clearHL();     // no scrolling of the strip on mere hover
@@ -12962,6 +12982,8 @@ function hoverCanvasPick(pp) {
   const S = pp && structs.find(x => x.comp === pp.component);
   const a = S && pickedAtom(pp);
   if (!a || a.isWater()) return clearHL();
+  // over a symmetry copy (reported by NGL as the original): mark that copy and its row, not the original's residue
+  if (sym && sym.comps.length && pp.component === comp) { const sc = symCompAt(a, pp); if (sc) return hoverSym(sc.symIdx, a.chainname, true); }
   if (!a.isPolymer()) {
     const g = hetGroups(S).find(x => x.rn === a.resname);
     const copy = g?.copies.find(r => r.ri === a.residueIndex);
