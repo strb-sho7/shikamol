@@ -720,7 +720,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     </select>
   </div>
   <input type="hidden" id="surfStyle" value="solid">
-  <div class="frow"><span class="fl">表面の種類</span><select id="surfType" title="分子表面：溶媒（半径 1.4 Å の球）が触れる境界（もっとも一般的）。溶媒露出面：溶媒の球の中心が通る面（一回り大きい）。ファンデルワールス面：原子の球をそのまま重ねた面"><option value="ms">分子表面</option><option value="sas">溶媒露出面</option><option value="vws">ファンデルワールス</option></select></div>
+  <div class="frow"><span class="fl">表面の種類</span><select id="surfType" title="分子表面：溶媒（半径 1.4 Å の球）が触れる境界（もっとも一般的）。溶媒露出面：溶媒の球の中心が通る面（一回り大きい）。ファンデルワールス面：原子の球をそのまま重ねた面。なめらか：大きめの球（半径 2.5 Å）で作り、さらに面をならした分子表面（細かい凹凸を省いた見た目用）"><option value="ms">分子表面</option><option value="soft">なめらか</option><option value="sas">溶媒露出面</option><option value="vws">ファンデルワールス</option></select></div>
   <div class="frow"><span class="fl">表面の細かさ</span><div class="fc"><input type="range" id="surfRes" min="1" max="4" step="0.5" value="2" title="大きくするほど細かくなめらかになりますが、計算に時間がかかります（大きな構造では注意）"><span class="lv" id="surfResV">2.0</span></div></div>
   <div id="apbsBox" style="display:none">
     <div class="row">
@@ -731,7 +731,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div class="row"><span class="small">色の範囲 ±</span><input type="range" id="apbsRange" min="1" max="20" step="0.5" value="5"><span class="lv" id="apbsV" style="width:76px">5 kT/e</span></div>
   </div>
   <div class="row"><span class="small">表面の不透明度</span><input type="range" id="surfOp" min="0.02" max="1" step="0.02" value="0.6"><span class="lv" id="surfOpV" style="width:40px">0.60</span></div>
-  <div class="row" id="elecRow" style="display:none"><span class="small">色の範囲 ±</span><input type="range" id="elecRange" min="10" max="150" step="5" value="50"><span class="lv" id="elecV" style="width:40px">50</span></div>
+  <div class="row" id="elecRow" style="display:none"><span class="small">色の範囲 ±</span><input type="range" id="elecRange" min="1" max="30" step="1" value="10"><span class="lv" id="elecV" style="width:110px">10 kcal/(mol·e)</span></div>
   <div id="surfLegend" class="small" style="display:none"></div>
   <div class="small">下の表で Chain やリガンド・イオンの「表面」にチェックを入れると、現在の表示に表面を重ねます。ここの表面設定は、この構造の Chain とリガンド・イオンに共通です。</div>
   <div id="chains" class="card"><span class="small">構造を読み込むとChainが表示されます</span></div>
@@ -1512,7 +1512,7 @@ const EXACT = new Map(Object.entries({
   'このリガンド・イオンの表面を隠す': 'Hide this ligand or ion surface',
   'このリガンド・イオンの表面表示を切り替える': 'Toggle the surface of this ligand or ion',
   "この種類を表示する": "Show this kind", "炭素の色（N・O などは元素の色）": "Carbon colour (N, O and others keep element colours)", "色（元に戻すときは「元素の色」）": "Colour (use \"element colours\" to go back)", "半透明の表面": "See-through surface", "小さい球": "Small spheres", "この種類の場所にズームします": "Zoom to this kind", "元素の色に戻す": "Back to element colours",
-  "灰色（外形を見る）": "Grey (to see the shape)", "表面の描き方": "Surface style", "塗り": "Filled", "網目": "Mesh", "塗りつぶすか、網目（メッシュ）で描くか": "Filled or as a mesh", "表面の種類": "Surface type", "溶媒露出面": "Solvent-accessible", "ファンデルワールス": "van der Waals", "vdW": "vdW", "表面の細かさ": "Surface detail", "大きくするほど細かくなめらかになりますが、計算に時間がかかります（大きな構造では注意）": "Higher values are finer and smoother but take longer to compute (careful with large structures)", "分子表面：溶媒（半径 1.4 Å の球）が触れる境界（もっとも一般的）。溶媒露出面：溶媒の球の中心が通る面（一回り大きい）。ファンデルワールス面：原子の球をそのまま重ねた面": "Molecular surface: the boundary touched by a solvent sphere of radius 1.4 Å (the usual one). Solvent-accessible: the surface traced by the centre of that sphere (larger). van der Waals: the union of the atom spheres",
+  "灰色（外形を見る）": "Grey (to see the shape)", "表面の描き方": "Surface style", "塗り": "Filled", "網目": "Mesh", "塗りつぶすか、網目（メッシュ）で描くか": "Filled or as a mesh", "表面の種類": "Surface type", "溶媒露出面": "Solvent-accessible", "なめらか": "Smooth", "ファンデルワールス": "van der Waals", "vdW": "vdW", "表面の細かさ": "Surface detail", "大きくするほど細かくなめらかになりますが、計算に時間がかかります（大きな構造では注意）": "Higher values are finer and smoother but take longer to compute (careful with large structures)", "分子表面：溶媒（半径 1.4 Å の球）が触れる境界（もっとも一般的）。溶媒露出面：溶媒の球の中心が通る面（一回り大きい）。ファンデルワールス面：原子の球をそのまま重ねた面": "Molecular surface: the boundary touched by a solvent sphere of radius 1.4 Å (the usual one). Solvent-accessible: the surface traced by the centre of that sphere (larger). van der Waals: the union of the atom spheres", "分子表面：溶媒（半径 1.4 Å の球）が触れる境界（もっとも一般的）。溶媒露出面：溶媒の球の中心が通る面（一回り大きい）。ファンデルワールス面：原子の球をそのまま重ねた面。なめらか：大きめの球（半径 2.5 Å）で作り、さらに面をならした分子表面（細かい凹凸を省いた見た目用）": "Molecular surface: the boundary touched by a solvent sphere of radius 1.4 Å (the usual one). Solvent-accessible: the surface traced by the centre of that sphere (larger). van der Waals: the union of the atom spheres Smooth: a molecular surface made with a larger sphere (radius 2.5 Å) and smoothed further (fewer small bumps; for looks).",
   "マット": "Matte", "フラット": "Flat", "淡い": "Soft", "濃く": "Darker", "淡く": "Lighter", "解析用": "Analysis", "図用": "Figure", "界面のみ": "Interfaces only", "白・黒": "White/black", "骨格のみ": "Backbone only", "表示中すべて": "All shown", "背景色に近づける": "Toward background", 
   '表示する範囲': 'What is shown', '描く部分': 'parts drawn', '疎水性': 'Hydrophobic', 
   '光沢・陰影の初期値': 'gloss, default shading', '光と質感': 'Light and material', '奥行き': 'Depth', '止める': 'Off', 
@@ -1831,7 +1831,7 @@ const EXACT = new Map(Object.entries({
   '表面は「表示形式」で「分子表面」にしたChainに付きます（「一括」でまとめて変更できます）。': 'Surfaces appear on chains whose style is "Surface" (use "All" to change them together).',
   '負（Asp/Glu・リン酸）': 'negative (Asp/Glu, phosphate)', '中性': 'neutral', '正（Lys/Arg）': 'positive (Lys/Arg)', 'His は薄い青': 'His is light blue',
   '負': 'negative', '正': 'positive',
-  'タンパク質原子の部分電荷（CHARMM）だけから求めた簡易計算です。DNA・RNAの電荷は含まれません。論文の図にはAPBSなどの計算結果を使ってください。': 'A rough estimate from protein partial charges (CHARMM) only; DNA/RNA charges are not included. Use APBS or similar for figures in a paper.',
+  '表面を表示している Chain すべての形式電荷（Arg・Lys ＋、Asp・Glu −、末端、核酸のリン酸、金属イオン。His とリガンドは 0）から、表面の 1.4 Å 外側の電位を誘電率 4r のクーロン式で求めた簡易計算です（ChimeraX の Coulombic と同じ考え方）。非表示の Chain の電荷は含みません。論文の図には APBS などの計算結果を使ってください。': 'A rough estimate: the potential 1.4 Å outside the surface from Coulomb\'s law with a distance-dependent dielectric (4r), using the formal charges (Arg/Lys +, Asp/Glu −, termini, nucleic-acid phosphates, metal ions; His and ligands 0) of every chain whose surface is shown (as in ChimeraX\'s Coulombic). Hidden chains are left out. Use APBS or similar for figures in a paper.',
   '親水性（−4.5）': 'hydrophilic (−4.5)', '疎水性（＋4.5）': 'hydrophobic (+4.5)',
   'Kyte–Doolittle の残基単位の値。核酸・リガンドは白。': 'Per-residue Kyte–Doolittle values. Nucleic acids and ligands are white.',
   '構造ごとに単色で表示しています（Chainの色パネルで個別に変えることもできます）': 'One colour per structure (you can still change individual chains in the Chain panel)',
@@ -2596,27 +2596,27 @@ let ifcHist = [], ifcShown = null, ifcSeq = 0, ifcN = 0;   // kept interface res
 let ifPick = {A: [], B: []};   // what is on each side of the chain–chain analysis (see fillIfSelects)
 let selMark = null, selMarkHidden = false, selMarkList = null, rimSuspend = 0, imgExporting = false;   // the cyan rim of the clicked selection (see selRimLayers)
 const SYM_INFO = '結晶構造で使えます。色と表示形式は元のChainに合わせ、半透明で表示します。対称分子をクリックすると、解析に加える候補として選べます。';
-const defaultUI = () => ({surfColor: 'chain', surfStyle: 'solid', surfType: 'ms', surfRes: 2, surfOp: 0.6, elec: 50, apbsR: 5, lig: true, ion: true, wat: false, ligColor: '#ffcc80', symOn: false, symCut: 5, symOp: 0.35, symMode: 'near', symAsu: true, symInfo: SYM_INFO,
+const defaultUI = () => ({surfColor: 'chain', surfStyle: 'solid', surfType: 'ms', surfRes: 2, surfOp: 0.6, elecK: 10, apbsR: 5, lig: true, ion: true, wat: false, ligColor: '#ffcc80', symOn: false, symCut: 5, symOp: 0.35, symMode: 'near', symAsu: true, symInfo: SYM_INFO,
   ifA: '', ifB: '', ifLabels: false, ifDist: false, ifShow: true, ifOn: {hb: true, salt: true, pi: true, catpi: true, metal: true, water: true, halogen: true, hyd: true, cont: false}});
 function uiRead() {
-  return {surfColor: $('#surfColor').value, surfStyle: $('#surfStyle').value, surfType: $('#surfType').value, surfRes: +$('#surfRes').value, surfOp: +$('#surfOp').value, elec: +$('#elecRange').value, apbsR: +$('#apbsRange').value,
+  return {surfColor: $('#surfColor').value, surfStyle: $('#surfStyle').value, surfType: $('#surfType').value, surfRes: +$('#surfRes').value, surfOp: +$('#surfOp').value, elecK: +$('#elecRange').value, apbsR: +$('#apbsRange').value,
     lig: $('#showLig').checked, ion: $('#showIon').checked, wat: $('#showWat').checked, ligColor: $('#ligColor').dataset.v,
     symOn: $('#symOn').checked, symCut: +$('#symCut').value, symOp: +$('#symOp').value, symMode: $('#symMode').value, symAsu: $('#symAsuCol').checked, symWhole: $('#symWhole').checked, symAsuN: $('#symAsuColN').checked, symCells: symCells().join(','), symInfo: $('#symInfo').textContent,
     ifA: ifPick.A.slice(), ifB: ifPick.B.slice(), ifLabels: $('#ifLabels').checked, ifDist: $('#ifDist').checked,
     ifShow: $('#ifShow').checked, ifOn: {...ifOn}};
 }
-const surfaceToJSON = u => ({color: u.surfColor, style: u.surfStyle, type: u.surfType, res: u.surfRes, opacity: u.surfOp, elec: u.elec, apbsR: u.apbsR});
+const surfaceToJSON = u => ({color: u.surfColor, style: u.surfStyle, type: u.surfType, res: u.surfRes, opacity: u.surfOp, elecK: u.elecK, apbsR: u.apbsR});
 function writeSurfaceUI(surface, defaultOpacity = 0.6) {
   const color = $('#surfColor');
   color.value = [...color.options].some(o => o.value === surface.color) ? surface.color : 'chain';
   $('#surfStyle').value = 'solid';
-  $('#surfType').value = ['ms', 'sas', 'vws'].includes(surface.type) ? surface.type : 'ms';
+  $('#surfType').value = ['ms', 'soft', 'sas', 'vws'].includes(surface.type) ? surface.type : 'ms';
   $('#surfRes').value = surface.res ?? 2;
   $('#surfResV').textContent = (+$('#surfRes').value).toFixed(1);
   $('#surfOp').value = surface.opacity ?? defaultOpacity;
   $('#surfOpV').textContent = (+$('#surfOp').value).toFixed(2);
-  $('#elecRange').value = surface.elec ?? 50;
-  $('#elecV').textContent = $('#elecRange').value;
+  $('#elecRange').value = surface.elecK ?? 10;
+  $('#elecV').textContent = `${$('#elecRange').value} kcal/(mol·e)`;
   $('#apbsRange').value = surface.apbsR ?? 5;
   $('#apbsV').textContent = `${$('#apbsRange').value} kT/e`;
   renderSurfLegend();
@@ -5446,6 +5446,87 @@ const CHARGE_SCHEME = NGL.ColormakerRegistry.addScheme(function () {
     return 0xffffff;
   };
 }, 'residue-charge');
+/* ---------- approximate electrostatic potential on surfaces ----------
+   NGL's own 'electrostatic' scheme sums 332·q/r (ε = 1, cut at 12 Å) at the surface itself, from the partial charges of
+   the atoms of the one chain being drawn. Next to a charged atom 1/r blows up into small saturated spots, each chain is
+   coloured without its neighbours, and the faces a hidden chain uncovers become a patchwork. Here, as in ChimeraX's
+   "coulombic" (distance-dependent dielectric ε = 4r, potential taken 1.4 Å out along the surface normal), the potential
+   φ = 332 Σ q / (4 r²) kcal/(mol·e) comes from the formal charges of every chain whose surface is shown, so one field
+   colours all those chain surfaces alike and a hidden chain's charges leave the field with it. */
+const ELEC_Q = {ARG: {NE: 1 / 3, NH1: 1 / 3, NH2: 1 / 3}, LYS: {NZ: 1}, ASP: {OD1: -0.5, OD2: -0.5}, GLU: {OE1: -0.5, OE2: -0.5}};
+const ELEC_PHOSPHO = new Set(['SEP', 'TPO', 'PTR']), ELEC_PO = new Set(['O1P', 'O2P', 'O3P']), ELEC_NA_O = new Set(['OP1', 'OP2', 'O1P', 'O2P']);
+const ELEC_ION = {MG: 2, CA: 2, ZN: 2, MN: 2, FE: 2, CO: 2, NI: 2, CU: 2, CD: 2, SR: 2, BA: 2, HG: 2, NA: 1, K: 1, LI: 1, RB: 1, CS: 1, CL: -1, BR: -1, I: -1};
+const ELEC_OFF = 1.4, ELEC_K = 332 / 4;
+const elecCache = new WeakMap();
+function elecStructOf(view) { let s = view; while (s && s.structure && s.structure !== s) s = s.structure; return s; }
+/* chains whose charges count: those whose surface is shown (null = every chain, e.g. for symmetry copies) */
+function elecNames(root) {
+  const S = structs.find(x => x.comp && x.comp.structure === root);
+  if (!S) return null;
+  const list = S === structs[active] ? chains : (S.chains || []);
+  return list.filter(c => c.visible && c.surf).map(c => c.name);
+}
+function elecCharges(root) {
+  const names = elecNames(root), key = (names ? names.join(',') : '*') + '|' + root.atomCount;
+  const hit = elecCache.get(root); if (hit && hit.key === key) return hit.Q;
+  const use = names ? new Set(names) : null, X = [], Y = [], Z = [], Q = [];
+  const put = (a, q) => { if (!q) return; const o = a.occupancy > 0 ? a.occupancy : 1; X.push(a.x); Y.push(a.y); Z.push(a.z); Q.push(q * o); };
+  root.eachModel(m => {
+    if (m.index !== 0) return;
+    m.eachChain(cp => {
+      if (use && !use.has(cp.chainname)) return;
+      let first = -1, last = -1;
+      cp.eachResidue(r => { if (r.isProtein()) { if (first < 0) first = r.index; last = r.index; } });
+      cp.eachResidue(r => {
+        const rn = r.resname, prot = r.isProtein();
+        if (!prot && !r.isNucleic() && r.atomCount === 1) { r.eachAtom(a => put(a, ELEC_ION[a.element] || 0)); return; }
+        const hasOXT = r.index === last && (() => { let f = false; r.eachAtom(a => { if (a.atomname === 'OXT') f = true; }); return f; })();
+        r.eachAtom(a => {
+          const n = a.atomname;
+          let q = (ELEC_Q[rn] && ELEC_Q[rn][n]) || 0;
+          if (ELEC_PHOSPHO.has(rn) && ELEC_PO.has(n)) q = -2 / 3;
+          if (r.isNucleic() && ELEC_NA_O.has(n)) q = -0.5;
+          if (prot && r.index === first && n === 'N') q += 1;
+          if (prot && r.index === last && (n === 'OXT' || n === 'O')) q += hasOXT ? -0.5 : n === 'O' ? -1 : 0;
+          put(a, q);
+        });
+      });
+    });
+  });
+  const out = {x: Float32Array.from(X), y: Float32Array.from(Y), z: Float32Array.from(Z), q: Float32Array.from(Q)};
+  elecCache.set(root, {key, Q: out});
+  return out;
+}
+function elecAt(C, x, y, z) {
+  let s = 0;
+  for (let j = 0; j < C.q.length; j++) {
+    const dx = C.x[j] - x, dy = C.y[j] - y, dz = C.z[j] - z;
+    s += C.q[j] / Math.max(4, dx * dx + dy * dy + dz * dz);
+  }
+  return ELEC_K * s;
+}
+/* red – white – blue, as NGL's 'rwb' scale and the APBS colouring */
+function elecColor(v, d) {
+  const t = Math.max(-1, Math.min(1, v / d)), w = Math.round(255 * (1 - Math.abs(t)));
+  return t < 0 ? (255 << 16) | (w << 8) | w : (w << 16) | (w << 8) | 255;
+}
+const ELEC_SCHEME = NGL.ColormakerRegistry.addScheme(function (p) {
+  const root = p.structure ? elecStructOf(p.structure) : null, C = root ? elecCharges(root) : null;
+  const d = +$('#elecRange').value || 10, surf = p.surface;
+  let k = 0;
+  // NGL asks for the vertices in order (GeometrySurface.getColor), so the normal is the one at the same index;
+  // a vertex that does not match is taken where it is
+  this.positionColor = v => {
+    if (!C) return 0xffffff;
+    const P = surf && surf.position, N = surf && surf.normal, i = k++;
+    if (P && N && 3 * i + 2 < P.length && Math.abs(P[3 * i] - v.x) < 1e-3 && Math.abs(P[3 * i + 1] - v.y) < 1e-3 && Math.abs(P[3 * i + 2] - v.z) < 1e-3) {
+      const nx = N[3 * i], ny = N[3 * i + 1], nz = N[3 * i + 2], l = Math.hypot(nx, ny, nz) || 1, f = ELEC_OFF / l;
+      return elecColor(elecAt(C, v.x + nx * f, v.y + ny * f, v.z + nz * f), d);
+    }
+    return elecColor(elecAt(C, v.x, v.y, v.z), d);
+  };
+  this.atomColor = () => 0xffffff;
+}, 'shikamol-elec');
 /* ---------- evolutionary conservation (ConSurf-like) ----------
    ConSurf colour grades: 1 = most variable (turquoise) … 5 = average (white) … 9 = most conserved (burgundy);
    0 = insufficient data (yellow). Colours as in the ConSurf output files. */
@@ -5789,11 +5870,17 @@ $('#consCopy').onclick = async () => {
 const surfOpacity = () => +$('#surfOp').value;
 /* how chain surfaces are drawn: filled or mesh, which surface, and how fine (NGL's scaleFactor; its default is 2) */
 const surfSide = (opacity = surfOpacity()) => opacity < 0.99 ? {side: 'front', opaqueBack: false} : {side: 'double', opaqueBack: true};
-const surfShapeParams = () => ({wireframe: false, ...surfSide(), surfaceType: $('#surfType').value || 'ms', scaleFactor: +$('#surfRes').value || 2, ...($('#surfType').value === 'sas' || $('#surfType').value === 'ms' ? {probeRadius: 1.4} : {})});
+/* 'soft' (なめらか): a molecular surface rolled with a 2.5 Å sphere and smoothed further, which fills small crevices and
+   evens out the bumps of single atoms, for figures in the manner of smooth "soft" surfaces in other programs */
+const surfShapeParams = () => {
+  const t = $('#surfType').value || 'ms';
+  return {wireframe: false, ...surfSide(), scaleFactor: +$('#surfRes').value || 2,
+    ...(t === 'soft' ? {surfaceType: 'ms', probeRadius: 2.5, smooth: 10} : {surfaceType: t, smooth: 2, ...(t === 'sas' || t === 'ms' ? {probeRadius: 1.4} : {})})};
+};
 function surfColorParams(chainCol) {
   switch ($('#surfColor').value) {
     case 'charge': return {color: CHARGE_SCHEME};
-    case 'elec': { const d = +$('#elecRange').value; return {colorScheme: 'electrostatic', colorScale: 'rwb', colorDomain: [-d, d]}; }
+    case 'elec': return {color: ELEC_SCHEME};
     case 'hydro': return {color: KD_SCHEME};
     case 'cons': return {color: CONS_SCHEME};
     case 'apbs': {
@@ -5816,7 +5903,7 @@ function renderSurfLegend() {
     <div style="display:flex;justify-content:space-between"><span>${left}</span><span>${mid}</span><span>${right}</span></div>`;
   const legends = {
     charge: bar(['#d9413b 0 33%', '#ffffff 33% 66%', '#3b5fd9 66% 100%'], '負（Asp/Glu・リン酸）', '中性', '正（Lys/Arg）') + '<div>His は薄い青</div>',
-    elec: bar(['#d7301f', '#ffffff', '#2c5aa0'], '負', '0', '正') + '<div>タンパク質原子の部分電荷（CHARMM）だけから求めた簡易計算です。DNA・RNAの電荷は含まれません。論文の図にはAPBSなどの計算結果を使ってください。</div>',
+    elec: bar(['#ff0000', '#ffffff', '#0000ff'], `−${$('#elecRange').value}`, '0 kcal/(mol·e)', `＋${$('#elecRange').value}`) + '<div>表面を表示している Chain すべての形式電荷（Arg・Lys ＋、Asp・Glu −、末端、核酸のリン酸、金属イオン。His とリガンドは 0）から、表面の 1.4 Å 外側の電位を誘電率 4r のクーロン式で求めた簡易計算です（ChimeraX の Coulombic と同じ考え方）。非表示の Chain の電荷は含みません。論文の図には APBS などの計算結果を使ってください。</div>',
     hydro: bar([HYD_COL[0], HYD_COL[1], HYD_COL[2]], '親水性（−4.5）', '0', '疎水性（＋4.5）') + '<div>Kyte–Doolittle の残基単位の値。核酸・リガンドは白。</div>',
     cons: consLegendHTML() + '<div>保存度は「解析」タブの「保存度（ConSurf風）」で読み込みます。データのない残基は灰色です。</div>',
     apbs: bar(['#d7301f', '#ffffff', '#2c5aa0'], `−${r} kT/e`, '0', `＋${r} kT/e`) +
@@ -5862,7 +5949,7 @@ $('#surfColor').onchange = () => { renderSurfLegend(); refreshSurfaces(); stash(
 $('#surfType').onchange = $('#surfRes').onchange = () => { refreshSurfaces(); stash(); };
 $('#surfRes').oninput = e => { $('#surfResV').textContent = (+e.target.value).toFixed(1); };
 let elecT = null;
-$('#elecRange').oninput = e => { $('#elecV').textContent = e.target.value; clearTimeout(elecT); elecT = setTimeout(refreshSurfaces, 250); };
+$('#elecRange').oninput = e => { $('#elecV').textContent = `${e.target.value} kcal/(mol·e)`; renderSurfLegend(); clearTimeout(elecT); elecT = setTimeout(refreshSurfaces, 250); };
 $('#elecRange').onchange = () => stash();
 $('#surfOp').oninput = e => {
   $('#surfOpV').textContent = (+e.target.value).toFixed(2);
@@ -6084,7 +6171,9 @@ $('#chains').addEventListener('input', e => {
   if (k === 'vis') ch.visible = e.target.checked;
   if (k === 'type') { ch.type = e.target.value; if (isImported(structs[active])) releaseImported(structs[active], [ch.name]); }
   if (k === 'surf') ch.surf = e.target.checked;
-  chainReps(ch); drawSym(); renderSeq();
+  // the approximate potential comes from every chain with a surface, so the others are coloured again
+  if ((k === 'vis' || k === 'surf') && $('#surfColor').value === 'elec') { chainReps(ch); refreshSurfaces(); renderSeq(); }
+  else { chainReps(ch); drawSym(); renderSeq(); }
   if (k === 'vis' && ifc) drawIfc();
   renderChains();   // refresh the bulk row (checked / partly checked)
 });
@@ -10626,7 +10715,7 @@ function applyCopiedAppearance(copy, source, mapped) {
   const st = source.comp.structure, target = copy.comp.structure;
   const u = source.ui;
   uiWrite({...defaultUI(), surfColor: u.surfColor, surfStyle: u.surfStyle, surfType: u.surfType,
-    surfRes: u.surfRes, surfOp: u.surfOp, elec: u.elec, apbsR: u.apbsR,
+    surfRes: u.surfRes, surfOp: u.surfOp, elecK: u.elecK, apbsR: u.apbsR,
     lig: u.lig, ion: u.ion, wat: u.wat, ligColor: u.ligColor});
   if (source.apbs) copy.apbs = {...source.apbs};
   target.__plddt = !!st.__plddt;
@@ -17138,7 +17227,7 @@ const SEG = {
   stickPart: {all: '主鎖＋側鎖', side: '側鎖のみ'}, stickNuc: {all: '全体', bb: '骨格のみ', base: '塩基のみ'},
   focusScope: {all: '表示中すべて', sel: 'クリックした残基のみ'},
   spotMode: {transp: '半透明', fade: '背景色に近づける'},
-  imgUnit: null, imgAspect: {view: '画面と同じ'}, surfType: {ms: '分子表面', sas: '溶媒露出面', vws: 'vdW'}
+  imgUnit: null, imgAspect: {view: '画面と同じ'}, surfType: {ms: '分子表面', soft: 'なめらか', sas: '溶媒露出面', vws: 'vdW'}
 };
 const segs = [];
 Object.entries(SEG).forEach(([id, names]) => {
