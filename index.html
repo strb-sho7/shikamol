@@ -1705,6 +1705,8 @@ const EXACT = new Map(Object.entries({
   '対称分子を、非対称単位（対称操作）ごとに 1 色で塗ります。外すと元のChainの色になります': 'Colours each symmetry copy of the asymmetric unit (each symmetry operation) with one colour. Off: the colours of the original chains',
   '接するChain: 元の構造に接する対称コピーを Chain 単位で表示します（結晶接触を見る）。単位胞の中身: 単位胞 1 つに入る非対称単位をすべて表示します（結晶の詰まり方を見る）': 'Touching chains: the symmetry copies touching the model, chain by chain (crystal contacts). Unit cell contents: every asymmetric unit of one unit cell (to see the crystal packing)',
   '元の非対称単位': 'the original asymmetric unit',
+  '描画が戻りません。表示を減らして（対称コピー・マップ・表面など）、ページを再読み込みしてください': 'Drawing did not come back. Show less (symmetry copies, maps, surfaces …) and reload the page',
+  '視点の値が壊れていた（NaN）ので、直前の視点に戻しました': 'The view held invalid values (NaN) and was put back to the last good view',
   '表示がおかしいとき': 'If the view goes wrong', '見た目の設定を初期状態に戻す': 'Put the look back to the defaults', '表示の設定を初期状態に戻す': 'Reset the display settings',
   '分子が表示されないときなどに使います。読み込んだ構造・選択・セッションはそのままです。': 'For example when molecules no longer show. Loaded structures, selections and sessions stay.',
   '背景・質感・陰影・奥行き・輪郭線・スティック・カートゥーン・交互配座・欠けた残基の点線と視点を初期状態に戻し、このブラウザに覚えている ShikaMol の設定（ラベル・パネルの幅など）を消します。最近開いた構造の一覧と言語は残します': 'Puts the background, material, shading, depth fade, outlines, sticks, cartoon, alternate conformations, the dotted lines over missing residues and the viewpoint back to their defaults, and forgets the ShikaMol settings this browser keeps (labels, panel widths, …). The recent structures and the language stay',
@@ -1956,6 +1958,9 @@ const P = (re, f) => [re, f];
 const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベース': 'structure-based', '残基番号': 'residue numbers', '自動': 'auto'};
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
 const PATTERNS = [
+  P(/^クリックした点の座標が数でないので、中心を動かしませんでした（(.*)）$/, (m, x) => `The clicked point has no valid coordinates, so the view was not centred on it (${x})`),
+  P(/^描画が GPU に打ち切られました（部品 (\d+)・表示 (\d+)・対称コピー (\d+)）。復帰を待っています…$/, (m, n, r, c) => `The GPU took the drawing away (${n} components, ${r} representations, ${c} symmetry copies). Waiting for it to come back…`),
+  P(/^描画が戻りました（([\d.]+) 秒）$/, (m, t) => `Drawing is back (${t} s)`),
   P(/^(\S+) の置き換えた側鎖の (\S+) です。距離・角度は「測定」で測れます$/, (m, a, b) => `${b} of the new side chain of ${a}. Measure distances and angles with "Measure"`),
   P(/^置き換えた変異の履歴（(\d+) 件）$/, (m, n) => `Built mutations (${n})`),
   P(/^(\S+) の残基が構造にありません$/, (m, a) => `Residue ${a} is not in the structure`),
@@ -2401,6 +2406,46 @@ if (LANG === 'en') setLang('en');
 
 // field of view 20° (NGL's default is 40°): the same as PyMOL, so close-ups of rings and side chains are not stretched by perspective
 const stage = new NGL.Stage('viewport', {backgroundColor: 'black', tooltip: true, cameraFov: 20});
+// a saved view: 16 finite numbers (a NaN was saved as null, which NGL reads as 0 and then looks at nothing)
+const orientOk = a => Array.isArray(a) && a.length === 16 && a.every(x => typeof x === 'number' && Number.isFinite(x));
+/* The browser may take the WebGL context away (out of GPU memory, a driver reset, a tab long in the background); the
+   molecule window then goes blank without a word. Say so, with what was drawn (to learn what brings it on), and draw
+   again once three.js has the context back (it uploads everything anew). */
+{
+  const cv = stage.viewer.renderer.domElement;
+  let lostAt = 0;
+  const drawn = () => { let n = 0, r = 0; try { stage.compList.forEach(c => { n++; r += c.reprList.length; }); } catch (e) {}
+    let s = 0; try { s = sym && sym.comps ? sym.comps.length : 0; } catch (e) {}
+    return `部品 ${n}・表示 ${r}・対称コピー ${s}`; };
+  cv.addEventListener('webglcontextlost', () => {
+    lostAt = Date.now();
+    status(`描画が GPU に打ち切られました（${drawn()}）。復帰を待っています…`, true);
+  });
+  cv.addEventListener('webglcontextrestored', () => {
+    setTimeout(() => { try { stage.handleResize(); stage.viewer.requestRender(); } catch (e) {} }, 0);
+    status(`描画が戻りました（${((Date.now() - lostAt) / 1000).toFixed(1)} 秒）`);
+  });
+  /* The view's centre once became NaN after a click on a symmetry copy (Edge): nothing was drawn, loading another
+     structure did not help (a move starts from the NaN), and the autosave kept it (NaN is written as null, read as 0).
+     Keep the last good view and go back to it (NGL's click-to-centre is checked too: safeMove). */
+  const V = stage.viewer, good = {t: new NGL.Vector3(), q: new NGL.Quaternion(), d: 0, ok: false};
+  const viewOk = () => [V.translationGroup.position.x, V.translationGroup.position.y, V.translationGroup.position.z,
+    ...V.rotationGroup.quaternion.toArray(), V.cameraDistance].every(Number.isFinite) && V.cameraDistance > 0;
+  V.signals.rendered.add(() => {
+    if (viewOk()) { good.t.copy(V.translationGroup.position); good.q.copy(V.rotationGroup.quaternion); good.d = V.cameraDistance; good.ok = true; return; }
+    try { stage.animationControls.clear(); } catch (e) {}
+    if (good.ok) { V.translationGroup.position.copy(good.t); V.rotationGroup.quaternion.copy(good.q); V.cameraDistance = good.d; V.updateZoom(); }
+    else { V.translationGroup.position.set(0, 0, 0); V.rotationGroup.quaternion.set(0, 0, 0, 1); V.cameraDistance = 100; }
+    V.rotationGroup.updateMatrix(); V.rotationGroup.updateMatrixWorld(true);
+    if (!good.ok) try { stage.autoView(0); } catch (e) {}
+    log('視点の値が壊れていた（NaN）ので、直前の視点に戻しました');
+    V.requestRender();
+  });
+  // no restore after a while: the browser has given up on this page's WebGL
+  cv.addEventListener('webglcontextlost', () => setTimeout(() => {
+    try { if (stage.viewer.renderer.getContext().isContextLost()) status('描画が戻りません。表示を減らして（対称コピー・マップ・表面など）、ページを再読み込みしてください', true); } catch (e) {}
+  }, 10000));
+}
 /* Safari can still move the page when a field takes the focus or the on-screen keyboard opens; put it back once the
    keyboard is away (while it is up, the shift keeps the field in sight). */
 {
@@ -10055,7 +10100,7 @@ async function restoreSession(s, auto) {
     S._mmOn = null;
     if (h) { try { mmHistShow(S, h, true); } catch (e) { log('置き換えた変異の復元に失敗: ' + (e.message || e)); } }
   }
-  if (v.orientation) stage.viewerControls.orient(v.orientation);
+  if (orientOk(v.orientation)) stage.viewerControls.orient(v.orientation); else if (v.orientation) stage.autoView(0);
   // maps (after the view so density boxes are fetched around the saved centre)
   const groups = new Map(), mtzs = new Map();
   for (const m of Array.isArray(s.maps) ? s.maps : []) {
@@ -10091,7 +10136,7 @@ async function restoreSession(s, auto) {
   const S = structs[active];
   if (S && S._focus) { lastFocus = Array.isArray(S._focus) ? S._focus : [S._focus]; setInfo(infoBase = infoFor(lastFocus)); focusOn(lastFocus, false); }
   if (v.spin) setSpinSpeed(v.spinSpeed || 3);
-  if (v.orientation) stage.viewerControls.orient(v.orientation);
+  if (orientOk(v.orientation)) stage.viewerControls.orient(v.orientation); else if (v.orientation) stage.autoView(0);
   for (const g of groups.values()) {
     try {
       const srv = addServer(g.src, g.id, g.label, g.ch, g.box, true);
@@ -15269,7 +15314,7 @@ async function sceneGo(i, opt) {
   if (opt.wait) await opt.wait();
   try { stage.animationControls.clear(); } catch (e) {}
   const dur = opt.dur ?? 700;
-  if (sc.orient && sc.orient.length === 16) { if (dur > 0) stage.animationControls.orient(sc.orient, dur); else stage.viewerControls.orient(sc.orient); }
+  if (orientOk(sc.orient)) { if (dur > 0) stage.animationControls.orient(sc.orient, dur); else stage.viewerControls.orient(sc.orient); }
   sceneCur = i; renderScenes();
   if (!opt.quiet) status(`シーン「${sc.name}」を表示しました`);
 }
@@ -16625,6 +16670,13 @@ function hoverTip(pp) {
   t.style.left = x + 'px'; t.style.top = y + 'px';
 }
 var mouseMode = (() => { try { return localStorage.getItem('pdv_mouse') === 'pymol' ? 'pymol' : 'std'; } catch (e) { return 'std'; } })();
+// NGL's click-to-centre (movePick) with a check: a pick without valid coordinates once left the view's centre NaN
+const safeMove = (st, pp) => {
+  if (!pp) return;
+  const p = pp.position;
+  if (p && [p.x, p.y, p.z].every(Number.isFinite)) { st.animationControls.move(p.clone()); return; }
+  log(`クリックした点の座標が数でないので、中心を動かしませんでした（${pp.type || '?'}・${pp.component ? pp.component.name : '?'}・${pp.pid}${pp.instance ? '・instance' : ''}）`);
+};
 function applyMouseMode(m) {
   mouseMode = m === 'pymol' ? 'pymol' : 'std';
   try { localStorage.setItem('pdv_mouse', mouseMode); } catch (e) {}
@@ -16632,6 +16684,7 @@ function applyMouseMode(m) {
   if (mc && A) {
   mc.preset('default');
   ['clickPick-ctrl-left', 'clickPick-right'].forEach(t => { try { mc.remove(t); } catch (e) {} });   // Ctrl+click adds residues; right click = menu
+  ['clickPick-left', 'clickPick-middle'].forEach(t => { try { mc.remove(t); mc.add(t, safeMove); } catch (e) {} });
   try { mc.remove('hoverPick'); mc.add('hoverPick', (stg, pp) => hoverTip(pp)); } catch (e) {}
   if (mouseMode === 'pymol') {
     ['drag-middle', 'drag-right', 'scroll', 'scroll-ctrl', 'scroll-shift', 'drag-shift-left', 'drag-shift-right'].forEach(t => { try { mc.remove(t); } catch (e) {} });
