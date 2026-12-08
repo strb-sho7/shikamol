@@ -693,7 +693,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div id="morphBox" style="display:none;border-top:1px solid var(--line, #8884);margin:6px 0 4px;padding-top:4px">
       <div class="row"><b style="font-size:13px">モーフ</b><span class="small" id="morphWho" style="flex:1"></span></div>
       <div class="row"><button id="morphPlay" title="重ね合わせた構造を、基準の構造の形まで動かして戻します（くり返し）">▶ 再生</button><input type="range" id="morphT" min="0" max="1000" value="0" style="flex:1;min-width:0" title="左端：この構造　右端：基準の構造の形"><label class="small" title="片道にかける時間">片道 <input type="number" id="morphSec" value="2" min="0.5" max="20" step="0.5" style="width:3.6em"> 秒</label></div>
-      <div class="row"><label class="small" title="動かしているあいだ、基準の構造を隠します（終了すると元に戻します）"><input type="checkbox" id="morphHide" checked> 基準を隠す</label><label class="small" id="morphAllL" title="重ね合わせに使わなかった Chain も、対応する Chain の位置まで動かします。オフのときは、その場に残ります"><input type="checkbox" id="morphAll"> ほかの Chain も動かす</label><label class="small" id="morphFadeL" title="片方の構造にしかないリガンドやイオン（アポとホロの違い）を、動きに合わせて薄くして消し、基準にしかないものは基準を隠しているあいだ、だんだん現れるように描きます。結合や解離の道筋を示すものではありません"><input type="checkbox" id="morphFade" checked> 相手のないリガンドを薄くする</label><label class="small" id="morphSlideL" title="薄くするのに加えて、ポケットのいちばん開けた方向へまっすぐ出ていく（基準にしかないものは入ってくる）ように描きます。向きは形から機械的に選んだ模式的な表現で、実際の結合・解離の道筋ではありません。途中でタンパク質と重なることがあります"><input type="checkbox" id="morphSlide"> 外から移動させる（模式的）</label><button id="morphRec" title="往復 1 回を録画して動画ファイルに保存します。大きさとラベルは、結果パネルの「シーン」タブの動画の設定に従います（Esc で中止）">● 動画に書き出す</button><button id="morphEnd" title="元の座標に戻して、モーフを終わります">終了</button></div>
+      <div class="row"><label class="small" title="動かしているあいだ、基準の構造を隠します（終了すると元に戻します）"><input type="checkbox" id="morphHide" checked> 基準を隠す</label><label class="small" id="morphAllL" title="重ね合わせに使わなかった Chain も、対応する Chain の位置まで動かします。オフのときは、その場に残ります"><input type="checkbox" id="morphAll"> ほかの Chain も動かす</label><label class="small" id="morphFadeL" title="片方の構造にしかないリガンドやイオン（アポとホロの違い）を、動きに合わせて薄くして消し、基準にしかないものは基準を隠しているあいだ、だんだん現れるように描きます。結合や解離の道筋を示すものではありません"><input type="checkbox" id="morphFade" checked> 相手のないリガンドを薄くする</label><label class="small" id="morphSlideL" title="薄くするのに加えて、ポケットのいちばん開けた方向へまっすぐ出ていく（基準にしかないものは入ってくる）ように描きます。向きは形から機械的に選んだ模式的な表現で、実際の結合・解離の道筋ではありません。途中でタンパク質と重なることがあります"><input type="checkbox" id="morphSlide"> 外から移動させる（模式的）</label></div>
+      <div class="row"><button id="morphRec" title="今の画面（向き・表示）のまま、往復 1 回を録画して動画ファイルに保存します。大きさとラベルは、結果パネルの「シーン」タブの動画の設定に従います（Esc で中止）">● 往復 1 回を録画</button><button id="morphScn" title="今の画面（向き・表示）のシーンと、その画面のまま構造を基準の形へ動かすモーフのシーンを、続けて追加します。動画は結果パネルの「シーン」タブで書き出します">＋ シーンに追加</button><button id="morphEnd" title="元の座標に戻して、モーフを終わります">終了</button></div>
       <div class="small">途中の形は 2 つの構造から補間したもので、実験で得た構造ではありません。</div>
     </div>
     <div class="small" id="supInfo">自動：BLOSUM62 の配列アライメントで Cα を対応付け、配列一致度が 40% 未満のときや当てはまりが悪いときは構造ベース（TM-align と同じ考え方）も試し、よく合う方を使います。Chain が複数あるときは Chain を 1 本ずつ対応付けます。外れ値（RMSD の2倍を超えるずれ）を除きながら5回まで当てはめ直します（PyMOL の align と同じ）。</div>
@@ -1367,7 +1368,9 @@ const EXACT = new Map(Object.entries({
   "左端：この構造　右端：基準の構造の形": "Left end: this structure. Right end: the shape of the reference",
   "片道にかける時間": "Time for one way",
   "動かしているあいだ、基準の構造を隠します（終了すると元に戻します）": "Hides the reference structure during the morph (shown again when the morph ends)",
-  "往復 1 回を録画して動画ファイルに保存します。大きさとラベルは、結果パネルの「シーン」タブの動画の設定に従います（Esc で中止）": "Records one round trip and saves it as a video file. Size and labels follow the video settings in the Scenes tab of the results panel (Esc to cancel)",
+  "● 往復 1 回を録画": "● Record one round trip", "＋ シーンに追加": "+ Add to scenes",
+  "今の画面（向き・表示）のシーンと、その画面のまま構造を基準の形へ動かすモーフのシーンを、続けて追加します。動画は結果パネルの「シーン」タブで書き出します": "Adds a scene of the current view (orientation and display) and, right after it, a morph scene that moves the structure to the reference's shape in that view. Export the video in the Scenes tab of the results panel.",
+  "今の画面（向き・表示）のまま、往復 1 回を録画して動画ファイルに保存します。大きさとラベルは、結果パネルの「シーン」タブの動画の設定に従います（Esc で中止）": "Records one round trip in the current view (orientation and display) and saves it as a video file. Size and labels follow the video settings in the Scenes tab of the results panel (Esc to cancel)",
   "元の座標に戻して、モーフを終わります": "Puts the original coordinates back and ends the morph",
   "途中の形は 2 つの構造から補間したもので、実験で得た構造ではありません。": "The shapes in between are interpolated from the two structures; they are not experimental structures.",
   "モーフ表示中：補間した座標です。解析や編集の前に、モーフ欄の「終了」を押してください": "Morph on: interpolated coordinates. Press \"End\" under Morph before analysing or editing",
@@ -2018,6 +2021,7 @@ const PATTERNS = [
   P(/^塩橋（水素結合 (\d+)本）$/, (m, n) => `Salt bridge (${n} H-bonds)`),
   P(/^塩橋（水素結合あり）$/, () => 'Salt bridge (with H-bond)'),
   P(/^シーン (\d+)$/, (m, n) => `Scene ${n}`),
+  P(/^「シーン (\d+)」（今の画面）とモーフのシーンを追加しました（向きと秒数は「シーン」タブの行で変えられます）$/, (m, n) => `Added "Scene ${n}" (the current view) and a morph scene (direction and seconds can be changed in its row in the Scenes tab)`),
   P(/^「シーン (\d+)」を追加しました（結果パネルの「シーン」タブで名前の変更・切り替えができます）$/, (m, n) => `Added "Scene ${n}" (rename it or switch scenes in the "Scenes" tab of the results panel)`),
   P(/^シーン「(.+)」を今の表示で上書きしますか？$/, (m, n) => `Replace scene "${n}" with the current view?`),
   P(/^(.+)　選択なし$/, (m, n) => `${n}  no selection`),
@@ -4227,7 +4231,7 @@ function morphUi() {
   $('#morphT').value = on ? Math.round(mo.t * 1000) : 0;
   $('#morphAllL').style.display = S.supDev.rows.some(r => !r.fit) ? '' : 'none';
   ['#morphPlay', '#morphT', '#morphSec', '#morphHide', '#morphAll', '#morphFade', '#morphSlide', '#morphEnd'].forEach(q => { $(q).disabled = mo.busy || (q === '#morphEnd' && !on); });
-  $('#morphRec').disabled = mo.busy || vid.on;
+  $('#morphRec').disabled = mo.busy || vid.on; $('#morphScn').disabled = mo.busy || vid.on;
   if (!$('#morphFade').checked) $('#morphSlide').disabled = true;
 }
 function morphHideRef() {
@@ -4437,6 +4441,18 @@ function morphScnAdd() {
   renderScenes(); bottomUpdate();
   status('モーフのシーンを追加しました（向きと秒数は行の中で変えられます）');
 }
+/* From the morph box: the view one is looking at is what one expects to get, so a scene of it goes in first and the
+   morph scene (which keeps the view of the scene before it) right after. */
+function morphScnBoth() {
+  const S = mo.S || (structs[active] && structs[active].supDev ? structs[active] : null);
+  if (!S || !S.supDev) return status('モーフのシーンには、先に構造の重ね合わせが必要です', true);
+  let n = 1; while (scenes.some(x => x.name === `シーン ${n}`)) n++;
+  scenes.push(sceneTake({name: `シーン ${n}`}));
+  scenes.push({name: 'モーフ', morph: {sid: S.sid, dir: 'go', sec: morphSecs()}});
+  sceneCur = scenes.length - 1; btab = 'scn';
+  renderScenes(); bottomUpdate();
+  status(`「シーン ${n}」（今の画面）とモーフのシーンを追加しました（向きと秒数は「シーン」タブの行で変えられます）`);
+}
 async function morphScnRun(m) {
   const S = morphScnS(m);
   if (!S || !S.supDev) return status('モーフのシーンを飛ばしました（構造の重ね合わせがありません）', true);
@@ -4503,6 +4519,7 @@ $('#morphFade').onchange = $('#morphSlide').onchange = () => { morphFadeOn(); if
 $('#morphAll').onchange = () => { if (!mo.S) return; const t = mo.t, play = !!mo.raf; morphEnd(); if (!morphBegin()) return; morphSet(t); if (play) morphPlay(); };
 $('#morphEnd').onclick = () => { morphEnd(); status('モーフを終了し、元の座標に戻しました'); };
 $('#morphRec').onclick = morphRec;
+$('#morphScn').onclick = morphScnBoth;
 /* A superposition rewrites the coordinates (current = R·file + t, kept as S.xf), but the unit cell and the space group's
    operators belong to the file's frame. Symmetry copies and the cell box are therefore made in the file's frame and moved
    the same way: an operator m becomes X·m·X⁻¹. */
