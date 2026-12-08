@@ -4200,10 +4200,11 @@ function morphFadeOn() {
     const out = [];
     from.reprList.slice().forEach(r => {
       if (r.__morph || !r.repr || !H_TYPES.has(r.repr.type) || r.visible === false) return;
+      // (the copy is told to be visible: under a hidden reference the parameters read back say it is not)
       let set = null; try { set = r.repr.structureView.atomSet; } catch (e) {}
       const hit = set ? list.filter(x => set.isSet(x.i)) : []; if (!hit.length) return;
       const own = hit.map(x => x.sel).join(' or '), base = r.__hBase;
-      let q; try { q = into.addRepresentation(r.repr.type, {...r.repr.getParameters(), ...extra, sele: base ? `(${base}) and (${own})` : own}); } catch (e) { return; }
+      let q; try { q = into.addRepresentation(r.repr.type, {...r.repr.getParameters(), visible: true, ...extra, sele: base ? `(${base}) and (${own})` : own}); } catch (e) { return; }
       q.__morph = true; q.__hSet = null;         // not to be cut out by st.__fade like the others
       out.push([into, q]); hit.forEach(x => { x.shown = true; });
     });
