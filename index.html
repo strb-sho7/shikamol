@@ -23,7 +23,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1
 /* no rubber-band bounce (iPad): the page and each scrolling panel stay put when dragged past their ends or when there is
    nothing to scroll; scrolling itself is unchanged */
 html,body,#side,#bpane,#seq,#flist,#ipane,#gpane,#upane,#spane,#mpane,#dpane,#opane,#tpane{overscroll-behavior:none}
-#app{display:grid;grid-template-columns:var(--sw,380px) 7px minmax(0,1fr);height:100vh}
+/* The page itself never scrolls: only the panels do. On an iPad 100vh is the height with the browser's bars hidden,
+   taller than what is seen, so the whole page could be pushed up and the top of the panels lost; 100dvh is the height seen now. */
+html,body{overflow:hidden}
+#app{display:grid;grid-template-columns:var(--sw,380px) 7px minmax(0,1fr);height:100vh;height:100dvh}
 #side{overflow-y:auto;overflow-x:hidden;background:var(--panel);border-right:1px solid var(--line);padding:12px 14px 40px}   /* no sideways scrolling: a pixel of rounding let the panel wobble sideways under a finger */
 main{position:relative;display:flex;flex-direction:column;min-height:0}
 #vwrap{position:relative;flex:1 1 auto;min-height:120px}
@@ -2324,6 +2327,14 @@ if (LANG === 'en') setLang('en');
 
 // field of view 20° (NGL's default is 40°): the same as PyMOL, so close-ups of rings and side chains are not stretched by perspective
 const stage = new NGL.Stage('viewport', {backgroundColor: 'black', tooltip: true, cameraFov: 20});
+/* Safari can still move the page when a field takes the focus or the on-screen keyboard opens; put it back once the
+   keyboard is away (while it is up, the shift keeps the field in sight). */
+{
+  const home = () => { const v = window.visualViewport; if ((window.scrollY || window.scrollX) && (!v || v.height > innerHeight - 80)) window.scrollTo(0, 0); };
+  addEventListener('scroll', home, {passive: true});
+  addEventListener('focusout', () => setTimeout(home, 60));
+  if (window.visualViewport) visualViewport.addEventListener('resize', home);
+}
 /* ---------- Alternate conformations ----------
    NGL draws every conformation alike. The analyses use the first one listed for each atom (collectAtoms), so the
    other conformations are drawn see-through, or left out, by wrapping the representations of every structure component:
