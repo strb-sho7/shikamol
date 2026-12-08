@@ -152,7 +152,10 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     structure has `supDev`): `morphBuild` makes start and end coordinates (`mo.a`, `mo.b`) from `S.supDev.rows` (`rri` = reference residue;
     atoms by name, `MORPH_FLIP` for symmetric side chains, `same[i]` = the atom itself is in the reference; atoms the reference residue
     lacks go rigidly with the residue's matched atoms; residues without a partner follow `lead(rp)`: the paired residue next along the
-    chain, rigidly with the main chain of it and its neighbours; rows with `fit` only unless `#morphAll`). The motion:
+    chain, rigidly with the main chain of it and its neighbours; rows with `fit` only unless `#morphAll`). Nucleic acids and ligands are paired inside `morphBuild`
+    (strands by `alignAffine` on base letters, nearest pair first within `CHAIN_NEAR`, residues with C1′ and C4′ count as nucleotides, e.g. DOC; ligands and ions by
+    name within `MORPH_LIG_NEAR`, `ligRes`: one motion fitted to the ligand's own atoms); P and C1′ join the Cα as fit points; `morphMain` / `morphPivot` say what is frame and what
+    is the block of its own (side chain about Cβ, base about C1′). The motion:
     one screw motion per paired residue (`screwFit` on the paired Cα around it, `MORPH_SIGMA` 7 Å; `screwAt`; `mo.mot`, `mo.am`,
     left-over `mo.res` added linearly; the side chain beyond Cβ gets a motion of its own, fitted to its atoms and Cβ), `morphBonds` (links
     between residues, `mo.brk`, are pointed at one atom twice in the bond store, i.e. not drawn, while `MORPH_BREAK` longer than at the start), then `morphTidy` puts bonds, 1–3 distances and successive Cα back to the distance between the two
