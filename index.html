@@ -528,6 +528,7 @@ details.sec{margin-bottom:12px}
 #txtBox{flex:1;min-height:60px;width:100%;box-sizing:border-box;resize:none;background:#14171d;color:#e8eaee;border:1px solid #2c313b;border-radius:6px;padding:6px 8px;font:13px/1.5 system-ui,sans-serif}
 #npane{height:100%;box-sizing:border-box;overflow:auto;background:#0b0d11;color:#cfd3da;font-size:12px;padding:6px 12px 8px;display:none}
 #npane h4{margin:6px 0 4px;font-size:13px;color:#e8eaee}
+#npane .nst>summary{margin:6px 0 4px;font-size:13px;font-weight:700;color:#e8eaee;cursor:pointer}#npane .nst>summary .nn{margin-left:8px;font-weight:400;font-size:11px;color:#ff5a5a}
 #npane .nt{margin:8px 0 10px;padding:6px 10px;border-left:3px solid #ff5a5a;background:#ff5a5a0d;border-radius:0 6px 6px 0}
 #npane .nt>b{color:#ff5a5a;font-size:13px}
 #npane .nt dl{margin:4px 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
@@ -1514,8 +1515,9 @@ const EXACT = new Map(Object.entries({
   'Chain 名の列幅を調整': 'Resize the chain name column', 'Chain 名の列幅を調整（ダブルクリックで一番長い名前に合わせる／元に戻す）': 'Resize the chain name column (double-click: fit the longest name / back)', 'クリックでこの構造の配列をたたむ／開く': 'Click to fold or unfold this structure’s sequences',
   '選択部分を新しい構造にコピー': 'Copy selection to a new structure',
   '新しい構造にコピー…': 'Copy to a new structure…', '選択した残基だけ': 'Selected residues only',
-  'この選択の残基だけを取り出して、新しい構造として追加します（元の構造はそのまま）。「周囲も含む」は、選択から「周囲の範囲」（表示・出力タブ ③）以内にある残基・リガンド・イオンも一緒に取り出します（水は含みません）。取り出した構造は、色や表示形式を元の構造とは別に変えられます': 'Adds the residues of this selection as a new structure (the original stays as it is). "With surroundings" also takes the residues, ligands and ions within the "Surroundings" range (Display & export tab, ③) of the selection (no waters). The new structure has its own colours and styles',
+  'この選択の残基だけを取り出して、新しい構造として追加します（元の構造はそのまま）。「周囲も含む」は、選択から「周囲の範囲」（表示・出力タブ ③）以内にある残基・リガンド・イオン・水も一緒に取り出します。取り出した構造は、色や表示形式を元の構造とは別に変えられます': 'Adds the residues of this selection as a new structure (the original stays as it is). "With surroundings" also takes the residues, ligands and ions within the "Surroundings" range (Display & export tab, ③) of the selection, waters included. The new structure has its own colours and styles',
   'クリックしたときの表示の設定を開く（「表示・出力」タブ ③：周囲の範囲・スティックの形式と太さ・相互作用・周りを薄くする）': 'Open the settings for clicked residues (Display & export tab, ③: surroundings range, stick style and thickness, interactions, fading the rest)',
+  '選択から「周囲の範囲」以内にある残基・リガンド・イオン・水も一緒に取り出します': 'Also takes the residues, ligands, ions and waters within the "Surroundings" range of the selection',
   'クリックしたときの表示の設定を開く': 'Open the settings for clicked residues',
   'コピーする原子がありません': 'No atoms to copy', '構造のコピーに失敗しました': 'Could not copy the structure',
   "読み込んだマップ": "Loaded maps",
@@ -2118,7 +2120,7 @@ const PATTERNS = [
   P(/^周囲 ([\d.]+) Å$/, (m, r) => `Within ${r} Å`),
   P(/^周囲 ([\d.]+) Å 表示 (ON|OFF)$/, (m, r, o) => `Within ${r} Å: ${o}`),
   P(/^周囲 ([\d.]+) Å も選択に加える$/, (m, r) => `Add the residues within ${r} Å`),
-  P(/^周囲 ([\d.]+) Å の残基も含む$/, (m, r) => `With the residues within ${r} Å`),
+  P(/^周囲 ([\d.]+) Å も含む（水も）$/, (m, r) => `With everything within ${r} Å (waters too)`),
   P(/^周囲 ([\d.]+) Å も含めて新しい構造にコピー$/, (m, r) => `Copy with the residues within ${r} Å to a new structure`),
   P(/^([\d.]+) Å$/, (m, r) => `${r} Å`),
   P(/^マップ係数を読み込み中: (.+) …$/, (m, a) => `Reading map coefficients: ${a} …`),
@@ -2793,7 +2795,7 @@ function vnoteUpdate() {
    The red lines over the molecule window only name a problem; this tab says where it is (rows that select the residues),
    what it means and what it changes in ShikaMol, for every loaded structure. Written in both languages here (data-notr). */
 const NOTE_MAX = 300;
-let noteKey = '', noteAll = {};
+let noteKey = '', noteAll = {}, noteOpen = {};   // noteOpen: structure id -> fold opened or shut by hand
 // residues with alternate conformations: the letters with their occupancy, and the letter the analyses use (the first listed)
 function altResidues(st) {
   const by = new Map();
@@ -2834,13 +2836,16 @@ function noteText(n, en) {
   return T[n.k] || [n.d || '', ''];
 }
 function noteRender() {
-  const en = LANG === 'en', key = structs.map(S => S.sid + ':' + (S.notes || []).map(n => n.t).join('|')).join('/') + LANG + active + JSON.stringify(noteAll);
+  const en = LANG === 'en', key = structs.map(S => S.sid + ':' + (S.notes || []).map(n => n.t).join('|')).join('/') + LANG + active + JSON.stringify(noteAll) + JSON.stringify(noteOpen);
   if (key === noteKey) return; noteKey = key;
   const row = (si, at, cells, cls) => `<tr class="ni${cls ? ' ' + cls : ''}" data-s="${si}" data-a="${(at || []).join(',')}">${cells.map(c => `<td>${esc(String(c))}</td>`).join('')}</tr>`;
+  const nWith = structs.filter(S => S.notes && S.notes.length).length;
   const html = [`<div class="small" style="color:#9aa2b1">${en ? 'Click a row to select the residues and go to them.' : '行を押すと、その残基を選択して移動します。'}</div>`];
   structs.forEach((S, si) => {
     if (!S.notes || !S.notes.length) return;
-    html.push(`<h4>${esc(S.name)}${si === active ? (en ? ' (being edited)' : '（編集中）') : ''}</h4>`);
+    // one fold per structure; until the user opens or shuts one, only the structure being edited is open when several have notes
+    const open = noteOpen[S.sid] !== undefined ? noteOpen[S.sid] : (nWith < 2 || si === active);
+    html.push(`<details class="nst" data-sid="${S.sid}"${open ? ' open' : ''}><summary>${esc(S.name)}${si === active ? (en ? ' (being edited)' : '（編集中）') : ''}<span class="nn">${en ? `${S.notes.length} note${S.notes.length === 1 ? '' : 's'}` : `${S.notes.length} 件`}</span></summary>`);
     S.notes.forEach((n, ni) => {
       const [what, eff] = noteText(n, en), id = S.sid + '-' + ni;
       let rows = [], head = [], extra = '';
@@ -2859,10 +2864,12 @@ function noteRender() {
         (rows.length ? `<table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${shown.map(r => row(si, r.at, r.cells, r.cls)).join('')}</table>` +
           (rows.length > shown.length ? `<button data-all="${id}">${en ? `Show all ${rows.length}` : `${rows.length} 件すべて表示`}</button>` : '') : '') + '</div>');
     });
+    html.push('</details>');
   });
   $('#npane').innerHTML = html.join('');
 }
 $('#npane').addEventListener('click', e => {
+  const sm = e.target.closest('.nst>summary'); if (sm) { e.preventDefault(); const d = sm.parentElement; noteOpen[d.dataset.sid] = !d.open; noteRender(); return; }
   const b = e.target.closest('button[data-all]'); if (b) { noteAll[b.dataset.all] = true; noteRender(); return; }
   const tr0 = e.target.closest('tr.ni'); if (!tr0 || !tr0.dataset.a) return;
   const si = +tr0.dataset.s; if (!structs[si]) return;
@@ -12572,7 +12579,7 @@ function renderGroups() {
   if (!live.length) { el.innerHTML = '<div class="small">（構造なし）</div>'; return; }
   const multi = live.length > 1;
   const tag = (S, i) => multi ? `<span class="gst${i === active ? ' on' : ''}" title="${esc(S.name)}${i === active ? '（編集中）' : ''}">${esc(S.name)}</span>` : '';
-  const copySel = `<select data-k="copy" class="gcopy" title="この選択の残基だけを取り出して、新しい構造として追加します（元の構造はそのまま）。「周囲も含む」は、選択から「周囲の範囲」（表示・出力タブ ③）以内にある残基・リガンド・イオンも一緒に取り出します（水は含みません）。取り出した構造は、色や表示形式を元の構造とは別に変えられます"><option value="">新しい構造にコピー…</option><option value="sel">選択した残基だけ</option><option value="around">周囲 ${focusR} Å の残基も含む</option></select>`;
+  const copySel = `<select data-k="copy" class="gcopy" title="この選択の残基だけを取り出して、新しい構造として追加します（元の構造はそのまま）。「周囲も含む」は、選択から「周囲の範囲」（表示・出力タブ ③）以内にある残基・リガンド・イオン・水も一緒に取り出します。取り出した構造は、色や表示形式を元の構造とは別に変えられます"><option value="">新しい構造にコピー…</option><option value="sel">選択した残基だけ</option><option value="around">周囲 ${focusR} Å も含む（水も）</option></select>`;
   const gRow = (S, si, g, i) => `<div class="g gl" data-s="${si}" data-g="${i}">
       <input type="checkbox" data-k="on" ${g.on ? 'checked' : ''} title="チェックを入れると、この残基を常に表示します（選択を解除しても消えません）">
       <button class="sw" data-k="col" style="background:${g.color}" title="色を選ぶ（炭素の色。N・O・S は元素の色）"></button>
@@ -12619,7 +12626,7 @@ $('#groups').addEventListener('change', e => {
     const v = e.target.value, r = e.target.closest('.g'), T = r && structs[+r.dataset.s]; e.target.value = '';
     const it = T && (r.dataset.h !== undefined ? (T.hist || [])[+r.dataset.h] : (T.groups || [])[+r.dataset.g]);
     if (!v || !it || !it.res.length) return;
-    const list = v === 'around' ? aroundList(T, it.res) : it.res.slice();
+    const list = v === 'around' ? aroundList(T, it.res, true) : it.res.slice();
     if (v !== 'around') list.chainSel = !!it.res.chainSel;
     return copyStructure(T, list);
   }
@@ -17123,7 +17130,7 @@ function openCtxMenu(cx, cy, anchor) {
     <button data-a="around">周囲 ${focusR} Å も選択に加える</button>
     ${n === 1 ? '<button data-a="mutate">この残基を置き換えてみる…</button>' : ''}
     ${T.sel ? '<button data-a="save">選択を保存</button><button data-a="clear">選択を解除</button>' : '<button data-a="select">この残基を選択</button>'}` : '') + chainHtml) + `
-    ${has ? '<div class="msep"></div><button data-a="copyStructure">選択部分を新しい構造にコピー</button><button data-a="copyAround">周囲 ' + focusR + ' Å も含めて新しい構造にコピー</button>' : ''}
+    ${has ? '<div class="msep"></div><button data-a="copyStructure">選択部分を新しい構造にコピー</button><button data-a="copyAround" title="選択から「周囲の範囲」以内にある残基・リガンド・イオン・水も一緒に取り出します">周囲 ' + focusR + ' Å も含めて新しい構造にコピー</button>' : ''}
     ${T.partActions.map(([id, label]) => `<button data-a="${id}Part"${id === 'delete' ? ` title="${DEL_TIP}"` : ''}>${label}</button>`).join('')}
     <div class="msep"></div><button data-a="fit">全体表示に戻す</button>`;
   m.style.display = 'block';
@@ -17139,11 +17146,12 @@ function openCtxMenu(cx, cy, anchor) {
 $('#ctxBtn').onclick = e => { e.stopPropagation(); const b = e.currentTarget, r = b.getBoundingClientRect(); openCtxMenu(r.left, r.top, b); };
 const ctxOverlap = (a, b) => { const k = new Set(a.map(focusKey)); return b.some(f => k.has(focusKey(f))); };
 function ctxSele(list) { return list.map(focusSele).join(' or '); }
-/* the residues of a selection plus every residue, ligand and ion (not water) with an atom within the surroundings range */
-function aroundList(S, list) {
+/* the residues of a selection plus every residue, ligand and ion with an atom within the surroundings range; waters only
+   when asked (a copied site is looked at with its waters, a selection is analysed without them) */
+function aroundList(S, list, water) {
   const st = S.comp.structure, ap = st.getAtomProxy(), out = new Map(list.map(f => [focusKey(f), f]));
   st.getAtomSetWithinGroup(st.getAtomSetWithinSelection(new NGL.Selection(ctxSele(list)), focusR)).forEach(i => {
-    ap.index = i; if (ap.isWater() || ap.element === 'H' || ap.modelIndex !== 0) return;
+    ap.index = i; if ((!water && ap.isWater()) || ap.element === 'H' || ap.modelIndex !== 0) return;
     const f = focusOf(ap), k = focusKey(f); if (out.has(k)) { if (ap.atomname === 'CA') out.set(k, f); return; } out.set(k, f);
   });
   return [...out.values()];
@@ -17199,7 +17207,7 @@ function ctxAct(e) {
     return;
   }
   if (a === 'copyAround') {
-    if (T.source === S && list.length) return copyStructure(S, aroundList(S, list));
+    if (T.source === S && list.length) return copyStructure(S, aroundList(S, list, true));
     return;
   }
   if (a === 'copyStructure') {

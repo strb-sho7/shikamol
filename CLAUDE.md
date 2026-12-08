@@ -57,7 +57,7 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     `#lookReset` (`lookReset`: the look back to its defaults now, then every `pdv_`/`shikamol_t` localStorage key removed except `LS_KEEP`)
 - Bottom pane tabs (`#btabs button[data-b=…]`): sequence, interactions, 選択の履歴と保存 (`grp`: recent and saved selections of every
   structure, `renderGroups`; rows carry `data-s`, the structure's index, and pressing 選択 / ★ 保存 / カートゥーンも activates it), scenes (`scn`), 構造の注意 (`note`, red, shown when any structure has `st.notes`:
-  `#npane`, `noteRender`; `noteText(n, en)` gives what it means / what it affects per note kind `n.k` (alt | ssGone | lkGone | ssAdded | morph);
+  `#npane`, `noteRender`; one fold per structure, `details.nst`, state by hand in `noteOpen[sid]`, else only the active structure is open when several have notes; `noteText(n, en)` gives what it means / what it affects per note kind `n.k` (alt | ssGone | lkGone | ssAdded | morph);
   `n.list` rows `{txt, at}` select the atoms' residues; `altResidues` lists conformations, occupancies and the one used; written in both
   languages, `data-notr`; a click on `#vnote` opens it), operation log.
 - Molecule window: `#vwrap` contains the NGL canvas, `#lblLayer` (HTML labels, scale bar), `#chainLegend`,
@@ -94,7 +94,7 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   - Drag and drop goes through `routeFiles` → `handleFile`.
   - A dropped `emd_N.map(.gz)` is shown whole at the EMDB recommended level.
 - **Chains and colours.** `setupChains`, `chainReps`, `renderChains`, `PALETTES`. Chain display types are `TYPES`; `ball+stick` is drawn as thin licorice plus small spacefill (as in `drawGroups`), which `figInfo` counts as sticks.
-- **Copy to a new structure.** `copyStructure(S, list)`; `aroundList(S, list)` adds the residues, ligands and ions (no water) within `focusR`: the right-click menu (`copyAround`) and the `select[data-k=copy]` of each row in `renderGroups`. `#scSet` beside `#scBtn` calls `openSec('focus')`.
+- **Copy to a new structure.** `copyStructure(S, list)`; `aroundList(S, list)` adds the residues, ligands and ions within `focusR` (waters too when `water` is set, as the copies do; the selection menu's 周囲も選択に加える leaves them out): the right-click menu (`copyAround`) and the `select[data-k=copy]` of each row in `renderGroups`. `#scSet` beside `#scBtn` calls `openSec('focus')`.
 - **Hydrogens.** `structure.__hmode` (none (default) | polar | all; `hModeOf`, `#hMode`, shown when `hCount` > 0). `hWrap(c)` wraps
   `addRepresentation` of every structure component (and symmetry copy): atom-drawing types (`H_TYPES`) get the filter added to
   their selection (`hSele`; the base selection is kept in `r.__hBase`, `r.setSelection` is wrapped too), so **do not write
