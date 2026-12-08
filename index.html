@@ -443,6 +443,12 @@ details.sec{margin-bottom:12px}
 #mutHist .mh .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mutHist .mh.on .t{color:#ffd54a}
 #mutHist details{margin-bottom:6px}
+#mmHist .mh{display:flex;align-items:center;gap:6px;margin:2px 0;font-size:12px}
+#mmHist .mh button{font-size:11px;padding:1px 6px;flex:none}
+#mmHist .mh .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mmHist .mh.on .t{color:#ff8be6}
+#mmHist details{margin-bottom:6px}
+#seq .sqr i.mmk{box-shadow:inset 0 0 0 1.5px #ff4fd8;background-color:#ff4fd830}
 #upMut.sep{border-top:1px dashed #2c313b;padding-top:6px}
 #spane{height:100%;box-sizing:border-box;overflow:auto;background:#0b0d11;color:#e8eaee;font-size:13px;padding:4px 10px 6px;display:none}
 #spane .oph{display:flex;gap:6px;align-items:center;margin:-4px 0 4px;position:sticky;top:-4px;background:#0b0d11;padding:5px 0 3px;z-index:1}
@@ -1204,7 +1210,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </div>
   <div id="seqbar" title="ドラッグで結果パネルの高さを変更（ダブルクリックで元の高さ）"></div>
   <div id="btabs"><button data-b="p-struct" class="pb">構造</button><button data-b="p-ana" class="pb">解析</button><button data-b="p-map" class="pb">電子密度</button><button data-b="p-view" class="pb pl">表示・出力</button><button data-b="seq">配列</button><button data-b="ix">相互作用<span id="btIxN"></span></button><button data-b="ifc" title="チェーン間の相互作用と界面面積の解析結果">チェーン間の相互作用と界面面積</button><button data-b="grp" title="最近の選択と保存した選択の一覧（すべての構造）">選択の履歴と保存<span id="btGrN"></span></button><button data-b="scn" title="保存したシーンの一覧（押すとその表示に移ります）">シーン<span id="btScN"></span></button><button data-b="mut" title="「解析」タブの「変異の位置」と「構造上で置き換えてみる」の結果">変異</button><button data-b="meas" title="測った距離・角度・二面角の一覧">測定<span id="btMeN"></span></button><button data-b="dev" title="重ね合わせの結果（RMSD、対応した Chain）と、残基ごとの Cα 間距離・主鎖 RMSD のグラフ">重ね合わせ結果</button><button data-b="txt" title="解析の結果と表示中の図から、図の説明文（Figure legend）・本文（Results）・Methods の下書きを作ります">図の説明文</button><button data-b="log" title="これまでの操作とその結果の記録（新しいものが下）">操作の記録</button><div id="seqFind"><span class="sfI" title="Ctrl／⌘＋F でここにカーソルが入ります">🔍</span><input type="text" id="sfQ" placeholder="配列を検索" spellcheck="false" autocomplete="off" autocapitalize="characters" title="1文字表記の配列で探します（すべての構造・Chain）。X または . は任意の1残基、[ST] は S か T、[^P] または {P} は P 以外、x(2,4) は 2〜4 残基。未モデルの区間をまたぐ一致は数えません。Enter で次、Shift＋Enter で前の一致を選択してズーム"><span id="sfN"></span><button id="sfPrev" title="前の一致を選択してズーム（Shift＋Enter）">▲</button><button id="sfNext" title="次の一致を選択してズーム（Enter）">▼</button><button id="sfAll" title="一致した残基をすべて選択します（保存した選択にできます）">すべて選択</button><button id="sfX" title="検索を消す（Esc）">✕</button></div></div>
-  <div id="bpane"><div id="seq"></div><div id="flist"></div><div id="ipane"><div class="row" id="ifTools" style="display:none">    <label><input type="checkbox" id="ifShow" checked> 3D表示</label><label class="small" title="界面の残基にラベル（残基名）を付けます。表記・大きさ・Chain名を付けるかは「表示・出力」タブのラベル設定で変えます"><input type="checkbox" id="ifLabels"> ラベル</label><span id="ifLblCh" title="ラベルを付ける Chain（押すと切り替え）"></span><label class="small"><input type="checkbox" id="ifDist"> 距離</label><label class="small" title="界面の残基から決めた距離の範囲だけをふつうに描き、ほかを薄くするか隠します。「相互作用する残基だけ」は、表示中の相互作用に関わる残基の部分だけカートゥーンをふつうに描き、ほかを薄くします（広い範囲にわたる相互作用を見渡すとき）">表示範囲 <select data-emph="zone"><option value="off">全体</option><option value="fade">界面の周りだけ（ほかは薄く）</option><option value="hide">界面の周りだけ（ほかは隠す）</option><option value="res">相互作用する残基だけ（ほかは薄く）</option></select></label><label class="small" id="ifZr">半径 <select data-emph="zr"><option value="6">6 Å</option><option value="8">8 Å</option><option value="10">10 Å</option><option value="12">12 Å</option><option value="15">15 Å</option></select></label><button id="ifOpts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button>        <button id="ifCopy" title="残した結果を1行ずつ並べた比較表（界面面積・埋没表面積・相互作用の数）をコピー（TSV）">比較表をコピー</button>    <button id="ifClear" title="残した結果をすべて消し、種類のチェックなどを初期値に戻します">すべて消す</button>  </div><div id="ifList"></div></div><div id="gpane"><div class="small" id="gdesc">残基を選んで分子表示画面左上の「★ 選択を保存」を押すと、名前を付けてここに残せます。左のチェックを入れると、その残基を選んだ色で常に表示します。セッションにも入ります。</div><div id="groups"></div></div><div id="upane"><div id="upMm" style="display:none"><div class="uph">構造上で置き換えた結果</div><div id="mmRes"></div></div><div id="upMut" style="display:none"><div class="uph">変異の位置</div><div id="mutHist"></div><div class="row" id="mutTools" style="display:none">
+  <div id="bpane"><div id="seq"></div><div id="flist"></div><div id="ipane"><div class="row" id="ifTools" style="display:none">    <label><input type="checkbox" id="ifShow" checked> 3D表示</label><label class="small" title="界面の残基にラベル（残基名）を付けます。表記・大きさ・Chain名を付けるかは「表示・出力」タブのラベル設定で変えます"><input type="checkbox" id="ifLabels"> ラベル</label><span id="ifLblCh" title="ラベルを付ける Chain（押すと切り替え）"></span><label class="small"><input type="checkbox" id="ifDist"> 距離</label><label class="small" title="界面の残基から決めた距離の範囲だけをふつうに描き、ほかを薄くするか隠します。「相互作用する残基だけ」は、表示中の相互作用に関わる残基の部分だけカートゥーンをふつうに描き、ほかを薄くします（広い範囲にわたる相互作用を見渡すとき）">表示範囲 <select data-emph="zone"><option value="off">全体</option><option value="fade">界面の周りだけ（ほかは薄く）</option><option value="hide">界面の周りだけ（ほかは隠す）</option><option value="res">相互作用する残基だけ（ほかは薄く）</option></select></label><label class="small" id="ifZr">半径 <select data-emph="zr"><option value="6">6 Å</option><option value="8">8 Å</option><option value="10">10 Å</option><option value="12">12 Å</option><option value="15">15 Å</option></select></label><button id="ifOpts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button>        <button id="ifCopy" title="残した結果を1行ずつ並べた比較表（界面面積・埋没表面積・相互作用の数）をコピー（TSV）">比較表をコピー</button>    <button id="ifClear" title="残した結果をすべて消し、種類のチェックなどを初期値に戻します">すべて消す</button>  </div><div id="ifList"></div></div><div id="gpane"><div class="small" id="gdesc">残基を選んで分子表示画面左上の「★ 選択を保存」を押すと、名前を付けてここに残せます。左のチェックを入れると、その残基を選んだ色で常に表示します。セッションにも入ります。</div><div id="groups"></div></div><div id="upane"><div id="upMm" style="display:none"><div class="uph">構造上で置き換えた結果</div><div id="mmHist"></div><div id="mmRes"></div></div><div id="upMut" style="display:none"><div class="uph">変異の位置</div><div id="mutHist"></div><div class="row" id="mutTools" style="display:none">
     <label><input type="checkbox" id="mutShow" checked> 3D表示</label>
     <button id="mutSelAll" title="変異の位置をまとめて選択し、それぞれの相互作用を分子表示画面に出します">まとめて選択</button>
     <button id="mutCopy">表をコピー（TSV）</button>
@@ -1326,6 +1332,8 @@ const JPRE = /[　-ヿ㐀-鿿＀-￯]/;
 let LANG = 'ja';
 try { LANG = localStorage.getItem('pdv_lang') || 'ja'; } catch (e) {}
 const EXACT = new Map(Object.entries({
+  '目印': 'Marks', '置き換えた側鎖を描き直しています。少し待ってから選んでください': 'The new side chains are being redrawn. Wait a moment and pick again', '置き換えた残基に、変異の名前のラベルと Cα の位置の半透明の球を付けます（引いて見ても場所が分かるように）。配列の帯でもピンクの枠で示します': 'Mark the replaced residues with a label naming the change and a see-through ball at the Cα, so they are found when zoomed out; the sequence strip frames them in pink',
+  'この変異を、選んだロタマーのまま構造上にもう一度作ります': 'Build this change on the structure again, with the rotamers chosen', '履歴から消します（表示中の変異はそのまま残ります）': 'Remove from the history (a change on show stays)',
   "＋ モーフを追加": "+ Add morph",
   "重ね合わせた構造を、基準の構造の形まで動かすシーンを追加します（表示と向きは前のシーンのまま。向きと秒数は行の中で変えられます）": "Adds a scene that moves the superposed structure to the shape of the reference (display and view stay as the scene before left them; direction and seconds can be changed in the row)",
   "基準の形へ": "To the reference", "元の形へ": "Back to the start", "往復": "There and back",
@@ -1938,6 +1946,13 @@ const P = (re, f) => [re, f];
 const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベース': 'structure-based', '残基番号': 'residue numbers', '自動': 'auto'};
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
 const PATTERNS = [
+  P(/^置き換えた変異の履歴（(\d+) 件）$/, (m, n) => `Built mutations (${n})`),
+  P(/^(\S+) の残基が構造にありません$/, (m, a) => `Residue ${a} is not in the structure`),
+  P(/^(\S+) は (\S+) で、履歴の (\S+) と違います$/, (m, a, b, c) => `${a} is ${b}, not ${c} as in the history`),
+  P(/^(.+) は置き換える前の側鎖の原子です。置き換えた側鎖（ピンク）の原子を選んでください$/, (m, a) => `${a} is an atom of the original side chain. Pick an atom of the new (pink) side chain`),
+  P(/^置き換えた側鎖の測定 (\d+) 件を消しました（その原子が今の表示にありません）$/, (m, n) => `Removed ${n} measurement(s) on the new side chains (the atom is no longer shown)`),
+  P(/^作った変異をリセットしました（その側鎖の測定 (\d+) 件も消しました）$/, (m, n) => `Built mutation reset (and ${n} measurement(s) on it removed)`),
+  P(/^前の変異の側鎖の測定 (\d+) 件を消しました（表示する変異を切り替えたため）$/, (m, n) => `Removed ${n} measurement(s) on the previous mutation (another one is shown now)`),
   P(/^モーフ：(.+) ⇄ (.+)（対応 (\d+) 残基(?:・ヌクレオチド (\d+))?(?:・リガンド (\d+))?、(\d+) 原子を補間）$/, (m, a, b, n, nu, li, k) => `Morph: ${a} ⇄ ${b} (${n} residue pairs${nu ? ', ' + nu + ' nucleotides' : ''}${li ? ', ' + li + ' ligands' : ''}; ${k} atoms interpolated)`),
   P(/^PNG を書き出します：(.+?) × (.+?) px（(\d+) dpi で (.+?) × (.+?) mm(、透過背景)?）。変えるときは ⚙（「表示・出力」タブ ④）$/, (m, w, h, d, a, b, t) => `Exports a PNG: ${w} × ${h} px (${a} × ${b} mm at ${d} dpi${t ? ', transparent background' : ''}). Change it with ⚙ (Display & export tab ④)`),
   P(/^(.+) の (\S+) と、(.+) の (\S+) をスティックで表示しました（主鎖 RMSD (\S+) Å、Cα 距離 (\S+) Å）$/, (m, a, x, b, y, bb, ca) => `Sticks for ${x} of ${a} and ${y} of ${b} (main-chain RMSD ${bb} Å, Cα distance ${ca} Å)`),
@@ -2284,6 +2299,7 @@ const PATTERNS = [
   P(/^(.+?) の Chain (\S+)$/, (m, n, c) => `Chain ${c} of ${n}`),
 ];
 const FRAGS = Object.entries({
+  "（変異）": " (mutant)",
   "EM マップ": "EM map", "ファイル": "file",
   "クライオ電顕・": "Cryo-EM · ", "X線・": "X-ray · ", "密度サーバー": "density server", "のマップファイル": " map file", "EMDB のファイル": "EMDB file", "手元のファイル": "local file", "マップ係数": "map coefficients",
   "表面（露出 ": "surface (exposed ", "保存度 データ不足": "conservation: insufficient data", "保存度 ": "conservation ", "相互作用: ": "Interactions: ", "（主鎖）": " (main chain)", "（核酸）": " (nucleic acid)", "（リガンド・イオン）": " (ligand/ion)", "埋もれている": "buried", "一部露出": "partly exposed", "（露出 ": " (exposed ", "、Chain 単独では ": ", chain alone ", "αヘリックス": "α-helix", "3₁₀ヘリックス": "3₁₀-helix", "πヘリックス": "π-helix", "βストランド": "β-strand", "βブリッジ": "β-bridge", "ループ": "loop", "；": "; ", " ・ ": " · ",
@@ -3100,6 +3116,7 @@ function removeStruct(i) {
   if (i === active) dropFocus();          // also undoes the spotlight (other structures' hidden representations come back)
   if (i === active) { stash(); symJob++; }
   const st = structs[i];
+  if (mm && mm.S === st) mmClear();
   disposeStructDrawings(st);
   stage.removeComponent(st.comp);
   structs.splice(i, 1);
@@ -3119,6 +3136,7 @@ $('#closeAll').onclick = () => {
 };
 function clearAll() {
   clearHL();
+  try { if (mm) mmClear(); } catch (e) {}
   spot.ghosts = []; spot.hidden = []; spot.sym = []; spot.live = false;      // their components are removed below
   focusItems = []; focusRef = null; renderFlist(); $('#info').style.display = 'none';
   servers.forEach(s => s.ctrl && s.ctrl.abort());
@@ -3622,6 +3640,8 @@ function afterMove(msg) {
   if (ifc) ifcRerun(ifc);
   renderStructs();
   try { measRefresh(); dimDraw(true); } catch (e) {}
+  // a mutation built on the moved structure is built again where it is now (its measurements follow)
+  try { if (mm && mm.S === structs[active]) { const id = mm.key.split('|').slice(1).join('|'), h = mmHistOf(mm.S).find(x => mmHistId(x) === id); if (h) mmHistShow(mm.S, h, true); else mmClear(); } } catch (e) {}
   if (msg) $('#supInfo').textContent = msg;
 }
 /* superpose the active structure onto structs[refIdx]; returns a result object or a string error */
@@ -9502,6 +9522,7 @@ async function structToJSON(st) {
     groups: (st.groups || []).map(g => ({name: g.name, res: g.res, on: !!g.on, color: g.color, style: g.style, w: g.w || 1, ...(g.cart ? {cart: 1} : {})})),
     cons: st.cons || null, plddt: !!(st.comp && st.comp.structure.__plddt), cmode: cmOf(st), pal: palOf(st),
     mutHist: (st.mutHist || []).slice(0, 10),
+    ...(st.mmHist && st.mmHist.length ? {mmHist: st.mmHist, ...(mm && mm.S === st ? {mmOn: mm.key.split('|').slice(1).join('|')} : {})} : {}),
     hetKinds: st.het || null, hetKeys: hetCopyKeysJSON(st),
     ...(st.hetHidden?.size ? {hetHidden: [...st.hetHidden]} : {}),
     mut: st.mut ? {txt: st.mut.txt, ch: st.mut.ch || '', off: st.mut.off || 0, hide: !!st.mut.hide, num: st.mut.num || 'struct', cb: st.mut.cb || 'group', rev: !!st.mut.rev} : null
@@ -9795,6 +9816,11 @@ async function restoreStruct(j, prepared) {
     on: !!g.on, color: /^#[0-9a-f]{6}$/i.test(g.color) ? g.color : GROUP_COLS[i % GROUP_COLS.length], style: parseStyle(g.style).t, w: parseStyle(`x|${g.w}`).w, cart: !!g.cart, reps: []}));
   drawGroups(S);
   if (j.hetKinds || j.hetHidden) { restoreHetDisplay(S, j); applyHet(); drawSym(); }
+  if (Array.isArray(j.mmHist)) {
+    S.mmHist = j.mmHist.filter(h => h && typeof h.ch === 'string' && Number.isFinite(+h.no) && typeof h.to === 'string' && MM_DATA[h.to]).slice(0, MM_HIST_MAX)
+      .map(h => ({ch: h.ch, no: +h.no, ic: String(h.ic || ''), from: String(h.from || ''), to: h.to, all: !!h.all, chs: Array.isArray(h.chs) ? h.chs.map(String) : [h.ch], picks: h.picks && typeof h.picks === 'object' ? h.picks : {}}));
+    S._mmOn = typeof j.mmOn === 'string' ? j.mmOn : null;
+  }
   if (Array.isArray(j.mutHist)) S.mutHist = j.mutHist.filter(h => h && typeof h.txt === 'string').slice(0, 10).map(h => ({txt: h.txt, ch: String(h.ch || ''), off: +h.off || 0, num: h.num === 'unp' ? 'unp' : 'struct', cb: h.cb === 'value' ? 'value' : 'group', rev: !!h.rev}));
   if (j.mut && j.mut.txt) { S.mut = {txt: String(j.mut.txt), ch: j.mut.ch || '', off: +j.mut.off || 0, hide: !!j.mut.hide, num: j.mut.num === 'unp' ? 'unp' : 'struct', cb: j.mut.cb === 'value' ? 'value' : 'group', rev: !!j.mut.rev}; try { mutRun(true); } catch (e) { log('変異の表示の復元に失敗: ' + (e.message || e)); } }
   stash();
@@ -9986,6 +10012,12 @@ async function restoreSession(s, auto) {
   if (!structs.length) return sessionResult('セッションの復元に失敗しました', issues, true);
   activate(Math.max(0, structs.indexOf(restored.get(s.active | 0))));
   renderAllPanels(); buildSeq();
+  // the built mutation that was shown, rebuilt from its history entry (the saved view comes next)
+  for (const S of structs) if (S._mmOn) {
+    const h = mmHistOf(S).find(x => `${x.ch}|${x.no}|${x.ic}|${x.to}|${x.all && x.chs.length > 1 ? 1 : 0}` === S._mmOn);
+    S._mmOn = null;
+    if (h) { try { mmHistShow(S, h, true); } catch (e) { log('置き換えた変異の復元に失敗: ' + (e.message || e)); } }
+  }
   if (v.orientation) stage.viewerControls.orient(v.orientation);
   // maps (after the view so density boxes are fetched around the saved centre)
   const groups = new Map(), mtzs = new Map();
@@ -10833,6 +10865,7 @@ async function deleteStructurePart(S, target) {
     measures = measures.filter(m => m.atoms.every(transferAtom));
     measPend = measPend.filter(transferAtom);
     if (S.menuLbl) { edited.menuLbl = new Set(S.menuLbl); ctxLabelDraw(edited); }
+    if (S.mmHist) edited.mmHist = S.mmHist;          // the built mutation itself goes with the old structure (removeStruct)
     if (supRefSid === S.sid) supRefSid = edited.sid;
     removeStruct(index);
     structs.splice(active, 1);
@@ -11328,6 +11361,7 @@ function bottomUpdate() {
   try { ixBtnSync(); } catch (e) {}
   try { cellInfoSync(); } catch (e) {}
   try { mmTargetSync(); } catch (e) {}
+  try { if (renderMmHist.sid !== (structs[active] || {}).sid) { renderMmHist.sid = (structs[active] || {}).sid; renderMmHist(); } } catch (e) {}     // the history of the structure now active
   const hasSeq = !!($('#seqOn').checked && (seqData.length || ligData.length)), hasIx = ixHas > 0, hasGrp = structs.length > 0, hasIfc = ifcHist.length > 0;
   // the tab shown; btab itself is kept (the user's choice): the interaction list is redrawn when a display setting
   // changes, and while it is briefly empty the tab must not jump to the sequence
@@ -11339,7 +11373,7 @@ function bottomUpdate() {
   if (!mobOn && eff.startsWith('p-')) eff = btab = 'seq';
   if (eff === 'seq' && !hasSeq) eff = hasGrp || !mobOn ? 'grp' : 'p-' + curTab();
   if (eff === 'grp' && !hasGrp && mobOn) eff = 'p-' + curTab();
-  const nMe = nMeas(), hasMm = mmNow(), hasMutR = !!(structs[active] && structs[active].mutRes), hasMut = hasMm || hasMutR;
+  const nMe = nMeas(), hasMm = mmNow() || mmHistOf(structs[active]).length > 0, hasMutR = !!(structs[active] && structs[active].mutRes), hasMut = hasMm || hasMutR;
   if (eff === 'mut' && !hasMut) eff = hasSeq ? 'seq' : hasGrp || !mobOn ? 'grp' : 'p-' + curTab();
   if (eff === 'meas' && !nMe) eff = hasSeq ? 'seq' : hasGrp || !mobOn ? 'grp' : 'p-' + curTab();
   const hasDev = structs.some(S => S.supDev);
@@ -12294,6 +12328,7 @@ function renderSeq() {
   }).join('') + '</div>';
   if (lastFocus) seqMark(lastFocus);
   if (sf.open) { sfSearch(); sfMark(); }
+  try { mmSeqMark(); } catch (e) {}
 }
 function seqRowHtml(s, ci, width) {
   return [s].map(s => {
@@ -13092,7 +13127,7 @@ function setLabelSet(src, c, atomIdx) {
     ap.index = i;
     const key = `${sid}|${ap.chainname}|${ap.resno}|${ap.inscode || ''}`;
     const el = document.createElement('div'); el.className = 'rlbl';
-    const it = {i, key, x: ap.x, y: ap.y, z: ap.z, text: (src === 'mut' && mutLblCur && mutLblCur.get(`${ap.chainname}|${ap.resno}|${ap.inscode || ''}`)) || lblText(ap, src), el, resname: ap.resname, resno: ap.resno, ic: ap.inscode || '', chain: ap.chainname};
+    const it = {i, key, x: ap.x, y: ap.y, z: ap.z, text: ((src === 'mut' || src === 'mmk') && mutLblCur && mutLblCur.get(`${ap.chainname}|${ap.resno}|${ap.inscode || ''}`)) || lblText(ap, src), el, resname: ap.resname, resno: ap.resno, ic: ap.inscode || '', chain: ap.chainname};
     el.textContent = it.text;
     lblDragSetup(it);
     $('#lblLayer').appendChild(el);
@@ -13110,7 +13145,7 @@ function lblNglClear(S) { (S.reps || []).forEach(r => { try { S.comp.removeRepre
 function lblNgl(S) { lblNglClear(S); }
 function lblNglAll() { lblSets.forEach(lblNgl); }
 function labelSetVisible(src, c, on) { const S = c && lblSets.get(`${src}|${c.lblId}`); if (S) { S.on = on; (S.reps || []).forEach(r => r.setVisibility(on)); lblFrame(); } }
-function lblRetext() { lblSets.forEach(S => S.src !== 'mut' && S.items.forEach(it => { const ap = {resname: it.resname, resno: it.resno, inscode: it.ic, chainname: it.chain}; it.text = lblText(ap, S.src); it.el.textContent = it.text; })); lblNglAll(); }
+function lblRetext() { lblSets.forEach(S => S.src !== 'mut' && S.src !== 'mmk' && S.items.forEach(it => { const ap = {resname: it.resname, resno: it.resno, inscode: it.ic, chainname: it.chain}; it.text = lblText(ap, S.src); it.el.textContent = it.text; })); lblNglAll(); }
 function setLblMode(m) {
   lblPref.mode = m === 'fig' ? 'fig' : 'ngl'; $('#lblMode').value = lblPref.mode; lblSavePref();
   document.querySelectorAll('.lblFigOnly').forEach(e => e.style.display = lblFig() ? '' : 'none');
@@ -13136,6 +13171,7 @@ const hexA = (h, a) => h + Math.round(a * 255).toString(16).padStart(2, '0');
 /* text colour of one label: white/black for the background, or the colour of the residue's chain (the cartoon colour,
    including the N→C colouring); on a light background pale colours are darkened so the text stays readable */
 function lblItemColor(S, it, fg) {
+  if (S.src === 'mmk') return '#ff4fd8';      // a built mutation: the pink of its new side chain, whatever the label colouring
   if (lblPref.color !== 'chain') return fg;
   let col = null;
   try {
@@ -13169,7 +13205,7 @@ function lblShown(S) { return S.on && S.comp.visible && stage.compList.includes(
 /* one residue can be labelled by several sources (the clicked selection, the interface, the right-click menu …): only
    one label is drawn, or two slightly different texts ("G17" and "G17(M)") were drawn on top of each other. Mutation
    labels (their own text) come first, then the interface (it carries the chain name), then the rest in order. */
-const LBL_FIRST = {mut: 0, ifc: 1};
+const LBL_FIRST = {mut: 0, mmk: 0, ifc: 1};
 function lblOrdered() { return [...lblSets.values()].sort((a, b) => (LBL_FIRST[a.src] ?? 2) - (LBL_FIRST[b.src] ?? 2)); }
 function lblFrame() {
   const svg = $('#lblLines'); if (!svg) return;
@@ -13242,7 +13278,7 @@ function lblOcclusion() {
       const x = ((v.x + 1) / 2 * W / cs) | 0, y = ((1 - v.y) / 2 * H / cs) | 0;
       let near = Infinity;
       if (x >= 0 && y >= 0 && x < gw && y < gh) near = depth[y * gw + x];
-      it.occ = near < d - 4.5;          // clearly in front (neighbouring atoms of the same stretch are ignored)
+      it.occ = S.src !== 'mmk' && near < d - 4.5;          // clearly in front (neighbouring atoms of the same stretch are ignored); a built mutation's mark is never dimmed
       it.el.style.opacity = it.occ ? '0.25' : '1';
     });
   });
@@ -15684,8 +15720,9 @@ function measDraw() {
   if (measShape) { try { stage.removeComponent(measShape); } catch (e) {} measShape = null; }
   ovlClear('meas');
   // drop measurements whose structure was closed
-  measures = measures.filter(m => m.atoms.every(a => stage.compList.includes(a.comp)));
-  measPend = measPend.filter(a => stage.compList.includes(a.comp));
+  // atoms of a built mutation stay while it is redrawn (its component is made anew); mmMeasDrop removes them with it
+  measures = measures.filter(m => m.atoms.every(a => a.mut || stage.compList.includes(a.comp)));
+  measPend = measPend.filter(a => a.mut || stage.compList.includes(a.comp));
   const here = measHere();
   if (here.some(m => !m.hidden) || measPend.length) {
     const sh = new NGL.Shape('measurements');
@@ -15723,7 +15760,10 @@ function measZoom(m) {
 }
 function measPick(c, ap) {
   const n = +$('#measKind').value || 2;
-  const a = {comp: c, i: ap.index, pos: worldPos(c, ap), tag: atomTag(c, ap), sname: (structs.find(x => x.comp === c) || {}).name || ''};
+  // a residue replaced on the structure: its atoms are those of the new residue (a click on the original's goes there or is refused)
+  const mr = mmMeasRec(c, ap);
+  if (mr && mr.err) return status(mr.err, true);
+  const a = mr || {comp: c, i: ap.index, pos: worldPos(c, ap), tag: atomTag(c, ap), sname: (structs.find(x => x.comp === c) || {}).name || ''};
   if (measPend.some(x => x.comp === c && x.i === a.i)) return status(`${MEAS_KIND[n]}: ${a.tag} はすでに選んでいます。別の原子を選んでください`);
   measPend.push(a);
   if (measPend.length >= n) {
@@ -15739,6 +15779,7 @@ function setMeasMode(on) {
   $('#measBtn').classList.toggle('on', on);
   $('#measKind').style.display = on ? '' : 'none';
   if (on && boxMode) setBoxMode(false);
+  if (mm) mmShow();          // the new side chains can be picked only while measuring
   measDraw();
   status(on ? '測定: オン。原子を順にタップしてください（右の欄で距離・角度・二面角を切り替え。Esc かもう一度押すとオフ）' : '測定: オフ（測った値は残ります。「解析」タブの「測定」で消せます）');
 }
@@ -15798,7 +15839,8 @@ $('#measCopy').onclick = async () => {
   try { await navigator.clipboard.writeText(t); status('測定の一覧をコピーしました（表計算ソフトに貼り付けられます）'); } catch (e) { status('コピーできませんでした', true); }
 };
 /* sessions: atoms are stored by structure name and atom index */
-function measToJSON() { return measures.map(m => m.hidden ? {h: 1, a: m.atoms.map(a => [a.sname, a.i])} : m.atoms.map(a => [a.sname, a.i])); }
+// measurements on a built mutation are left out: the mutation is rebuilt from its history, not stored
+function measToJSON() { return measures.filter(m => !m.atoms.some(a => a.mut)).map(m => m.hidden ? {h: 1, a: m.atoms.map(a => [a.sname, a.i])} : m.atoms.map(a => [a.sname, a.i])); }
 function measFromJSON(list) {
   measures = []; measPend = [];
   (list || []).forEach(item => {
@@ -15815,7 +15857,7 @@ function measFromJSON(list) {
 }
 /* after a structure moves (superposition): refresh positions and values */
 function measRefresh() {
-  measures.forEach(m => { m.atoms.forEach(a => { if (a.comp.structure) a.pos = worldPos(a.comp, a.comp.structure.getAtomProxy(a.i)); }); m.val = measValue(m); });
+  measures.forEach(m => { m.atoms.forEach(a => { if (!a.mut && a.comp.structure) a.pos = worldPos(a.comp, a.comp.structure.getAtomProxy(a.i)); }); m.val = measValue(m); });
   if (measures.length || measPend.length) measDraw();
 }
 
@@ -16850,10 +16892,13 @@ const MM_DATA = {"ALA":{"geo":[["CB","N","C","CA",1.52,109.5,122.69]]},"ARG":{"g
 const MM_R = {C: 1.7, N: 1.55, O: 1.52, S: 1.8, SE: 1.9, P: 1.8};
 const MM_POS = {ARG: ['NE', 'NH1', 'NH2'], LYS: ['NZ'], HIS: []}, MM_NEG = {ASP: ['OD1', 'OD2'], GLU: ['OE1', 'OE2']};
 let mm = null;   // {S, to, sites: [{ri, res: {ch, resno, ins, from}, bb, rots: [...], pick, rsa, orig}], cur, comp, shape}
-function mmClear(keepPanel) {
+function mmClear(keepPanel, keepKey) {
   const back = mm && mm.hidMut ? mm.S : null;
-  if (mm) { [mm.comp, mm.shape].forEach(c => { if (c) try { stage.removeComponent(c); } catch (e) {} }); mmEnvClear(); mmOrigClear(); }
+  if (mm) { [mm.comp, mm.shape].forEach(c => { if (c) try { stage.removeComponent(c); } catch (e) {} }); mmEnvClear(); mmOrigClear(); mmMarkClear(); }
   mm = null;
+  mmMeasDrop(keepKey);
+  mmSeqMark();
+  try { renderMmHist(); } catch (e) {}
   if (back && back.mutRes) { try { mutClearDraw(back); mutDraw(back); } catch (e) {} }
   if (!keepPanel) { const r = $('#mmRes'); if (r) r.innerHTML = ''; }
   try { bottomUpdate(); } catch (e) {}
@@ -17005,12 +17050,17 @@ function mmScoreSite(st, s, to, skip, others) {
 }
 function mmRun(spec) {
   if (!comp) return status('先に構造を開いてください', true);
-  const S = structs[active], st = comp.structure, T = mmTarget(spec);
+  const T = mmTarget(spec);
   if (T.err) return status(T.err, true);
-  const {r, to} = T, first = mmSite(st, r, to);
+  mmRunAt(structs[active], T.r, T.to, $('#mmAll').checked);
+}
+/* build the change on residue r of structure S; picks (from the history or a session) are the chosen rotamers by
+   site, as their χ angles; quiet = no view change (a session restores its own view) */
+function mmRunAt(S, r, to, all, picks, quiet) {
+  const st = S.comp.structure, first = mmSite(st, r, to);
   if (!first) return status('この残基は主鎖の原子がそろっていないので置き換えられません', true);
   const sites = [first];
-  if ($('#mmAll').checked) mmCopies(st, st.getResidueProxy(r)).forEach(ri => { const s = mmSite(st, ri, to); if (s) sites.push(s); });
+  if (all) mmCopies(st, st.getResidueProxy(r)).forEach(ri => { const s = mmSite(st, ri, to); if (s) sites.push(s); });
   const skip = new Set(sites.map(s => s.ri));
   // place the copies one after another (each sees the ones placed before it), then score every copy again against all
   // the others, so that copies facing each other across an interface see each other's new side chains
@@ -17030,20 +17080,26 @@ function mmRun(spec) {
       if (mx) s.rsa = tot / mx;
     } catch (e) {}
   });
-  mmClear(true);
-  mutDropFocus();          // as with 「位置を調べる」: the residue clicked before is put away; only the new side chains stand out
+  if (picks) sites.forEach(x => { const c = picks[mmSiteKey(x)]; if (!c) return; const k = x.rots.findIndex(R => R.chis.length === c.length && R.chis.every((v, j) => Math.abs(v - c[j]) < 0.05)); if (k >= 0) x.pick = k; });
+  const key = `${S.sid}|${mmSiteKey(first)}|${to}|${sites.length > 1 ? 1 : 0}`;
+  mmMeasDropped = 0;
+  mmClear(true, key);
+  const dropped = mmMeasDropped;
+  if (S === structs[active]) mutDropFocus();          // as with 「位置を調べる」: the residue clicked before is put away; only the new side chains stand out
   // the thick coloured sticks and labels of 「一覧で調べる」 would cover the original residue: put them away while the
   // built mutation is shown, and bring them back with 「リセット」
   const hidMut = !!(S.mutReps && S.mutReps.length);
   if (hidMut) mutClearDraw(S);
-  mm = {S, to, sites, cur: 0, envReps: [], hidMut};
+  mm = {S, to, sites, cur: 0, envReps: [], hidMut, key, all: !!all};
+  mmHistAdd();
   mmRender(); mmShow();
-  try {
+  if (!quiet) try {
     const sel = sites.map(x => `(${x.res.resno - 4}-${x.res.resno + 4}:${x.res.ch} and /0)`).join(' or ');   // a little of the chain on each side, so the view is not too tight
     comp.autoView(new NGL.Selection(`(${sel}) and not hydrogen`).string, 600);
   } catch (e) {}
   btab = 'mut'; try { bottomUpdate(); } catch (e) {}
-  oplog(`変異を作成: ${mmLabel(first)}${sites.length > 1 ? `（同じ配列の Chain ${sites.slice(1).map(s => s.res.ch).join('・')} にも）` : ''}`);
+  if (!quiet) oplog(`変異を作成: ${mmLabel(first)}${sites.length > 1 ? `（同じ配列の Chain ${sites.slice(1).map(s => s.res.ch).join('・')} にも）` : ''}`);
+  if (dropped) status(`前の変異の側鎖の測定 ${dropped} 件を消しました（表示する変異を切り替えたため）`);
 }
 function mmZoom(x) {
   if (!x || !mm || !mm.S || !mm.S.comp) return;
@@ -17076,24 +17132,25 @@ function mmRender() {
   const el = $('#mmRes'); if (!el || !mm) return;
   const s = mm.sites[mm.cur], R = s.rots, multi = mm.sites.length > 1;
   const sum = x => { const b = x.rots[x.pick]; if (!b) return '側鎖なし'; return `${b.clashes.length ? `<span class="bad">ぶつかり ${b.clashes.length}（最大 ${b.worst.toFixed(1)} Å）</span>` : 'ぶつかりなし'} ・ 極性の相手 ${b.polar.length} ・ 塩橋 ${b.salt.length}${x.rsa !== null ? ` ・ 露出 ${Math.round(x.rsa * 100)}%` : ''}（元の ${esc(x.res.from[0] + x.res.from.slice(1).toLowerCase())}：極性の相手 ${x.orig.polar.length} ・ 塩橋 ${x.orig.salt.length}）`; };
-  el.innerHTML = `<div class="mmh"><b>${esc(multi ? `${AA3[s.res.from] || '?'}${s.res.resno}${s.res.ins}${AA3[mm.to] || '?'}（Chain ${mm.sites.map(x => x.res.ch).join('・')}）` : mmLabel(s))}</b>　<button id="mmClose" title="作った変異と周りの表示をすべて消して、最初の状態に戻します">リセット</button>　<label class="small" title="置き換えた側鎖から「周囲の範囲」（表示・出力タブの ③）以内にある残基・水・リガンドをスティックとラベルで表示します"><input type="checkbox" id="mmEnv"${mmEnvOn ? ' checked' : ''}> 周りの原子も表示（${+$('#focusR').value || 5} Å）</label>　<label class="small" title="置き換える前の元の側鎖を灰色の細いスティックで重ねて表示し、元の側鎖が作っていた水素結合・塩橋を水色の線で表示します"><input type="checkbox" id="mmOrig"${mmOrigOn ? ' checked' : ''}> 元の残基も表示</label></div>
+  el.innerHTML = `<div class="mmh"><b>${esc(multi ? `${AA3[s.res.from] || '?'}${s.res.resno}${s.res.ins}${AA3[mm.to] || '?'}（Chain ${mm.sites.map(x => x.res.ch).join('・')}）` : mmLabel(s))}</b>　<button id="mmClose" title="作った変異と周りの表示をすべて消して、最初の状態に戻します">リセット</button>　<label class="small" title="置き換えた側鎖から「周囲の範囲」（表示・出力タブの ③）以内にある残基・水・リガンドをスティックとラベルで表示します"><input type="checkbox" id="mmEnv"${mmEnvOn ? ' checked' : ''}> 周りの原子も表示（${+$('#focusR').value || 5} Å）</label>　<label class="small" title="置き換える前の元の側鎖を灰色の細いスティックで重ねて表示し、元の側鎖が作っていた水素結合・塩橋を水色の線で表示します"><input type="checkbox" id="mmOrig"${mmOrigOn ? ' checked' : ''}> 元の残基も表示</label>　<label class="small" title="置き換えた残基に、変異の名前のラベルと Cα の位置の半透明の球を付けます（引いて見ても場所が分かるように）。配列の帯でもピンクの枠で示します"><input type="checkbox" id="mmMark"${mmMarkOn ? ' checked' : ''}> 目印</label></div>
     ${multi ? `<div class="small" style="margin:2px 0 4px">同じ配列の異なる Chain の同じ残基も置き換えています。行を押すと、その Chain のロタマーの表に切り替わります。</div>
     <table class="mmt mms">${mm.sites.map((x, k) => `<tr data-s="${k}" class="${k === mm.cur ? 'on' : ''}"><td><label title="この Chain の置き換えた側鎖を表示する／隠す"><input type="checkbox" data-v="${k}"${x.hidden ? '' : ' checked'}> 表示</label></td><td><button data-z="${k}" title="この Chain の置き換えた残基にズームします">ズーム</button></td><td><b>Chain ${esc(x.res.ch)}</b></td><td>${sum(x)}</td></tr>`).join('')}</table>` : ''}
     <div class="small" style="margin-top:4px">${multi ? `<b style="margin-right:.35em">Chain ${esc(s.res.ch)}：</b>` : ''}${mmNotes(s).map(esc).join('<br>')}</div>
     ${R.length > 1 ? `<div style="overflow-x:auto"><table class="mmt"><tr><th></th><th>出現頻度</th><th>ぶつかり</th><th>最大の重なり</th><th>極性の相手</th><th>塩橋</th><th>側鎖の角度 χ</th></tr>
     ${R.slice(0, 12).map((x, i) => `<tr data-i="${i}" class="${i === s.pick ? 'on' : ''}"><td>${i + 1}</td><td>${Math.round(x.freq * 100)}%</td><td>${x.clashes.length ? '<span class="bad">' + x.clashes.length + '</span>' : '0'}</td><td>${x.worst ? x.worst.toFixed(1) + ' Å' : '—'}</td><td>${x.polar.length}</td><td>${x.salt.length}</td><td>${x.chis.map(c => Math.round(c)).join(', ')}</td></tr>`).join('')}</table></div>
     <div class="small">行を押すとそのロタマーを表示します。並びは、ぶつかりの少ない順・重なりの小さい順・出現頻度の高い順です。${multi ? '<span>ほかの Chain の置き換えた側鎖は、それぞれ表の 1 番目の向きとして判定しています。</span>' : ''}</div>` : ''}`;
-  $('#mmClose').onclick = () => { mmClear(); status('作った変異をリセットしました'); };
+  $('#mmClose').onclick = () => { mmMeasDropped = 0; mmClear(); status(mmMeasDropped ? `作った変異をリセットしました（その側鎖の測定 ${mmMeasDropped} 件も消しました）` : '作った変異をリセットしました'); };
   $('#mmOrig').onchange = e => { mmOrigOn = e.target.checked; try { localStorage.setItem('pdv_mm_orig', mmOrigOn ? '1' : '0'); } catch (e2) {} mmOrigDraw(); };
   $('#mmEnv').onchange = e => { mmEnvOn = e.target.checked; try { localStorage.setItem('pdv_mm_env', mmEnvOn ? '1' : '0'); } catch (e2) {} mmEnvDraw(); };
   el.querySelectorAll('tr[data-s]').forEach(tr => tr.onclick = e => {
     const v = e.target.closest('input[data-v]'), z = e.target.closest('button[data-z]');
-    if (v) { mm.sites[+v.dataset.v].hidden = !v.checked; mmShow(); return; }
+    if (v) { mm.sites[+v.dataset.v].hidden = !v.checked; mmShow(); mmSeqMark(); return; }
     if (z) { mmZoom(mm.sites[+z.dataset.z]); return; }
     if (e.target.closest('label')) return;
     mm.cur = +tr.dataset.s; mmRender();
   });
-  el.querySelectorAll('tr[data-i]').forEach(tr => tr.onclick = () => { s.pick = +tr.dataset.i; mmShow(); mmRender(); });
+  el.querySelectorAll('tr[data-i]').forEach(tr => tr.onclick = () => { s.pick = +tr.dataset.i; mmHistAdd(); mmShow(); mmRender(); });
+  $('#mmMark').onchange = e => { mmMarkOn = e.target.checked; try { localStorage.setItem('pdv_mm_mark', mmMarkOn ? '1' : '0'); } catch (e2) {} mmMarkDraw(); };
 }
 /* show the chosen rotamer of every site: the new residues as sticks (pink carbons), clashes as red rods, polar partners
    as yellow rods */
@@ -17103,26 +17160,31 @@ async function mmShow() {
   mm.comp = mm.shape = null;
   const f8 = v => v.toFixed(3).padStart(8);
   let k = 0;
-  const vis = mm.sites.filter(s => !s.hidden);
+  const vis = mm.sites.filter(s => !s.hidden), amap = [];
   const pdb = vis.map(s => {
-    const R = s.rots[s.pick], atoms = [['N', s.bb.N], ['CA', s.bb.CA], ['C', s.bb.C], ...(s.bb.O ? [['O', s.bb.O]] : []), ...(R ? R.atoms : (mm.to === 'ALA' && s.bb.CB ? [['CB', s.bb.CB]] : []))];
+    const atoms = mmSiteAtoms(s);
+    atoms.forEach(([n]) => amap.push({si: mm.sites.indexOf(s), an: n}));     // atom k of the mutant file → site and atom name (chain names may be cut to one letter there)
     return atoms.map(([n, p]) => `ATOM  ${String(++k).padStart(5)} ${(n.length < 4 ? ' ' + n : n).padEnd(4)} ${mm.to} ${s.res.ch.slice(0, 1) || 'A'}${String(s.res.resno).padStart(4)}${(s.res.ins || ' ').slice(0, 1)}   ${f8(p[0])}${f8(p[1])}${f8(p[2])}  1.00  0.00          ${mmEl(n).padStart(2)}`).join('\n');
   }).join('\n') + '\nEND\n';
   try {
-    if (!vis.length) { mmEnvDraw(); return; }
-    const st = await NGL.autoLoad(new Blob([pdb], {type: 'text/plain'}), {ext: 'pdb', name: 'mutant'});
-    if (!mm) return;
-    mm.comp = stage.addComponentFromObject(st);
-    mm.comp.addRepresentation('licorice', {color: 'element', colorValue: 0xff4fd8, radiusScale: 0.8 * stickK, disablePicking: true});
+    if (!vis.length) { mmEnvDraw(); mmMarkDraw(); mmMeasSync(); return; }
+    const want = mm, seq = mm.seq = (mm.seq || 0) + 1, st = await NGL.autoLoad(new Blob([pdb], {type: 'text/plain'}), {ext: 'pdb', name: 'mutant'});
+    if (mm !== want || mm.seq !== seq) return;      // a newer redraw (another rotamer, measuring switched) has started
+    if (mm.comp) try { stage.removeComponent(mm.comp); } catch (e) {}     // two quick redraws: keep only the last
+    mm.comp = stage.addComponentFromObject(st); mm.amap = amap;
+    // the new atoms can be picked only while measuring: a plain click would select a residue of a structure that is not in the list
+    mm.comp.addRepresentation('licorice', {color: 'element', colorValue: 0xff4fd8, radiusScale: 0.8 * stickK, disablePicking: !measOn});
     const sh = new NGL.Shape('mutant-contacts'); let any = false;
     vis.forEach(s => {
       const R = s.rots[s.pick]; if (!R) return;
       R.clashes.forEach(c => { sh.addCylinder(c.p, c.q, [1, 0.15, 0.15], 0.1); any = true; });
       [...R.polar, ...R.salt].forEach(c => { if (c.p && c.q) { sh.addCylinder(c.p, c.q, [1, 0.85, 0.2], 0.05); any = true; } });
     });
+    if (mm.shape) try { stage.removeComponent(mm.shape); } catch (e) {}
+    mm.shape = null;
     if (any) { mm.shape = stage.addComponentFromObject(sh); mm.shape.addRepresentation('buffer'); }
   } catch (e) { status('変異の表示に失敗: ' + (e.message || e), true); }
-  mmEnvDraw(); mmOrigDraw();
+  mmEnvDraw(); mmOrigDraw(); mmMarkDraw(); mmMeasSync();
 }
 /* the original side chains (before the change) for comparison: thin grey sticks, and the polar contacts they made as
    light-blue rods */
@@ -17169,6 +17231,125 @@ function mmEnvDraw() {
   try { mm.envReps = sticksByChain(idx, {radiusScale: 0.6 * stickK}); } catch (e) { mm.envReps = []; }
   try { setLabelSet('mm', comp, lab); } catch (e) {}
 }
+/* ---------- built mutations: marks, history and measurements ----------
+   The new side chains are a separate component drawn over the structure, so on their own they are hard to find when
+   the view is zoomed out: a label with the change (A:R51A) on the Cα, a see-through ball there and a frame in the
+   sequence strip show where they are. Every change built is kept per structure (S.mmHist, in sessions) with the
+   rotamers chosen, and is built again from it on demand (building is fast, so no coordinates are stored). */
+const mmSiteKey = x => `${x.res.ch}|${x.res.resno}|${x.res.ins}`;
+function mmSiteAtoms(x) {
+  const R = x.rots[x.pick];
+  return [['N', x.bb.N], ['CA', x.bb.CA], ['C', x.bb.C], ...(x.bb.O ? [['O', x.bb.O]] : []), ...(R ? R.atoms : (mm.to === 'ALA' && x.bb.CB ? [['CB', x.bb.CB]] : []))];
+}
+var mmMarkOn = (() => { try { return localStorage.getItem('pdv_mm_mark') !== '0'; } catch (e) { return true; } })();
+function mmMarkClear() {
+  if (!mm) return;
+  if (mm.mark) { try { stage.removeComponent(mm.mark); } catch (e) {} mm.mark = null; }
+  try { if (mm.S && mm.S.comp) setLabelSet('mmk', mm.S.comp, null); } catch (e) {}
+}
+function mmMarkDraw() {
+  if (!mm) return;
+  mmMarkClear(); mmSeqMark();
+  const vis = mm.sites.filter(x => !x.hidden);
+  if (!mmMarkOn || !vis.length || !mm.S.comp || !stage.compList.includes(mm.S.comp)) return;
+  const sh = new NGL.Shape('mutant-marks');
+  vis.forEach(x => sh.addSphere(x.bb.CA, [1, 0.31, 0.85], 2.6, mmLabel(x)));
+  mm.mark = stage.addComponentFromObject(sh);
+  // not pickable: the ball covers N, C and Cβ, which must stay clickable (and measurable) through it
+  mm.mark.addRepresentation('buffer', {opacity: 0.3, disablePicking: true});
+  const st = mm.S.comp.structure, lab = [], text = new Map(), multi = mm.sites.length > 1;
+  vis.forEach(x => {
+    st.eachAtom(a => { if (a.atomname === 'CA' && a.residueIndex === x.ri) lab.push(a.index); }, new NGL.Selection(`${x.res.resno}${x.res.ins ? '^' + x.res.ins : ''}:${x.res.ch} and /0`));
+    text.set(mmSiteKey(x), `${AA3[x.res.from] || '?'}${x.res.resno}${x.res.ins}${AA3[mm.to] || '?'}` + (multi || lblPref.chain === 'on' ? `(${x.res.ch})` : ''));
+  });
+  mutLblCur = text;
+  try { setLabelSet('mmk', mm.S.comp, lab); } finally { mutLblCur = null; }
+}
+function mmSeqMark() {
+  const box = $('#seq'); if (!box) return;
+  box.querySelectorAll('i.mmk').forEach(e => e.classList.remove('mmk'));
+  if (!mm || !mmMarkOn) return;
+  mm.sites.forEach(x => { if (x.hidden) return; const e = box.querySelector(`i[data-k="${CSS.escape(`${mm.S.sid}|${x.res.ch}|${x.res.resno}|${x.res.ins}`)}"]`); if (e) e.classList.add('mmk'); });
+}
+function mmHistOf(S) { return (S && S.mmHist) || []; }     // a declaration: bottomUpdate runs before this line on start
+const mmHistId = h => `${h.ch}|${h.no}|${h.ic}|${h.to}|${h.all ? 1 : 0}`;
+const mmHistName = h => `${h.all ? '' : h.ch + ':'}${AA3[h.from] || '?'}${h.no}${h.ic}${AA3[h.to] || '?'}${h.all ? `（Chain ${h.chs.join('・')}）` : ''}`;
+// the shown change into the history: a new one first, the one already there (another rotamer picked) kept in its place
+function mmHistAdd() {
+  if (!mm) return;
+  const S = mm.S, f = mm.sites[0].res, e = {ch: f.ch, no: f.resno, ic: f.ins, from: f.from, to: mm.to, all: mm.sites.length > 1, chs: mm.sites.map(x => x.res.ch), picks: {}};
+  mm.sites.forEach(x => { const R = x.rots[x.pick]; if (R && R.chis.length) e.picks[mmSiteKey(x)] = R.chis; });
+  const H = S.mmHist = mmHistOf(S), k = H.findIndex(h => mmHistId(h) === mmHistId(e));
+  if (k >= 0) H[k] = e; else H.unshift(e);
+  if (H.length > MM_HIST_MAX) H.length = MM_HIST_MAX;
+  renderMmHist();
+}
+const MM_HIST_MAX = 20;
+function renderMmHist() {
+  const el = $('#mmHist'); if (!el) return;
+  const S = structs[active], H = mmHistOf(S), cur = mm && mm.S === S ? mmHistId(mmHistOf(S).find(h => mmHistId(h) === mmHistId({ch: mm.sites[0].res.ch, no: mm.sites[0].res.resno, ic: mm.sites[0].res.ins, to: mm.to, all: mm.sites.length > 1})) || {}) : '';
+  el.innerHTML = H.length > 1 || (H.length === 1 && mmHistId(H[0]) !== cur) ? `<details open><summary class="small">置き換えた変異の履歴（${H.length} 件）</summary>` + H.map((h, i) => {
+    const on = mmHistId(h) === cur;
+    return `<div class="mh${on ? ' on' : ''}" data-i="${i}"><button data-k="use" title="この変異を、選んだロタマーのまま構造上にもう一度作ります"${on ? ' disabled' : ''}>${on ? '表示中' : '表示'}</button><span class="t">${esc(mmHistName(h))}</span><button data-k="del" title="履歴から消します（表示中の変異はそのまま残ります）">✕</button></div>`;
+  }).join('') + '</details>' : '';
+}
+$('#mmHist').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'), row = e.target.closest('.mh'); if (!b || !row) return;
+  const S = structs[active], H = mmHistOf(S), i = +row.dataset.i, h = H[i]; if (!h) return;
+  if (b.dataset.k === 'del') { H.splice(i, 1); renderMmHist(); try { bottomUpdate(); } catch (er) {} return; }
+  mmHistShow(S, h);
+});
+function mmHistShow(S, h, quiet) {
+  if (!S || !S.comp || !h) return;
+  let r = null;     // eachResidue hands the same proxy round, so its values are copied
+  S.comp.structure.eachResidue(x => { if (r === null && x.chainname === h.ch && x.resno === h.no && (x.inscode || '') === (h.ic || '')) r = {index: x.index, resname: x.resname}; }, new NGL.Selection('/0 and protein'));
+  if (!r) return status(`${h.ch}:${h.no}${h.ic} の残基が構造にありません`, true);
+  if (r.resname !== h.from) return status(`${h.ch}:${h.no}${h.ic} は ${r.resname} で、履歴の ${h.from} と違います`, true);
+  mmRunAt(S, r.index, h.to, h.all, h.picks, quiet);
+}
+/* measurements on the new side chains: their atoms are kept as {key of the change, site, atom name}, so they follow
+   another rotamer (positions and values are worked out again) and go when the change is reset or replaced */
+function mmMeasRec(c, ap) {
+  if (!mm || !c) return null;
+  let si = -1, an = ap.atomname;
+  if (mm.comp && c === mm.comp) { const m = mm.amap && mm.amap[ap.index]; if (!m) return null; si = m.si; an = m.an; }
+  else if (c === mm.S.comp) { si = mm.sites.findIndex(x => !x.hidden && x.ri === ap.residueIndex); if (si < 0) return null; }
+  else return null;
+  const x = mm.sites[si], k = mm.amap ? mm.amap.findIndex(m => m.si === si && m.an === an) : -1;
+  if (!mm.comp) return {err: '置き換えた側鎖を描き直しています。少し待ってから選んでください'};
+  if (k < 0) return {err: `${x.res.ch}:${resLabel3(x.res.from)}${x.res.resno}${x.res.ins} ${an} は置き換える前の側鎖の原子です。置き換えた側鎖（ピンク）の原子を選んでください`};
+  const p = mmSiteAtoms(x).find(a => a[0] === an)[1], sn = structs.length > 1 ? `${mm.S.name} ` : '';
+  return {comp: mm.comp, i: k, pos: [...p], tag: `${sn}${x.res.ch}:${resLabel3(x.res.from)}${x.res.resno}${x.res.ins}→${resLabel3(mm.to)} ${an}（変異）`, sname: mm.S.name, mut: {key: mm.key, si, an}};
+}
+// after a redraw: follow the rotamer now shown; a measurement whose atom is gone (site hidden, atom not in the new residue) is removed
+function mmMeasSync() {
+  if (!mm) return;
+  let gone = 0;
+  const fix = a => {
+    if (!a.mut || a.mut.key !== mm.key) return true;
+    const x = mm.sites[a.mut.si], k = x && !x.hidden && mm.amap ? mm.amap.findIndex(m => m.si === a.mut.si && m.an === a.mut.an) : -1;
+    if (k < 0 || !mm.comp) return false;
+    a.comp = mm.comp; a.i = k; a.pos = [...mmSiteAtoms(x).find(t => t[0] === a.mut.an)[1]];
+    return true;
+  };
+  const any = measures.some(m => m.atoms.some(a => a.mut)) || measPend.some(a => a.mut);
+  if (!any) return;
+  measures = measures.filter(m => { const ok = m.atoms.every(fix); if (!ok) gone++; else m.val = measValue(m); return ok; });
+  measPend = measPend.filter(fix);
+  measDraw();
+  if (gone) status(`置き換えた側鎖の測定 ${gone} 件を消しました（その原子が今の表示にありません）`);
+}
+// measurements on a change that is no longer shown are removed; returns how many
+function mmMeasDrop(keepKey) {
+  const keep = a => !a.mut || (keepKey && a.mut.key === keepKey);
+  const n = measures.filter(m => !m.atoms.every(keep)).length;
+  if (!n && measPend.every(keep)) return 0;
+  measures = measures.filter(m => m.atoms.every(keep)); measPend = measPend.filter(keep);
+  try { measDraw(); } catch (e) {}
+  mmMeasDropped += n;
+  return n;
+}
+var mmMeasDropped = 0;
 $('#mmRun').onclick = () => mmRun();
 $('#mutTxt').addEventListener('input', () => { try { mmTargetSync(); } catch (e) {} });
 /* from a card of 「変異の位置」: the same change built on the structure (all copies) */

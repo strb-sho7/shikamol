@@ -191,7 +191,11 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     `sasaOf` on transformed coordinates; "加えて解析" calls `buildSymStruct([{i, ch}])`, then `queueIfc`). Added copies keep
     their operator matrix in `S.symBuilt[].m`; `symTwoFold` / `markTwins` mark the turned-round pairs of a 2-fold
     interface (`e.sym2`, shown once with `e.ui.fold2`), and `ifcSymNote` names the operators.
-  - Mutations: `mutRun`, mutagenesis.
+  - Mutations: `mutRun`, mutagenesis. Built on the structure (`mm`, `mmRun` → `mmRunAt(S, r, to, all, picks, quiet)`; `mm.key` = sid|ch|resno|ins|to|copies):
+    marks (`mmMarkDraw`: label source `mmk`, pink and never dimmed, a see-through ball at Cα, `mmSeqMark` class `mmk` in the sequence strip; `#mmMark`, `pdv_mm_mark`),
+    history `S.mmHist` (`mmHistAdd`, `renderMmHist`, `mmHistShow`; rotamers kept as χ in `picks`; sessions `mmHist`, `mmOn`; rebuilt in `afterMove`),
+    measurements on new atoms (`mmMeasRec` in `measPick`: atom kept as `a.mut` {key, si, an}, `mm.amap` maps the mutant file's atoms; `mmMeasSync` after each
+    redraw, `mmMeasDrop` in `mmClear`; the mutant is pickable only while measuring; not in `measToJSON`).
   - Measurements (`measPick`, `measDraw`, `measMarked`: a click on a measurement ball gives its atom; `measZoom` from a list row; measurements of every structure are drawn and listed together, for comparing structures; the owner did not want them switched with the active structure); the right-click menu ("the menu"); share links (`packLink`).
   - 2D interaction diagrams: the section "2D 相互作用図（ShikaPlot）" (`#dnaMapTarget`, filled by `fillMapTargets`)
     picks the partner. `ligMapData(comps, cut)` analyses one ligand copy or a group of bonded ligand residues (`ligGroups`), plus
