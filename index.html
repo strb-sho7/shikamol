@@ -4262,17 +4262,15 @@ function morphFadeOn() {
 }
 function morphFadeSet(t) {
   const S = mo.S; if (!S) return;
-  /* sliding, the fade is over by half way (and begins there for one coming in): far from its place the ligand is not
-     seen, where it would pass through the protein, and going out is coming in played backwards */
-  const sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
-  const on = S.visible !== false, o = mo.slide ? 1 - sm(t / 0.5) : 1 - t;
+  /* Sliding, the fade stays even over the whole way and the ligand moves slowly near its place, faster far from it
+     (t²). A fade over by half way, with the way made meanwhile, was tried; the owner preferred this one. */
+  const on = S.visible !== false, o = 1 - t;
   (mo.tw || []).forEach(([, r]) => { try { r.setParameters({opacity: Math.max(0.02, o)}); r.setVisibility(o > 0.02); } catch (e) {} });
   (mo.ghost || []).forEach(x => {
-    const op = x.d ? sm((t - 0.5) / 0.5) : t, show = on && op > 0.02 && mo.ref && mo.ref.visible === false;   // a reference on show draws its ligand itself
+    const op = t, show = on && op > 0.02 && mo.ref && mo.ref.visible === false;   // a reference on show draws its ligand itself
     try {
       if (show) x.reps.forEach(([, r]) => r.setParameters({opacity: op}));
-      if (x.d) { const k = MORPH_SLIDE * Math.min(1, 2 * (1 - t)) ** 1.5;   // the way is made while it can be seen
-         x.g.setPosition([x.d[0] * k, x.d[1] * k, x.d[2] * k]); }
+      if (x.d) { const k = MORPH_SLIDE * (1 - t) * (1 - t);  x.g.setPosition([x.d[0] * k, x.d[1] * k, x.d[2] * k]); }
       x.g.setVisibility(show);
     } catch (e) {}
   });
@@ -4308,7 +4306,7 @@ function morphSet(t) {
     morphTidy(c, mo.con, t);
     morphTidy(c, mo.conF, t, 600);       // chain ends without a partner swing in as a whole, which takes many more passes; they are few
   }
-  if (t > 0 && mo.slide) for (const {g, d} of mo.slide) { const k = MORPH_SLIDE * Math.min(1, 2 * t) ** 1.5; for (const x of g) for (let i = x.i; i < x.i + x.n; i++) { c[3 * i] += d[0] * k; c[3 * i + 1] += d[1] * k; c[3 * i + 2] += d[2] * k; } }
+  if (t > 0 && mo.slide) for (const {g, d} of mo.slide) { const k = MORPH_SLIDE * t * t; for (const x of g) for (let i = x.i; i < x.i + x.n; i++) { c[3 * i] += d[0] * k; c[3 * i + 1] += d[1] * k; c[3 * i + 2] += d[2] * k; } }
   morphBonds(t === 0 ? null : c);
   /* the sticks of clicked residues are representations and move along; the dashed interaction lines are a fixed
      drawing, so they are hidden while the atoms are away from where the lines were made */
