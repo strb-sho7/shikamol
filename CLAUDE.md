@@ -28,6 +28,7 @@ It is published with GitHub Pages at https://strb-sho7.github.io/shikamol/ from 
 | `pymol-session.js` | A worker started by `openPymolSession`: reads PyMOL `.pse` sessions (pickle records read as data, never executed). |
 | `dssp-worker.js`, `dssp.wasm` | A worker that assigns secondary structure with DSSP (`calculateSecondaryStructure`). |
 | `dssp-source/` | Source of `dssp.wasm` (adapted from MDTraj's DSSP code, LGPL 2.1) and how to rebuild it with Zig. |
+| `apbs-wasm/` | Notes and build script from a trial of APBS and PDB2PQR in the browser (WebAssembly, Pyodide); not used by the app. |
 | `paper/` | Scripts for the figures of the paper about ShikaMol (not part of the app). |
 | `ngl.js` | NGL Viewer, minified, unchanged. Read it only with `grep -o ".\{200\}name.\{200\}" ngl.js`. |
 | `README.md`, `README.ja.md` | Feature list (English, Japanese). **Update both** when a feature is added or changed. |
