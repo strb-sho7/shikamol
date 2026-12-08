@@ -134,7 +134,7 @@ In the "Display & export" tab, open "⑤ Save & share" and press "🔗 Share thi
     - "Marks" puts a pink label naming the change (R51A) and a see-through ball at the Cα on each replaced residue, and frames it in pink in the sequence strip, so it is found when zoomed out
     - Atoms of the new side chains can be measured ("A:Arg51→Ala CB (mutant)" in the list); another rotamer updates the values, and resetting or switching to another mutation removes those measurements. Atoms of the original side chain of a replaced residue cannot be picked
     - Every mutation built is kept in "Built mutations" with the rotamers chosen and can be built again with "Show"; the history and the mutation on show are saved in sessions (measurements on new side chains are not)
-    - The main chain and the surroundings stay fixed; this is not a ΔΔG prediction
+    - The main chain and the surroundings stay fixed and the structure is not optimised; this is not a ΔΔG prediction. The result always carries a caution: a model for reference only, which may differ from the real mutant, to be checked with other methods
   - **List and examine**: write several mutations, one per line; without building them, each position is evaluated from the original structure and listed (each card can then be built on the structure one by one)
     - The positions of the list (R51A, p.Arg51Ala, …) are shown on the structure; the original residues are checked against the structure, and the right numbering offset is suggested when they do not match
     - Burial, secondary structure, conservation and interactions are listed for each position, with points the structure raises (a charge brought into a buried site, Pro inside a helix, a broken disulfide or salt bridge, …)
