@@ -1204,7 +1204,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <label><input type="checkbox" id="mutShow" checked> 3D表示</label>
     <button id="mutSelAll" title="変異の位置をまとめて選択し、それぞれの相互作用を分子表示画面に出します">まとめて選択</button>
     <button id="mutCopy">表をコピー（TSV）</button>
-  </div><div id="mutList"></div></div></div><div id="spane"><div class="oph"><button id="scnAdd">＋ 今の表示を追加</button><button id="scnSpin" title="その場で回転するだけのシーンを追加します（角度・秒数・向きは行の中で変えられます）">＋ 回転を追加</button><button id="scnClear">すべて消す</button><span class="small" title="PgUp／PgDn で前後のシーンに移れます">名前を押すとその表示に移動（選択を示す青いハイライトは動画・画像には表示されません）</span></div><div id="vidBar"><b>🎥 動画</b><span class="small">チェックしたシーンを上から順に</span><label title="次のシーンへ移るのにかける時間">移動 <input type="number" id="vidMove" value="2" min="0.2" max="20" step="0.5"> 秒</label><label title="各シーンで止まっている時間">停止 <input type="number" id="vidHold" value="1.5" min="0" max="30" step="0.5"> 秒</label><label title="動画の大きさ。16:9 は分子表示画面の中に横長の枠をとって録画します">サイズ <select id="vidSize"><option value="1920x1080">1920×1080（16:9）</option><option value="1280x720">1280×720（16:9）</option><option value="view">画面のまま</option></select></label><label title="図用ラベル・測定値・スケールバーを動画に入れます"><input type="checkbox" id="vidLbl" checked> ラベルも入れる</label><span class="small" id="vidTotal" title="移動・停止・回転の時間の合計（表面などの計算を待つと少し長くなります）"></span><button id="vidPlay" title="録画せずに、動画と同じ流れで再生します">▶ 通して再生</button><button id="vidRec" class="pri" title="チェックしたシーンを順に再生しながら録画し、動画ファイルとして保存します（Esc で中止）">● 動画に書き出す</button></div><div id="scnList"></div></div><div id="mpane"><div class="oph"><button id="measCopy">一覧をコピー</button><button id="measAll">すべて隠す</button><button id="measClear">すべて消す</button><span class="small">分子表示画面右上の「📏 測定」を押して原子をタップすると、ここに並びます</span></div><div id="measList"></div></div><div id="dpane"><div class="oph"><select id="devSel" title="どの重ね合わせを見るか（動かした構造 → 基準）"></select><select id="devKind" title="Cα 距離：対応する残基の Cα 原子どうしの距離。主鎖 RMSD：対応する残基の N・Cα・C・O の 4 原子（両方にあるもの）の RMSD"><option value="ca">Cα 距離</option><option value="bb">主鎖 RMSD</option></select><select id="devScope" title="重ね合わせを一部の Chain だけで行ったときに、グラフと集計に入れる範囲。ほかの Chain は、配列が最もよく合う基準側の Chain（一致 30% 以上）と対応付けます"><option value="all">すべての Chain を比べる</option><option value="fit">重ね合わせに使った Chain だけ</option></select><select id="devLay" title="Chain が多くて 1 つずつが小さくなるときは、Chain ごとに段を分けて縦に並べられます（縦軸の目盛りは共通。下へスクロールして見ます）"><option value="row">Chain を横に並べる</option><option value="col">Chain ごとに縦に並べる</option></select><select id="devXs" title="縦に並べたときの横軸。全幅：どの段も同じ幅に広げます。残基の間隔をそろえる：1 残基の幅をどの段も同じにするので、短い Chain の段は短くなり、長さを比べられます"><option value="fit">各段を全幅に</option><option value="same">残基の間隔をそろえる</option></select><label id="devOverL" class="small" title="同じ基準に重ね合わせた構造を、1 つのグラフに色を変えて重ねます。横軸は基準の構造の残基になります"><input type="checkbox" id="devOver"> 同じ基準の構造を重ねる</label><label class="small" title="この値に線を引き、超える残基の数を Chain ごとに数えます（0 で線なし）">しきい値 <input type="number" id="devThr" min="0" max="50" step="0.1" value="1.5" style="width:52px"> Å</label><label class="small" title="縦軸の上限。空欄で自動（いちばん大きい値に合わせます）。上限を超える残基は、グラフの上端に ▲ で描きます">縦軸の上限 <input type="number" id="devYmax" min="0.5" max="100" step="0.5" placeholder="自動" style="width:52px"> Å</label><button id="devColor" title="動かした構造を Cα 距離で塗ります（青 0 Å → 白 → 赤。対応のない残基は灰色）。もう一度押すと元の色に戻ります">ずれで色分け</button><span class="devBar" title="色分けの目盛り：0 Å＝青、右の値以上＝赤"><span>0</span><i></i><span id="devCapV">4 Å 以上</span></span><input type="range" id="devCap" min="1" max="10" step="0.5" value="4" title="赤にする距離（1〜10 Å）"><button id="devCopy" title="残基ごとの値を、表計算ソフトに貼れる形でコピーします">表をコピー</button><button id="devSave" title="グラフを SVG ファイルに保存します（Illustrator や Inkscape で手直しできます）">SVG を保存</button><button id="devPng" title="グラフを PNG 画像に保存します（600 dpi）">PNG を保存</button><span class="small">点を押すとその残基へ移動</span></div><div id="devBody"><div id="devText"><div id="devInfo" class="small"></div><div id="devDesc" class="small" data-notr></div></div><div id="devFig"><div id="devSum" class="small"></div><div id="devRow"><div id="devPlot" data-notr></div><div id="devWbar" title="ドラッグでグラフの幅を変更（ダブルクリックで自動の幅）"></div></div></div></div></div><div id="tpane"><div class="oph"><select id="txtSrc" title="何についての文か：表示中の図、または「チェーン間の相互作用と界面面積」の表の解析"></select><select id="txtDoc"><option value="leg">図の説明文（Legend）</option><option value="res">本文（Results）</option><option value="met">Methods と引用文献</option></select><select id="txtLang"><option value="en">English</option><option value="ja">日本語</option></select><button data-k="txtcopy">コピー</button><button data-k="txtall" title="説明文・本文・Methods・引用文献をまとめてコピーします">全部コピー</button><span class="small" id="txtNote"></span></div><textarea id="txtBox" spellcheck="false" data-notr title="下書きです。ここで書き直してからコピーできます（書き直した文は保存されません）"></textarea></div><div id="opane"><div class="oph"><button data-k="opcopy">コピー</button><button data-k="opclear">消去</button><span class="small">このページを開いてからの操作の記録です（新しいものが下）</span></div><div id="oplog" data-notr></div></div></div>
+  </div><div id="mutList"></div></div></div><div id="spane"><div class="oph"><button id="scnAdd">＋ 今の表示を追加</button><button id="scnSpin" title="その場で回転するだけのシーンを追加します（角度・秒数・向きは行の中で変えられます）">＋ 回転を追加</button><button id="scnMorph" title="重ね合わせた構造を、基準の構造の形まで動かすシーンを追加します（表示と向きは前のシーンのまま。向きと秒数は行の中で変えられます）">＋ モーフを追加</button><button id="scnClear">すべて消す</button><span class="small" title="PgUp／PgDn で前後のシーンに移れます">名前を押すとその表示に移動（選択を示す青いハイライトは動画・画像には表示されません）</span></div><div id="vidBar"><b>🎥 動画</b><span class="small">チェックしたシーンを上から順に</span><label title="次のシーンへ移るのにかける時間">移動 <input type="number" id="vidMove" value="2" min="0.2" max="20" step="0.5"> 秒</label><label title="各シーンで止まっている時間">停止 <input type="number" id="vidHold" value="1.5" min="0" max="30" step="0.5"> 秒</label><label title="動画の大きさ。16:9 は分子表示画面の中に横長の枠をとって録画します">サイズ <select id="vidSize"><option value="1920x1080">1920×1080（16:9）</option><option value="1280x720">1280×720（16:9）</option><option value="view">画面のまま</option></select></label><label title="図用ラベル・測定値・スケールバーを動画に入れます"><input type="checkbox" id="vidLbl" checked> ラベルも入れる</label><span class="small" id="vidTotal" title="移動・停止・回転の時間の合計（表面などの計算を待つと少し長くなります）"></span><button id="vidPlay" title="録画せずに、動画と同じ流れで再生します">▶ 通して再生</button><button id="vidRec" class="pri" title="チェックしたシーンを順に再生しながら録画し、動画ファイルとして保存します（Esc で中止）">● 動画に書き出す</button></div><div id="scnList"></div></div><div id="mpane"><div class="oph"><button id="measCopy">一覧をコピー</button><button id="measAll">すべて隠す</button><button id="measClear">すべて消す</button><span class="small">分子表示画面右上の「📏 測定」を押して原子をタップすると、ここに並びます</span></div><div id="measList"></div></div><div id="dpane"><div class="oph"><select id="devSel" title="どの重ね合わせを見るか（動かした構造 → 基準）"></select><select id="devKind" title="Cα 距離：対応する残基の Cα 原子どうしの距離。主鎖 RMSD：対応する残基の N・Cα・C・O の 4 原子（両方にあるもの）の RMSD"><option value="ca">Cα 距離</option><option value="bb">主鎖 RMSD</option></select><select id="devScope" title="重ね合わせを一部の Chain だけで行ったときに、グラフと集計に入れる範囲。ほかの Chain は、配列が最もよく合う基準側の Chain（一致 30% 以上）と対応付けます"><option value="all">すべての Chain を比べる</option><option value="fit">重ね合わせに使った Chain だけ</option></select><select id="devLay" title="Chain が多くて 1 つずつが小さくなるときは、Chain ごとに段を分けて縦に並べられます（縦軸の目盛りは共通。下へスクロールして見ます）"><option value="row">Chain を横に並べる</option><option value="col">Chain ごとに縦に並べる</option></select><select id="devXs" title="縦に並べたときの横軸。全幅：どの段も同じ幅に広げます。残基の間隔をそろえる：1 残基の幅をどの段も同じにするので、短い Chain の段は短くなり、長さを比べられます"><option value="fit">各段を全幅に</option><option value="same">残基の間隔をそろえる</option></select><label id="devOverL" class="small" title="同じ基準に重ね合わせた構造を、1 つのグラフに色を変えて重ねます。横軸は基準の構造の残基になります"><input type="checkbox" id="devOver"> 同じ基準の構造を重ねる</label><label class="small" title="この値に線を引き、超える残基の数を Chain ごとに数えます（0 で線なし）">しきい値 <input type="number" id="devThr" min="0" max="50" step="0.1" value="1.5" style="width:52px"> Å</label><label class="small" title="縦軸の上限。空欄で自動（いちばん大きい値に合わせます）。上限を超える残基は、グラフの上端に ▲ で描きます">縦軸の上限 <input type="number" id="devYmax" min="0.5" max="100" step="0.5" placeholder="自動" style="width:52px"> Å</label><button id="devColor" title="動かした構造を Cα 距離で塗ります（青 0 Å → 白 → 赤。対応のない残基は灰色）。もう一度押すと元の色に戻ります">ずれで色分け</button><span class="devBar" title="色分けの目盛り：0 Å＝青、右の値以上＝赤"><span>0</span><i></i><span id="devCapV">4 Å 以上</span></span><input type="range" id="devCap" min="1" max="10" step="0.5" value="4" title="赤にする距離（1〜10 Å）"><button id="devCopy" title="残基ごとの値を、表計算ソフトに貼れる形でコピーします">表をコピー</button><button id="devSave" title="グラフを SVG ファイルに保存します（Illustrator や Inkscape で手直しできます）">SVG を保存</button><button id="devPng" title="グラフを PNG 画像に保存します（600 dpi）">PNG を保存</button><span class="small">点を押すとその残基へ移動</span></div><div id="devBody"><div id="devText"><div id="devInfo" class="small"></div><div id="devDesc" class="small" data-notr></div></div><div id="devFig"><div id="devSum" class="small"></div><div id="devRow"><div id="devPlot" data-notr></div><div id="devWbar" title="ドラッグでグラフの幅を変更（ダブルクリックで自動の幅）"></div></div></div></div></div><div id="tpane"><div class="oph"><select id="txtSrc" title="何についての文か：表示中の図、または「チェーン間の相互作用と界面面積」の表の解析"></select><select id="txtDoc"><option value="leg">図の説明文（Legend）</option><option value="res">本文（Results）</option><option value="met">Methods と引用文献</option></select><select id="txtLang"><option value="en">English</option><option value="ja">日本語</option></select><button data-k="txtcopy">コピー</button><button data-k="txtall" title="説明文・本文・Methods・引用文献をまとめてコピーします">全部コピー</button><span class="small" id="txtNote"></span></div><textarea id="txtBox" spellcheck="false" data-notr title="下書きです。ここで書き直してからコピーできます（書き直した文は保存されません）"></textarea></div><div id="opane"><div class="oph"><button data-k="opcopy">コピー</button><button data-k="opclear">消去</button><span class="small">このページを開いてからの操作の記録です（新しいものが下）</span></div><div id="oplog" data-notr></div></div></div>
 </main>
 </div>
 <div id="pop"></div>
@@ -1322,6 +1322,17 @@ const JPRE = /[　-ヿ㐀-鿿＀-￯]/;
 let LANG = 'ja';
 try { LANG = localStorage.getItem('pdv_lang') || 'ja'; } catch (e) {}
 const EXACT = new Map(Object.entries({
+  "＋ モーフを追加": "+ Add morph",
+  "重ね合わせた構造を、基準の構造の形まで動かすシーンを追加します（表示と向きは前のシーンのまま。向きと秒数は行の中で変えられます）": "Adds a scene that moves the superposed structure to the shape of the reference (display and view stay as the scene before left them; direction and seconds can be changed in the row)",
+  "基準の形へ": "To the reference", "元の形へ": "Back to the start", "往復": "There and back",
+  "動かす向き。「基準の形へ」のあとは、その形のまま次のシーンに進みます": "Direction. After \"To the reference\" the next scenes go on in that shape",
+  "今の表示のまま、構造を動かします": "Moves the structure, keeping the present display",
+  "移動は行の「片道にかける時間」": "The move takes the row's \"time for one way\"",
+  "重ね合わせがありません": "No superposition",
+  "モーフのシーンには、先に構造の重ね合わせが必要です": "A morph scene needs a superposition first",
+  "モーフのシーンを追加しました（向きと秒数は行の中で変えられます）": "Morph scene added (direction and seconds can be changed in the row)",
+  "モーフのシーンを飛ばしました（構造の重ね合わせがありません）": "Morph scene skipped (the structure is not superposed)",
+  "回転やモーフだけでは始められません。最初に表示のシーンを1つ入れてください": "A video cannot start with only rotations or morphs. Put a display scene first",
   "ほかの Chain も動かす": "Move the other chains too",
   "重ね合わせに使わなかった Chain も、対応する Chain の位置まで動かします。オフのときは、その場に残ります": "Chains not used for the superposition also go to the place of their partner chain. When off, they stay where they are",
   "モーフ": "Morph",
@@ -4055,20 +4066,18 @@ function morphHideRef() {
   else if (!want && mo.hid) { setStructVisible(i, true); mo.hid = false; renderStructs(); }
 }
 /* start a morph for the active structure (or keep the one running for it) */
-function morphBegin() {
-  const S = structs[active];
+function morphBegin(S = structs[active], scene) {
   if (mo.S === S) return true;
   morphEnd();
   if (!S || !S.supDev) return false;
   const m = morphBuild(S);
   if (!m) { status('モーフに使える対応原子がありません（先に重ね合わせをしてください）', true); return false; }
-  if (sym) { clearSymComps(); sym = null; $('#symOn').checked = false; $('#symInfo').textContent = '構造を動かしたため、対称分子の表示を解除しました（もう一度オンにすると、動かした位置に合わせて置き直します）。'; }
-  dropFocus();
+  if (sym && S === structs[active]) { clearSymComps(); sym = null; $('#symOn').checked = false; $('#symInfo').textContent = '構造を動かしたため、対称分子の表示を解除しました（もう一度オンにすると、動かした位置に合わせて置き直します）。'; }
   Object.assign(mo, {S, ref: m.ref, a: m.a, b: m.b, mot: m.mot, am: m.am, res: m.res, brk: m.brk, con: m.con, conF: m.conF, t: 0, raf: 0, hid: false, cur: new Float32Array(m.a.length)});
   S.notes = (S.notes || []).filter(n => !n.morph);
   S.notes.unshift({t: 'モーフ表示中：補間した座標です', d: '2 つの構造から補間した座標で、実験で得た構造ではありません。「終了」で元の座標に戻ります。', morph: true});
   vnoteUpdate();
-  morphHideRef();
+  if (!scene) morphHideRef();                  // in a scene video the scenes say which structures are shown
   status(`モーフ：${S.name} ⇄ ${m.ref.name}（対応 ${m.n} 残基・${m.nAtoms} 原子を補間）`);
   return true;
 }
@@ -4103,6 +4112,9 @@ function morphSet(t) {
     morphTidy(c, mo.conF, t, 600);       // chain ends without a partner swing in as a whole, which takes many more passes; they are few
   }
   morphBonds(t === 0 ? null : c);
+  /* the sticks of clicked residues are representations and move along; the dashed interaction lines are a fixed
+     drawing, so they are hidden while the atoms are away from where the lines were made */
+  { const fs = S === structs[active] ? focusShape : S.focusShape; if (fs) fs.setVisibility(t === 0 && S.visible !== false); }
   setPositions(S, c);
   try { measRefresh(); } catch (e) {}
   $('#morphT').value = Math.round(t * 1000);
@@ -4129,11 +4141,45 @@ function morphEnd() {
   mo.S = null; mo.raf = 0;
   if (structs.includes(S)) {
     if (mo.t !== 0) { setPositions(S, mo.a); try { measRefresh(); } catch (e) {} }
+    { const fs = S === structs[active] ? focusShape : S.focusShape; if (fs) fs.setVisibility(S.visible !== false); }
     S.notes = (S.notes || []).filter(n => !n.morph);
     try { vnoteUpdate(); } catch (e) {}
   }
   if (mo.hid && structs.includes(mo.ref)) { setStructVisible(structs.indexOf(mo.ref), true); try { renderStructs(); } catch (e) {} }
   Object.assign(mo, {ref: null, a: null, b: null, mot: null, am: null, res: null, brk: null, con: null, conF: null, cur: null, t: 0, hid: false});
+  morphUi();
+}
+/* A morph as a scene of the scene video (sc.morph = {sid, dir: go | back | round, sec per way}): the structure moves in
+   place; the view and what is shown stay as the scene before left them. The shape reached stays for the scenes after it. */
+const MORPH_DIR = {go: '基準の形へ', back: '元の形へ', round: '往復'};
+const morphScnS = m => structs.find(x => x.sid === m.sid);
+function morphScnAdd() {
+  const S = structs[active] && structs[active].supDev ? structs[active] : structs.find(x => x.supDev);
+  if (!S) return status('モーフのシーンには、先に構造の重ね合わせが必要です', true);
+  scenes.push({name: 'モーフ', morph: {sid: S.sid, dir: 'go', sec: 2}});
+  sceneCur = scenes.length - 1; btab = 'scn';
+  renderScenes(); bottomUpdate();
+  status('モーフのシーンを追加しました（向きと秒数は行の中で変えられます）');
+}
+async function morphScnRun(m) {
+  const S = morphScnS(m);
+  if (!S || !S.supDev) return status('モーフのシーンを飛ばしました（構造の重ね合わせがありません）', true);
+  morphStop();
+  if (!morphBegin(S, true)) return;
+  const T = Math.min(60, Math.max(0.5, +m.sec || 2)) * 1000;
+  const leg = to => new Promise(res => {
+    const from = mo.t, t0 = performance.now();
+    if (from === to) return res();
+    const f = now => {
+      if ((vid.abort && vid.on) || mo.S !== S) return res();
+      const x = Math.min(1, (now - t0) / T), e = 0.5 - 0.5 * Math.cos(Math.PI * x);
+      morphSet(from + (to - from) * e);
+      x < 1 ? requestAnimationFrame(f) : res();
+    };
+    requestAnimationFrame(f);
+  });
+  if (m.dir === 'back') await leg(0);
+  else { await leg(1); if (m.dir === 'round') await leg(0); }
   morphUi();
 }
 /* one round trip, with a short rest at both ends, recorded with the scene video's recorder */
@@ -14701,6 +14747,7 @@ function nScenes() { return scenes ? scenes.length : 0; }
 function sceneLbl() { const o = {}; structs.forEach(st => { if (st.menuLbl && st.menuLbl.size) o[st.sid] = [...st.menuLbl]; }); return o; }
 const SPIN_AX = {y: '横回転', x: '縦回転'};
 function sceneSum(sc) {
+  if (sc.morph) { const S = morphScnS(sc.morph); return S && S.supDev ? `${S.name} ⇄ ${S.supDev.refName}` : '重ね合わせがありません'; }
   if (sc.spin) return `その場で ${sc.spin.deg}° ${SPIN_AX[sc.spin.axis] || '横回転'}（${sc.spin.sec} 秒）`;
   const names = sc.snap.st.map(t => (structs.find(x => x.sid === t.sid) || {}).name).filter(Boolean);
   const a = sc.snap.st.find(t => t.sid === sc.snap.active), f = a && a.focus;
@@ -14743,10 +14790,10 @@ function spinRun(sp) {
 async function sceneGo(i, opt) {
   const sc = scenes[i]; if (!sc) return;
   opt = opt || {};
-  if (sc.spin) {
+  if (sc.spin || sc.morph) {
     sceneCur = i; renderScenes();
     if (!opt.quiet) status(`シーン「${sc.name}」を再生しています`);
-    await spinRun(sc.spin); return;
+    await (sc.spin ? spinRun(sc.spin) : morphScnRun(sc.morph)); return;
   }
   clearTimeout(undoT); undoRecord();
   const before = undoCur;
@@ -14800,7 +14847,7 @@ const sceneMove = sc => sc.tMove != null ? sc.tMove : vidDef().move;
 const sceneHold = sc => sc.tHold != null ? sc.tHold : vidDef().hold;
 const vidList = () => scenes.map((s, i) => i).filter(i => scenes[i].use !== false);
 function vidTotal() {
-  return vidList().reduce((t, i, n) => { const sc = scenes[i]; return t + (sc.spin ? +sc.spin.sec || 0 : n ? sceneMove(sc) : 0) + sceneHold(sc); }, 0);
+  return vidList().reduce((t, i, n) => { const sc = scenes[i]; return t + (sc.spin ? +sc.spin.sec || 0 : sc.morph ? (+sc.morph.sec || 0) * (sc.morph.dir === 'round' ? 2 : 1) : n ? sceneMove(sc) : 0) + sceneHold(sc); }, 0);
 }
 const secTxt = v => `${+(+v).toFixed(1)}秒`;
 function sceneTimeLabel(i) {
@@ -14808,12 +14855,14 @@ function sceneTimeLabel(i) {
   const L = vidList(), n = L.indexOf(i), prev = n > 0 ? L[n - 1] + 1 : 0;
   const hold = `<span>停止</span> <b${sc.tHold != null ? ' class="own"' : ''}>${secTxt(sceneHold(sc))}</b>`;
   if (sc.spin) return `<span class="seq">${prev ? prev + '→' + (i + 1) : i + 1}</span> <span>回転</span> <b>${secTxt(sc.spin.sec)}</b> ${hold}`;
+  if (sc.morph) return `<span class="seq">${prev ? prev + '→' + (i + 1) : i + 1}</span> <span>モーフ</span> <b>${secTxt(sc.morph.sec * (sc.morph.dir === 'round' ? 2 : 1))}</b> ${hold}`;
   if (!prev) return `<span class="seq">${i + 1}</span> <span>開始</span> ${hold}`;
   return `<span class="seq">${prev}→${i + 1}</span> <span>移動</span> <b${sc.tMove != null ? ' class="own"' : ''}>${secTxt(sceneMove(sc))}</b> ${hold}`;
 }
 function sceneTimeEditor(i) {
   const sc = scenes[i], d = vidDef(), L = vidList(), first = L.indexOf(i) === 0;
-  const mv = sc.spin ? '<span class="small">移動は行の「回すのにかける時間」</span>'
+  const mv = sc.morph ? '<span class="small">移動は行の「片道にかける時間」</span>'
+    : sc.spin ? '<span class="small">移動は行の「回すのにかける時間」</span>'
     : first ? '<span class="small">最初のシーンには移動はありません</span>'
     : `<label title="前のシーンからこのシーンへ移るのにかける時間">移動 <input type="number" data-k="tmove" min="0.2" max="20" step="0.5" value="${sc.tMove ?? ''}" placeholder="${d.move}"> 秒</label>`;
   return `<div class="scnT" data-i="${i}">${mv}<label title="このシーンで止まっている時間">停止 <input type="number" data-k="thold" min="0" max="30" step="0.5" value="${sc.tHold ?? ''}" placeholder="${d.hold}"> 秒</label>`
@@ -14829,12 +14878,14 @@ function renderScenes() {
   box.innerHTML = scenes.map((sc, i) => `<div class="scn${i === sceneCur ? ' cur' : ''}" data-i="${i}"><span class="no">${i + 1}</span>`
     + `<input type="checkbox" class="use" data-k="use"${sc.use !== false ? ' checked' : ''} title="動画に使う">`
     + `<span class="act"><button data-k="up" title="1つ上へ"${i ? '' : ' disabled'}>↑</button><button data-k="dn" title="1つ下へ"${i < scenes.length - 1 ? '' : ' disabled'}>↓</button>`
-    + (sc.spin ? '' : `<button data-k="upd" title="このシーンを今の表示で上書きします">上書き保存</button>`) + `</span>`
-    + `<span class="nm">` + (i === sceneEdit ? `<input type="text" value="${esc(sc.name)}" maxlength="60" data-k="name">` : `<button class="go" data-k="go" title="${sc.spin ? 'その場で回転させます' : 'このシーンの表示に移ります'}">${sc.spin ? '🔄 ' : ''}${esc(sc.name)}</button><button class="ren" data-k="ren" title="名前を変えます">✎</button>`) + `</span>`
+    + (sc.spin || sc.morph ? '' : `<button data-k="upd" title="このシーンを今の表示で上書きします">上書き保存</button>`) + `</span>`
+    + `<span class="nm">` + (i === sceneEdit ? `<input type="text" value="${esc(sc.name)}" maxlength="60" data-k="name">` : `<button class="go" data-k="go" title="${sc.spin ? 'その場で回転させます' : sc.morph ? '今の表示のまま、構造を動かします' : 'このシーンの表示に移ります'}">${sc.spin ? '🔄 ' : sc.morph ? '〰 ' : ''}${esc(sc.name)}</button><button class="ren" data-k="ren" title="名前を変えます">✎</button>`) + `</span>`
     + `<button class="tm${i === sceneTime ? ' open' : ''}" data-k="tm" title="動画でこのシーンに移る時間と止まる時間（押すと変更できます）">⏱ ${sceneTimeLabel(i)}</button>`
     + (sc.spin ? `<span class="spinset"><select data-k="deg" title="回す角度">${opt([90, 180, 360, 720], sc.spin.deg, v => v + '°')}</select>`
       + `<select data-k="axis" title="回す向き">${opt(['y', 'x'], sc.spin.axis, v => SPIN_AX[v])}</select>`
       + `<input type="number" data-k="sec" value="${sc.spin.sec}" min="1" max="60" step="1" title="回すのにかける時間"> 秒</span>`
+      : sc.morph ? `<span class="spinset"><select data-k="mdir" title="動かす向き。「基準の形へ」のあとは、その形のまま次のシーンに進みます">${opt(['go', 'back', 'round'], sc.morph.dir, v => MORPH_DIR[v])}</select>`
+      + `<input type="number" data-k="msec" value="${sc.morph.sec}" min="0.5" max="60" step="0.5" title="片道にかける時間"> 秒 <span class="small">${esc(sceneSum(sc))}</span></span>`
       : `<span class="sum">${esc(sceneSum(sc))}</span>`)
     + `<button class="del" data-k="del" title="このシーンを消します">×</button></div>` + (i === sceneTime ? sceneTimeEditor(i) : '')).join('');
   const tot = $('#vidTotal'); if (tot) tot.textContent = vidList().length ? `合計 約 ${+vidTotal().toFixed(1)} 秒` : '';
@@ -14875,6 +14926,7 @@ function turnBy(dir) {
 $('#turnPad').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b) turnBy(b.dataset.t); });
 $('#scnAdd').onclick = sceneAdd;
 $('#scnSpin').onclick = spinAdd;
+$('#scnMorph').onclick = morphScnAdd;
 $('#scnList').addEventListener('change', e => {
   const k = e.target.dataset.k, row = e.target.closest('.scn, .scnT'); if (!row || !k) return;
   if (k === 'name') return;   // the name is taken when the field loses focus; redrawing here threw the typed name away
@@ -14888,6 +14940,8 @@ $('#scnList').addEventListener('change', e => {
   else if (sc.spin && k === 'deg') sc.spin.deg = +e.target.value;
   else if (sc.spin && k === 'axis') sc.spin.axis = e.target.value === 'x' ? 'x' : 'y';
   else if (sc.spin && k === 'sec') sc.spin.sec = Math.min(60, Math.max(1, +e.target.value || 8));
+  else if (sc.morph && k === 'mdir') sc.morph.dir = MORPH_DIR[e.target.value] ? e.target.value : 'go';
+  else if (sc.morph && k === 'msec') sc.morph.sec = Math.min(60, Math.max(0.5, +e.target.value || 2));
   renderScenes();
 });
 ['#vidMove', '#vidHold'].forEach(q => $(q).addEventListener('input', () => renderScenes()));
@@ -14944,7 +14998,7 @@ function vidUI() {
   const p = $('#vidPlay'), r = $('#vidRec');
   p.textContent = vid.on && !vid.rec ? '■ 止める' : '▶ 通して再生'; p.disabled = vid.on && vid.rec;
   r.textContent = vid.on && vid.rec ? '■ 録画を止める' : '● 動画に書き出す'; r.disabled = vid.on && !vid.rec; r.classList.toggle('rec', vid.on && vid.rec);
-  ['#vidMove', '#vidHold', '#vidSize', '#vidLbl', '#scnAdd', '#scnSpin', '#scnClear', '#sceneBtn'].forEach(q => { const e = $(q); if (e) e.disabled = vid.on; });
+  ['#vidMove', '#vidHold', '#vidSize', '#vidLbl', '#scnAdd', '#scnSpin', '#scnMorph', '#scnClear', '#sceneBtn'].forEach(q => { const e = $(q); if (e) e.disabled = vid.on; });
   $('#scnList').style.pointerEvents = vid.on ? 'none' : ''; $('#scnList').style.opacity = vid.on ? '.6' : '';
 }
 /* surfaces and other displays are built in the background (NGL counts them in stage.tasks); the video waits for
@@ -15040,7 +15094,9 @@ async function vidRun(record) {
   if (vid.on) { vid.abort = true; return; }
   const list = scenes.map((s, i) => i).filter(i => scenes[i].use !== false);
   if (!list.length) return status('動画に使うシーンにチェックを入れてください', true);
-  if (!list.some(i => !scenes[i].spin)) return status('回転だけでは始められません。最初に表示のシーンを1つ入れてください', true);
+  const still = sc => sc.spin || sc.morph;                // scenes that keep the view of the scene before
+  if (!list.some(i => !still(scenes[i]))) return status('回転やモーフだけでは始められません。最初に表示のシーンを1つ入れてください', true);
+  if (mo.S && list.some(i => scenes[i].morph)) { morphStop(); morphSet(0); }   // a video with a morph starts from the structure as it is
   const T = Math.min(20, Math.max(0.2, +$('#vidMove').value || 2)) * 1000, HOLD = Math.min(30, Math.max(0, +$('#vidHold').value || 0)) * 1000;
   let R = null;
   vid.on = true; vid.abort = false; vid.rec = !!record; vidUI();
@@ -15050,14 +15106,14 @@ async function vidRun(record) {
     if (record) {
       R = await vidRecorder();
       // the first scene is set before recording starts, so the video opens on it
-      if (!scenes[list[0]].spin) await sceneGo(list[0], {dur: 0, quiet: true, wait: vidBuilt});
+      if (!still(scenes[list[0]])) await sceneGo(list[0], {dur: 0, quiet: true, wait: vidBuilt});
       await R.start();
     }
     for (let n = 0; n < list.length && !vid.abort; n++) {
       const i = list[n], sc = scenes[i];
       status(`${record ? '録画中' : '再生中'}… ${n + 1} / ${list.length}「${sc.name}」（Esc で中止）`);
       const Ti = sceneMove(sc) * 1000, Hi = sceneHold(sc) * 1000;
-      if (sc.spin) await sceneGo(i, {quiet: true});
+      if (still(sc)) await sceneGo(i, {quiet: true});
       else if (n === 0) { if (!record) await sceneGo(i, {dur: 0, quiet: true, wait: vidBuilt}); }   // when recording, set before the start
       else { await sceneGo(i, {dur: Ti, quiet: true, wait: vidBuilt}); await vidWait(Ti + 60); }
       await vidWait(Hi);
@@ -15082,7 +15138,7 @@ const mapKey = m => `${m.name}|${m.kind}`;
 function scenesToJSON() {
   const idx = sid => structs.findIndex(x => x.sid === sid);
   const tm = sc => ({...(sc.tMove != null ? {tMove: sc.tMove} : {}), ...(sc.tHold != null ? {tHold: sc.tHold} : {})});
-  return scenes.map(sc => sc.spin ? {name: sc.name, spin: {...sc.spin}, ...(sc.use === false ? {use: false} : {}), ...tm(sc)} : ({name: sc.name, orient: sc.orient, ...(sc.use === false ? {use: false} : {}), ...tm(sc),
+  return scenes.map(sc => sc.morph ? {name: sc.name, morph: {...sc.morph, sid: idx(sc.morph.sid)}, ...(sc.use === false ? {use: false} : {}), ...tm(sc)} : sc.spin ? {name: sc.name, spin: {...sc.spin}, ...(sc.use === false ? {use: false} : {}), ...tm(sc)} : ({name: sc.name, orient: sc.orient, ...(sc.use === false ? {use: false} : {}), ...tm(sc),
     lbl: Object.entries(sc.lbl || {}).map(([sid, k]) => [idx(+sid || sid), k]).filter(([i]) => i >= 0),
     snap: {...sc.snap, active: idx(sc.snap.active),
       st: sc.snap.st.map(t => ({...t, sid: idx(t.sid)})).filter(t => t.sid >= 0),
@@ -15093,6 +15149,12 @@ function scenesFromJSON(arr) {
   const tmOf = j => ({...(isFinite(+j.tMove) && j.tMove !== null && j.tMove !== undefined ? {tMove: Math.min(20, Math.max(0.2, +j.tMove))} : {}),
     ...(isFinite(+j.tHold) && j.tHold !== null && j.tHold !== undefined ? {tHold: Math.min(30, Math.max(0, +j.tHold))} : {})});
   if (Array.isArray(arr)) for (const j of arr) {
+    if (j && j.morph && typeof j.morph === 'object') {
+      const S = structs[j.morph.sid]; if (!S) continue;
+      scenes.push({name: String(j.name || 'モーフ').slice(0, 60), ...(j.use === false ? {use: false} : {}), ...tmOf(j),
+        morph: {sid: S.sid, dir: ['go', 'back', 'round'].includes(j.morph.dir) ? j.morph.dir : 'go', sec: Math.min(60, Math.max(0.5, +j.morph.sec || 2))}});
+      continue;
+    }
     if (j && j.spin && typeof j.spin === 'object') {
       const sp = j.spin;
       scenes.push({name: String(j.name || '回転').slice(0, 60), ...(j.use === false ? {use: false} : {}), ...tmOf(j),
