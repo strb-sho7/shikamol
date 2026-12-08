@@ -204,8 +204,8 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     redraw, `mmMeasDrop` in `mmClear`; a click on the mutant measures its atom or, outside measuring, only names it in the status line (selecting the residue drew the original side chain over the new one); the mark ball is a `SphereBuffer` without picking data; not in `measToJSON`).
   - Measurements (`measPick`, `measDraw`, `measMarked`: a click on a measurement ball gives its atom; `measZoom` from a list row; measurements of every structure are drawn and listed together, for comparing structures; the owner did not want them switched with the active structure); the right-click menu ("the menu"); share links (`packLink`).
   - 2D interaction diagrams: chosen in the chain–chain section (one entry point). Side tokens `n:*` (`IF_NUC`, all nucleic acids) and
-    `l:<resCode>;…` (ligands: `#ifLig` list, `ifLigUi`, `ifLigAdd`, nearby ones as buttons in `#ifLigNear`; kept in `S.ifLigs`, session
-    `ifc.ligs`); `#ifNucRun` = 核酸 ⇄ それ以外. `#ifRun` asks `ifRowSpec(A, B)`: a side of ligands only (wins) or of nucleic acids only
+    `l:<resCode>;…` (ligands: `ifLigAdd`, nearby ones as buttons in `#ifLigNear`; kept in `S.ifLigs`, session
+    `ifc.ligs`); 「すぐ解析」 (`#ifQuickSel` filled by `ifLigUi`: 核酸 and every ligand, `#ifQuickRun`: the choice ⇄ everything else, run at once). `#ifRun` asks `ifRowSpec(A, B)`: a side of ligands only (wins) or of nucleic acids only
     makes a 2D-map row (`queueMapRow` → `mapRow`: `sel` gains `sides`, `other` (partner tokens), `nuc` (chains, null = all); `nucSels(chs,
     other)`, `ligSels(comps, other)`, `ifPartnerSel`); anything else stays a pp row. NGL misreads a bare `not (… not …) and …`: write
     `(not (…))`. The old section (`#dnaMapSec`, `#dnaMapTarget`, `fillMapTargets`) is hidden but still driven by ShikaPlot's embed.

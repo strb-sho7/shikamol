@@ -845,8 +845,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div class="ifpair" title="Chain を押して加える・外す。各側に複数の Chain を選ぶと、それらをまとめた界面を解析します"><div class="ifchips" id="ifA"></div><span class="small">と</span><div class="ifchips" id="ifB"></div></div>
     <button class="pri" id="ifRun">解析</button>
   </div>
-  <div class="row" id="ifQuick" style="display:none;margin-top:2px"><button id="ifNucRun" title="側Aを「核酸」（すべての DNA・RNA）、側Bを「それ以外すべて」にして、すぐ解析します">核酸 ⇄ それ以外 をすぐ解析</button></div>
-  <div class="row" style="margin-top:2px"><select id="ifLig" style="max-width:100%" title="選んだリガンドを側Aにし、側Bを「それ以外すべて」にします。側Aにリガンドだけを選ぶと、ShikaPlot ではその構造式のまわりに残基を並べた図になります"></select></div>
+  <div class="row" id="ifQuick" style="display:none;margin-top:2px;flex-wrap:nowrap"><span class="small" style="white-space:nowrap;flex:none">すぐ解析</span><select id="ifQuickSel" style="min-width:0;width:0;flex:1 1 0" title="核酸（すべての DNA・RNA）かリガンドを選んで「解析」を押すと、それを側A、「それ以外すべて」を側Bにしてすぐ計算します。Chain を絞るときは上の側A・側Bのボタンを使います"></select><button class="pri" id="ifQuickRun" style="flex:none;white-space:nowrap" title="選んだものと「それ以外すべて」の相互作用と界面面積を計算します">解析</button></div>
   <div class="small" id="ifLigNear" style="margin:2px 0 0;display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center"></div>
   <div class="small" style="margin:2px 0 4px">結果の表の各行の「ShikaPlot で図にする」で 2D 図にできます。図の種類は側の中身で決まります：片側が核酸だけなら核酸の模式図、リガンドだけならリガンドの図、それ以外は2列の図。</div>
   <details class="card" id="ifRangeBox" style="margin:4px 0"><summary>範囲（ドメイン）や保存した選択も側にする</summary>
@@ -1706,10 +1705,9 @@ const EXACT = new Map(Object.entries({
   '相手や条件が変わりました。「相互作用と界面面積を計算」を押し直してください': 'The partner or the criteria changed. Press "Compute interactions and interface area" again',
   '先に「相互作用と界面面積を計算」を押してください': 'Press "Compute interactions and interface area" first',
   '相互作用と界面面積を計算中…': 'Computing interactions and interface area…',
-  '核酸 ⇄ それ以外 をすぐ解析': 'Nucleic acids ⇄ everything else: analyse now',
-  '側Aを「核酸」（すべての DNA・RNA）、側Bを「それ以外すべて」にして、すぐ解析します': 'Sets side A to the nucleic acids (all DNA and RNA) and side B to everything else, and analyses at once',
-  '選んだリガンドを側Aにし、側Bを「それ以外すべて」にします。側Aにリガンドだけを選ぶと、ShikaPlot ではその構造式のまわりに残基を並べた図になります': 'Makes the chosen ligand side A and everything else side B. With only ligands on side A, ShikaPlot draws its structure with the residues around it',
-  'リガンドを側Aにする…': 'Make a ligand side A…', '（リガンドはありません）': '(no ligands)',
+  'すぐ解析': 'Quick analysis',
+  '核酸（すべての DNA・RNA）かリガンドを選んで「解析」を押すと、それを側A、「それ以外すべて」を側Bにしてすぐ計算します。Chain を絞るときは上の側A・側Bのボタンを使います': 'Choose the nucleic acids (all DNA and RNA) or a ligand and press "解析": it becomes side A, with everything else as side B, and is computed at once. To narrow it to chains, use the side A and side B buttons above',
+  '選んだものと「それ以外すべて」の相互作用と界面面積を計算します': 'Computes the interactions and interface area between the choice and everything else',
   '結果の表の各行の「ShikaPlot で図にする」で 2D 図にできます。図の種類は側の中身で決まります：片側が核酸だけなら核酸の模式図、リガンドだけならリガンドの図、それ以外は2列の図。': 'Each row of the results table has "ShikaPlot で図にする" for a 2D figure. Its kind follows the sides: a side of nucleic acids only gives the nucleic-acid schematic, ligands only the ligand figure, anything else the two-column figure.',
   'すべての DNA・RNA（鎖の中の脱塩基部位などの類似体も含む）': 'All DNA and RNA (with analogues built into the strands, such as abasic sites)',
   'リガンド': 'Ligand', '加えたリガンド：': 'Ligands added:', '側のボタンから外す': 'Remove from the side buttons',
@@ -2246,7 +2244,7 @@ const PATTERNS = [
   P(/^(.+?)（([\d,]+) 原子）を読み込みました。構造は (\d+) 個。ファイルに記録のない S–S 結合を (\d+) 本、距離（2\.35 Å 以内）から追加しました（(.+)）$/, (m, a, n, k, ss, l) => `Loaded ${a} (${n} atoms). ${k} structure(s) open. Added ${ss} S–S bond(s) not recorded in the file, from distances within 2.35 Å (${l.replace(/、/g, ', ').replace(/ ほか$/, ' and more')})`),
   P(/^(.+?)（([\d,]+) 原子）を読み込みました。構造は (\d+) 個$/, (m, a, n, k) => `Loaded ${a} (${n} atoms). ${k} structure(s) open`),
   P(/^(.+?) ⇄ (.+?): 接触する残基の組 (\d+)。「ShikaPlot で図にする」で(核酸の模式図|リガンドの図)になります$/, (m, a, b, n, k) => `${tr(a)} ⇄ ${tr(b)}: ${n} residue pairs in contact. "ShikaPlot で図にする" draws the ${k === '核酸の模式図' ? 'nucleic-acid schematic' : 'ligand figure'}`),
-  P(/^側Aを (.+)、側Bを「それ以外すべて」にしました。「解析」を押してください$/, (m, a) => `Side A is now ${a} and side B everything else. Press "解析"`),
+  P(/^側Aに (.+) を加えました。「解析」を押すと一緒に計算します$/, (m, a) => `Added ${a} to side A. Press "解析" to compute it with the rest`),
   P(/^(.+)に原子がありません$/, (m, a) => `No atoms in ${a === '相手側' ? 'the partner side' : tr(a)}`),
   P(/^(.+?) ⇄ (.+?): 接触する残基の組 (\d+)$/, (m, a, b, n) => `${a} ⇄ ${b === 'それ以外' ? 'everything else' : b}: ${n} residue pairs in contact`),
   P(/^(.+?) ⇄ (.+?): 残基の組 (\d+)（関与する残基 (\d+)）$/, (m, a, b, n, r) => `${a} ⇄ ${b.replace(/以外すべて$/, ' – everything else')}: ${n} residue pairs (${r} residues)`),
@@ -7839,22 +7837,23 @@ function renderIfPick() {
   if (chSel) { const v = chSel.value; chSel.innerHTML = chains.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join(''); if (chains.some(c => c.name === v)) chSel.value = v; }
   const rg = (structs[active].ifRanges || []);
   if (box) box.innerHTML = rg.map((t, i) => `<span class="ifrdef">${esc(ifTokLabel(t))}<button data-rdel="${i}" title="この範囲を消す">✕</button></span>`).join('');
-  $('#ifQuick').style.display = nuc ? '' : 'none';
   ifLigUi();
 }
-/* ligands for the sides: picked from the list (a ligand copy or a group of bonded ligand residues), they become side A
-   against everything else, as the 2D-map section did. While side A holds only ligands, the ligands and ions near them
-   are offered as buttons to add (drawn in the same figure as structures) */
+/* "すぐ解析": one list of the nucleic acids and every ligand (a copy, or a group of bonded ligand residues), as the
+   2D-map section had; its button makes the choice side A against everything else and analyses at once. While side A
+   holds only ligands, the ligands and ions near them are offered as buttons to add (drawn in the same figure) */
 function ifLigUi() {
-  const sel = $('#ifLig'), near = $('#ifLigNear'), S = structs[active]; if (!sel || !near) return;
-  const list = [];
+  const sel = $('#ifQuickSel'), near = $('#ifLigNear'), S = structs[active]; if (!sel || !near) return;
+  const list = [], was = sel.value;
+  if (comp && chains.some(c => c.nucleic)) list.push([IF_NUC, '核酸（DNA・RNA）']);
   if (comp && S) {
     for (const g of ligGroups(S)) list.push(['l:' + g.map(resCode).join(';'), `まとまり ${g.map(t => `${t.rn} ${t.ch}${t.rs}${t.ic}`).join(' – ')}（${g.length} 残基）`]);
     for (const g of hetGroups(S)) if (g.kind === 'lig') for (const c of g.copies)
       list.push(['l:' + resCode({ch: c.chain, rs: c.resno, ic: c.ins, rn: g.rn}), `${g.rn} ${c.chain}${c.resno}${c.ins}${g.name ? ' — ' + g.name.slice(0, 28) : ''}`]);
   }
-  sel.innerHTML = `<option value="">${list.length ? 'リガンドを側Aにする…' : '（リガンドはありません）'}</option>` + list.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
-  sel.disabled = !list.length;
+  sel.innerHTML = list.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  if (list.some(x => x[0] === was)) sel.value = was;
+  $('#ifQuick').style.display = list.length ? '' : 'none';
   const A = ifPick.A, mineL = S ? S.ifLigs || [] : [];
   const listed = mineL.length ? '<span>加えたリガンド：</span>' + mineL.map((t, i) => `<span class="ifrdef">${esc(ifTokLabel(t))}<button data-ldel="${i}" title="側のボタンから外す">✕</button></span>`).join('') : '';
   near.innerHTML = listed;
@@ -7877,24 +7876,23 @@ function ifLigAdd(t, only) {
   else { ifPick.A = [...ifPick.A.filter(x => x !== t), t]; ifPick.B = ifPick.B.filter(x => x !== t); }
   renderIfPick();
 }
-$('#ifLig').addEventListener('change', ev => {
-  const t = ev.target.value; ev.target.value = ''; if (!t) return;
-  ifLigAdd(t, true);
-  status(`側Aを ${ifTokLabel(t)}、側Bを「それ以外すべて」にしました。「解析」を押してください`);
-});
+$('#ifQuickRun').onclick = () => {
+  const t = $('#ifQuickSel').value; if (!comp || !t) return;
+  // the ligand already on side A with ligands added beside it (the ＋ buttons): keep them
+  if (t.startsWith('l:') && ifPick.A[0] === t && ifPick.A.every(x => x.startsWith('l:'))) { ifPick.B = ['*']; renderIfPick(); }
+  else if (t.startsWith('l:')) ifLigAdd(t, true);
+  else { ifPick = {A: [t], B: ['*']}; renderIfPick(); }
+  $('#ifRun').click();
+};
 $('#ifLigNear').addEventListener('click', ev => {
-  const b = ev.target.closest('button[data-lig]'); if (b) return ifLigAdd(b.dataset.lig, false);
+  const b = ev.target.closest('button[data-lig]');
+  if (b) { ifLigAdd(b.dataset.lig, false); return status(`側Aに ${ifTokLabel(b.dataset.lig)} を加えました。「解析」を押すと一緒に計算します`); }
   const d = ev.target.closest('button[data-ldel]'), S = structs[active]; if (!d || !S) return;
   const t = (S.ifLigs || [])[+d.dataset.ldel]; if (!t) return;
   S.ifLigs = S.ifLigs.filter(x => x !== t);
   ifPick.A = ifPick.A.filter(x => x !== t); ifPick.B = ifPick.B.filter(x => x !== t);
   fillIfSelects();
 });
-$('#ifNucRun').onclick = () => {
-  if (!comp || !chains.some(c => c.nucleic)) return;
-  ifPick = {A: [IF_NUC], B: ['*']}; renderIfPick();
-  $('#ifRun').click();
-};
 ['#ifA', '#ifB'].forEach(id => $(id).addEventListener('click', ev => {
   const b = ev.target.closest('button[data-ch]'); if (!b) return;
   const s = b.dataset.side, o = s === 'A' ? 'B' : 'A', n = b.dataset.ch, L = ifPick[s];
