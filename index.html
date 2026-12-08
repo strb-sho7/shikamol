@@ -1946,6 +1946,7 @@ const P = (re, f) => [re, f];
 const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベース': 'structure-based', '残基番号': 'residue numbers', '自動': 'auto'};
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
 const PATTERNS = [
+  P(/^(\S+) の置き換えた側鎖の (\S+) です。距離・角度は「測定」で測れます$/, (m, a, b) => `${b} of the new side chain of ${a}. Measure distances and angles with "Measure"`),
   P(/^置き換えた変異の履歴（(\d+) 件）$/, (m, n) => `Built mutations (${n})`),
   P(/^(\S+) の残基が構造にありません$/, (m, a) => `Residue ${a} is not in the structure`),
   P(/^(\S+) は (\S+) で、履歴の (\S+) と違います$/, (m, a, b, c) => `${a} is ${b}, not ${c} as in the history`),
@@ -11792,9 +11793,13 @@ stage.signals.clicked.add(pp => {
     const a = pickedAtom(pp), c = a && symCompAt(a, pp);
     if (c) { toggleSymPick(c.symIdx, a.chainname); return; }
   }
-  const atom = pickedAtom(pp);
+  let atom = pickedAtom(pp), pc = pp.component;
   if (!atom) return;
-  const i = structs.findIndex(st => st.comp === pp.component);
+  // a new side chain built on the structure is pickable, so a click no longer goes through it to what lies behind (the
+  // view jumped there); it only names the atom: selecting the structure's residue would draw the original side chain and
+  // its interactions over the new one
+  if (mmNow() && mm.comp && pc === mm.comp) { const m = mm.amap && mm.amap[atom.index], x = m && mm.sites[m.si]; if (x) status(`${mmLabel(x)} の置き換えた側鎖の ${m.an} です。距離・角度は「測定」で測れます`); return; }
+  const i = structs.findIndex(st => st.comp === pc);
   const mode = (i < 0 || i === active) ? modeOf(pp) : 'set';
   if (i >= 0 && i !== active) activate(i);
   const before = new Set(stage.animationControls.animationList);
@@ -15779,7 +15784,6 @@ function setMeasMode(on) {
   $('#measBtn').classList.toggle('on', on);
   $('#measKind').style.display = on ? '' : 'none';
   if (on && boxMode) setBoxMode(false);
-  if (mm) mmShow();          // the new side chains can be picked only while measuring
   measDraw();
   status(on ? '測定: オン。原子を順にタップしてください（右の欄で距離・角度・二面角を切り替え。Esc かもう一度押すとオフ）' : '測定: オフ（測った値は残ります。「解析」タブの「測定」で消せます）');
 }
@@ -17172,8 +17176,8 @@ async function mmShow() {
     if (mm !== want || mm.seq !== seq) return;      // a newer redraw (another rotamer, measuring switched) has started
     if (mm.comp) try { stage.removeComponent(mm.comp); } catch (e) {}     // two quick redraws: keep only the last
     mm.comp = stage.addComponentFromObject(st); mm.amap = amap;
-    // the new atoms can be picked only while measuring: a plain click would select a residue of a structure that is not in the list
-    mm.comp.addRepresentation('licorice', {color: 'element', colorValue: 0xff4fd8, radiusScale: 0.8 * stickK, disablePicking: !measOn});
+    // pickable: while measuring its atoms are measured (mmMeasRec), otherwise a click names the atom (see the click handler)
+    mm.comp.addRepresentation('licorice', {color: 'element', colorValue: 0xff4fd8, radiusScale: 0.8 * stickK});
     const sh = new NGL.Shape('mutant-contacts'); let any = false;
     vis.forEach(s => {
       const R = s.rots[s.pick]; if (!R) return;
@@ -17252,11 +17256,13 @@ function mmMarkDraw() {
   mmMarkClear(); mmSeqMark();
   const vis = mm.sites.filter(x => !x.hidden);
   if (!mmMarkOn || !vis.length || !mm.S.comp || !stage.compList.includes(mm.S.comp)) return;
-  const sh = new NGL.Shape('mutant-marks');
-  vis.forEach(x => sh.addSphere(x.bb.CA, [1, 0.31, 0.85], 2.6, mmLabel(x)));
+  // the ball covers N, C and Cβ, which must stay clickable (and measurable) through it: Shape.addSphere always makes the
+  // ball pickable (disablePicking on the representation did not stop it), so the buffer is made here without picking data
+  const buf = new NGL.SphereBuffer({position: new Float32Array(vis.flatMap(x => x.bb.CA)), color: new Float32Array(vis.flatMap(() => [1, 0.31, 0.85])),
+    radius: new Float32Array(vis.map(() => 2.6))}, {opacity: 0.3});
+  const sh = new NGL.Shape('mutant-marks'); sh.addBuffer(buf);
   mm.mark = stage.addComponentFromObject(sh);
-  // not pickable: the ball covers N, C and Cβ, which must stay clickable (and measurable) through it
-  mm.mark.addRepresentation('buffer', {opacity: 0.3, disablePicking: true});
+  mm.mark.addRepresentation('buffer', {opacity: 0.3});
   const st = mm.S.comp.structure, lab = [], text = new Map(), multi = mm.sites.length > 1;
   vis.forEach(x => {
     st.eachAtom(a => { if (a.atomname === 'CA' && a.residueIndex === x.ri) lab.push(a.index); }, new NGL.Selection(`${x.res.resno}${x.res.ins ? '^' + x.res.ins : ''}:${x.res.ch} and /0`));

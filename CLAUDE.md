@@ -196,7 +196,7 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     marks (`mmMarkDraw`: label source `mmk`, pink and never dimmed, a see-through ball at Cα, `mmSeqMark` class `mmk` in the sequence strip; `#mmMark`, `pdv_mm_mark`),
     history `S.mmHist` (`mmHistAdd`, `renderMmHist`, `mmHistShow`; rotamers kept as χ in `picks`; sessions `mmHist`, `mmOn`; rebuilt in `afterMove`),
     measurements on new atoms (`mmMeasRec` in `measPick`: atom kept as `a.mut` {key, si, an}, `mm.amap` maps the mutant file's atoms; `mmMeasSync` after each
-    redraw, `mmMeasDrop` in `mmClear`; the mutant is pickable only while measuring; not in `measToJSON`).
+    redraw, `mmMeasDrop` in `mmClear`; a click on the mutant measures its atom or, outside measuring, only names it in the status line (selecting the residue drew the original side chain over the new one); the mark ball is a `SphereBuffer` without picking data; not in `measToJSON`).
   - Measurements (`measPick`, `measDraw`, `measMarked`: a click on a measurement ball gives its atom; `measZoom` from a list row; measurements of every structure are drawn and listed together, for comparing structures; the owner did not want them switched with the active structure); the right-click menu ("the menu"); share links (`packLink`).
   - 2D interaction diagrams: the section "2D 相互作用図（ShikaPlot）" (`#dnaMapTarget`, filled by `fillMapTargets`)
     picks the partner. `ligMapData(comps, cut)` analyses one ligand copy or a group of bonded ligand residues (`ligGroups`), plus
