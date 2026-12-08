@@ -3902,8 +3902,12 @@ function morphBuild(S) {
   const pairRes = (ri, rri) => {
     ra.index = ri; rb.index = rri;
     const to = new Map();                     // atom index in S -> atom index in the reference
+    /* a purine paired with a pyrimidine (the two DNAs differ there): N1, C2, C4 … carry the same names at other places
+       of the ring, so only the sugar and phosphate are paired and the base goes with them as it is */
+    const sugarOnly = (ra.getAtomIndexByName('N9') === undefined) !== (rb.getAtomIndexByName('N9') === undefined) && ra.getAtomIndexByName("C1'") !== undefined;
     for (let i = ra.atomOffset, e = ra.atomOffset + ra.atomCount; i < e; i++) {
-      pa.index = i; const j = rb.getAtomIndexByName(pa.atomname);
+      pa.index = i; if (sugarOnly && !/'|^O?P|^O[123]P$/.test(pa.atomname)) continue;
+      const j = rb.getAtomIndexByName(pa.atomname);
       if (j !== undefined) to.set(i, j);
     }
     const fl = ra.resname === rb.resname && MORPH_FLIP[ra.resname];
@@ -3931,23 +3935,27 @@ function morphBuild(S) {
   }
   if (cas.length < 3) return null;
   /* Nucleic acids and ligands have no part in the superposition (Cα only), so they are paired here, as the structures
-     lie now. Strands: by sequence (at least 60% of the shorter one alike), and where several fit, the pair lying
-     closest first (median C1′ distance), each strand once. Their P and C1′ atoms join the Cα as the points the motions
-     are fitted to. Ligands and ions: the nearest one of the same name within MORPH_LIG_NEAR, each once. */
+     lie now. Strands: nucleotide by nucleotide along the strand by where they lie (C1′ distance, scored as in TM-align
+     with 5 Å), a little more for the same base and for the same modified residue; the best-scoring strand pairs first,
+     each strand once. By sequence alone a DNA one base longer or shorter slipped a step: the 8-oxoG of 3GO8 met the A
+     next to the 8-oxoG of 1R2Y. Their P and C1′ atoms join the Cα as the points the motions are fitted to.
+     Ligands and ions: the nearest one of the same name within MORPH_LIG_NEAR, each once. */
   {
     const strands = st => { const m = new Map(), rp = st.getResidueProxy(), ap = st.getAtomProxy();
       // also residues NGL does not call nucleic but built like one (the dideoxy end DOC of a primer)
       st.eachResidue(r => { if (r.isProtein() || r.modelIndex !== 0) return; const c1 = r.getAtomIndexByName("C1'"); if (c1 === undefined || (!r.isNucleic() && r.getAtomIndexByName("C4'") === undefined)) return; ap.index = c1;
-        if (!m.has(r.chainname)) m.set(r.chainname, []); m.get(r.chainname).push({ri: r.index, one: (r.resname || '').replace(/^D(?=[ACGTU]$)/, '').slice(-1), p: [ap.x, ap.y, ap.z]}); });
+        if (!m.has(r.chainname)) m.set(r.chainname, []); m.get(r.chainname).push({ri: r.index, rn: r.resname, std: r.isNucleic(), one: (r.resname || '').replace(/^D(?=[ACGTU]$)/, '').slice(-1), p: [ap.x, ap.y, ap.z]}); });
       return m; };
     const A = strands(sa), B = strands(sb), cand = [];
     for (const [ca, la] of A) for (const [cb, lb] of B) {
-      const pr = alignAffine(la.length, lb.length, (i, j) => la[i].one === lb[j].one ? 5 : -4, -10, -0.5), alike = pr.filter(([i, j]) => la[i].one === lb[j].one).length;
-      if (pr.length < 3 || alike < 0.6 * Math.min(la.length, lb.length)) continue;
-      const d = pr.map(([i, j]) => Math.hypot(la[i].p[0] - lb[j].p[0], la[i].p[1] - lb[j].p[1], la[i].p[2] - lb[j].p[2])).sort((x, y) => x - y);
-      cand.push({ca, cb, la, lb, pr, med: d[d.length >> 1]});
+      const dist = (i, j) => Math.hypot(la[i].p[0] - lb[j].p[0], la[i].p[1] - lb[j].p[1], la[i].p[2] - lb[j].p[2]);
+      const sc = (i, j) => 10 / (1 + (dist(i, j) / 5) ** 2) - 3 + (la[i].one === lb[j].one ? 1 : 0) + (!la[i].std && la[i].rn === lb[j].rn ? 3 : 0);
+      const pr = alignAffine(la.length, lb.length, sc, -1, -0.2).filter(([i, j]) => dist(i, j) < CHAIN_NEAR);
+      if (pr.length < 3) continue;
+      const d = pr.map(([i, j]) => dist(i, j)).sort((x, y) => x - y);
+      cand.push({ca, cb, la, lb, pr, med: d[d.length >> 1], score: pr.reduce((t, [i, j]) => t + sc(i, j), 0)});
     }
-    cand.sort((x, y) => x.med - y.med);
+    cand.sort((x, y) => y.score - x.score);
     const usedA = new Set(), usedB = new Set(), inStrand = new Set();
     for (const c of cand) {
       if (usedA.has(c.ca) || usedB.has(c.cb) || c.med > CHAIN_NEAR) continue;
@@ -4098,7 +4106,9 @@ function morphBuild(S) {
       if (am[i] < 0 || am[j] < 0) continue;
       pa.index = i; pb2.index = j;
       const cross = pa.residueIndex !== pb2.residueIndex && !LINK.has(pa.atomname + '|' + pb2.atomname);
-      if (cross) brk.push(k, i, j, D(a, i, j));               // a disulphide or other link: may not be there at the other end
+      /* a disulphide or other link may not be there at the other end; nor is the link along the chain where the
+         reference has a residue more between the two (3GO8 and 1R2Y: one more nucleotide before the 8-oxoG) */
+      if (cross || (same[i] && same[j] && D(e, i, j) > 2.7)) brk.push(k, i, j, D(a, i, j));
       if (cross && (!same[i] || !same[j])) continue;
       if (put(i, j, 2.7)) { add(i, j); add(j, i); }           // a bond far too long at either end (a bond of one structure only) is left alone
     }

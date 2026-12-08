@@ -153,7 +153,7 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     atoms by name, `MORPH_FLIP` for symmetric side chains, `same[i]` = the atom itself is in the reference; atoms the reference residue
     lacks go rigidly with the residue's matched atoms; residues without a partner follow `lead(rp)`: the paired residue next along the
     chain, rigidly with the main chain of it and its neighbours; rows with `fit` only unless `#morphAll`). Nucleic acids and ligands are paired inside `morphBuild`
-    (strands by `alignAffine` on base letters, nearest pair first within `CHAIN_NEAR`, residues with C1′ and C4′ count as nucleotides, e.g. DOC; ligands and ions by
+    (strands by `alignAffine` on where the C1′ atoms lie (TM-like score with 5 Å, a little more for the same base or modified residue; by sequence a DNA of another length slipped a step, 3GO8 → 1R2Y), best-scoring strand pair first, pairs within `CHAIN_NEAR`; residues with C1′ and C4′ count as nucleotides, e.g. DOC, 8OG; purine against pyrimidine pairs sugar and phosphate only (`sugarOnly` in `pairRes`); a chain link longer than 2.7 Å at the end joins `mo.brk`; ligands and ions by
     name within `MORPH_LIG_NEAR`, `ligRes`: one motion fitted to the ligand's own atoms); P and C1′ join the Cα as fit points; `morphMain` / `morphPivot` say what is frame and what
     is the block of its own (side chain about Cβ, base about C1′). The motion:
     one screw motion per paired residue (`screwFit` on the paired Cα around it, `MORPH_SIGMA` 7 Å; `screwAt`; `mo.mot`, `mo.am`,
