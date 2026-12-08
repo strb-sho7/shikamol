@@ -203,8 +203,14 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     measurements on new atoms (`mmMeasRec` in `measPick`: atom kept as `a.mut` {key, si, an}, `mm.amap` maps the mutant file's atoms; `mmMeasSync` after each
     redraw, `mmMeasDrop` in `mmClear`; a click on the mutant measures its atom or, outside measuring, only names it in the status line (selecting the residue drew the original side chain over the new one); the mark ball is a `SphereBuffer` without picking data; not in `measToJSON`).
   - Measurements (`measPick`, `measDraw`, `measMarked`: a click on a measurement ball gives its atom; `measZoom` from a list row; measurements of every structure are drawn and listed together, for comparing structures; the owner did not want them switched with the active structure); the right-click menu ("the menu"); share links (`packLink`).
-  - 2D interaction diagrams: the section "2D 相互作用図（ShikaPlot）" (`#dnaMapTarget`, filled by `fillMapTargets`)
-    picks the partner. `ligMapData(comps, cut)` analyses one ligand copy or a group of bonded ligand residues (`ligGroups`), plus
+  - 2D interaction diagrams: chosen in the chain–chain section (one entry point). Side tokens `n:*` (`IF_NUC`, all nucleic acids) and
+    `l:<resCode>;…` (ligands: `ifLigAdd`, nearby ones as buttons in `#ifLigNear`; kept in `S.ifLigs`, session
+    `ifc.ligs`); 「すぐ解析」 (`#ifQuickSel` filled by `ifLigUi`: 核酸 and every ligand, `#ifQuickRun`: the choice ⇄ everything else, run at once). `#ifRun` asks `ifRowSpec(A, B)`: a side of ligands only (wins) or of nucleic acids only
+    makes a 2D-map row (`queueMapRow` → `mapRow`: `sel` gains `sides`, `other` (partner tokens), `nuc` (chains, null = all); `nucSels(chs,
+    other)`, `ligSels(comps, other)`, `ifPartnerSel`); anything else stays a pp row. NGL misreads a bare `not (… not …) and …`: write
+    `(not (…))`. The old section (`#dnaMapSec`, `#dnaMapTarget`, `fillMapTargets`) is hidden but still driven by ShikaPlot's embed.
+    `mapWithBsa` adds per-residue buried area to nucleic/ligand payloads.
+    The old section picked the partner. `ligMapData(comps, cut)` analyses one ligand copy or a group of bonded ligand residues (`ligGroups`), plus
     any ligands or ions ticked to draw with it (`#dnaMapWith`, `fillMapWith`), and sends the atoms and bonds of each amino acid around it (ligand rings come from `ligRings`, its charged groups
     from `ligCharges`, both used by every analysis).
   - DNA 2D map: `dnaMapData` analyses (each nucleotide carries `xb`, its base-ring centre from `ringMid`, for ShikaPlot's flipped-out bases; metal ions get `ion`; `nucSels` adds `nucExtras`, residues NGL does not call nucleic but joined by phosphates (O3′–P ≤ 2.0 Å) inside a nucleic chain, such as the abasic analogues ORP and NRI; a residue with carbons but no C1′ takes C1 / N1′ / C2′ … as its C1′; `mlinks` lists protein residues coordinating metals that
