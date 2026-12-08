@@ -94,7 +94,7 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   - Drag and drop goes through `routeFiles` → `handleFile`.
   - A dropped `emd_N.map(.gz)` is shown whole at the EMDB recommended level.
 - **Chains and colours.** `setupChains`, `chainReps`, `renderChains`, `PALETTES`. Chain display types are `TYPES`; `ball+stick` is drawn as thin licorice plus small spacefill (as in `drawGroups`), which `figInfo` counts as sticks.
-- **Copy to a new structure.** `copyStructure(S, list)`; `aroundList(S, list)` adds the residues, ligands and ions within `focusR` (waters too when `water` is set, as the copies do; the selection menu's 周囲も選択に加える leaves them out): the right-click menu (`copyAround`) and the `select[data-k=copy]` of each row in `renderGroups`. `#scSet` beside `#scBtn` calls `openSec('focus')`.
+- **Copy to a new structure.** `copyStructure(S, list)`; `aroundList(S, list)` adds the residues, ligands, ions and waters within `focusR` (also for the menu's 周囲も選択に加える): the right-click menu (`copyAround`) and the `select[data-k=copy]` of each row in `renderGroups`. `#scSet` beside `#scBtn` calls `openSec('focus')`.
 - **Hydrogens.** `structure.__hmode` (none (default) | polar | all; `hModeOf`, `#hMode`, shown when `hCount` > 0). `hWrap(c)` wraps
   `addRepresentation` of every structure component (and symmetry copy): atom-drawing types (`H_TYPES`) get the filter added to
   their selection (`hSele`; the base selection is kept in `r.__hBase`, `r.setSelection` is wrapped too), so **do not write

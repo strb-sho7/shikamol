@@ -12626,7 +12626,7 @@ $('#groups').addEventListener('change', e => {
     const v = e.target.value, r = e.target.closest('.g'), T = r && structs[+r.dataset.s]; e.target.value = '';
     const it = T && (r.dataset.h !== undefined ? (T.hist || [])[+r.dataset.h] : (T.groups || [])[+r.dataset.g]);
     if (!v || !it || !it.res.length) return;
-    const list = v === 'around' ? aroundList(T, it.res, true) : it.res.slice();
+    const list = v === 'around' ? aroundList(T, it.res) : it.res.slice();
     if (v !== 'around') list.chainSel = !!it.res.chainSel;
     return copyStructure(T, list);
   }
@@ -17146,12 +17146,11 @@ function openCtxMenu(cx, cy, anchor) {
 $('#ctxBtn').onclick = e => { e.stopPropagation(); const b = e.currentTarget, r = b.getBoundingClientRect(); openCtxMenu(r.left, r.top, b); };
 const ctxOverlap = (a, b) => { const k = new Set(a.map(focusKey)); return b.some(f => k.has(focusKey(f))); };
 function ctxSele(list) { return list.map(focusSele).join(' or '); }
-/* the residues of a selection plus every residue, ligand and ion with an atom within the surroundings range; waters only
-   when asked (a copied site is looked at with its waters, a selection is analysed without them) */
-function aroundList(S, list, water) {
+/* the residues of a selection plus every residue, ligand, ion and water with an atom within the surroundings range */
+function aroundList(S, list) {
   const st = S.comp.structure, ap = st.getAtomProxy(), out = new Map(list.map(f => [focusKey(f), f]));
   st.getAtomSetWithinGroup(st.getAtomSetWithinSelection(new NGL.Selection(ctxSele(list)), focusR)).forEach(i => {
-    ap.index = i; if ((!water && ap.isWater()) || ap.element === 'H' || ap.modelIndex !== 0) return;
+    ap.index = i; if (ap.element === 'H' || ap.modelIndex !== 0) return;
     const f = focusOf(ap), k = focusKey(f); if (out.has(k)) { if (ap.atomname === 'CA') out.set(k, f); return; } out.set(k, f);
   });
   return [...out.values()];
@@ -17207,7 +17206,7 @@ function ctxAct(e) {
     return;
   }
   if (a === 'copyAround') {
-    if (T.source === S && list.length) return copyStructure(S, aroundList(S, list, true));
+    if (T.source === S && list.length) return copyStructure(S, aroundList(S, list));
     return;
   }
   if (a === 'copyStructure') {
