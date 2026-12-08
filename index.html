@@ -604,7 +604,7 @@ body.molonly #app{display:block;height:100vh;height:100dvh;overflow:hidden}
 body.molonly main{height:100vh;height:100dvh}
 body.molonly #side,body.molonly #sbar,body.molonly #seqbar,body.molonly #btabs,body.molonly #bpane{display:none!important}
 body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
-@media(max-width:760px){#sbar{display:none}#app{grid-template-columns:1fr;grid-template-rows:65vh auto;height:auto}main{height:65vh;order:-1}#side{border-right:0}}
+@media(max-width:760px){html,body:not(.mob){overflow:visible}#sbar{display:none}#app{grid-template-columns:1fr;grid-template-rows:65vh auto;height:auto}main{height:65vh;order:-1}#side{border-right:0}}
 </style>
 </head>
 <body>
@@ -2369,7 +2369,8 @@ const stage = new NGL.Stage('viewport', {backgroundColor: 'black', tooltip: true
 /* Safari can still move the page when a field takes the focus or the on-screen keyboard opens; put it back once the
    keyboard is away (while it is up, the shift keeps the field in sight). */
 {
-  const home = () => { const v = window.visualViewport; if ((window.scrollY || window.scrollX) && (!v || v.height > innerHeight - 80)) window.scrollTo(0, 0); };
+  // not in the narrow landscape layout (a small phone on its side), where the page is meant to scroll
+  const home = () => { const v = window.visualViewport; if (getComputedStyle(document.documentElement).overflowY !== 'hidden') return; if ((window.scrollY || window.scrollX) && (!v || v.height > innerHeight - 80)) window.scrollTo(0, 0); };
   addEventListener('scroll', home, {passive: true});
   addEventListener('focusout', () => setTimeout(home, 60));
   if (window.visualViewport) visualViewport.addEventListener('resize', home);
