@@ -796,6 +796,9 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <span class="small" title="単位胞を a・b・c の向きにいくつ並べるか。2×2×1 なら a と b の向きに 2 個ずつ、計 4 個の単位胞の中身を表示します">並べる単位胞</span>
     <span class="small">a</span><select id="symNa"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select><span class="small">× b</span><select id="symNb"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select><span class="small">× c</span><select id="symNc"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
   </div>
+   <div class="row">
+    <label title="単位胞の箱を、元の構造が真ん中に来る位置にずらし、その箱に入る対称分子を表示します。結晶は同じで、箱の置き方だけが変わります（対称軸は箱の角や辺からずれます）"><input type="checkbox" id="symMid"> 箱を元の構造の中心に合わせる</label>
+   </div>
   </div>
   <div class="row"><span class="small">不透明度</span><input type="range" id="symOp" min="0.1" max="0.9" step="0.05" value="0.35"><span class="lv" id="symOpV" style="width:40px">0.35</span></div>
   <div class="row"><label title="結晶の単位胞を箱で表示します"><input type="checkbox" id="cellOn"> 単位胞を表示</label></div>
@@ -1703,6 +1706,8 @@ const EXACT = new Map(Object.entries({
   '見た目の設定を初期状態に戻し、このブラウザに覚えている ShikaMol の設定を消します。よろしいですか？': 'Put the look back to its defaults and forget the ShikaMol settings this browser keeps?',
   '表示の設定を初期状態に戻しました（ラベルやパネルの幅などの設定は、次にページを開いたときに初期状態になります）': 'Display settings reset (labels, panel widths and the like go back to their defaults the next time the page is opened)',
   '並べる単位胞': 'Cells side by side',
+  '箱を元の構造の中心に合わせる': 'Centre the box on the structure',
+  '単位胞の箱を、元の構造が真ん中に来る位置にずらし、その箱に入る対称分子を表示します。結晶は同じで、箱の置き方だけが変わります（対称軸は箱の角や辺からずれます）': 'Moves the unit cell box so that the structure sits in its middle, and shows the symmetry copies that fall in that box. The crystal is the same; only where the box is put changes (the symmetry axes are then off its corners and edges).',
   '単位胞を a・b・c の向きにいくつ並べるか。2×2×1 なら a と b の向きに 2 個ずつ、計 4 個の単位胞の中身を表示します': 'How many unit cells to lay side by side along a, b and c. 2×2×1 shows the contents of 2 cells along a and 2 along b, 4 in all',
   '元の分子から': 'Chains within',
   'Å以内のChain': 'Å of the model',
@@ -2618,7 +2623,7 @@ const defaultUI = () => ({surfColor: 'chain', surfStyle: 'solid', surfType: 'ms'
 function uiRead() {
   return {surfColor: $('#surfColor').value, surfStyle: $('#surfStyle').value, surfType: $('#surfType').value, surfRes: +$('#surfRes').value, surfOp: +$('#surfOp').value, elecK: +$('#elecRange').value, apbsR: +$('#apbsRange').value,
     lig: $('#showLig').checked, ion: $('#showIon').checked, wat: $('#showWat').checked, ligColor: $('#ligColor').dataset.v,
-    symOn: $('#symOn').checked, symCut: +$('#symCut').value, symOp: +$('#symOp').value, symMode: $('#symMode').value, symAsu: $('#symAsuCol').checked, symWhole: $('#symWhole').checked, symAsuN: $('#symAsuColN').checked, symCells: symCells().join(','), symInfo: $('#symInfo').textContent,
+    symOn: $('#symOn').checked, symCut: +$('#symCut').value, symOp: +$('#symOp').value, symMode: $('#symMode').value, symAsu: $('#symAsuCol').checked, symWhole: $('#symWhole').checked, symAsuN: $('#symAsuColN').checked, symCells: symCells().join(','), symMid: $('#symMid').checked, symInfo: $('#symInfo').textContent,
     ifA: ifPick.A.slice(), ifB: ifPick.B.slice(), ifLabels: $('#ifLabels').checked, ifDist: $('#ifDist').checked,
     ifShow: $('#ifShow').checked, ifOn: {...ifOn}};
 }
@@ -2644,7 +2649,7 @@ function uiWrite(u) {
   $('#ligColor').dataset.v = u.ligColor; $('#ligColor').style.background = u.ligColor;
   $('#symOn').checked = u.symOn; $('#symCut').value = u.symCut; $('#symOp').value = u.symOp; $('#symOpV').textContent = (+u.symOp).toFixed(2);
   $('#symInfo').textContent = u.symInfo;
-  $('#symMode').value = u.symMode === 'cell' ? 'cell' : 'near'; $('#symAsuCol').checked = u.symAsu !== false; $('#symWhole').checked = !!u.symWhole; $('#symAsuColN').checked = !!u.symAsuN; symCellsSet(u.symCells); symModeUi();
+  $('#symMode').value = u.symMode === 'cell' ? 'cell' : 'near'; $('#symAsuCol').checked = u.symAsu !== false; $('#symWhole').checked = !!u.symWhole; $('#symAsuColN').checked = !!u.symAsuN; symCellsSet(u.symCells); $('#symMid').checked = !!u.symMid; symModeUi();
   $('#ifLabels').checked = u.ifLabels; $('#ifDist').checked = u.ifDist; $('#ifShow').checked = u.ifShow;
   Object.assign(ifOn, u.ifOn);
   const arr = v => Array.isArray(v) ? v.slice() : ifSplit(v);
@@ -4503,9 +4508,13 @@ function cellFollow(S) {
   const uc = S && S.comp && S.comp.structure.unitcell; if (!uc || uc.__follow) return;
   const base = Object.getPrototypeOf(uc).getPosition;
   uc.getPosition = function (e) {
-    if (!S.xf) return base.call(this, e);
-    const X = xfMat(S), p = base.call(this, {unitcell: this, center: e.center.clone().applyMatrix4(X.clone().invert())}), v = new NGL.Vector3();
-    for (let i = 0; i < p.length; i += 3) v.fromArray(p, i).applyMatrix4(X).toArray(p, i);
+    if (!S.xf && !S.cellMid) return base.call(this, e);
+    const X = xfMat(S), c = e.center.clone().applyMatrix4(X.clone().invert()), p = base.call(this, {unitcell: this, center: c}), v = new NGL.Vector3();
+    // the box moved so that the centre sits in its middle (S.cellMid): shift it by the part of a cell edge that takes
+    const f = c.clone().applyMatrix4(this.cartToFrac), d = new NGL.Vector3();
+    if (S.cellMid) d.set(f.x - Math.floor(f.x) - 0.5, f.y - Math.floor(f.y) - 0.5, f.z - Math.floor(f.z) - 0.5);
+    if (S.cellMid) { const o = new NGL.Vector3(0, 0, 0).applyMatrix4(this.fracToCart); d.applyMatrix4(this.fracToCart).sub(o); }
+    for (let i = 0; i < p.length; i += 3) v.fromArray(p, i).add(d).applyMatrix4(X).toArray(p, i);
     return p;
   };
   uc.__follow = true;
@@ -9516,7 +9525,7 @@ async function structToJSON(st) {
     ifc: {on: {...u.ifOn}, labels: u.ifLabels, dist: u.ifDist, show: u.ifShow, ...(st.ifRanges && st.ifRanges.length ? {ranges: st.ifRanges} : {})},
     ifcs: ifcHist.filter(e => e.st === st).map(e => ({A: e.chA, B: e.chB, cut: e.cut, groups: e.groups, ...(e.sel ? {sel: e.sel} : {}), n: e.n, ui: e.ui, open: e === ifcShown,
       lblOffCh: e.lblOffCh ? [...e.lblOffCh] : undefined, lblRes: e.lblRes && e.lblRes.size ? [...e.lblRes] : undefined})),
-    sym: {on: u.symOn, cut: u.symCut, opacity: u.symOp, ...(u.symMode === 'cell' ? {mode: 'cell', asu: u.symAsu !== false, ...(u.symCells && u.symCells !== '1,1,1' ? {cells: u.symCells} : {})} : {...(u.symWhole ? {whole: true} : {}), ...(u.symAsuN ? {asuN: true} : {})})},
+    sym: {on: u.symOn, cut: u.symCut, opacity: u.symOp, ...(u.symMode === 'cell' ? {mode: 'cell', asu: u.symAsu !== false, ...(u.symCells && u.symCells !== '1,1,1' ? {cells: u.symCells} : {}), ...(u.symMid ? {mid: true} : {})} : {...(u.symWhole ? {whole: true} : {}), ...(u.symAsuN ? {asuN: true} : {})})},
     ...(st.cellRep ? {cell: true} : {}),
     focus: st.lastFocus,
     ...(st.lastFocus?.chainSel ? {focusChain: true} : {}), ...(st.lastFocus?.chainSur ? {focusSur: true} : {}),
@@ -9780,7 +9789,7 @@ async function restoreStruct(j, prepared) {
   if (j.xf) applyXf(S, j.xf);
   if (j.sym) {
     $('#symCut').value = j.sym.cut; $('#symOp').value = j.sym.opacity; $('#symOpV').textContent = (+j.sym.opacity).toFixed(2);
-    $('#symMode').value = j.sym.mode === 'cell' ? 'cell' : 'near'; $('#symAsuCol').checked = j.sym.asu !== false; $('#symWhole').checked = !!j.sym.whole; $('#symAsuColN').checked = !!j.sym.asuN; symCellsSet(j.sym.cells); symModeUi();
+    $('#symMode').value = j.sym.mode === 'cell' ? 'cell' : 'near'; $('#symAsuCol').checked = j.sym.asu !== false; $('#symWhole').checked = !!j.sym.whole; $('#symAsuColN').checked = !!j.sym.asuN; symCellsSet(j.sym.cells); $('#symMid').checked = !!j.sym.mid; symModeUi();
     $('#symOn').checked = !!j.sym.on; if (j.sym.on) await updateSym();
   }
   if (j.cell) setCell(true);
@@ -10324,10 +10333,12 @@ async function computeSym(cut, job, onProgress, mode) {
        floors the same centre), so the box and the copies agree. */
     /* With several cells (symCells), the same contents are repeated by whole cell edges along +a, +b, +c from that cell,
        since one cell alone looks gappy: molecules stick out of it and the neighbours' fill the room. */
-    const c0 = st.center.clone().applyMatrix4(Xi).applyMatrix4(uc.cartToFrac), n0 = c0.clone().floor(), list = [], [na, nb, nc] = symCells();
+    const c0 = st.center.clone().applyMatrix4(Xi).applyMatrix4(uc.cartToFrac), mid = cellMid(), list = [], [na, nb, nc] = symCells();
+    // the cell's corner in fractional coordinates: a lattice point, or with the box centred on the model half a cell before its centre
+    const n0 = mid ? c0.clone().subScalar(0.5) : c0.clone().floor();
     for (let k = 0; k < nc; k++) for (let j = 0; j < nb; j++) for (let i = 0; i < na; i++) fracOps.forEach((F0, oi) => {
       const F = F0.clone(), e = F.elements, c = c0.clone().applyMatrix4(F);
-      const t = [n0.x - Math.floor(c.x + 1e-6) + i, n0.y - Math.floor(c.y + 1e-6) + j, n0.z - Math.floor(c.z + 1e-6) + k];
+      const t = [i - Math.floor(c.x - n0.x + 1e-6), j - Math.floor(c.y - n0.y + 1e-6), k - Math.floor(c.z - n0.z + 1e-6)];
       e[12] += t[0]; e[13] += t[1]; e[14] += t[2];
       if ([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1].every((v, i) => Math.abs(e[i] - v) < 1e-3)) return;   // the model itself
       const m = toCur(new NGL.Matrix4().multiplyMatrices(uc.fracToCart, new NGL.Matrix4().multiplyMatrices(F, uc.cartToFrac)));
@@ -10404,6 +10415,10 @@ const asuColor = op => { const c = new NGL.Color().setHSL(((op - 1) * 0.381966 +
    so there each copy gets its own colour */
 // in cell mode the original's copies in the next cells (operator x,y,z) keep the chain colours, like the original itself
 const symCol = s => sym.mode === 'cell' ? (s.op === 1 ? null : asuColor(s.op)) : asuColor(sym.list.indexOf(s) + 2);
+/* 'cell' mode with the box moved so that the model's centre is in its middle: the crystal is the same, only which copies
+   count as that cell's changes. Kept on the structure (S.cellMid) because the box is drawn by NGL from the structure. */
+const cellMid = () => $('#symMode').value === 'cell' && $('#symMid').checked;
+function cellMidSync() { const S = structs[active]; if (!S) return; const m = cellMid(); if (!!S.cellMid === m) return; S.cellMid = m; if (S.cellRep) setCell(true); }
 const symCells = () => ['#symNa', '#symNb', '#symNc'].map(q => Math.min(3, Math.max(1, +$(q).value || 1)));   // cells laid side by side in 'cell' mode
 const symCellsSet = v => { const a = String(v || '1,1,1').split(','); ['#symNa', '#symNb', '#symNc'].forEach((q, i) => { $(q).value = String(Math.min(3, Math.max(1, +a[i] || 1))); }); };
 const symWhole = () => !!sym && sym.mode !== 'cell' && $('#symWhole').checked;   // touching copies drawn as whole asymmetric units
@@ -10470,7 +10485,7 @@ function cellsDraw() {
     const [na, nb, nc] = sym.list.cells, n0 = sym.list.n0;
     for (let k = 0; k < nc; k++) for (let j = 0; j < nb; j++) for (let i = 0; i < na; i++) {
       const n = n0.clone().add(new NGL.Vector3(i, j, k)), key = n.toArray().join(',');
-      if (key !== k0) cells.set(key, n);
+      if (i + j + k) cells.set(key, n);
     }
   } else sym.comps.forEach(cp => {
     const n = cellOf(c.clone().applyMatrix4(sym.list[cp.symIdx].m)), k = n.toArray().join(',');
@@ -10500,7 +10515,8 @@ async function updateSym() {
   $('#symCut').value = cut;
   try {
     const mode = $('#symMode').value === 'cell' ? 'cell' : 'near';
-    const cellsKey = symCells().join('x');
+    const cellsKey = symCells().join('x') + (cellMid() ? 'm' : '');
+    cellMidSync();
     if (!sym || sym.cut !== cut || sym.mode !== mode || (mode === 'cell' && sym.cellsKey !== cellsKey)) {
       clearSymComps();
       symOwner = structs[active];
@@ -10536,8 +10552,9 @@ $('#symOn').onchange = () => updateSym();
 $('#symCut').onchange = () => { if ($('#symOn').checked) updateSym(); };
 $('#symMode').onchange = () => {
   const op = $('#symOp'); op.value = $('#symMode').value === 'cell' ? 0.9 : 0.35; $('#symOpV').textContent = (+op.value).toFixed(2);
-  symModeUi(); if ($('#symOn').checked) updateSym();
+  symModeUi(); cellMidSync(); if ($('#symOn').checked) updateSym();
 };
+$('#symMid').onchange = () => { cellMidSync(); if ($('#symOn').checked && $('#symMode').value === 'cell') updateSym(); };
 $('#symAsuCol').onchange = () => { if (sym && $('#symOn').checked) { drawSym(); renderSymList(); } };
 ['#symNa', '#symNb', '#symNc'].forEach(q => { $(q).onchange = () => { if ($('#symOn').checked && $('#symMode').value === 'cell') updateSym(); }; });
 $('#symAsuColN').onchange = $('#symAsuCol').onchange;
@@ -17392,6 +17409,7 @@ function cellInfoSync() {
 function setCell(on) {
   const S = structs[active]; if (!S || !S.comp) return;
   if (S.cellRep) { try { S.comp.removeRepresentation(S.cellRep); } catch (e) {} S.cellRep = null; }
+  S.cellMid = cellMid();
   if (on && cellParams(S)) cellFollow(S);
   if (on && cellParams(S)) S.cellRep = S.comp.addRepresentation('unitcell', {color: '#f0c040', radiusSize: 0.25, disablePicking: true});
   cellInfoSync();
