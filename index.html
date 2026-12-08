@@ -124,7 +124,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 .mmt tr.on td{background:#5aa9ff26}
 .mmt .bad{color:#ff6b6b;font-weight:700}
 #ctxMenu{position:fixed;z-index:50;display:none;min-width:210px;max-width:300px;max-height:calc(100dvh - 12px);overflow:auto;background:#1c1f26;border:1px solid #3a404c;border-radius:8px;box-shadow:0 6px 24px #0009;padding:4px;font-size:13px;color:#e8eaee}
-#ctxMenu .mh{padding:4px 8px 6px;color:#9aa2b1;font-size:12px;border-bottom:1px solid #2c313b;margin-bottom:3px}
+#ctxMenu .mh{padding:6px 8px;color:#fff;font-size:14px;font-weight:700;line-height:1.35;background:#5aa9ff33;border-left:3px solid #5aa9ff;border-radius:5px;margin-bottom:4px;overflow-wrap:anywhere}
 #ctxMenu .ms{padding:2px 8px;color:#9aa2b1;font-size:11px}
 #ctxMenu button{display:block;width:100%;text-align:left;background:transparent;border:0;color:inherit;padding:5px 8px;border-radius:5px;font-size:13px}
 #ctxMenu button:hover{background:#5aa9ff26}
@@ -584,6 +584,7 @@ details.sec{margin-bottom:12px}
 #flist,#info{user-select:none;-webkit-user-select:none}
 @media (hover:hover) and (pointer:fine){#ctxBtn{display:none!important}}
 #vwrap canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#info #scBtn{border-radius:6px 0 0 6px}#info #scSet{margin-left:0;border-left:0;border-radius:0 6px 6px 0;padding:1px 5px;opacity:.85}
 #addMode.on,#scBtn.on{background:#5aa9ff;color:#000;border-color:#5aa9ff}
 #groups .g{display:flex;align-items:center;gap:6px;margin:3px 0}
 #groups .gl{flex-wrap:wrap;row-gap:3px;padding:2px 0;border-top:1px solid #ffffff10}
@@ -1199,7 +1200,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div id="vnote"></div>
     <div id="boxLayer"><div id="boxRect"></div></div>
     <div id="vtools"><div class="vrow"><span class="vgrp"><button id="qPng" title="PNG を書き出します。大きさと解像度は「表示・出力」タブの「④ 画像の書き出し」の設定に従います（初期値は幅 85 mm・600 dpi・縦横比は画面と同じ）">⬇ PNG</button><button id="qPngSet" class="gear" title="画像の設定を開く（「表示・出力」タブ ④：幅・解像度・縦横比・透過背景）" aria-label="画像の設定を開く">⚙</button></span><span class="vgrp"><button id="qSes" title="今の表示をセッション（.json）に保存します。あとで開くと続きから作業できます">⬇ セッション</button><button id="qSesSet" class="gear" title="保存と共有を開く（「表示・出力」タブ ⑤：PyMOL への書き出し・リンクで共有）" aria-label="保存と共有を開く">⚙</button></span></div><div class="vrow"><button id="undoBtn" disabled title="1つ前の表示に戻す（Ctrl／⌘＋Z）">↶ 戻す</button><button id="redoBtn" disabled title="戻した操作をやり直す（Ctrl／⌘＋Shift＋Z）">↷</button><button id="boxBtn" title="オンの間は、分子表示画面上でドラッグした四角の中の残基をまとめて選択します（Alt／Option を押しながらドラッグでも同じ）。Ctrl／⌘／Shift を押しながら、または「＋ 追加選択」がオンのときは選択に追加します">▭ 範囲選択</button></div><div class="vrow"><select id="measKind" style="display:none" title="測るもの"><option value="2">距離（2原子）</option><option value="3">角度（3原子）</option><option value="4">二面角（4原子）</option></select><button id="measBtn" title="オンの間は、タップ（クリック）した原子どうしの距離・角度・二面角を測ります（Esc でオフ）">📏 測定</button><button id="fullBtn" title="分子表示画面だけを画面いっぱいに表示します（F キー。もう一度押すか Esc で戻る）">⛶ 全画面</button></div><div class="vrow"><button id="sceneBtn" title="今の表示（視点・色・表示形式・選択・ラベル）に名前を付けてシーンとして残します。結果パネルの「シーン」タブから切り替えられます">🎬 シーンを追加</button></div><div class="vrow"><div id="turnPad" title="矢印の向きに、真ん中の角度だけ分子を回します（真ん中を押すと 30°・45°・90°・180° を切り替え）"><button data-t="u" title="上へ回す">▲</button><button data-t="l" title="左へ回す">◀</button><button id="turnDeg" title="回す角度（押すたびに 30° → 45° → 90° → 180°）">90°</button><button data-t="r" title="右へ回す">▶</button><button data-t="d" title="下へ回す">▼</button></div></div><div id="measPanel"></div></div>
-    <div id="info"><span id="infoT"></span><button id="selSave" title="いまの選択に名前を付けて保存します（結果パネルの「選択の履歴と保存」に入ります）">★ 選択を保存</button><button id="scBtn" title="選んだ残基の周囲もスティック表示するかどうか（「表示・出力」タブの「③ クリックしたときの表示」と同じ設定）">周囲 5 Å</button><button id="ifSelection" style="display:none" title="選んだチェーン全体と、表示中の相互作用の相手チェーンとの界面を計算します">界面面積を計算</button><button id="ixOpen" style="display:none" title="結果パネルの「相互作用」タブを開いて、選んだ残基の相互作用の一覧を表示します"><span>⇄ 相互作用</span> <span id="ixOpenN"></span></button><button id="ctxBtn" title="右クリックと同じメニューを開きます（タブレットでは分子表示画面の長押しでも開けます）">⋯ メニュー</button><button id="addMode" title="オンの間は、タップ（クリック）した残基を選択に追加します。キーボードの Ctrl／⌘ と同じ働きです。タブレット向け">＋ 追加選択</button><button id="keepBtn" style="display:none" title="別の構造の残基をクリックしても、前の構造の選択（スティックと相互作用）を消さずに残します。構造ごとに別々の残基を選んで見比べるときに使います（同じ構造の中で残基を足すのは Ctrl／⌘＋クリック）。背景のダブルクリックで全部消えます">📌 他構造も残す</button><button id="linkBtn" style="display:none" title="選んだ残基と Chain 名・残基番号が同じ残基を、ほかの構造にも自動でスティック表示します（相互作用も構造ごとに計算）。Chain 名や番号がずれている構造どうしでは「他構造も残す」を使ってください">🔗 他構造と連動</button></div>
+    <div id="info"><span id="infoT"></span><button id="selSave" title="いまの選択に名前を付けて保存します（結果パネルの「選択の履歴と保存」に入ります）">★ 選択を保存</button><button id="scBtn" title="選んだ残基の周囲もスティック表示するかどうか（「表示・出力」タブの「③ クリックしたときの表示」と同じ設定）">周囲 5 Å</button><button id="scSet" class="gear" title="クリックしたときの表示の設定を開く（「表示・出力」タブ ③：周囲の範囲・スティックの形式と太さ・相互作用・周りを薄くする）" aria-label="クリックしたときの表示の設定を開く">⚙</button><button id="ifSelection" style="display:none" title="選んだチェーン全体と、表示中の相互作用の相手チェーンとの界面を計算します">界面面積を計算</button><button id="ixOpen" style="display:none" title="結果パネルの「相互作用」タブを開いて、選んだ残基の相互作用の一覧を表示します"><span>⇄ 相互作用</span> <span id="ixOpenN"></span></button><button id="ctxBtn" title="右クリックと同じメニューを開きます（タブレットでは分子表示画面の長押しでも開けます）">⋯ メニュー</button><button id="addMode" title="オンの間は、タップ（クリック）した残基を選択に追加します。キーボードの Ctrl／⌘ と同じ働きです。タブレット向け">＋ 追加選択</button><button id="keepBtn" style="display:none" title="別の構造の残基をクリックしても、前の構造の選択（スティックと相互作用）を消さずに残します。構造ごとに別々の残基を選んで見比べるときに使います（同じ構造の中で残基を足すのは Ctrl／⌘＋クリック）。背景のダブルクリックで全部消えます">📌 他構造も残す</button><button id="linkBtn" style="display:none" title="選んだ残基と Chain 名・残基番号が同じ残基を、ほかの構造にも自動でスティック表示します（相互作用も構造ごとに計算）。Chain 名や番号がずれている構造どうしでは「他構造も残す」を使ってください">🔗 他構造と連動</button></div>
     <div id="status" class="show">PDB IDを入力して「読込」</div>
     <div id="cropBox"><div id="cropFrame"><span></span></div></div>
     <div id="askOffer" role="dialog" aria-live="polite"><div class="t"></div><div class="row"><button class="pri" data-k="tab">別タブで開く</button><button data-k="here" title="いま開いている構造・マップを閉じて、この画面にセッションを開きます">この画面で開く（いまの作業を閉じる）</button><button data-k="cancel">やめる</button></div></div>
@@ -1512,6 +1513,10 @@ const EXACT = new Map(Object.entries({
   'すぐに削除します（確認は出ません）。削除すると「戻す」では復元できません': 'Deletes at once, without asking. Undo does not bring it back',
   'Chain 名の列幅を調整': 'Resize the chain name column', 'Chain 名の列幅を調整（ダブルクリックで一番長い名前に合わせる／元に戻す）': 'Resize the chain name column (double-click: fit the longest name / back)', 'クリックでこの構造の配列をたたむ／開く': 'Click to fold or unfold this structure’s sequences',
   '選択部分を新しい構造にコピー': 'Copy selection to a new structure',
+  '新しい構造にコピー…': 'Copy to a new structure…', '選択した残基だけ': 'Selected residues only',
+  'この選択の残基だけを取り出して、新しい構造として追加します（元の構造はそのまま）。「周囲も含む」は、選択から「周囲の範囲」（表示・出力タブ ③）以内にある残基・リガンド・イオンも一緒に取り出します（水は含みません）。取り出した構造は、色や表示形式を元の構造とは別に変えられます': 'Adds the residues of this selection as a new structure (the original stays as it is). "With surroundings" also takes the residues, ligands and ions within the "Surroundings" range (Display & export tab, ③) of the selection (no waters). The new structure has its own colours and styles',
+  'クリックしたときの表示の設定を開く（「表示・出力」タブ ③：周囲の範囲・スティックの形式と太さ・相互作用・周りを薄くする）': 'Open the settings for clicked residues (Display & export tab, ③: surroundings range, stick style and thickness, interactions, fading the rest)',
+  'クリックしたときの表示の設定を開く': 'Open the settings for clicked residues',
   'コピーする原子がありません': 'No atoms to copy', '構造のコピーに失敗しました': 'Could not copy the structure',
   "読み込んだマップ": "Loaded maps",
   "マップを表示（速い）": "Show the map (fast)", "マップファイルを丸ごと（細かい・PC 向け）": "Whole map file (fine, for a PC)", "密度サーバーから画面の中心のまわりを取ってきます。EMDB の推奨レベル（著者が指定した等高線）で表示し、iPad でも軽く動きます。": "Fetches the region around the centre of the view from the density server, at the contour level recommended in EMDB; light enough for an iPad.", "EMDB からファイルごと取ってきて、元の細かさで全体を表示します。大きいので PC で使ってください。": "Fetches the whole file from EMDB and shows all of it at its own sampling; large, so use it on a PC.", "構造を開くと、その構造のマップの ID が自動で入ります。ほかのマップを見るときは書き換えてください": "Filled in with the map of the structure you open; change it to see another map",
@@ -2113,6 +2118,8 @@ const PATTERNS = [
   P(/^周囲 ([\d.]+) Å$/, (m, r) => `Within ${r} Å`),
   P(/^周囲 ([\d.]+) Å 表示 (ON|OFF)$/, (m, r, o) => `Within ${r} Å: ${o}`),
   P(/^周囲 ([\d.]+) Å も選択に加える$/, (m, r) => `Add the residues within ${r} Å`),
+  P(/^周囲 ([\d.]+) Å の残基も含む$/, (m, r) => `With the residues within ${r} Å`),
+  P(/^周囲 ([\d.]+) Å も含めて新しい構造にコピー$/, (m, r) => `Copy with the residues within ${r} Å to a new structure`),
   P(/^([\d.]+) Å$/, (m, r) => `${r} Å`),
   P(/^マップ係数を読み込み中: (.+) …$/, (m, a) => `Reading map coefficients: ${a} …`),
   P(/^マップ係数を RCSB PDB から取得中: (.+) …$/, (m, a) => `Fetching map coefficients from RCSB PDB: ${a} …`),
@@ -2610,7 +2617,7 @@ const PALETTES = {
   pastel:  ['#8dd3c7','#bebada','#fb8072','#80b1d3','#fdb462','#b3de69','#fccde5','#d9d9d9','#bc80bd','#ccebc5','#ffed6f','#ffffb3'],
   gray:    ['#c8c8c8']
 };
-const TYPES = [['cartoon','カートゥーン'],['cartoon+sc','カートゥーン＋側鎖'],['licorice','スティック'],['line','ライン'],['spacefill','球（CPK）'],['trace','トレース（Cα）'],['none','なし']];
+const TYPES = [['cartoon','カートゥーン'],['cartoon+sc','カートゥーン＋側鎖'],['licorice','スティック'],['ball+stick','ボール＆スティック'],['line','ライン'],['spacefill','球（CPK）'],['trace','トレース（Cα）'],['none','なし']];
 const SURF_DEPTH = 'surf-depth';
 const isSurf = r => r.name !== SURF_DEPTH && ((r.repr && r.repr.type === 'surface') || r.t === 'surface');
 /* See-through chain surfaces. WebGL blends see-through faces in the order they are drawn, and the triangles of one
@@ -2652,7 +2659,7 @@ const bgNorm = v => v === 'white' ? '#ffffff' : v === 'black' ? '#000000' : /^#[
 const bgLum = v => { const n = parseInt(bgNorm(v).slice(1), 16); return 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255); };
 const darkBg = () => bgLum($('#bg').value) < 128;
 const opts = (sel, arr) => sel.innerHTML = arr.map(([v,t]) => `<option value="${v}">${t}</option>`).join('');
-const SELE_TYPES = [...TYPES.filter(t => !['cartoon+sc', 'none'].includes(t[0])), ['surface', '分子表面']];
+const SELE_TYPES = [...TYPES.filter(t => !['cartoon+sc', 'ball+stick', 'none'].includes(t[0])), ['surface', '分子表面']];
 opts($('#seleType'), SELE_TYPES);
 $('#seleType').value = 'licorice';
 
@@ -5534,6 +5541,8 @@ function repSpecs(ch) {
     // C4′), so a nucleic-acid chain shows its bases as sticks; the flat base slabs are left out, as they would hide them
     case 'cartoon+sc': cartoon(true); add('licorice', {sele: `:${n} and (protein or nucleic) and sidechainAttached`, ...el, radiusScale: stickK}); break;
     case 'licorice': add('licorice', {sele: s, ...el, radiusScale: stickK}); break;
+    // thin sticks with small balls, the same sizes as the ball & stick of saved selections (drawGroups)
+    case 'ball+stick': add('licorice', {sele: s, ...el, radiusScale: 0.55 * stickK}); add('spacefill', {sele: s, ...el, radiusType: 'vdw', radiusScale: 0.19 * (1 + (stickK - 1) / 2)}); break;
     case 'line': add('line', {sele: s, ...el, linewidth: 2}); break;
     case 'spacefill': add('spacefill', {sele: s, ...el}); break;
     case 'trace': add('backbone', {sele: s, color: c}); break;
@@ -12563,6 +12572,7 @@ function renderGroups() {
   if (!live.length) { el.innerHTML = '<div class="small">（構造なし）</div>'; return; }
   const multi = live.length > 1;
   const tag = (S, i) => multi ? `<span class="gst${i === active ? ' on' : ''}" title="${esc(S.name)}${i === active ? '（編集中）' : ''}">${esc(S.name)}</span>` : '';
+  const copySel = `<select data-k="copy" class="gcopy" title="この選択の残基だけを取り出して、新しい構造として追加します（元の構造はそのまま）。「周囲も含む」は、選択から「周囲の範囲」（表示・出力タブ ③）以内にある残基・リガンド・イオンも一緒に取り出します（水は含みません）。取り出した構造は、色や表示形式を元の構造とは別に変えられます"><option value="">新しい構造にコピー…</option><option value="sel">選択した残基だけ</option><option value="around">周囲 ${focusR} Å の残基も含む</option></select>`;
   const gRow = (S, si, g, i) => `<div class="g gl" data-s="${si}" data-g="${i}">
       <input type="checkbox" data-k="on" ${g.on ? 'checked' : ''} title="チェックを入れると、この残基を常に表示します（選択を解除しても消えません）">
       <button class="sw" data-k="col" style="background:${g.color}" title="色を選ぶ（炭素の色。N・O・S は元素の色）"></button>
@@ -12572,6 +12582,7 @@ function renderGroups() {
       <select data-k="style" title="常に表示するときの表示形式">${styleOpts(styleVal(g.style, g.w))}</select>
       <label class="gw" title="この選択だけのスティックの太さ（「表示・出力」タブの「スティックの太さ」に掛け合わせます）">太さ <input type="range" data-k="w" min="0.6" max="2" step="0.1" value="${g.w || 1}"><span class="gwv">×${(+(g.w || 1)).toFixed(1)}</span></label>
       <label class="small gc" title="チェックを入れると、この残基のカートゥーンもこの色で塗ります（常に表示がオンのとき）"><input type="checkbox" data-k="cart" ${g.cart ? 'checked' : ''}> カートゥーンも</label>
+      ${copySel}
       <button class="gdel" data-k="del" title="このグループを削除します">×</button></div>`;
   const gs = live.flatMap(({S, i}) => (S.groups || []).map((g, j) => gRow(S, i, g, j)));
   // recent selections of every structure, newest first (entries made before the time was kept go last, in their own order)
@@ -12579,7 +12590,7 @@ function renderGroups() {
   el.innerHTML = (gs.length ? gs.join('')
     : '<div class="small">保存した選択はまだありません。残基を選んで、分子表示画面左上の「★ 選択を保存」を押してください。</div>') +
     (hs.length ? `<div id="histBox"><div class="small" style="margin:10px 0 2px;opacity:.8">最近の選択（${hs.length} 件、自動）</div>${hs.map(({S, i, h, j}) => `<div class="g" data-s="${i}" data-h="${j}">
-      <button data-k="show" title="この残基を選択した状態にします">選択</button><button data-k="keep" title="名前を付けて保存します">★ 保存</button>
+      <button data-k="show" title="この残基を選択した状態にします">選択</button><button data-k="keep" title="名前を付けて保存します">★ 保存</button>${copySel}
       ${tag(S, i)}<span class="n hn">${h.res.length} 残基</span><span class="h" title="${esc(selLabel(h.res, 99))}">${esc(selLabel(h.res, 8))}</span></div>`).join('')}</div>` : '');
 }
 $('#groups').addEventListener('click', e => {
@@ -12604,6 +12615,14 @@ $('#groups').addEventListener('click', e => {
   else if (k === 'keep') { const g = saveGroup(item.res); status(`「${g.name}」として保存しました。名前は上の欄で書き換えられます`); }
 });
 $('#groups').addEventListener('change', e => {
+  if (e.target.dataset.k === 'copy') {            // saved and recent selections alike
+    const v = e.target.value, r = e.target.closest('.g'), T = r && structs[+r.dataset.s]; e.target.value = '';
+    const it = T && (r.dataset.h !== undefined ? (T.hist || [])[+r.dataset.h] : (T.groups || [])[+r.dataset.g]);
+    if (!v || !it || !it.res.length) return;
+    const list = v === 'around' ? aroundList(T, it.res) : it.res.slice();
+    if (v !== 'around') list.chainSel = !!it.res.chainSel;
+    return copyStructure(T, list);
+  }
   const row = e.target.closest('.g[data-g]'), S = row && structs[+row.dataset.s]; if (!S) return;
   const g = (S.groups || [])[+row.dataset.g]; if (!g) return;
   if (e.target.dataset.k === 'gname') return;          // committed on Enter or when leaving the box
@@ -14443,6 +14462,7 @@ function openSec(k) {
 $('#qPng').onclick = exportImage;
 $('#qPngSet').onclick = () => openSec('img');
 $('#qSesSet').onclick = () => openSec('ses');
+$('#scSet').onclick = () => openSec('focus');
 // the tooltip tells what a press gives now
 $('#qPng').addEventListener('pointerenter', () => {
   const {W, H, dpi} = imgTarget(), mm = x => (x / dpi * 25.4).toFixed(1);
@@ -14515,7 +14535,10 @@ function figScan() {
   vis.forEach(S => {
     const c = S.comp, ap = c.structure.getAtomProxy();
     c.reprList.forEach(r => {
-      const R = r.repr, kind = R && FR_KIND[R.type], sv = R && R.structureView;
+      const R = r.repr, sv = R && R.structureView;
+      let kind = R && FR_KIND[R.type];
+      // the small balls of a ball & stick display are part of the sticks, not a space-filling display
+      if (kind === 'sphere') { try { if (r.getParameters().radiusScale < 0.5) kind = 'stick'; } catch (e) {} }
       if (!kind || !sv || r.__pickOnly || r.__alt || r.name === SURF_DEPTH || !(r.getVisibility ? r.getVisibility() : r.visible)) return;
       sv.eachResidue(rp => {
         const key = `${S.sid}|${rp.chainname}|${rp.resno}|${rp.inscode || ''}`;
@@ -17100,7 +17123,7 @@ function openCtxMenu(cx, cy, anchor) {
     <button data-a="around">周囲 ${focusR} Å も選択に加える</button>
     ${n === 1 ? '<button data-a="mutate">この残基を置き換えてみる…</button>' : ''}
     ${T.sel ? '<button data-a="save">選択を保存</button><button data-a="clear">選択を解除</button>' : '<button data-a="select">この残基を選択</button>'}` : '') + chainHtml) + `
-    ${has ? '<div class="msep"></div><button data-a="copyStructure">選択部分を新しい構造にコピー</button>' : ''}
+    ${has ? '<div class="msep"></div><button data-a="copyStructure">選択部分を新しい構造にコピー</button><button data-a="copyAround">周囲 ' + focusR + ' Å も含めて新しい構造にコピー</button>' : ''}
     ${T.partActions.map(([id, label]) => `<button data-a="${id}Part"${id === 'delete' ? ` title="${DEL_TIP}"` : ''}>${label}</button>`).join('')}
     <div class="msep"></div><button data-a="fit">全体表示に戻す</button>`;
   m.style.display = 'block';
@@ -17116,6 +17139,15 @@ function openCtxMenu(cx, cy, anchor) {
 $('#ctxBtn').onclick = e => { e.stopPropagation(); const b = e.currentTarget, r = b.getBoundingClientRect(); openCtxMenu(r.left, r.top, b); };
 const ctxOverlap = (a, b) => { const k = new Set(a.map(focusKey)); return b.some(f => k.has(focusKey(f))); };
 function ctxSele(list) { return list.map(focusSele).join(' or '); }
+/* the residues of a selection plus every residue, ligand and ion (not water) with an atom within the surroundings range */
+function aroundList(S, list) {
+  const st = S.comp.structure, ap = st.getAtomProxy(), out = new Map(list.map(f => [focusKey(f), f]));
+  st.getAtomSetWithinGroup(st.getAtomSetWithinSelection(new NGL.Selection(ctxSele(list)), focusR)).forEach(i => {
+    ap.index = i; if (ap.isWater() || ap.element === 'H' || ap.modelIndex !== 0) return;
+    const f = focusOf(ap), k = focusKey(f); if (out.has(k)) { if (ap.atomname === 'CA') out.set(k, f); return; } out.set(k, f);
+  });
+  return [...out.values()];
+}
 function ctxLabelOn(list) { const S = structs[active]; return !!(S && S.menuLbl && list.every(f => S.menuLbl.has(focusKey(f)))); }
 function ctxLabelDraw(S) {
   if (!S || !S.comp) return;
@@ -17166,6 +17198,10 @@ function ctxAct(e) {
     if (T.source === S) return T.partActions.find(([id]) => id + 'Part' === a)?.[2]();
     return;
   }
+  if (a === 'copyAround') {
+    if (T.source === S && list.length) return copyStructure(S, aroundList(S, list));
+    return;
+  }
   if (a === 'copyStructure') {
     if (T.source === S && list.length) return copyStructure(S, list, T.sel ? undefined : T.ri);
     return;
@@ -17199,14 +17235,7 @@ function ctxAct(e) {
     return stage.animationControls.move(new NGL.Vector3(c.x, c.y, c.z), 400);
   }
   if (a === 'zoom') return comp.autoView(ctxSele(list), 600);
-  if (a === 'around') {
-    const st = comp.structure, ap = st.getAtomProxy(), out = new Map(list.map(f => [focusKey(f), f]));
-    st.getAtomSetWithinGroup(st.getAtomSetWithinSelection(new NGL.Selection(ctxSele(list)), focusR)).forEach(i => {
-      ap.index = i; if (ap.isWater() || ap.element === 'H' || ap.modelIndex !== 0) return;
-      const f = focusOf(ap), k = focusKey(f); if (out.has(k)) { if (ap.atomname === 'CA') out.set(k, f); return; } out.set(k, f);
-    });
-    return applySelection([...out.values()]);
-  }
+  if (a === 'around') return applySelection(aroundList(S, list));
   if (a === 'select') {
     applySelection(list);
     if (list.length === 1) revealStructureSelection(list[0], T.ri);
