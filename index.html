@@ -364,7 +364,6 @@ kbd{background:#2b3240;border-radius:3px;padding:0 4px;font-size:11px}
 .symif .badge.bad{background:#6b2f2f;color:#ffd6d6}
 .symif .badge{display:inline-block;font-size:10px;padding:0 4px;border-radius:3px;background:#3a4b6b;color:#cfe0ff;font-weight:400}
 .bsa tr[data-k]:hover td{background:#1a1e26}
-#log{max-height:160px;overflow:auto;font-family:ui-monospace,monospace;font-size:11px;color:var(--warn);white-space:pre-wrap}
 details summary{cursor:pointer;color:var(--mute);font-size:12px}
 details.sec{border:2px solid #3a414e;border-radius:8px;margin:0 0 8px;background:#ffffff05}
 details.sec>summary{list-style:none;padding:8px 10px;color:var(--fg,#e6e6e6);font-size:14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
@@ -527,6 +526,17 @@ details.sec{margin-bottom:12px}
 #tpane .oph select,#tpane .oph button{font-size:12px}
 #tpane .oph .small{color:#9aa2b1}
 #txtBox{flex:1;min-height:60px;width:100%;box-sizing:border-box;resize:none;background:#14171d;color:#e8eaee;border:1px solid #2c313b;border-radius:6px;padding:6px 8px;font:13px/1.5 system-ui,sans-serif}
+#npane{height:100%;box-sizing:border-box;overflow:auto;background:#0b0d11;color:#cfd3da;font-size:12px;padding:6px 12px 8px;display:none}
+#npane h4{margin:6px 0 4px;font-size:13px;color:#e8eaee}
+#npane .nt{margin:8px 0 10px;padding:6px 10px;border-left:3px solid #ff5a5a;background:#ff5a5a0d;border-radius:0 6px 6px 0}
+#npane .nt>b{color:#ff5a5a;font-size:13px}
+#npane .nt dl{margin:4px 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+#npane .nt dt{color:#9aa2b1;white-space:nowrap}#npane .nt dd{margin:0}
+#npane table{border-collapse:collapse;margin-top:4px}#npane td,#npane th{padding:1px 10px 1px 0;text-align:left;font-weight:400;white-space:nowrap}
+#npane th{color:#9aa2b1}#npane tr.ni{cursor:pointer}#npane tr.ni:hover td{background:#ffffff12}
+#npane .lo{color:var(--warn)}#npane button{font-size:11px;padding:1px 8px}
+#vnote span{cursor:pointer}
+#btabs button[data-b=note]{color:#ff5a5a}#btabs button[data-b=note].on{color:#ff7a7a}
 #opane{height:100%;box-sizing:border-box;overflow:auto;background:#0b0d11;color:#cfd3da;font-size:12px;padding:4px 10px 6px;display:none}
 #opane .oph{display:flex;gap:6px;align-items:center;margin:-4px 0 4px;position:sticky;top:-4px;background:#0b0d11;padding:5px 0 3px;z-index:1}
 #opane .oph button{font-size:11px;padding:1px 8px;white-space:nowrap;flex:none}
@@ -534,6 +544,10 @@ details.sec{margin-bottom:12px}
 #oplog div{padding:1px 0;border-top:1px solid #ffffff10;white-space:pre-wrap}
 #oplog .tm{color:#7f8796;margin-right:8px;font-variant-numeric:tabular-nums}
 #oplog .er{color:var(--warn)}
+#oplog .nt{color:#e8c547}
+#oplog.eo div:not(.er):not(.nt){display:none}
+#btLgN{color:var(--warn);margin-left:4px}
+#opane .oph label{display:flex;align-items:center;gap:3px;white-space:nowrap;flex:none}
 #gpane{height:100%;box-sizing:border-box;overflow:auto;background:#0b0d11;color:#e8eaee;font-size:13px;padding:4px 10px 6px;display:none}
 #btabs{flex:none;display:none;gap:2px;padding:3px 8px 0;background:#14171d;border-bottom:1px solid #2c313b;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #btabs::-webkit-scrollbar{display:none}
@@ -1162,7 +1176,6 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="row"><button id="lookReset" title="背景・質感・陰影・奥行き・輪郭線・スティック・カートゥーン・交互配座・欠けた残基の点線と視点を初期状態に戻し、このブラウザに覚えている ShikaMol の設定（ラベル・パネルの幅など）を消します。最近開いた構造の一覧と言語は残します">表示の設定を初期状態に戻す</button></div>
   </div>
   </details>
-  <details style="margin-top:12px" id="logBox"><summary>エラーログ（<span id="logN">0</span>）</summary><div id="log" data-notr></div></details>
   </div>
 </aside>
 <div id="sbar" title="ドラッグで操作パネルの幅を変更（ダブルクリックで元の幅）"></div>
@@ -1215,12 +1228,12 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div id="drop">ここにドロップ（構造・マップ・MTZ・マップ係数・セッション）</div>
   </div>
   <div id="seqbar" title="ドラッグで結果パネルの高さを変更（ダブルクリックで元の高さ）"></div>
-  <div id="btabs"><button data-b="p-struct" class="pb">構造</button><button data-b="p-ana" class="pb">解析</button><button data-b="p-map" class="pb">電子密度</button><button data-b="p-view" class="pb pl">表示・出力</button><button data-b="seq">配列</button><button data-b="ix">相互作用<span id="btIxN"></span></button><button data-b="ifc" title="チェーン間の相互作用と界面面積の解析結果">チェーン間の相互作用と界面面積</button><button data-b="grp" title="最近の選択と保存した選択の一覧（すべての構造）">選択の履歴と保存<span id="btGrN"></span></button><button data-b="scn" title="保存したシーンの一覧（押すとその表示に移ります）">シーン<span id="btScN"></span></button><button data-b="mut" title="「解析」タブの「変異の位置」と「構造上で置き換えてみる」の結果">変異</button><button data-b="meas" title="測った距離・角度・二面角の一覧">測定<span id="btMeN"></span></button><button data-b="dev" title="重ね合わせの結果（RMSD、対応した Chain）と、残基ごとの Cα 間距離・主鎖 RMSD のグラフ">重ね合わせ結果</button><button data-b="txt" title="解析の結果と表示中の図から、図の説明文（Figure legend）・本文（Results）・Methods の下書きを作ります">図の説明文</button><button data-b="log" title="これまでの操作とその結果の記録（新しいものが下）">操作の記録</button><div id="seqFind"><span class="sfI" title="Ctrl／⌘＋F でここにカーソルが入ります">🔍</span><input type="text" id="sfQ" placeholder="配列を検索" spellcheck="false" autocomplete="off" autocapitalize="characters" title="1文字表記の配列で探します（すべての構造・Chain）。X または . は任意の1残基、[ST] は S か T、[^P] または {P} は P 以外、x(2,4) は 2〜4 残基。未モデルの区間をまたぐ一致は数えません。Enter で次、Shift＋Enter で前の一致を選択してズーム"><span id="sfN"></span><button id="sfPrev" title="前の一致を選択してズーム（Shift＋Enter）">▲</button><button id="sfNext" title="次の一致を選択してズーム（Enter）">▼</button><button id="sfAll" title="一致した残基をすべて選択します（保存した選択にできます）">すべて選択</button><button id="sfX" title="検索を消す（Esc）">✕</button></div></div>
+  <div id="btabs"><button data-b="p-struct" class="pb">構造</button><button data-b="p-ana" class="pb">解析</button><button data-b="p-map" class="pb">電子密度</button><button data-b="p-view" class="pb pl">表示・出力</button><button data-b="seq">配列</button><button data-b="ix">相互作用<span id="btIxN"></span></button><button data-b="ifc" title="チェーン間の相互作用と界面面積の解析結果">チェーン間の相互作用と界面面積</button><button data-b="grp" title="最近の選択と保存した選択の一覧（すべての構造）">選択の履歴と保存<span id="btGrN"></span></button><button data-b="scn" title="保存したシーンの一覧（押すとその表示に移ります）">シーン<span id="btScN"></span></button><button data-b="mut" title="「解析」タブの「変異の位置」と「構造上で置き換えてみる」の結果">変異</button><button data-b="meas" title="測った距離・角度・二面角の一覧">測定<span id="btMeN"></span></button><button data-b="dev" title="重ね合わせの結果（RMSD、対応した Chain）と、残基ごとの Cα 間距離・主鎖 RMSD のグラフ">重ね合わせ結果</button><button data-b="txt" title="解析の結果と表示中の図から、図の説明文（Figure legend）・本文（Results）・Methods の下書きを作ります">図の説明文</button><button data-b="note" title="読み込んだ構造について気をつけること（交互配座、描かなかった結合など）：どこか、どういうことか、何に影響するか">構造の注意<span id="btNoN"></span></button><button data-b="log" title="これまでの操作とその結果の記録（新しいものが下）">操作の記録<span id="btLgN" title="エラーの数（「エラーとお知らせだけ」で絞り込めます。黄色のお知らせは数えません）"></span></button><div id="seqFind"><span class="sfI" title="Ctrl／⌘＋F でここにカーソルが入ります">🔍</span><input type="text" id="sfQ" placeholder="配列を検索" spellcheck="false" autocomplete="off" autocapitalize="characters" title="1文字表記の配列で探します（すべての構造・Chain）。X または . は任意の1残基、[ST] は S か T、[^P] または {P} は P 以外、x(2,4) は 2〜4 残基。未モデルの区間をまたぐ一致は数えません。Enter で次、Shift＋Enter で前の一致を選択してズーム"><span id="sfN"></span><button id="sfPrev" title="前の一致を選択してズーム（Shift＋Enter）">▲</button><button id="sfNext" title="次の一致を選択してズーム（Enter）">▼</button><button id="sfAll" title="一致した残基をすべて選択します（保存した選択にできます）">すべて選択</button><button id="sfX" title="検索を消す（Esc）">✕</button></div></div>
   <div id="bpane"><div id="seq"></div><div id="flist"></div><div id="ipane"><div class="row" id="ifTools" style="display:none">    <label><input type="checkbox" id="ifShow" checked> 3D表示</label><label class="small" title="界面の残基にラベル（残基名）を付けます。表記・大きさ・Chain名を付けるかは「表示・出力」タブのラベル設定で変えます"><input type="checkbox" id="ifLabels"> ラベル</label><span id="ifLblCh" title="ラベルを付ける Chain（押すと切り替え）"></span><label class="small"><input type="checkbox" id="ifDist"> 距離</label><label class="small" title="界面の残基から決めた距離の範囲だけをふつうに描き、ほかを薄くするか隠します。「相互作用する残基だけ」は、表示中の相互作用に関わる残基の部分だけカートゥーンをふつうに描き、ほかを薄くします（広い範囲にわたる相互作用を見渡すとき）">表示範囲 <select data-emph="zone"><option value="off">全体</option><option value="fade">界面の周りだけ（ほかは薄く）</option><option value="hide">界面の周りだけ（ほかは隠す）</option><option value="res">相互作用する残基だけ（ほかは薄く）</option></select></label><label class="small" id="ifZr">半径 <select data-emph="zr"><option value="6">6 Å</option><option value="8">8 Å</option><option value="10">10 Å</option><option value="12">12 Å</option><option value="15">15 Å</option></select></label><button id="ifOpts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button>        <button id="ifCopy" title="残した結果を1行ずつ並べた比較表（界面面積・埋没表面積・相互作用の数）をコピー（TSV）">比較表をコピー</button>    <button id="ifClear" title="残した結果をすべて消し、種類のチェックなどを初期値に戻します">すべて消す</button>  </div><div id="ifList"></div></div><div id="gpane"><div class="small" id="gdesc">残基を選んで分子表示画面左上の「★ 選択を保存」を押すと、名前を付けてここに残せます。左のチェックを入れると、その残基を選んだ色で常に表示します。セッションにも入ります。</div><div id="groups"></div></div><div id="upane"><div id="upMm" style="display:none"><div class="uph">構造上で置き換えた結果</div><div id="mmHist"></div><div id="mmRes"></div></div><div id="upMut" style="display:none"><div class="uph">変異の位置</div><div id="mutHist"></div><div class="row" id="mutTools" style="display:none">
     <label><input type="checkbox" id="mutShow" checked> 3D表示</label>
     <button id="mutSelAll" title="変異の位置をまとめて選択し、それぞれの相互作用を分子表示画面に出します">まとめて選択</button>
     <button id="mutCopy">表をコピー（TSV）</button>
-  </div><div id="mutList"></div></div></div><div id="spane"><div class="oph"><button id="scnAdd">＋ 今の表示を追加</button><button id="scnSpin" title="その場で回転するだけのシーンを追加します（角度・秒数・向きは行の中で変えられます）">＋ 回転を追加</button><button id="scnMorph" title="重ね合わせた構造を、基準の構造の形まで動かすシーンを追加します（表示と向きは前のシーンのまま。向きと秒数は行の中で変えられます）">＋ モーフを追加</button><button id="scnClear">すべて消す</button><span class="small" title="PgUp／PgDn で前後のシーンに移れます">名前を押すとその表示に移動（選択を示す青いハイライトは動画・画像には表示されません）</span></div><div id="vidBar"><b>🎥 動画</b><span class="small">チェックしたシーンを上から順に</span><label title="次のシーンへ移るのにかける時間">移動 <input type="number" id="vidMove" value="2" min="0.2" max="20" step="0.5"> 秒</label><label title="各シーンで止まっている時間">停止 <input type="number" id="vidHold" value="1.5" min="0" max="30" step="0.5"> 秒</label><label title="動画の大きさ。16:9 は分子表示画面の中に横長の枠をとって録画します">サイズ <select id="vidSize"><option value="1920x1080">1920×1080（16:9）</option><option value="1280x720">1280×720（16:9）</option><option value="view">画面のまま</option></select></label><label title="図用ラベル・測定値・スケールバーを動画に入れます"><input type="checkbox" id="vidLbl" checked> ラベルも入れる</label><span class="small" id="vidTotal" title="移動・停止・回転の時間の合計（表面などの計算を待つと少し長くなります）"></span><button id="vidPlay" title="録画せずに、動画と同じ流れで再生します">▶ 通して再生</button><button id="vidRec" class="pri" title="チェックしたシーンを順に再生しながら録画し、動画ファイルとして保存します（Esc で中止）">● 動画に書き出す</button></div><div id="scnList"></div></div><div id="mpane"><div class="oph"><button id="measCopy">一覧をコピー</button><button id="measAll">すべて隠す</button><button id="measClear">すべて消す</button><span class="small">分子表示画面右上の「📏 測定」を押して原子をタップすると、ここに並びます</span></div><div id="measList"></div></div><div id="dpane"><div class="oph"><select id="devSel" title="どの重ね合わせを見るか（動かした構造 → 基準）"></select><select id="devKind" title="Cα 距離：対応する残基の Cα 原子どうしの距離。主鎖 RMSD：対応する残基の N・Cα・C・O の 4 原子（両方にあるもの）の RMSD"><option value="ca">Cα 距離</option><option value="bb">主鎖 RMSD</option></select><select id="devScope" title="重ね合わせを一部の Chain だけで行ったときに、グラフと集計に入れる範囲。ほかの Chain は、配列が最もよく合う基準側の Chain（一致 30% 以上）と対応付けます"><option value="all">すべての Chain を比べる</option><option value="fit">重ね合わせに使った Chain だけ</option></select><select id="devLay" title="Chain が多くて 1 つずつが小さくなるときは、Chain ごとに段を分けて縦に並べられます（縦軸の目盛りは共通。下へスクロールして見ます）"><option value="row">Chain を横に並べる</option><option value="col">Chain ごとに縦に並べる</option></select><select id="devXs" title="縦に並べたときの横軸。全幅：どの段も同じ幅に広げます。残基の間隔をそろえる：1 残基の幅をどの段も同じにするので、短い Chain の段は短くなり、長さを比べられます"><option value="fit">各段を全幅に</option><option value="same">残基の間隔をそろえる</option></select><label id="devOverL" class="small" title="同じ基準に重ね合わせた構造を、1 つのグラフに色を変えて重ねます。横軸は基準の構造の残基になります"><input type="checkbox" id="devOver"> 同じ基準の構造を重ねる</label><label class="small" title="この値に線を引き、超える残基の数を Chain ごとに数えます（0 で線なし）">しきい値 <input type="number" id="devThr" min="0" max="50" step="0.1" value="1.5" style="width:52px"> Å</label><label class="small" title="縦軸の上限。空欄で自動（いちばん大きい値に合わせます）。上限を超える残基は、グラフの上端に ▲ で描きます">縦軸の上限 <input type="number" id="devYmax" min="0.5" max="100" step="0.5" placeholder="自動" style="width:52px"> Å</label><button id="devColor" title="動かした構造を Cα 距離で塗ります（青 0 Å → 白 → 赤。対応のない残基は灰色）。もう一度押すと元の色に戻ります">ずれで色分け</button><span class="devBar" title="色分けの目盛り：0 Å＝青、右の値以上＝赤"><span>0</span><i></i><span id="devCapV">4 Å 以上</span></span><input type="range" id="devCap" min="1" max="10" step="0.5" value="4" title="赤にする距離（1〜10 Å）"><button id="devCopy" title="残基ごとの値を、表計算ソフトに貼れる形でコピーします">表をコピー</button><button id="devSave" title="グラフを SVG ファイルに保存します（Illustrator や Inkscape で手直しできます）">SVG を保存</button><button id="devPng" title="グラフを PNG 画像に保存します（600 dpi）">PNG を保存</button><span class="small">点を押すとその残基へ移動</span></div><div id="devBody"><div id="devText"><div id="devInfo" class="small"></div><div id="devDesc" class="small" data-notr></div></div><div id="devFig"><div id="devSum" class="small"></div><div id="devRow"><div id="devPlot" data-notr></div><div id="devWbar" title="ドラッグでグラフの幅を変更（ダブルクリックで自動の幅）"></div></div></div></div></div><div id="tpane"><div class="oph"><select id="txtSrc" title="何についての文か：表示中の図、または「チェーン間の相互作用と界面面積」の表の解析"></select><select id="txtDoc"><option value="leg">図の説明文（Legend）</option><option value="res">本文（Results）</option><option value="met">Methods と引用文献</option></select><select id="txtLang"><option value="en">English</option><option value="ja">日本語</option></select><button data-k="txtcopy">コピー</button><button data-k="txtall" title="説明文・本文・Methods・引用文献をまとめてコピーします">全部コピー</button><span class="small" id="txtNote"></span></div><textarea id="txtBox" spellcheck="false" data-notr title="下書きです。ここで書き直してからコピーできます（書き直した文は保存されません）"></textarea></div><div id="opane"><div class="oph"><button data-k="opcopy">コピー</button><button data-k="opclear">消去</button><span class="small">このページを開いてからの操作の記録です（新しいものが下）</span></div><div id="oplog" data-notr></div></div></div>
+  </div><div id="mutList"></div></div></div><div id="spane"><div class="oph"><button id="scnAdd">＋ 今の表示を追加</button><button id="scnSpin" title="その場で回転するだけのシーンを追加します（角度・秒数・向きは行の中で変えられます）">＋ 回転を追加</button><button id="scnMorph" title="重ね合わせた構造を、基準の構造の形まで動かすシーンを追加します（表示と向きは前のシーンのまま。向きと秒数は行の中で変えられます）">＋ モーフを追加</button><button id="scnClear">すべて消す</button><span class="small" title="PgUp／PgDn で前後のシーンに移れます">名前を押すとその表示に移動（選択を示す青いハイライトは動画・画像には表示されません）</span></div><div id="vidBar"><b>🎥 動画</b><span class="small">チェックしたシーンを上から順に</span><label title="次のシーンへ移るのにかける時間">移動 <input type="number" id="vidMove" value="2" min="0.2" max="20" step="0.5"> 秒</label><label title="各シーンで止まっている時間">停止 <input type="number" id="vidHold" value="1.5" min="0" max="30" step="0.5"> 秒</label><label title="動画の大きさ。16:9 は分子表示画面の中に横長の枠をとって録画します">サイズ <select id="vidSize"><option value="1920x1080">1920×1080（16:9）</option><option value="1280x720">1280×720（16:9）</option><option value="view">画面のまま</option></select></label><label title="図用ラベル・測定値・スケールバーを動画に入れます"><input type="checkbox" id="vidLbl" checked> ラベルも入れる</label><span class="small" id="vidTotal" title="移動・停止・回転の時間の合計（表面などの計算を待つと少し長くなります）"></span><button id="vidPlay" title="録画せずに、動画と同じ流れで再生します">▶ 通して再生</button><button id="vidRec" class="pri" title="チェックしたシーンを順に再生しながら録画し、動画ファイルとして保存します（Esc で中止）">● 動画に書き出す</button></div><div id="scnList"></div></div><div id="mpane"><div class="oph"><button id="measCopy">一覧をコピー</button><button id="measAll">すべて隠す</button><button id="measClear">すべて消す</button><span class="small">分子表示画面右上の「📏 測定」を押して原子をタップすると、ここに並びます</span></div><div id="measList"></div></div><div id="dpane"><div class="oph"><select id="devSel" title="どの重ね合わせを見るか（動かした構造 → 基準）"></select><select id="devKind" title="Cα 距離：対応する残基の Cα 原子どうしの距離。主鎖 RMSD：対応する残基の N・Cα・C・O の 4 原子（両方にあるもの）の RMSD"><option value="ca">Cα 距離</option><option value="bb">主鎖 RMSD</option></select><select id="devScope" title="重ね合わせを一部の Chain だけで行ったときに、グラフと集計に入れる範囲。ほかの Chain は、配列が最もよく合う基準側の Chain（一致 30% 以上）と対応付けます"><option value="all">すべての Chain を比べる</option><option value="fit">重ね合わせに使った Chain だけ</option></select><select id="devLay" title="Chain が多くて 1 つずつが小さくなるときは、Chain ごとに段を分けて縦に並べられます（縦軸の目盛りは共通。下へスクロールして見ます）"><option value="row">Chain を横に並べる</option><option value="col">Chain ごとに縦に並べる</option></select><select id="devXs" title="縦に並べたときの横軸。全幅：どの段も同じ幅に広げます。残基の間隔をそろえる：1 残基の幅をどの段も同じにするので、短い Chain の段は短くなり、長さを比べられます"><option value="fit">各段を全幅に</option><option value="same">残基の間隔をそろえる</option></select><label id="devOverL" class="small" title="同じ基準に重ね合わせた構造を、1 つのグラフに色を変えて重ねます。横軸は基準の構造の残基になります"><input type="checkbox" id="devOver"> 同じ基準の構造を重ねる</label><label class="small" title="この値に線を引き、超える残基の数を Chain ごとに数えます（0 で線なし）">しきい値 <input type="number" id="devThr" min="0" max="50" step="0.1" value="1.5" style="width:52px"> Å</label><label class="small" title="縦軸の上限。空欄で自動（いちばん大きい値に合わせます）。上限を超える残基は、グラフの上端に ▲ で描きます">縦軸の上限 <input type="number" id="devYmax" min="0.5" max="100" step="0.5" placeholder="自動" style="width:52px"> Å</label><button id="devColor" title="動かした構造を Cα 距離で塗ります（青 0 Å → 白 → 赤。対応のない残基は灰色）。もう一度押すと元の色に戻ります">ずれで色分け</button><span class="devBar" title="色分けの目盛り：0 Å＝青、右の値以上＝赤"><span>0</span><i></i><span id="devCapV">4 Å 以上</span></span><input type="range" id="devCap" min="1" max="10" step="0.5" value="4" title="赤にする距離（1〜10 Å）"><button id="devCopy" title="残基ごとの値を、表計算ソフトに貼れる形でコピーします">表をコピー</button><button id="devSave" title="グラフを SVG ファイルに保存します（Illustrator や Inkscape で手直しできます）">SVG を保存</button><button id="devPng" title="グラフを PNG 画像に保存します（600 dpi）">PNG を保存</button><span class="small">点を押すとその残基へ移動</span></div><div id="devBody"><div id="devText"><div id="devInfo" class="small"></div><div id="devDesc" class="small" data-notr></div></div><div id="devFig"><div id="devSum" class="small"></div><div id="devRow"><div id="devPlot" data-notr></div><div id="devWbar" title="ドラッグでグラフの幅を変更（ダブルクリックで自動の幅）"></div></div></div></div></div><div id="tpane"><div class="oph"><select id="txtSrc" title="何についての文か：表示中の図、または「チェーン間の相互作用と界面面積」の表の解析"></select><select id="txtDoc"><option value="leg">図の説明文（Legend）</option><option value="res">本文（Results）</option><option value="met">Methods と引用文献</option></select><select id="txtLang"><option value="en">English</option><option value="ja">日本語</option></select><button data-k="txtcopy">コピー</button><button data-k="txtall" title="説明文・本文・Methods・引用文献をまとめてコピーします">全部コピー</button><span class="small" id="txtNote"></span></div><textarea id="txtBox" spellcheck="false" data-notr title="下書きです。ここで書き直してからコピーできます（書き直した文は保存されません）"></textarea></div><div id="npane" data-notr></div><div id="opane"><div class="oph"><button data-k="opcopy">コピー</button><button data-k="opclear">消去</button><label class="small" title="エラー（赤）とお知らせ（黄）だけを表示します"><input type="checkbox" id="opErr"> エラーとお知らせだけ</label><span class="small">このページを開いてからの操作の記録です（新しいものが下）</span></div><div id="oplog" data-notr></div></div></div>
 </main>
 </div>
 <div id="pop"></div>
@@ -1240,10 +1253,11 @@ if (EMBED) { window.__noAutosave = true; window.__noDemo = true; }
 let nlog = 0;
 function log(msg) {
   try { oplog(msg, true); } catch (e) {}
-  nlog++; $('#logN').textContent = nlog;
-  const t = new Date().toLocaleTimeString();
-  $('#log').textContent = `[${t}] ${LANG === 'en' ? tr(msg) : msg}\n` + $('#log').textContent;
+  nlog++;
+  const n = document.getElementById('btLgN'); if (n) n.textContent = '⚠ ' + nlog;
 }
+/* things the user may want to know that are not errors (a file read in a special way, a tidy-up): yellow in the record, not counted */
+function notice(msg) { try { oplog(msg, 'n'); } catch (e) {} }
 addEventListener('error', e => log(e.message + (e.filename ? ` (${e.filename.split('/').pop()}:${e.lineno})` : '')));
 addEventListener('unhandledrejection', e => log('Promise: ' + (e.reason && (e.reason.message || e.reason))));
 const _ce = console.error.bind(console);
@@ -1300,16 +1314,18 @@ function oplog(msg, err) {
   msg = String(msg || '').trim(); if (!msg || (!err && /…\s*$/.test(msg))) return;
   const last = OPLOG[OPLOG.length - 1];
   if (last && last.msg === msg) return;
-  const e = {t: new Date(), msg, err: !!err};
-  OPLOG.push(e); if (OPLOG.length > 500) OPLOG.shift();
+  const e = {t: new Date(), msg, err: err === true, nt: err === 'n'};
+  OPLOG.push(e);
+  // the errors stay when the record gets long (the error log is this record filtered), the oldest other line goes
+  if (OPLOG.length > 500) { const k = OPLOG.findIndex(x => !x.err && !x.nt); OPLOG.splice(k < 0 ? 0 : k, 1); if (k > 0) { oplogRedraw(); return; } }
   const box = document.getElementById('oplog'); if (!box) return;
-  box.appendChild(oplogRow(e)); while (box.childNodes.length > 500) box.removeChild(box.firstChild);
+  box.appendChild(oplogRow(e)); while (box.childNodes.length > OPLOG.length) box.removeChild(box.firstChild);
   const o = document.getElementById('opane'); if (o && o.style.display === 'block') o.scrollTop = o.scrollHeight;
 }
 function oplogRow(e) {
-  const d = document.createElement('div'); if (e.err) d.className = 'er';
+  const d = document.createElement('div'); if (e.err) d.className = 'er'; else if (e.nt) d.className = 'nt';
   const tm = document.createElement('span'); tm.className = 'tm'; tm.textContent = e.t.toLocaleTimeString('ja-JP', {hour12: false});
-  d.appendChild(tm); d.appendChild(document.createTextNode((e.err ? '⚠ ' : '') + (LANG === 'en' ? tr(e.msg) : e.msg)));
+  d.appendChild(tm); d.appendChild(document.createTextNode((e.err ? '⚠ ' : e.nt ? 'ⓘ ' : '') + (LANG === 'en' ? tr(e.msg) : e.msg)));
   return d;
 }
 function oplogRedraw() { const box = document.getElementById('oplog'); if (!box) return; box.innerHTML = ''; OPLOG.forEach(e => box.appendChild(oplogRow(e))); }
@@ -1374,6 +1390,9 @@ const EXACT = new Map(Object.entries({
   "今の画面（向き・表示）のまま、往復 1 回を録画して動画ファイルに保存します。大きさとラベルは、結果パネルの「シーン」タブの動画の設定に従います（Esc で中止）": "Records one round trip in the current view (orientation and display) and saves it as a video file. Size and labels follow the video settings in the Scenes tab of the results panel (Esc to cancel)",
   "元の座標に戻して、モーフを終わります": "Puts the original coordinates back and ends the morph",
   "途中の形は 2 つの構造から補間したもので、実験で得た構造ではありません。": "The shapes in between are interpolated from the two structures; they are not experimental structures.",
+  "押すと結果パネルの「構造の注意」に、場所と影響を出します": "Click to show where it is and what it affects under Structure notes in the results panel",
+  "構造の注意": "Structure notes",
+  "読み込んだ構造について気をつけること（交互配座、描かなかった結合など）：どこか、どういうことか、何に影響するか": "Things to keep in mind about the loaded structures (alternate conformations, bonds not drawn …): where, what it means and what it affects",
   "モーフ表示中：補間した座標です。解析や編集の前に、モーフ欄の「終了」を押してください": "Morph on: interpolated coordinates. Press \"End\" under Morph before analysing or editing",
   "2 つの構造から補間した座標で、実験で得た構造ではありません。「終了」で元の座標に戻ります。": "Coordinates interpolated from the two structures, not an experimental structure. \"End\" puts the original coordinates back.",
   "途中で止めただけでは、座標は補間したもののままです（相互作用の解析や測定もこの座標で行われます）。2 つの構造から補間した座標で、実験で得た構造ではありません。「終了」で元の座標に戻ります。": "Stopping on the way leaves the interpolated coordinates in place (interaction analyses and measurements use them too). Coordinates interpolated from the two structures, not an experimental structure. \"End\" puts the original coordinates back.",
@@ -1806,7 +1825,9 @@ const EXACT = new Map(Object.entries({
   '＋クリック: 前回クリックした残基からその残基までを鎖に沿ってまとめて追加': '+ click: add every residue along the chain from the last clicked one',
   '同じ残基を再クリック: 解除': 'Click the same residue again: clear',
   '背景をクリック: 選択の印（水色）を消す／もう一度クリックで戻す（選択・スティック・視点はそのまま）': 'Click the background: hide the cyan selection mark / click again to show it (selection, sticks and view stay)', 'ホイールを押し込んでドラッグ: ズームと奥行きクリップ': 'Drag with the wheel pressed: zoom and depth clipping', '背景をダブルクリック（タブレットはダブルタップ）: 選択とChain間の界面の表示を消して全体表示に戻し、奥行きクリップも元に戻す（界面の結果は一覧に残ります）': 'Double-click the background (double-tap on tablets): clear the selection and the chain-interface display, fit all and reset depth clipping (interface results stay in the list)',
-  'エラーログ（': 'Error log (',
+  'エラーとお知らせだけ': 'Errors and notices only',
+  'エラー（赤）とお知らせ（黄）だけを表示します': 'Shows only errors (red) and notices (yellow)',
+  'エラーの数（「エラーとお知らせだけ」で絞り込めます。黄色のお知らせは数えません）': 'Number of errors ("Errors and notices only" filters the log; yellow notices are not counted)',
   'PDB IDを入力して「読込」': 'Enter a PDB ID and press Load',
   'ここにドロップ（構造 or マップ）': 'Drop here (structure or map)',
   'ドラッグで配列欄の高さを変更（ダブルクリックで元の高さ）': 'Drag to resize the sequence panel (double-click to reset)',
@@ -2385,6 +2406,7 @@ function setLang(l) {
   try { oplogRedraw(); } catch (e) {}
   try { renderEmManual(); } catch (e) {}
   try { devRender(); } catch (e) {}
+  try { bottomUpdate(); } catch (e) {}       // the structure notes are written in both languages, not translated
 }
 $('#lang').onchange = e => setLang(e.target.value);
 /* sidebar tabs */
@@ -2731,9 +2753,94 @@ function activate(i, preserveFocus = false) {
    the molecule window (the details are its title and in the operation log), until it is closed with ✕. */
 function vnoteUpdate() {
   const el = $('#vnote'), S = structs[active], L = S && !S.noteOff && S.notes || [];
-  el.innerHTML = L.map(n => `<div><span title="${esc(n.d || '')}">${esc(n.t)}</span><button data-k="x" title="この注意を閉じる">✕</button></div>`).join('');
+  el.innerHTML = L.map(n => `<div><span title="${esc((n.d ? n.d + '\n' : '') + tr('押すと結果パネルの「構造の注意」に、場所と影響を出します'))}">${esc(n.t)}</span><button data-k="x" title="この注意を閉じる">✕</button></div>`).join('');
   el.style.display = L.length && !EMBED ? 'block' : 'none';
+  try { bottomUpdate(); } catch (e) {}
 }
+/* ---------- structure notes (results panel tab "構造の注意") ----------
+   The red lines over the molecule window only name a problem; this tab says where it is (rows that select the residues),
+   what it means and what it changes in ShikaMol, for every loaded structure. Written in both languages here (data-notr). */
+const NOTE_MAX = 300;
+let noteKey = '', noteAll = {};
+// residues with alternate conformations: the letters with their occupancy, and the letter the analyses use (the first listed)
+function altResidues(st) {
+  const by = new Map();
+  st.eachAtom(a => {
+    const l = a.altloc && a.altloc.trim(); if (!l) return;
+    let r = by.get(a.residueIndex);
+    if (!r) by.set(a.residueIndex, r = {at: a.index, lab: `${a.chainname}:${a.resname}${a.resno}${a.inscode || ''}`, occ: new Map(), used: l});
+    if (!r.occ.has(l)) r.occ.set(l, a.occupancy);
+  });
+  return [...by.values()].map(r => {
+    const used = r.occ.get(r.used), top = Math.max(...r.occ.values());
+    return {...r, low: used + 1e-6 < top};       // the analyses use a conformation that is not the most occupied
+  });
+}
+function noteText(n, en) {
+  const T = {
+    alt: en ? ['Some residues were refined in two or more positions (conformations A, B …), each with an occupancy.',
+      'Interactions, interfaces, ShikaPlot diagrams and buried areas use, for each atom, the conformation listed first in the file; contacts and hydrogen bonds made only by the other conformations are not counted. Surfaces use the same one. The others are drawn see-through (Display & export → sticks: "draw one only" hides them).']
+      : ['一部の残基が 2 通り以上の位置（配座 A・B…）で精密化され、それぞれに占有率が付いています。',
+      '相互作用・界面・ShikaPlot の図・埋没表面積は、各原子でファイルに最初に書かれた配座だけを使います。ほかの配座だけが作る接触や水素結合は数えません。表面も同じ配座で描きます。使わない配座は半透明で描きます（「表示・出力」のスティック欄で「1 つだけ描く」にすると隠れます）。'],
+    ssGone: en ? [`The file records these cysteine pairs as disulfides, but their sulfur atoms are more than ${SS_MAX} Å apart (an S–S bond is about 2.05 Å). Often they are cysteines around a zinc ion, or an error in the file.`,
+      'They are not drawn or treated as bonds. Metal coordination is shown by the interaction analysis. The file itself is not changed.']
+      : [`ファイルでは S–S 結合と記録されていますが、硫黄どうしが ${SS_MAX} Å より離れています（S–S 結合は約 2.05 Å）。亜鉛のまわりのシステインや、ファイルの誤りであることが多いです。`,
+      '結合として描かず、結合としても扱いません。金属への配位は相互作用の解析で示します。ファイルそのものは変えていません。'],
+    lkGone: en ? ['The file records these bonds between residues (LINK / struct_conn), but they are longer than any covalent bond between these elements. Usually a mistake in the file, or a bond to a symmetry copy.',
+      'They are not drawn (they would be long rods across the molecule) and are not treated as bonds, e.g. when bonded ligand residues are grouped. The file itself is not changed.']
+      : ['ファイルには残基どうしの結合（LINK / struct_conn）として記録されていますが、その元素どうしの共有結合としては長すぎます。ファイルの誤りか、対称コピーとの結合であることが多いです。',
+      '描きません（分子を横切る長い棒になるため）。結合としても扱いません（結合でつながったリガンドをまとめるときなど）。ファイルそのものは変えていません。'],
+    ssAdded: en ? ['The file has no record of these disulfides (files written by refinement or model-building programs, predicted models …), but the sulfur atoms are within 2.35 Å.',
+      'They are drawn and treated as bonds, as in PyMOL. The file itself is not changed.']
+      : ['ファイルに記録はありません（精密化やモデル構築のプログラムが書いたファイル、予測モデルなど）が、硫黄どうしが 2.35 Å 以内にあります。',
+      '結合として描き、結合として扱います（PyMOL と同じ判定）。ファイルそのものは変えていません。'],
+    morph: en ? ['The coordinates are interpolated between two structures; they are not an experimental structure.',
+      'Analyses and measurements made now use these coordinates. Press "End" under Morph to get the real ones back.']
+      : ['2 つの構造のあいだを補間した座標で、実験で得た構造ではありません。',
+      'いま行う解析や測定は、この座標を使います。モーフ欄の「終了」で元の座標に戻ります。'],
+  };
+  return T[n.k] || [n.d || '', ''];
+}
+function noteRender() {
+  const en = LANG === 'en', key = structs.map(S => S.sid + ':' + (S.notes || []).map(n => n.t).join('|')).join('/') + LANG + active + JSON.stringify(noteAll);
+  if (key === noteKey) return; noteKey = key;
+  const row = (si, at, cells, cls) => `<tr class="ni${cls ? ' ' + cls : ''}" data-s="${si}" data-a="${(at || []).join(',')}">${cells.map(c => `<td>${esc(String(c))}</td>`).join('')}</tr>`;
+  const html = [`<div class="small" style="color:#9aa2b1">${en ? 'Click a row to select the residues and go to them.' : '行を押すと、その残基を選択して移動します。'}</div>`];
+  structs.forEach((S, si) => {
+    if (!S.notes || !S.notes.length) return;
+    html.push(`<h4>${esc(S.name)}${si === active ? (en ? ' (being edited)' : '（編集中）') : ''}</h4>`);
+    S.notes.forEach((n, ni) => {
+      const [what, eff] = noteText(n, en), id = S.sid + '-' + ni;
+      let rows = [], head = [], extra = '';
+      if (n.k === 'alt' && S.comp) {
+        const L = altResidues(S.comp.structure), nLow = L.filter(r => r.low).length;
+        head = en ? ['Residue', 'Conformations (occupancy)', 'Used by analyses'] : ['残基', '配座（占有率）', '解析に使う配座'];
+        rows = L.map(r => ({at: [r.at], cells: [r.lab, [...r.occ].map(([l, o]) => `${l} ${(+o).toFixed(2)}`).join(' / '), r.used + (r.low ? (en ? ' ⚠ not the most occupied' : ' ⚠ 占有率が最大ではない') : '')], cls: r.low ? 'lo' : ''}));
+        if (nLow) extra = `<div class="lo">${en ? `⚠ In ${nLow} residue${nLow === 1 ? '' : 's'} the conformation used is not the most occupied one. Check them when they are at the site you analyse.` : `⚠ ${nLow} 残基では、解析に使う配座が占有率の最大のものではありません。解析する場所にあれば確かめてください。`}</div>`;
+      } else if (n.list) {
+        head = en ? ['Atoms'] : ['場所'];
+        rows = n.list.map(x => ({at: x.at ? x.at.slice(0, 2) : [], cells: [x.txt]}));
+      }
+      const all = noteAll[id], shown = all ? rows : rows.slice(0, NOTE_MAX);
+      html.push(`<div class="nt"><b>${esc(tr2(n.t))}</b><dl><dt>${en ? 'What it means' : 'どういうことか'}</dt><dd>${esc(what)}</dd>` +
+        (eff ? `<dt>${en ? 'What it affects' : '何に影響するか'}</dt><dd>${esc(eff)}</dd>` : '') + `</dl>${extra}` +
+        (rows.length ? `<table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${shown.map(r => row(si, r.at, r.cells, r.cls)).join('')}</table>` +
+          (rows.length > shown.length ? `<button data-all="${id}">${en ? `Show all ${rows.length}` : `${rows.length} 件すべて表示`}</button>` : '') : '') + '</div>');
+    });
+  });
+  $('#npane').innerHTML = html.join('');
+}
+$('#npane').addEventListener('click', e => {
+  const b = e.target.closest('button[data-all]'); if (b) { noteAll[b.dataset.all] = true; noteRender(); return; }
+  const tr0 = e.target.closest('tr.ni'); if (!tr0 || !tr0.dataset.a) return;
+  const si = +tr0.dataset.s; if (!structs[si]) return;
+  if (si !== active) activate(si);
+  const st = comp.structure, seen = new Set(), picked = [];
+  tr0.dataset.a.split(',').map(Number).forEach(i => { const a = st.getAtomProxy(i), k = a.residueIndex; if (!seen.has(k)) { seen.add(k); picked.push(focusOf(a)); } });
+  btab = 'note';
+  applySelection(picked, null);
+});
+
 function renderAllPanels() {
   try { vnoteUpdate(); } catch (e) {}
   renderStructs(); renderChains(); renderExtras(); fillIfSelects(); fillConsChain(); renderCons(); renderEmHint(); renderIfc(); renderSeq(); renderGroups(); renderSymList(); renderMut();
@@ -2741,7 +2848,10 @@ function renderAllPanels() {
   linkUI(); densSync(); try { renderMaps(); } catch (e) {}
   try { dimPanels(); if (measures.length || measPend.length) measDraw(); } catch (e) {}
 }
-$('#vnote').addEventListener('click', e => { if (e.target.dataset.k === 'x' && structs[active]) { structs[active].noteOff = true; vnoteUpdate(); } });
+$('#vnote').addEventListener('click', e => {
+  if (e.target.dataset.k === 'x' && structs[active]) { structs[active].noteOff = true; vnoteUpdate(); return; }
+  if (e.target.closest('span')) { btab = 'note'; bottomUpdate(); }
+});
 /* Disulfide bonds that the file does not record (no CONECT / struct_conn, e.g. files written by refinement or
    model-building programs, predicted models, or structures rebuilt from symmetry mates): bond two cysteine SG atoms
    of the same model that are within 2.5 Å (S–S is about 2.05 Å). Bonds already in the file are left as they are. */
@@ -2759,6 +2869,7 @@ function addMissingSS(st) {
       if (d2 > 2.35 * 2.35 || a.hasBondTo(b)) continue;   // as PyMOL: 0.35 + 0.2 (disulfide) + S van der Waals radius 1.8
       st.bondStore.addBond(a, b, 1);
       added.push(`${a.chainname}:${a.resname}${a.resno}–${b.chainname}:${b.resname}${b.resno}`);
+      (added.at = added.at || []).push([a.index, b.index]);
     }
   }
   if (added.length) st.finalizeBonds();
@@ -2778,7 +2889,7 @@ const LINK_SLACK = 0.6;
 const COV_R = {H: 0.31, B: 0.84, C: 0.76, N: 0.71, O: 0.66, F: 0.57, SI: 1.11, P: 1.07, S: 1.05, CL: 1.02, SE: 1.20, BR: 1.20, I: 1.39};
 function dropLongLinks(st) {
   const bs = st.bondStore, a = st.getAtomProxy(), b = st.getAtomProxy();
-  const i1 = bs.atomIndex1, i2 = bs.atomIndex2, bo = bs.bondOrder, n = bs.count, ss = [], other = [];
+  const i1 = bs.atomIndex1, i2 = bs.atomIndex2, bo = bs.bondOrder, n = bs.count, ss = [], other = [], at = [];
   let w = 0;
   for (let k = 0; k < n; k++) {
     a.index = i1[k]; b.index = i2[k];
@@ -2788,6 +2899,7 @@ function dropLongLinks(st) {
       // an element without a radius here (a metal kept on purpose, an unknown atom) is left alone
       const max = isSS ? SS_MAX : COV_R[ea] && COV_R[eb] ? COV_R[ea] + COV_R[eb] + LINK_SLACK : Infinity;
       if (d > max) {
+        at.push([a.index, b.index, isSS]);
         if (isSS) ss.push(`${a.chainname}:${a.resname}${a.resno}–${b.chainname}:${b.resname}${b.resno}（${d.toFixed(2)} Å）`);
         else other.push(`${a.chainname}:${a.resname}${a.resno} ${a.atomname}–${b.chainname}:${b.resname}${b.resno} ${b.atomname}（${d.toFixed(2)} Å）`);
         continue;
@@ -2797,7 +2909,7 @@ function dropLongLinks(st) {
     w++;
   }
   if (ss.length || other.length) { bs.count = w; st.finalizeBonds(); }
-  return {ss, other};
+  return {ss, other, ssAt: at.filter(x => x[2]), otherAt: at.filter(x => !x[2])};
 }
 /* Metal coordination is not a covalent bond. NGL turns every struct_conn record except hydrogen bonds (including
    "metalc", metal coordination) into a bond, so a Ca²⁺ or Zn²⁺ looked covalently bonded to its ligands. Bonds between a
@@ -3126,7 +3238,7 @@ async function loadStructure(src, o, srcInfo, pid, prepared, ssMode) {
   if (!copied) {
     try { ssAdded = addMissingSS(c.structure); } catch (e) {}
     try { mDrop = dropMetalBonds(c.structure); } catch (e) {}
-    try { const g = dropLongLinks(c.structure); ssGone = g.ss; lkGone = g.other; } catch (e) {}
+    try { const g = dropLongLinks(c.structure); ssGone = g.ss; lkGone = g.other; ssGone.at = g.ssAt; lkGone.at = g.otherAt; } catch (e) {}
   }
   dropFocus(); stash(); symJob++;
   const name = pid || (o.name || c.structure.name || 'structure').replace(/\.(cif|mmcif|pdb|ent|bcif)(\.gz)?$/i, '');
@@ -3144,12 +3256,12 @@ async function loadStructure(src, o, srcInfo, pid, prepared, ssMode) {
   const t = comp.structure.title ? ' — ' + comp.structure.title : '';
   status(`${name}${t}（${comp.structure.atomCount.toLocaleString()} 原子）を読み込みました。構造は ${structs.length} 個` +
     (ssAdded.length ? `。ファイルに記録のない S–S 結合を ${ssAdded.length} 本、距離（2.35 Å 以内）から追加しました（${ssAdded.slice(0, 4).join('、')}${ssAdded.length > 4 ? ' ほか' : ''}）` : ''));
-  if (ssAdded.length) log(`${name}: 距離から追加した S–S 結合 ${ssAdded.length} 本: ${ssAdded.join('、')}`);
+  if (ssAdded.length) notice(`${name}: 距離から追加した S–S 結合 ${ssAdded.length} 本: ${ssAdded.join('、')}`);
   st.notes = [];
-  if (ssGone.length) st.notes.push({t: `⚠ ファイルの S–S 結合 ${ssGone.length} 組を描いていません（硫黄間が ${SS_MAX} Å より長い）`, d: ssGone.join('、')});
-  if (lkGone.length) st.notes.push({t: `⚠ ファイルに記録された結合 ${lkGone.length} 本を描いていません（共有結合としては長すぎる）`, d: lkGone.join('、')});
-  if (ssAdded.length) st.notes.push({t: `⚠ ファイルに記録のない S–S 結合 ${ssAdded.length} 本を距離（2.35 Å 以内）から追加しました`, d: ssAdded.join('、')});
-  try { const ai = altInfo(comp.structure); if (ai.res) st.notes.push({t: `交互配座あり：${ai.res} 残基`, d: '解析（相互作用・界面・図）は各原子の最初に書かれた配座を使います。使わない配座は半透明で描きます（「表示・出力」のスティック欄で「1 つだけ描く」にもできます）。'}); } catch (e) {}
+  if (ssGone.length) st.notes.push({t: `⚠ ファイルの S–S 結合 ${ssGone.length} 組を描いていません（硫黄間が ${SS_MAX} Å より長い）`, d: ssGone.join('、'), k: 'ssGone', list: ssGone.map((x, i) => ({txt: x, at: (ssGone.at || [])[i]}))});
+  if (lkGone.length) st.notes.push({t: `⚠ ファイルに記録された結合 ${lkGone.length} 本を描いていません（共有結合としては長すぎる）`, d: lkGone.join('、'), k: 'lkGone', list: lkGone.map((x, i) => ({txt: x, at: (lkGone.at || [])[i]}))});
+  if (ssAdded.length) st.notes.push({t: `⚠ ファイルに記録のない S–S 結合 ${ssAdded.length} 本を距離（2.35 Å 以内）から追加しました`, d: ssAdded.join('、'), k: 'ssAdded', list: ssAdded.map((x, i) => ({txt: x, at: (ssAdded.at || [])[i]}))});
+  try { const ai = altInfo(comp.structure); if (ai.res) st.notes.push({t: `交互配座あり：${ai.res} 残基`, k: 'alt', d: '解析（相互作用・界面・図）は各原子の最初に書かれた配座を使います。使わない配座は半透明で描きます（「表示・出力」のスティック欄で「1 つだけ描く」にもできます）。'}); } catch (e) {}
   vnoteUpdate();
   if (lkGone.length) oplog(`${name}: ファイルに記録されていた結合 ${lkGone.length} 本は、共有結合としては長すぎるので描きません（${lkGone.slice(0, 6).join('、')}${lkGone.length > 6 ? ' ほか' : ''}）`);
   if (ssGone.length) oplog(`${name}: ファイルに S–S 結合と記録されていた ${ssGone.length} 組は、硫黄どうしが ${SS_MAX} Å より離れているので結合として描きません（${ssGone.slice(0, 6).join('、')}${ssGone.length > 6 ? ' ほか' : ''}）`);
@@ -4296,7 +4408,7 @@ function morphBegin(S = structs[active], scene) {
   if (sym && S === structs[active]) { clearSymComps(); sym = null; $('#symOn').checked = false; $('#symInfo').textContent = '構造を動かしたため、対称分子の表示を解除しました（もう一度オンにすると、動かした位置に合わせて置き直します）。'; }
   Object.assign(mo, {S, ref: m.ref, a: m.a, b: m.b, mot: m.mot, am: m.am, res: m.res, brk: m.brk, con: m.con, conF: m.conF, soloA: m.soloA, soloB: m.soloB, t: 0, raf: 0, hid: false, cur: new Float32Array(m.a.length)});
   S.notes = (S.notes || []).filter(n => !n.morph);
-  S.notes.unshift({t: 'モーフ表示中：補間した座標です。解析や編集の前に、モーフ欄の「終了」を押してください', d: '途中で止めただけでは、座標は補間したもののままです（相互作用の解析や測定もこの座標で行われます）。2 つの構造から補間した座標で、実験で得た構造ではありません。「終了」で元の座標に戻ります。', morph: true});
+  S.notes.unshift({k: 'morph', t: 'モーフ表示中：補間した座標です。解析や編集の前に、モーフ欄の「終了」を押してください', d: '途中で止めただけでは、座標は補間したもののままです（相互作用の解析や測定もこの座標で行われます）。2 つの構造から補間した座標で、実験で得た構造ではありません。「終了」で元の座標に戻ります。', morph: true});
   vnoteUpdate();
   morphFadeOn();
   if (!scene) morphHideRef();                  // in a scene video the scenes say which structures are shown
@@ -8797,7 +8909,7 @@ function sceneSweep() {
     const gone = [];
     (V.modelGroup || V.scene).traverse(o => { if ((o.isMesh || o.isLine || o.isLineSegments) && !own.has(o) && o.geometry && o.geometry.attributes && o.geometry.attributes.position && o.geometry.attributes.position.count > 8) gone.push(o); });
     gone.forEach(o => { if (o.parent) o.parent.remove(o); try { o.geometry.dispose(); } catch (e) {} });
-    if (gone.length) { log(`表示から取り残された部品を ${gone.length} 個片付けました`); V.requestRender(); }
+    if (gone.length) { notice(`表示から取り残された部品を ${gone.length} 個片付けました`); V.requestRender(); }
   } catch (e) {}
 }
 let sweepT = 0;
@@ -10378,7 +10490,7 @@ async function applyFileScale(S, src, o) {
   S.symStd = uc.cartToFrac.clone();
   uc.cartToFrac.copy(Sf); uc.fracToCart.copy(Sf).invert();
   S.scaleFixed = true;
-  log(`${S.name}: 座標軸の取り方が標準と違うため、ファイルの変換行列（SCALE）で単位胞と対称分子を置きます`);
+  notice(`${S.name}: 座標軸の取り方が標準と違うため、ファイルの変換行列（SCALE）で単位胞と対称分子を置きます`);
   if (S.cellRep && S === structs[active]) setCell(true);
 }
 async function computeSym(cut, job, onProgress, mode) {
@@ -11472,6 +11584,8 @@ function bottomUpdate() {
   if (eff === 'dev' && !hasDev) eff = hasSeq ? 'seq' : hasGrp || !mobOn ? 'grp' : 'p-' + curTab();
   const nSc = nScenes();
   if (eff === 'scn' && !nSc) eff = hasSeq ? 'seq' : hasGrp || !mobOn ? 'grp' : 'p-' + curTab();
+  const nNo = structs.reduce((a, S) => a + (S && S.notes ? S.notes.length : 0), 0);
+  if (eff === 'note' && !nNo) eff = hasSeq ? 'seq' : hasGrp || !mobOn ? 'grp' : 'p-' + curTab();
   const any = mobOn || hasSeq || hasIx || hasGrp || btab === 'log' || nMe > 0 || nSc > 0 || hasMut, pane = $('#bpane'), was = pane.style.display;
   pane.style.display = $('#seqbar').style.display = any ? 'block' : 'none';
   $('#btabs').style.display = any ? 'flex' : 'none';
@@ -11483,6 +11597,10 @@ function bottomUpdate() {
   $('#btabs button[data-b=ifc]').style.display = hasIfc ? '' : 'none';
   $('#ifWhere').style.display = hasIfc ? '' : 'none';
   $('#opane').style.display = any && eff === 'log' ? 'block' : 'none';
+  $('#npane').style.display = any && eff === 'note' ? 'block' : 'none';
+  $('#btabs button[data-b=note]').style.display = nNo ? '' : 'none';
+  $('#btNoN').textContent = nNo ? ` ${nNo}` : '';
+  if (any && eff === 'note') try { noteRender(); } catch (e) { log('構造の注意: ' + (e.message || e)); }
   $('#tpane').style.display = any && eff === 'txt' ? 'flex' : 'none';
   $('#mpane').style.display = any && eff === 'meas' ? 'block' : 'none';
   $('#dpane').style.display = any && eff === 'dev' ? 'block' : 'none';
@@ -11514,11 +11632,12 @@ function bottomUpdate() {
   if ((was === 'block') !== any) stage.handleResize();
 }
 $('#flist').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('fdet')) fOpenSet = e.target.open; }, true);
+$('#opErr').addEventListener('change', e => { $('#oplog').classList.toggle('eo', e.target.checked); const o = $('#opane'); o.scrollTop = o.scrollHeight; });
 $('#opane').addEventListener('click', async e => {
   const k = e.target.dataset.k;
-  if (k === 'opclear') { OPLOG.length = 0; oplogRedraw(); return; }
+  if (k === 'opclear') { OPLOG.length = 0; nlog = 0; $('#btLgN').textContent = ''; oplogRedraw(); return; }
   if (k === 'opcopy') {
-    const txt = OPLOG.map(x => `${x.t.toLocaleTimeString('ja-JP', {hour12: false})}\t${x.err ? '⚠ ' : ''}${LANG === 'en' ? tr(x.msg) : x.msg}`).join('\n');
+    const txt = OPLOG.filter(x => x.err || x.nt || !$('#opErr').checked).map(x => `${x.t.toLocaleTimeString('ja-JP', {hour12: false})}\t${x.err ? '⚠ ' : x.nt ? 'ⓘ ' : ''}${LANG === 'en' ? tr(x.msg) : x.msg}`).join('\n');
     try { await navigator.clipboard.writeText(txt); status('操作の記録をコピーしました'); } catch (er) { status('コピーできませんでした', true); }
   }
 });

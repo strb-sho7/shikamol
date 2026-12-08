@@ -56,7 +56,10 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   - `view` 表示・出力, in folding sections `details.sec[data-sec=look|label|focus|img|ses|fix]`; `fix` (表示がおかしいとき) holds
     `#lookReset` (`lookReset`: the look back to its defaults now, then every `pdv_`/`shikamol_t` localStorage key removed except `LS_KEEP`)
 - Bottom pane tabs (`#btabs button[data-b=…]`): sequence, interactions, 選択の履歴と保存 (`grp`: recent and saved selections of every
-  structure, `renderGroups`; rows carry `data-s`, the structure's index, and pressing 選択 / ★ 保存 / カートゥーンも activates it), scenes (`scn`), operation log.
+  structure, `renderGroups`; rows carry `data-s`, the structure's index, and pressing 選択 / ★ 保存 / カートゥーンも activates it), scenes (`scn`), 構造の注意 (`note`, red, shown when any structure has `st.notes`:
+  `#npane`, `noteRender`; `noteText(n, en)` gives what it means / what it affects per note kind `n.k` (alt | ssGone | lkGone | ssAdded | morph);
+  `n.list` rows `{txt, at}` select the atoms' residues; `altResidues` lists conformations, occupancies and the one used; written in both
+  languages, `data-notr`; a click on `#vnote` opens it), operation log.
 - Molecule window: `#vwrap` contains the NGL canvas, `#lblLayer` (HTML labels, scale bar), `#chainLegend`,
   `#info` (status line), `#deerRun` (busy indicator) and `#vtools` (buttons on the view).
 
@@ -67,7 +70,7 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   - `structs[]` holds every loaded structure, and `active` is the one being edited.
   - `stash()` saves the globals into `structs[active]`; `activate(i)` switches to another structure.
 - **Messages.** `status(msg, err)` shows a message at the bottom and in the operation log. A message
-  ending in `…` means work is going on (the deer runs). `log()` writes to the error log.
+  ending in `…` means work is going on (the deer runs). `log()` writes an error into the operation log (`oplog(msg, true)`; counted on its tab as `#btLgN`, filtered by `#opErr`; there is no separate error log). `notice()` writes a yellow line that is not an error and not counted.
 - **Language switch.** The page is written in Japanese; English mode translates text as it appears.
   - Fixed text goes in the `EXACT` map. Text with variable parts goes in `PATTERNS` (`P(/regex/, fn)`),
     and single words in `FRAGS`. `tr()` translates, `tr2()` translates only when `LANG === 'en'`.
