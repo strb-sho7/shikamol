@@ -7830,10 +7830,18 @@ function listSele(list) {
 }
 const ifClean = t => String(t || '').replace(/[+|]/g, ' ').replace(/\s+/g, ' ').trim();
 // ranges defined for this structure, then its saved selections
+/* a saved selection as a side of an analysis: its waters are left out, so that they stay bridging waters between the two
+   sides instead of becoming members of one (selections made with the surroundings hold waters); the selection text is
+   only changed when there are waters, since it is part of the side's token kept in sessions */
+function selNoWater(S, res) {
+  const sele = listSele(res);
+  try { if (S.comp.structure.getAtomSet(new NGL.Selection(`(${sele}) and water`)).getSize()) return `(${sele}) and (not water)`; } catch (e) {}
+  return sele;
+}
 function ifItems() {
   const S = structs[active]; if (!S) return [];
   const rg = (S.ifRanges || []).map(t => ({t, kind: 'rng'}));
-  const sv = (S.groups || []).filter(g => g.res && g.res.length).map(g => ({t: `r:★${ifClean(g.name) || selLabel(g.res, 2)}|${listSele(g.res)}`, kind: 'sel', color: g.color}));
+  const sv = (S.groups || []).filter(g => g.res && g.res.length).map(g => ({t: `r:★${ifClean(g.name) || selLabel(g.res, 2)}|${selNoWater(S, g.res)}`, kind: 'sel', color: g.color}));
   const lg = (S.ifLigs || []).map(t => ({t, kind: 'lig'}));
   return [...rg, ...sv, ...lg];
 }
