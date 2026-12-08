@@ -4359,6 +4359,13 @@ function morphBonds(c) {
     bs.atomIndex2[k] = cut ? i : j;
   }
 }
+/* Residue labels remember where their atom was when they were made; during a morph they go with the atom, like the
+   sticks they name (the dashed lines cannot, so those are hidden instead). */
+function morphLabels(S, pos) {
+  let any = false;
+  lblSets.forEach(L => { if (L.comp !== S.comp) return; L.items.forEach(it => { const j = 3 * it.i; if (j + 2 < pos.length) { it.x = pos[j]; it.y = pos[j + 1]; it.z = pos[j + 2]; any = true; } }); });
+  if (any) try { lblFrame(); } catch (e) {}
+}
 function morphSet(t) {
   const S = mo.S; if (!S) return;
   if (!structs.includes(S) || !structs.includes(mo.ref)) return morphEnd();
@@ -4382,6 +4389,7 @@ function morphSet(t) {
      drawing, so they are hidden while the atoms are away from where the lines were made */
   { const fs = S === structs[active] ? focusShape : S.focusShape; if (fs) fs.setVisibility(t === 0 && S.visible !== false); }
   setPositions(S, c);
+  morphLabels(S, c);
   morphFadeSet(t);
   try { measRefresh(); } catch (e) {}
   $('#morphT').value = Math.round(t * 1000);
@@ -4408,7 +4416,7 @@ function morphEnd() {
   morphFadeOff();
   mo.S = null; mo.raf = 0;
   if (structs.includes(S)) {
-    if (mo.t !== 0) { setPositions(S, mo.a); try { measRefresh(); } catch (e) {} }
+    if (mo.t !== 0) { setPositions(S, mo.a); morphLabels(S, mo.a); try { measRefresh(); } catch (e) {} }
     { const fs = S === structs[active] ? focusShape : S.focusShape; if (fs) fs.setVisibility(S.visible !== false); }
     S.notes = (S.notes || []).filter(n => !n.morph);
     try { vnoteUpdate(); } catch (e) {}
