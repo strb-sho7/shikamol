@@ -682,7 +682,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div id="morphBox" style="display:none;border-top:1px solid var(--line, #8884);margin:6px 0 4px;padding-top:4px">
       <div class="row"><b style="font-size:13px">モーフ</b><span class="small" id="morphWho" style="flex:1"></span></div>
       <div class="row"><button id="morphPlay" title="重ね合わせた構造を、基準の構造の形まで動かして戻します（くり返し）">▶ 再生</button><input type="range" id="morphT" min="0" max="1000" value="0" style="flex:1;min-width:0" title="左端：この構造　右端：基準の構造の形"><label class="small" title="片道にかける時間">片道 <input type="number" id="morphSec" value="2" min="0.5" max="20" step="0.5" style="width:3.6em"> 秒</label></div>
-      <div class="row"><label class="small" title="動かしているあいだ、基準の構造を隠します（終了すると元に戻します）"><input type="checkbox" id="morphHide" checked> 基準を隠す</label><label class="small" id="morphAllL" title="重ね合わせに使わなかった Chain も、対応する Chain の位置まで動かします。オフのときは、その場に残ります"><input type="checkbox" id="morphAll"> ほかの Chain も動かす</label><button id="morphRec" title="往復 1 回を録画して動画ファイルに保存します。大きさとラベルは、結果パネルの「シーン」タブの動画の設定に従います（Esc で中止）">● 動画に書き出す</button><button id="morphEnd" title="元の座標に戻して、モーフを終わります">終了</button></div>
+      <div class="row"><label class="small" title="動かしているあいだ、基準の構造を隠します（終了すると元に戻します）"><input type="checkbox" id="morphHide" checked> 基準を隠す</label><label class="small" id="morphAllL" title="重ね合わせに使わなかった Chain も、対応する Chain の位置まで動かします。オフのときは、その場に残ります"><input type="checkbox" id="morphAll"> ほかの Chain も動かす</label><label class="small" id="morphFadeL" title="片方の構造にしかないリガンドやイオン（アポとホロの違い）を、動きに合わせて薄くして消し、基準にしかないものは基準を隠しているあいだ、だんだん現れるように描きます。結合や解離の道筋を示すものではありません"><input type="checkbox" id="morphFade" checked> 相手のないリガンドを薄くする</label><button id="morphRec" title="往復 1 回を録画して動画ファイルに保存します。大きさとラベルは、結果パネルの「シーン」タブの動画の設定に従います（Esc で中止）">● 動画に書き出す</button><button id="morphEnd" title="元の座標に戻して、モーフを終わります">終了</button></div>
       <div class="small">途中の形は 2 つの構造から補間したもので、実験で得た構造ではありません。</div>
     </div>
     <div class="small" id="supInfo">自動：BLOSUM62 の配列アライメントで Cα を対応付け、配列一致度が 40% 未満のときや当てはまりが悪いときは構造ベース（TM-align と同じ考え方）も試し、よく合う方を使います。Chain が複数あるときは Chain を 1 本ずつ対応付けます。外れ値（RMSD の2倍を超えるずれ）を除きながら5回まで当てはめ直します（PyMOL の align と同じ）。</div>
@@ -1334,6 +1334,8 @@ const EXACT = new Map(Object.entries({
   "モーフのシーンを飛ばしました（構造の重ね合わせがありません）": "Morph scene skipped (the structure is not superposed)",
   "回転やモーフだけでは始められません。最初に表示のシーンを1つ入れてください": "A video cannot start with only rotations or morphs. Put a display scene first",
   "ほかの Chain も動かす": "Move the other chains too",
+  "相手のないリガンドを薄くする": "Fade ligands without a partner",
+  "片方の構造にしかないリガンドやイオン（アポとホロの違い）を、動きに合わせて薄くして消し、基準にしかないものは基準を隠しているあいだ、だんだん現れるように描きます。結合や解離の道筋を示すものではありません": "Ligands and ions that only one of the two structures has (apo against holo) fade out with the motion, and those only the reference has fade in while the reference is hidden. This does not show a path of binding or release",
   "重ね合わせに使わなかった Chain も、対応する Chain の位置まで動かします。オフのときは、その場に残ります": "Chains not used for the superposition also go to the place of their partner chain. When off, they stay where they are",
   "モーフ": "Morph",
   "▶ 再生": "▶ Play",
@@ -1928,7 +1930,7 @@ const P = (re, f) => [re, f];
 const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベース': 'structure-based', '残基番号': 'residue numbers', '自動': 'auto'};
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
 const PATTERNS = [
-  P(/^モーフ：(.+) ⇄ (.+)（対応 (\d+) 残基・(\d+) 原子を補間）$/, (m, a, b, n, k) => `Morph: ${a} ⇄ ${b} (${n} residue pairs, ${k} atoms interpolated)`),
+  P(/^モーフ：(.+) ⇄ (.+)（対応 (\d+) 残基(?:・ヌクレオチド (\d+))?(?:・リガンド (\d+))?、(\d+) 原子を補間）$/, (m, a, b, n, nu, li, k) => `Morph: ${a} ⇄ ${b} (${n} residue pairs${nu ? ', ' + nu + ' nucleotides' : ''}${li ? ', ' + li + ' ligands' : ''}; ${k} atoms interpolated)`),
   P(/^PNG を書き出します：(.+?) × (.+?) px（(\d+) dpi で (.+?) × (.+?) mm(、透過背景)?）。変えるときは ⚙（「表示・出力」タブ ④）$/, (m, w, h, d, a, b, t) => `Exports a PNG: ${w} × ${h} px (${a} × ${b} mm at ${d} dpi${t ? ', transparent background' : ''}). Change it with ⚙ (Display & export tab ④)`),
   P(/^(.+) の (\S+) と、(.+) の (\S+) をスティックで表示しました（主鎖 RMSD (\S+) Å、Cα 距離 (\S+) Å）$/, (m, a, x, b, y, bb, ca) => `Sticks for ${x} of ${a} and ${y} of ${b} (main-chain RMSD ${bb} Å, Cα distance ${ca} Å)`),
   P(/^(\d+(?:\.\d+)?) Å 以上$/, (m, v) => `${v} Å and more`),
@@ -2960,6 +2962,9 @@ const H_TYPES = new Set(['licorice', 'ball+stick', 'line', 'spacefill', 'hyperba
 const H_SUF = {polar: 'not hydrogen or polarH', none: 'not hydrogen'};
 const hSele = (s, m) => !H_SUF[m] ? s : s ? `(${s}) and (${H_SUF[m]})` : H_SUF[m];
 // hidden unless chosen: crystal structures refined with riding hydrogens would otherwise fill every stick display with them
+/* a morph draws ligands that only one structure has in representations of their own (to fade them): st.__fade names
+   those residues, and every atom-drawing representation leaves them out meanwhile */
+const hSeleOf = (s, st) => { const v = hSele(s, hModeOf(st)), f = st && st.__fade; return !f ? v : v ? `(${v}) and not (${f})` : `not (${f})`; };
 const hModeOf = st => (st && (st.__hmode === 'all' || st.__hmode === 'polar') ? st.__hmode : 'none');
 // the atom lists of clicked residues hold no hydrogens (the analysis works on them): add those bound to the listed atoms for drawing
 function hWith(idx) {
@@ -2974,10 +2979,10 @@ function hWrap(c) {
   c.addRepresentation = (t, p) => {
     if (!H_TYPES.has(t)) return add(t, p);
     const base = (p && p.sele) || '';
-    const r = add(t, {...(p || {}), sele: hSele(base, hModeOf(c.structure))});
+    const r = add(t, {...(p || {}), sele: hSeleOf(base, c.structure)});
     const set = r.setSelection.bind(r);
     r.__hBase = base; r.__hSet = set;
-    r.setSelection = v => { r.__hBase = v || ''; return set(hSele(r.__hBase, hModeOf(c.structure))); };
+    r.setSelection = v => { r.__hBase = v || ''; return set(hSeleOf(r.__hBase, c.structure)); };
     return r;
   };
 }
@@ -2985,10 +2990,13 @@ function hCount(st) {
   if (st.__hN === undefined) { let n = 0; st.eachAtom(() => { n++; }, new NGL.Selection('hydrogen and /0')); st.__hN = n; }
   return st.__hN;
 }
+function hRefresh(st) {
+  stage.compList.forEach(c => { if (c.structure === st) c.reprList.forEach(r => { if (r.__hSet) { try { r.__hSet(hSeleOf(r.__hBase, st)); } catch (e) {} } }); });
+}
 function hApply(S, mode) {
   const st = S.comp.structure;
   st.__hmode = mode === 'all' || mode === 'polar' ? mode : 'none';
-  stage.compList.forEach(c => { if (c.structure === st) c.reprList.forEach(r => { if (r.__hSet) { try { r.__hSet(hSele(r.__hBase, st.__hmode)); } catch (e) {} } }); });
+  hRefresh(st);
 }
 function hUiSync() {
   const S = structs[active], n = S ? hCount(S.comp.structure) : 0;
@@ -3840,6 +3848,11 @@ var mo = {S: null, ref: null, a: null, b: null, t: 0, raf: 0, hid: false, busy: 
 const MORPH_FLIP = {PHE: [['CD1', 'CD2'], ['CE1', 'CE2']], TYR: [['CD1', 'CD2'], ['CE1', 'CE2']], ASP: [['OD1', 'OD2']], GLU: [['OE1', 'OE2']], ARG: [['NH1', 'NH2']]};
 const MORPH_SIGMA = 7;
 const MORPH_MAIN = new Set(['N', 'CA', 'C', 'O', 'CB']);
+const MORPH_LIG_NEAR = 8;
+/* the atoms that make the frame of a residue: the main chain and Cβ of an amino acid, the sugar and phosphate of a
+   nucleotide; the rest (side chain, base) turns as a block of its own about the pivot (Cβ, C1′) */
+const morphMain = (nuc, nm) => nuc ? nm.includes("'") || /^(P|OP\d|O\dP)$/.test(nm) : MORPH_MAIN.has(nm);
+const morphPivot = nuc => nuc ? "C1'" : 'CB';
 /* weighted fit of P onto Q, as a screw: [axis x, y, z, angle, point on the axis x, y, z, slide along the axis];
    angle 0 stands for a plain shift, kept in the three "point" numbers */
 function screwFit(P, Q, w, self) {
@@ -3890,14 +3903,20 @@ function morphBuild(S) {
   const ref = structs.find(x => x.sid === S.supDev.refSid); if (!ref) return null;
   const sa = S.comp.structure, sb = ref.comp.structure, ra = sa.getResidueProxy(), rb = sb.getResidueProxy(), pa = sa.getAtomProxy(), pb = sb.getAtomProxy();
   const a = positionsOf(sa), b = a.slice(), done = new Uint8Array(sa.atomCount), same = new Uint8Array(sa.atomCount), cas = [];   // same: the atom itself is in the reference
-  let nAtoms = 0;
+  let nAtoms = 0, nNuc = 0, nLig = 0;
   const rest = $('#morphAll').checked;          // chains outside the fit often lie elsewhere in the other crystal: only on request
-  for (const r of S.supDev.rows) {
-    if (r.rri == null || r.ai < 0 || !(r.fit || rest)) continue;
-    ra.index = r.ri; rb.index = r.rri;
+  const ligRes = new Set();                     // paired ligands and ions (residue index): each moves as a piece of its own
+  /* residue ri of S goes to residue rri of the reference, atom by atom of the same name; returns how many found one */
+  const refGot = new Set(); let soloA = [], soloB = [];
+  const pairRes = (ri, rri) => {
+    ra.index = ri; rb.index = rri;
     const to = new Map();                     // atom index in S -> atom index in the reference
+    /* a purine paired with a pyrimidine (the two DNAs differ there): N1, C2, C4 … carry the same names at other places
+       of the ring, so only the sugar and phosphate are paired and the base goes with them as it is */
+    const sugarOnly = (ra.getAtomIndexByName('N9') === undefined) !== (rb.getAtomIndexByName('N9') === undefined) && ra.getAtomIndexByName("C1'") !== undefined;
     for (let i = ra.atomOffset, e = ra.atomOffset + ra.atomCount; i < e; i++) {
-      pa.index = i; const j = rb.getAtomIndexByName(pa.atomname);
+      pa.index = i; if (sugarOnly && !/'|^O?P|^O[123]P$/.test(pa.atomname)) continue;
+      const j = rb.getAtomIndexByName(pa.atomname);
       if (j !== undefined) to.set(i, j);
     }
     const fl = ra.resname === rb.resname && MORPH_FLIP[ra.resname];
@@ -3907,6 +3926,7 @@ function morphBuild(S) {
       const cost = sw => prs.reduce((s, [x, y]) => s + d2(x, to.get(sw ? y : x)) + d2(y, to.get(sw ? x : y)), 0);
       if (prs.length && cost(true) < cost(false)) prs.forEach(([x, y]) => { const k = to.get(x); to.set(x, to.get(y)); to.set(y, k); });
     }
+    if (to.size) refGot.add(rri);
     to.forEach((j, i) => { pb.index = j; b[3 * i] = pb.x; b[3 * i + 1] = pb.y; b[3 * i + 2] = pb.z; done[i] = same[i] = 1; nAtoms++; });
     /* atoms the reference residue lacks (a side chain modelled only in part, the Sγ of a Cys that is a Gln there) go
        with the residue's atoms that have a partner, as one rigid piece; left to the Cα they were torn off their bond */
@@ -3916,11 +3936,73 @@ function morphBuild(S) {
       const rt = fitRT(P, Q);
       for (let i = ra.atomOffset, e = ra.atomOffset + ra.atomCount; i < e; i++) if (!to.has(i)) { const q = applyRT(rt, [a[3 * i], a[3 * i + 1], a[3 * i + 2]]); b[3 * i] = q[0]; b[3 * i + 1] = q[1]; b[3 * i + 2] = q[2]; done[i] = 1; }
     }
+    return to.size;
+  };
+  for (const r of S.supDev.rows) {
+    if (r.rri == null || r.ai < 0 || !(r.fit || rest)) continue;
+    pairRes(r.ri, r.rri);
     if (done[r.ai]) cas.push(r.ai);
   }
   if (cas.length < 3) return null;
-  /* the rest: one shift per residue, that of the paired Cα nearest to the residue's first atom. Only Cα of the same
-     chain count, and a chain without any stays where it is: following another chain's moving domain tore it apart */
+  /* Nucleic acids and ligands have no part in the superposition (Cα only), so they are paired here, as the structures
+     lie now. Strands: nucleotide by nucleotide along the strand by where they lie (C1′ distance, scored as in TM-align
+     with 5 Å), a little more for the same base and for the same modified residue; the best-scoring strand pairs first,
+     each strand once. By sequence alone a DNA one base longer or shorter slipped a step: the 8-oxoG of 3GO8 met the A
+     next to the 8-oxoG of 1R2Y. Their P and C1′ atoms join the Cα as the points the motions are fitted to.
+     Ligands and ions: the nearest one of the same name within MORPH_LIG_NEAR, each once. */
+  {
+    const strands = st => { const m = new Map(), rp = st.getResidueProxy(), ap = st.getAtomProxy();
+      // also residues NGL does not call nucleic but built like one (the dideoxy end DOC of a primer)
+      st.eachResidue(r => { if (r.isProtein() || r.modelIndex !== 0) return; const c1 = r.getAtomIndexByName("C1'"); if (c1 === undefined || (!r.isNucleic() && r.getAtomIndexByName("C4'") === undefined)) return; ap.index = c1;
+        if (!m.has(r.chainname)) m.set(r.chainname, []); m.get(r.chainname).push({ri: r.index, rn: r.resname, std: r.isNucleic(), one: (r.resname || '').replace(/^D(?=[ACGTU]$)/, '').slice(-1), p: [ap.x, ap.y, ap.z]}); });
+      return m; };
+    const A = strands(sa), B = strands(sb), cand = [];
+    for (const [ca, la] of A) for (const [cb, lb] of B) {
+      const dist = (i, j) => Math.hypot(la[i].p[0] - lb[j].p[0], la[i].p[1] - lb[j].p[1], la[i].p[2] - lb[j].p[2]);
+      const sc = (i, j) => 10 / (1 + (dist(i, j) / 5) ** 2) - 3 + (la[i].one === lb[j].one ? 1 : 0) + (!la[i].std && la[i].rn === lb[j].rn ? 3 : 0);
+      const pr = alignAffine(la.length, lb.length, sc, -1, -0.2).filter(([i, j]) => dist(i, j) < CHAIN_NEAR);
+      if (pr.length < 3) continue;
+      const d = pr.map(([i, j]) => dist(i, j)).sort((x, y) => x - y);
+      cand.push({ca, cb, la, lb, pr, med: d[d.length >> 1], score: pr.reduce((t, [i, j]) => t + sc(i, j), 0)});
+    }
+    cand.sort((x, y) => y.score - x.score);
+    const usedA = new Set(), usedB = new Set(), inStrand = new Set();
+    for (const c of cand) {
+      if (usedA.has(c.ca) || usedB.has(c.cb) || c.med > CHAIN_NEAR) continue;
+      usedA.add(c.ca); usedB.add(c.cb);
+      for (const [i, j] of c.pr) {
+        if (!pairRes(c.la[i].ri, c.lb[j].ri)) continue;
+        nNuc++; inStrand.add(c.la[i].ri); ra.index = c.la[i].ri;
+        for (const nm of ['P', "C1'"]) { const x = ra.getAtomIndexByName(nm); if (x !== undefined && same[x]) cas.push(x); }
+      }
+    }
+    const ligs = st => { const out = [], ap = st.getAtomProxy();
+      st.eachResidue(r => { if (r.isProtein() || r.isNucleic() || r.isWater() || r.modelIndex !== 0) return; const c = [0, 0, 0];
+        for (let i = r.atomOffset; i < r.atomOffset + r.atomCount; i++) { ap.index = i; c[0] += ap.x / r.atomCount; c[1] += ap.y / r.atomCount; c[2] += ap.z / r.atomCount; }
+        out.push({ri: r.index, rn: r.resname, c}); });
+      return out; };
+    const LA = ligs(sa), LB = ligs(sb), lc = [];
+    LA.forEach(x => LB.forEach(y => { if (x.rn !== y.rn) return; const d = Math.hypot(x.c[0] - y.c[0], x.c[1] - y.c[1], x.c[2] - y.c[2]); if (d <= MORPH_LIG_NEAR) lc.push({x, y, d}); }));
+    lc.sort((p, q) => p.d - q.d);
+    const gotA = new Set(), gotB = new Set();
+    for (const {x, y} of lc) {
+      if (gotA.has(x.ri) || gotB.has(y.ri) || inStrand.has(x.ri)) continue;
+      gotA.add(x.ri); gotB.add(y.ri);
+      if (pairRes(x.ri, y.ri)) { ligRes.add(x.ri); nLig++; }
+    }
+    /* what only one structure has (apo against holo): kept for morphFade. Of the reference's, only those beside the
+       part that takes part in the morph (within 4.5 Å of a paired atom's end place) */
+    const resSel = r => `(${r.resno}${r.inscode ? '^' + r.inscode : ''}${r.chainname ? ':' + r.chainname : ''} and [${r.resname}])`;
+    soloA = LA.filter(x => !gotA.has(x.ri) && !inStrand.has(x.ri)).map(x => { ra.index = x.ri; return {ri: x.ri, i: ra.atomOffset, sel: resSel(ra)}; });
+    const cell = new Set(), key = (x, y, z) => Math.floor(x / 4.5) + ',' + Math.floor(y / 4.5) + ',' + Math.floor(z / 4.5);
+    for (let i = 0; i < same.length; i++) if (same[i]) cell.add(key(b[3 * i], b[3 * i + 1], b[3 * i + 2]));
+    const near = r => { for (let i = r.atomOffset; i < r.atomOffset + r.atomCount; i++) { pb.index = i;
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) if (cell.has(key(pb.x + 4.5 * dx, pb.y + 4.5 * dy, pb.z + 4.5 * dz))) return true; }
+      return false; };
+    soloB = LB.filter(y => { if (gotB.has(y.ri) || refGot.has(y.ri)) return false; rb.index = y.ri; return near(rb); }).map(y => { rb.index = y.ri; return {ri: y.ri, i: rb.atomOffset, sel: resSel(rb)}; });
+  }
+  /* the rest follows the paired Cα (or P, C1′) of its chain; a chain without any stays where it is: following another
+     chain's moving domain tore it apart */
   const byCh = new Map();
   cas.forEach(c => { pa.index = c; const k = pa.chainname; if (!byCh.has(k)) byCh.set(k, []); byCh.get(k).push(c); });
   /* whom a residue without a partner follows: the paired residue next to it along the chain (a chain end follows its
@@ -3948,7 +4030,19 @@ function morphBuild(S) {
       const lo = rp.atomOffset, hi = lo + rp.atomCount;
       let k = -1;
       for (let i = lo; i < hi; i++) if (caMot.has(i) && done[i]) { k = caMot.get(i); break; }
-      const own = k >= 0;
+      const own = k >= 0, nuc = rp.isNucleic(), piv = morphPivot(nuc);
+      if (ligRes.has(rp.index)) {                          // a paired ligand: one motion fitted to its own atoms; an ion just shifts
+        const P = [], Q = [];
+        for (let i = lo; i < hi; i++) if (same[i]) { P.push([a[3 * i], a[3 * i + 1], a[3 * i + 2]]); Q.push([b[3 * i], b[3 * i + 1], b[3 * i + 2]]); }
+        const m = mot.length / 8;
+        mot.push(...(P.length >= 3 ? screwFit(P, Q, P.map(() => 1), 0) : [0, 0, 0, 0, Q[0][0] - P[0][0], Q[0][1] - P[0][1], Q[0][2] - P[0][2], 0]));
+        for (let i = lo; i < hi; i++) {
+          am[i] = m; screwAt(mot, m, 1, a, i, o);
+          if (!done[i]) { b[3 * i] = o[0]; b[3 * i + 1] = o[1]; b[3 * i + 2] = o[2]; done[i] = 1; }
+          res[3 * i] = b[3 * i] - o[0]; res[3 * i + 1] = b[3 * i + 1] - o[1]; res[3 * i + 2] = b[3 * i + 2] - o[2];
+        }
+        return;
+      }
       if (k < 0) { const c = lead(rp); if (c < 0) return; k = caMot.get(c); late.push(lo, hi, c); }
       for (let i = lo; i < hi; i++) am[i] = k;
       /* the side chain beyond Cβ is a block of its own, turned as its own atoms say (fitted together with Cβ, which
@@ -3959,9 +4053,9 @@ function morphBuild(S) {
         for (let i = lo; i < hi; i++) {
           if (!same[i]) continue;
           pa.index = i; const nm = pa.atomname;
-          if (pa.element === 'H' || (MORPH_MAIN.has(nm) && nm !== 'CB')) continue;
+          if (pa.element === 'H' || (morphMain(nuc, nm) && nm !== piv)) continue;
           P.push([a[3 * i], a[3 * i + 1], a[3 * i + 2]]); Q.push([b[3 * i], b[3 * i + 1], b[3 * i + 2]]);
-          if (nm !== 'CB') g.push(i);
+          if (nm !== piv) g.push(i);
         }
         if (g.length >= 2 && P.length >= 3) { const m = mot.length / 8; mot.push(...screwFit(P, Q, P.map(() => 1), 0)); g.forEach(i => { am[i] = m; }); }
       }
@@ -3982,7 +4076,8 @@ function morphBuild(S) {
         pa.index = c; const r0 = pa.residueIndex, ch = pa.chainname, P = [], Q = [];
         for (let r = Math.max(0, r0 - 2); r <= Math.min(sa.residueStore.count - 1, r0 + 2); r++) {
           ra.index = r; if (ra.chainname !== ch) continue;
-          for (let i = ra.atomOffset, e = ra.atomOffset + ra.atomCount; i < e; i++) if (same[i] && (pa.index = i, MORPH_MAIN.has(pa.atomname))) { P.push([a[3 * i], a[3 * i + 1], a[3 * i + 2]]); Q.push([b[3 * i], b[3 * i + 1], b[3 * i + 2]]); }
+          const nuc = ra.isNucleic();
+          for (let i = ra.atomOffset, e = ra.atomOffset + ra.atomCount; i < e; i++) if (same[i] && (pa.index = i, morphMain(nuc, pa.atomname))) { P.push([a[3 * i], a[3 * i + 1], a[3 * i + 2]]); Q.push([b[3 * i], b[3 * i + 1], b[3 * i + 2]]); }
         }
         rts.set(c, P.length >= 3 ? fitRT(P, Q) : null);
       }
@@ -4031,7 +4126,9 @@ function morphBuild(S) {
       if (am[i] < 0 || am[j] < 0) continue;
       pa.index = i; pb2.index = j;
       const cross = pa.residueIndex !== pb2.residueIndex && !LINK.has(pa.atomname + '|' + pb2.atomname);
-      if (cross) brk.push(k, i, j, D(a, i, j));               // a disulphide or other link: may not be there at the other end
+      /* a disulphide or other link may not be there at the other end; nor is the link along the chain where the
+         reference has a residue more between the two (3GO8 and 1R2Y: one more nucleotide before the 8-oxoG) */
+      if (cross || (same[i] && same[j] && D(e, i, j) > 2.7)) brk.push(k, i, j, D(a, i, j));
       if (cross && (!same[i] || !same[j])) continue;
       if (put(i, j, 2.7)) { add(i, j); add(j, i); }           // a bond far too long at either end (a bond of one structure only) is left alone
     }
@@ -4044,7 +4141,8 @@ function morphBuild(S) {
   }
   const conF = [];
   for (let k = 0; k < con.length; k += 5) if (!same[con[k]] || !same[con[k + 1]]) conF.push(con[k], con[k + 1], con[k + 2], con[k + 3], con[k + 4]);
-  return {ref, a, b, mot: new Float64Array(mot), am, res, brk, con: new Float64Array(con), conF: new Float64Array(conF), n: cas.length, nAtoms};
+  soloA = soloA.filter(x => am[x.i] >= 0);          // one in a chain that stays where it is is not part of the morph
+  return {ref, a, b, soloA, soloB, mot: new Float64Array(mot), am, res, brk, con: new Float64Array(con), conF: new Float64Array(conF), n: S.supDev.rows.filter(r => r.ai >= 0 && done[r.ai] && same[r.ai]).length, nNuc, nLig, nAtoms};
 }
 function morphUi() {
   const box = $('#morphBox'); if (!box) return;
@@ -4056,7 +4154,7 @@ function morphUi() {
   $('#morphPlay').textContent = on && mo.raf ? '■ 止める' : '▶ 再生';
   $('#morphT').value = on ? Math.round(mo.t * 1000) : 0;
   $('#morphAllL').style.display = S.supDev.rows.some(r => !r.fit) ? '' : 'none';
-  ['#morphPlay', '#morphT', '#morphSec', '#morphHide', '#morphAll', '#morphEnd'].forEach(q => { $(q).disabled = mo.busy || (q === '#morphEnd' && !on); });
+  ['#morphPlay', '#morphT', '#morphSec', '#morphHide', '#morphAll', '#morphFade', '#morphEnd'].forEach(q => { $(q).disabled = mo.busy || (q === '#morphEnd' && !on); });
   $('#morphRec').disabled = mo.busy || vid.on;
 }
 function morphHideRef() {
@@ -4073,13 +4171,68 @@ function morphBegin(S = structs[active], scene) {
   const m = morphBuild(S);
   if (!m) { status('モーフに使える対応原子がありません（先に重ね合わせをしてください）', true); return false; }
   if (sym && S === structs[active]) { clearSymComps(); sym = null; $('#symOn').checked = false; $('#symInfo').textContent = '構造を動かしたため、対称分子の表示を解除しました（もう一度オンにすると、動かした位置に合わせて置き直します）。'; }
-  Object.assign(mo, {S, ref: m.ref, a: m.a, b: m.b, mot: m.mot, am: m.am, res: m.res, brk: m.brk, con: m.con, conF: m.conF, t: 0, raf: 0, hid: false, cur: new Float32Array(m.a.length)});
+  Object.assign(mo, {S, ref: m.ref, a: m.a, b: m.b, mot: m.mot, am: m.am, res: m.res, brk: m.brk, con: m.con, conF: m.conF, soloA: m.soloA, soloB: m.soloB, t: 0, raf: 0, hid: false, cur: new Float32Array(m.a.length)});
   S.notes = (S.notes || []).filter(n => !n.morph);
   S.notes.unshift({t: 'モーフ表示中：補間した座標です', d: '2 つの構造から補間した座標で、実験で得た構造ではありません。「終了」で元の座標に戻ります。', morph: true});
   vnoteUpdate();
+  morphFadeOn();
   if (!scene) morphHideRef();                  // in a scene video the scenes say which structures are shown
-  status(`モーフ：${S.name} ⇄ ${m.ref.name}（対応 ${m.n} 残基・${m.nAtoms} 原子を補間）`);
+  status(`モーフ：${S.name} ⇄ ${m.ref.name}（対応 ${m.n} 残基` + (m.nNuc ? `・ヌクレオチド ${m.nNuc}` : '') + (m.nLig ? `・リガンド ${m.nLig}` : '') + `、${m.nAtoms} 原子を補間）`);
   return true;
+}
+/* Apo against holo: a ligand or ion that only one of the two structures has has no place to go to in the other. Carried
+   along at full strength it ended inside an apo pocket, and the reference's own never came. So those of the moving
+   structure are drawn by copies of the representations that show them, which fade out with t (the originals leave them
+   out meanwhile, st.__fade), and those of the reference by a component of their own, which fades in while the reference
+   itself is hidden. No path of binding or release is meant. */
+function morphFadeOff() {
+  (mo.tw || []).forEach(([c, r]) => { try { c.removeRepresentation(r); } catch (e) {} });
+  if (mo.ghost) { try { stage.removeComponent(mo.ghost); } catch (e) {} }
+  mo.tw = null; mo.ghost = null; mo.gh = null;
+  if (mo.fadeSt) { mo.fadeSt.__fade = ''; try { hRefresh(mo.fadeSt); } catch (e) {} }
+  mo.fadeSt = null;
+}
+function morphFadeOn() {
+  morphFadeOff();
+  const S = mo.S; if (!S || !$('#morphFade').checked) return;
+  /* copies of the representations of `from` that show any of `list`, cut down to those residues */
+  const copy = (from, into, list, extra) => {
+    const out = [];
+    from.reprList.slice().forEach(r => {
+      if (r.__morph || !r.repr || !H_TYPES.has(r.repr.type) || r.visible === false) return;
+      let set = null; try { set = r.repr.structureView.atomSet; } catch (e) {}
+      const hit = set ? list.filter(x => set.isSet(x.i)) : []; if (!hit.length) return;
+      const own = hit.map(x => x.sel).join(' or '), base = r.__hBase;
+      let q; try { q = into.addRepresentation(r.repr.type, {...r.repr.getParameters(), ...extra, sele: base ? `(${base}) and (${own})` : own}); } catch (e) { return; }
+      q.__morph = true; q.__hSet = null;         // not to be cut out by st.__fade like the others
+      out.push([into, q]); hit.forEach(x => { x.shown = true; });
+    });
+    return out;
+  };
+  mo.tw = [];
+  if (mo.soloA && mo.soloA.length) {
+    mo.soloA.forEach(x => { x.shown = false; });
+    mo.tw = copy(S.comp, S.comp, mo.soloA, {});
+    const st = S.comp.structure, sel = mo.soloA.filter(x => x.shown).map(x => x.sel).join(' or ');
+    if (sel) { st.__fade = sel; mo.fadeSt = st; hRefresh(st); }
+  }
+  if (mo.soloB && mo.soloB.length && mo.ref && mo.ref.comp) {
+    const g = stage.addComponentFromObject(mo.ref.comp.structure, {name: 'morph'});
+    hWrap(g); g.dispose = symSafeDispose;        // the structure belongs to the reference's component
+    g.setVisibility(false);
+    mo.gh = copy(mo.ref.comp, g, mo.soloB, {disablePicking: true});
+    if (mo.gh.length) mo.ghost = g; else { try { stage.removeComponent(g); } catch (e) {} mo.gh = null; }
+  }
+  morphFadeSet(mo.t || 0);
+}
+function morphFadeSet(t) {
+  const S = mo.S; if (!S) return;
+  const on = S.visible !== false, o = 1 - t;
+  (mo.tw || []).forEach(([, r]) => { try { r.setParameters({opacity: Math.max(0.02, o)}); r.setVisibility(o > 0.02); } catch (e) {} });
+  if (mo.ghost) {
+    const show = on && t > 0.02 && mo.ref && mo.ref.visible === false;   // a reference on show draws its ligand itself
+    try { if (show) mo.gh.forEach(([, r]) => r.setParameters({opacity: t})); mo.ghost.setVisibility(show); } catch (e) {}
+  }
 }
 /* A bond between residues that grows on the way (a disulphide the reference does not have) is not drawn once it is
    MORPH_BREAK longer than at the start. NGL reads the bond list at every redraw, so the bond is pointed at one atom
@@ -4116,6 +4269,7 @@ function morphSet(t) {
      drawing, so they are hidden while the atoms are away from where the lines were made */
   { const fs = S === structs[active] ? focusShape : S.focusShape; if (fs) fs.setVisibility(t === 0 && S.visible !== false); }
   setPositions(S, c);
+  morphFadeSet(t);
   try { measRefresh(); } catch (e) {}
   $('#morphT').value = Math.round(t * 1000);
 }
@@ -4138,6 +4292,7 @@ function morphEnd() {
   const S = mo.S; if (!S) return;
   if (mo.raf) cancelAnimationFrame(mo.raf);
   morphBonds(null);
+  morphFadeOff();
   mo.S = null; mo.raf = 0;
   if (structs.includes(S)) {
     if (mo.t !== 0) { setPositions(S, mo.a); try { measRefresh(); } catch (e) {} }
@@ -4146,7 +4301,7 @@ function morphEnd() {
     try { vnoteUpdate(); } catch (e) {}
   }
   if (mo.hid && structs.includes(mo.ref)) { setStructVisible(structs.indexOf(mo.ref), true); try { renderStructs(); } catch (e) {} }
-  Object.assign(mo, {ref: null, a: null, b: null, mot: null, am: null, res: null, brk: null, con: null, conF: null, cur: null, t: 0, hid: false});
+  Object.assign(mo, {ref: null, a: null, b: null, mot: null, am: null, res: null, brk: null, con: null, conF: null, soloA: null, soloB: null, cur: null, t: 0, hid: false});
   morphUi();
 }
 /* A morph as a scene of the scene video (sc.morph = {sid, dir: go | back | round, sec per way}): the structure moves in
@@ -4222,7 +4377,8 @@ async function morphRec() {
 }
 $('#morphPlay').onclick = morphPlay;
 $('#morphT').oninput = () => { const v = +$('#morphT').value / 1000; if (!morphBegin()) return; morphStop(); morphSet(v); };   // read first: starting redraws the panel
-$('#morphHide').onchange = morphHideRef;
+$('#morphHide').onchange = () => { morphHideRef(); morphFadeSet(mo.t); };
+$('#morphFade').onchange = morphFadeOn;
 $('#morphAll').onchange = () => { if (!mo.S) return; const t = mo.t, play = !!mo.raf; morphEnd(); if (!morphBegin()) return; morphSet(t); if (play) morphPlay(); };
 $('#morphEnd').onclick = () => { morphEnd(); status('モーフを終了し、元の座標に戻しました'); };
 $('#morphRec').onclick = morphRec;
