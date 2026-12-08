@@ -841,18 +841,24 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </div>
 
   <h2>チェーン間の相互作用と界面面積 <span class="small an"></span></h2>
-  <div class="row">
-    <div class="ifpair" title="Chain を押して加える・外す。各側に複数の Chain を選ぶと、それらをまとめた界面を解析します"><div class="ifchips" id="ifA"></div><span class="small">と</span><div class="ifchips" id="ifB"></div></div>
-    <button class="pri" id="ifRun">解析</button>
+  <div class="card" id="ifQuick" style="display:none">
+    <div class="small" style="margin:0 0 4px"><b>① すぐ解析</b>：核酸かリガンドを選ぶだけ（相手は「それ以外すべて」）</div>
+    <div class="row" style="flex-wrap:nowrap;margin:0"><select id="ifQuickSel" style="min-width:0;width:0;flex:1 1 0" title="核酸（すべての DNA・RNA）かリガンドを選んで「すぐ解析」を押すと、それを側A、「それ以外すべて」を側Bにしてすぐ計算します。Chain を絞るときは下の「② 側を選んで解析」を使います"></select><button class="pri" id="ifQuickRun" style="flex:none;white-space:nowrap" title="選んだものと「それ以外すべて」の相互作用と界面面積を計算します">すぐ解析</button></div>
+    <div class="small" id="ifLigNear" style="margin:2px 0 0;display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center"></div>
   </div>
-  <div class="row" id="ifQuick" style="display:none;margin-top:2px;flex-wrap:nowrap"><span class="small" style="white-space:nowrap;flex:none">すぐ解析</span><select id="ifQuickSel" style="min-width:0;width:0;flex:1 1 0" title="核酸（すべての DNA・RNA）かリガンドを選んで「解析」を押すと、それを側A、「それ以外すべて」を側Bにしてすぐ計算します。Chain を絞るときは上の側A・側Bのボタンを使います"></select><button class="pri" id="ifQuickRun" style="flex:none;white-space:nowrap" title="選んだものと「それ以外すべて」の相互作用と界面面積を計算します">解析</button></div>
-  <div class="small" id="ifLigNear" style="margin:2px 0 0;display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center"></div>
+  <div class="card">
+    <div class="small" style="margin:0 0 4px"><b>② 側を選んで解析</b>：Chain・核酸・リガンド・範囲を側A・側Bに選ぶ</div>
+    <div class="row" style="margin:0">
+      <div class="ifpair" title="Chain を押して加える・外す。各側に複数の Chain を選ぶと、それらをまとめた界面を解析します"><div class="ifchips" id="ifA"></div><span class="small">と</span><div class="ifchips" id="ifB"></div></div>
+    </div>
+    <div class="row" style="margin:4px 0 0"><button class="pri" id="ifRun">側A ⇄ 側B を解析</button></div>
+    <details class="card" id="ifRangeBox" style="margin:4px 0"><summary>範囲（ドメイン）や保存した選択も側にする</summary>
+      <div class="row"><select id="ifRCh" title="範囲の Chain"></select><input type="text" id="ifRRes" placeholder="45-120" title="残基番号の範囲。複数は 45-80, 95-120。ほかの Chain も入れるなら B:10-30"><input type="text" id="ifRName" placeholder="名前（任意）例 DBD"><button id="ifRAdd">加える</button></div>
+      <div id="ifRList"></div>
+      <div class="small ifhint">加えた範囲と「★ 選択を保存」で保存した選択は、上の側A・側Bにボタン（点線の枠）として出ます。両側が重なるときは重なった部分を側Aに入れるので、側Aに範囲、側Bにその Chain を選ぶと「ドメインと同じ Chain の残り」の界面になります。側Bの「ほかのタンパク質」は核酸とリガンドを除きます。</div>
+    </details>
+  </div>
   <div class="small" style="margin:2px 0 4px">結果の表の各行の「ShikaPlot で図にする」で 2D 図にできます。図の種類は側の中身で決まります：片側が核酸だけなら核酸の模式図、リガンドだけならリガンドの図、それ以外は2列の図。</div>
-  <details class="card" id="ifRangeBox" style="margin:4px 0"><summary>範囲（ドメイン）や保存した選択も側にする</summary>
-    <div class="row"><select id="ifRCh" title="範囲の Chain"></select><input type="text" id="ifRRes" placeholder="45-120" title="残基番号の範囲。複数は 45-80, 95-120。ほかの Chain も入れるなら B:10-30"><input type="text" id="ifRName" placeholder="名前（任意）例 DBD"><button id="ifRAdd">加える</button></div>
-    <div id="ifRList"></div>
-    <div class="small ifhint">加えた範囲と「★ 選択を保存」で保存した選択は、上の側A・側Bにボタン（点線の枠）として出ます。両側が重なるときは重なった部分を側Aに入れるので、側Aに範囲、側Bにその Chain を選ぶと「ドメインと同じ Chain の残り」の界面になります。側Bの「ほかのタンパク質」は核酸とリガンドを除きます。</div>
-  </details>
   <details class="card" id="critBox" style="margin:6px 0" open><summary><b>判定条件</b>（クリックしたときの相互作用と Chain 間の解析に共通）</summary>
   <div class="small" style="margin:2px 0 4px">左の ☑ は Chain 間の解析で表示する種類、右の数字は見つかった数です。</div>
   <div class="frow"><span class="fl">水素結合<small>供与体–受容体</small></span><select id="hbMax">
@@ -1705,8 +1711,10 @@ const EXACT = new Map(Object.entries({
   '相手や条件が変わりました。「相互作用と界面面積を計算」を押し直してください': 'The partner or the criteria changed. Press "Compute interactions and interface area" again',
   '先に「相互作用と界面面積を計算」を押してください': 'Press "Compute interactions and interface area" first',
   '相互作用と界面面積を計算中…': 'Computing interactions and interface area…',
-  'すぐ解析': 'Quick analysis',
-  '核酸（すべての DNA・RNA）かリガンドを選んで「解析」を押すと、それを側A、「それ以外すべて」を側Bにしてすぐ計算します。Chain を絞るときは上の側A・側Bのボタンを使います': 'Choose the nucleic acids (all DNA and RNA) or a ligand and press "解析": it becomes side A, with everything else as side B, and is computed at once. To narrow it to chains, use the side A and side B buttons above',
+  'すぐ解析': 'Quick analysis', '① すぐ解析': '① Quick analysis', '② 側を選んで解析': '② Choose the sides',
+  '：核酸かリガンドを選ぶだけ（相手は「それ以外すべて」）': ': just choose the nucleic acids or a ligand (against everything else)',
+  '：Chain・核酸・リガンド・範囲を側A・側Bに選ぶ': ': put chains, nucleic acids, ligands or ranges on side A and side B', '側A ⇄ 側B を解析': 'Analyse side A ⇄ side B',
+  '核酸（すべての DNA・RNA）かリガンドを選んで「すぐ解析」を押すと、それを側A、「それ以外すべて」を側Bにしてすぐ計算します。Chain を絞るときは下の「② 側を選んで解析」を使います': 'Choose the nucleic acids (all DNA and RNA) or a ligand and press "すぐ解析": it becomes side A, with everything else as side B, and is computed at once. To narrow it to chains, use "② Choose the sides" below',
   '選んだものと「それ以外すべて」の相互作用と界面面積を計算します': 'Computes the interactions and interface area between the choice and everything else',
   '結果の表の各行の「ShikaPlot で図にする」で 2D 図にできます。図の種類は側の中身で決まります：片側が核酸だけなら核酸の模式図、リガンドだけならリガンドの図、それ以外は2列の図。': 'Each row of the results table has "ShikaPlot で図にする" for a 2D figure. Its kind follows the sides: a side of nucleic acids only gives the nucleic-acid schematic, ligands only the ligand figure, anything else the two-column figure.',
   'すべての DNA・RNA（鎖の中の脱塩基部位などの類似体も含む）': 'All DNA and RNA (with analogues built into the strands, such as abasic sites)',
@@ -2244,7 +2252,7 @@ const PATTERNS = [
   P(/^(.+?)（([\d,]+) 原子）を読み込みました。構造は (\d+) 個。ファイルに記録のない S–S 結合を (\d+) 本、距離（2\.35 Å 以内）から追加しました（(.+)）$/, (m, a, n, k, ss, l) => `Loaded ${a} (${n} atoms). ${k} structure(s) open. Added ${ss} S–S bond(s) not recorded in the file, from distances within 2.35 Å (${l.replace(/、/g, ', ').replace(/ ほか$/, ' and more')})`),
   P(/^(.+?)（([\d,]+) 原子）を読み込みました。構造は (\d+) 個$/, (m, a, n, k) => `Loaded ${a} (${n} atoms). ${k} structure(s) open`),
   P(/^(.+?) ⇄ (.+?): 接触する残基の組 (\d+)。「ShikaPlot で図にする」で(核酸の模式図|リガンドの図)になります$/, (m, a, b, n, k) => `${tr(a)} ⇄ ${tr(b)}: ${n} residue pairs in contact. "ShikaPlot で図にする" draws the ${k === '核酸の模式図' ? 'nucleic-acid schematic' : 'ligand figure'}`),
-  P(/^側Aに (.+) を加えました。「解析」を押すと一緒に計算します$/, (m, a) => `Added ${a} to side A. Press "解析" to compute it with the rest`),
+  P(/^側Aに (.+) を加えました。「すぐ解析」を押すと一緒に計算します$/, (m, a) => `Added ${a} to side A. Press "すぐ解析" to compute it with the rest`),
   P(/^(.+)に原子がありません$/, (m, a) => `No atoms in ${a === '相手側' ? 'the partner side' : tr(a)}`),
   P(/^(.+?) ⇄ (.+?): 接触する残基の組 (\d+)$/, (m, a, b, n) => `${a} ⇄ ${b === 'それ以外' ? 'everything else' : b}: ${n} residue pairs in contact`),
   P(/^(.+?) ⇄ (.+?): 残基の組 (\d+)（関与する残基 (\d+)）$/, (m, a, b, n, r) => `${a} ⇄ ${b.replace(/以外すべて$/, ' – everything else')}: ${n} residue pairs (${r} residues)`),
@@ -7886,7 +7894,7 @@ $('#ifQuickRun').onclick = () => {
 };
 $('#ifLigNear').addEventListener('click', ev => {
   const b = ev.target.closest('button[data-lig]');
-  if (b) { ifLigAdd(b.dataset.lig, false); return status(`側Aに ${ifTokLabel(b.dataset.lig)} を加えました。「解析」を押すと一緒に計算します`); }
+  if (b) { ifLigAdd(b.dataset.lig, false); return status(`側Aに ${ifTokLabel(b.dataset.lig)} を加えました。「すぐ解析」を押すと一緒に計算します`); }
   const d = ev.target.closest('button[data-ldel]'), S = structs[active]; if (!d || !S) return;
   const t = (S.ifLigs || [])[+d.dataset.ldel]; if (!t) return;
   S.ifLigs = S.ifLigs.filter(x => x !== t);
