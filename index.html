@@ -674,7 +674,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </div>
   <div id="supBox" class="card" style="display:none">
     <h3 style="margin-top:2px">重ね合わせ（Cα）</h3>
-    <div class="row"><span class="small" style="width:3.5em">動かす</span><b id="supMov" style="flex:1"></b><select id="supMovCh"></select></div>
+    <div class="row"><span class="small" style="width:3.5em">動かす</span><select id="supMov" style="flex:1;font-weight:700" title="動かす構造。選ぶと、その構造が編集中の構造になります"></select><select id="supMovCh"></select></div>
+    <div class="row" style="margin:-2px 0"><span style="width:3.5em"></span><button id="supSwap" title="動かす構造と基準を入れ替えます（構造の位置は今のままです）" style="padding:0 10px">⇅ 入れ替え</button></div>
     <div class="row"><span class="small" style="width:3.5em">基準</span><select id="supRef" style="flex:1"></select><select id="supRefCh"></select></div>
     <div class="row">
       <select id="supMode" title="Cα の対応付けの方法"><option value="auto">自動（おすすめ）</option><option value="seq">配列アライメント</option><option value="struct">構造ベース（配列に頼らない）</option><option value="num">残基番号</option></select>
@@ -1346,6 +1347,9 @@ const EXACT = new Map(Object.entries({
   "▶ 再生": "▶ Play",
   "終了": "End",
   "基準を隠す": "Hide reference",
+  "⇅ 入れ替え": "⇅ Swap",
+  "動かす構造。選ぶと、その構造が編集中の構造になります": "The structure to move. Choosing one makes it the structure being edited",
+  "動かす構造と基準を入れ替えます（構造の位置は今のままです）": "Exchanges the moving structure and the reference (the structures stay where they are)",
   "片道": "One way",
   "重ね合わせた構造を、基準の構造の形まで動かして戻します（くり返し）": "Moves the superposed structure to the shape of the reference and back (repeating)",
   "左端：この構造　右端：基準の構造の形": "Left end: this structure. Right end: the shape of the reference",
@@ -3557,7 +3561,8 @@ function renderSup() {
   const box = $('#supBox');
   if (structs.length < 2 || active < 0) { box.style.display = 'none'; return; }
   box.style.display = 'block';
-  $('#supMov').textContent = structs[active].name;
+  opts($('#supMov'), structs.map(st => [String(st.sid), st.name + (st.visible === false ? '（非表示）' : '')]));
+  $('#supMov').value = String(structs[active].sid);
   /* the reference is kept by structure id, so it no longer jumps to the top structure when another structure becomes
      the edited one for a moment (e.g. colouring every structure); without a choice of the user's, the reference is the
      topmost structure that is shown (☑) and is not the one being moved */
@@ -3575,6 +3580,16 @@ function renderSup() {
 }
 let supRefSid = null;          // the reference the user picked (structure id); null: automatic
 $('#supRef').onchange = () => { supRefSid = +$('#supRef').value; renderSup(); };
+/* The moving structure is the edited one. It can be chosen here too, and exchanged with the reference in one step:
+   before, that took a click in the structure list and then a new choice of reference. Picking the reference as the
+   moving one exchanges the two. Nothing is moved by either. */
+function supSetMov(sid, refSid) {
+  const i = structs.findIndex(st => st.sid === sid); if (i < 0) return;
+  if (refSid != null && refSid !== sid) supRefSid = refSid;
+  if (i !== active) activate(i); else renderSup();
+}
+$('#supMov').onchange = () => { const sid = +$('#supMov').value, ref = +$('#supRef').value; supSetMov(sid, sid === ref ? structs[active].sid : null); };
+$('#supSwap').onclick = () => { const ref = +$('#supRef').value; if (structs.some(st => st.sid === ref)) supSetMov(ref, structs[active].sid); };
 const supRefIdx = () => structs.findIndex(st => st.sid === +$('#supRef').value);
 function positionsOf(st) { const arr = new Float32Array(st.atomCount * 3); let i = 0; st.eachAtom(a => { arr[i++] = a.x; arr[i++] = a.y; arr[i++] = a.z; }); return arr; }
 function setPositions(S, arr) {
