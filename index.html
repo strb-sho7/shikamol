@@ -1354,8 +1354,9 @@ const EXACT = new Map(Object.entries({
   "往復 1 回を録画して動画ファイルに保存します。大きさとラベルは、結果パネルの「シーン」タブの動画の設定に従います（Esc で中止）": "Records one round trip and saves it as a video file. Size and labels follow the video settings in the Scenes tab of the results panel (Esc to cancel)",
   "元の座標に戻して、モーフを終わります": "Puts the original coordinates back and ends the morph",
   "途中の形は 2 つの構造から補間したもので、実験で得た構造ではありません。": "The shapes in between are interpolated from the two structures; they are not experimental structures.",
-  "モーフ表示中：補間した座標です": "Morph on: interpolated coordinates",
+  "モーフ表示中：補間した座標です。解析や編集の前に、モーフ欄の「終了」を押してください": "Morph on: interpolated coordinates. Press \"End\" under Morph before analysing or editing",
   "2 つの構造から補間した座標で、実験で得た構造ではありません。「終了」で元の座標に戻ります。": "Coordinates interpolated from the two structures, not an experimental structure. \"End\" puts the original coordinates back.",
+  "途中で止めただけでは、座標は補間したもののままです（相互作用の解析や測定もこの座標で行われます）。2 つの構造から補間した座標で、実験で得た構造ではありません。「終了」で元の座標に戻ります。": "Stopping on the way leaves the interpolated coordinates in place (interaction analyses and measurements use them too). Coordinates interpolated from the two structures, not an experimental structure. \"End\" puts the original coordinates back.",
   "モーフに使える対応原子がありません（先に重ね合わせをしてください）": "No matching atoms for a morph (superpose the structures first)",
   "録画中… モーフ（Esc で中止）": "Recording… morph (Esc to cancel)",
   "モーフを終了し、元の座標に戻しました": "Morph ended; original coordinates restored",
@@ -3897,6 +3898,7 @@ function screwAt(mot, k, t, a, i, o) {
   o[1] = mot[m + 5] + vy * c + (nz * vx - nx * vz) * s + ny * k1 + ny * sl;
   o[2] = mot[m + 6] + vz * c + (nx * vy - ny * vx) * s + nz * k1 + nz * sl;
 }
+const MORPH_LOOSE = 0.5;
 function morphTidy(c, con, t, max = 40) {
   // passes until nothing is more than 0.02 Å off; 40 at most (a frame of a 4,000-atom complex then takes a few ms)
   for (let it = 0, worst = 1; it < max && worst > 0.02; it++) {
@@ -3905,8 +3907,15 @@ function morphTidy(c, con, t, max = 40) {
       const i = 3 * con[k], j = 3 * con[k + 1], L = con[k + 2] + (con[k + 3] - con[k + 2]) * t;
       const dx = c[j] - c[i], dy = c[j + 1] - c[i + 1], dz = c[j + 2] - c[i + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz);
       if (d < 1e-6) continue;
+      const who = con[k + 4];
+      if (who === 3) {                     // a loose one (Cα some residues on): only what is beyond MORPH_LOOSE, and it does not keep the passes going
+        const off = d - L; if (Math.abs(off) <= MORPH_LOOSE) continue;
+        const h = 0.5 * (off - Math.sign(off) * MORPH_LOOSE) / d;
+        c[i] += h * dx; c[i + 1] += h * dy; c[i + 2] += h * dz; c[j] -= h * dx; c[j + 1] -= h * dy; c[j + 2] -= h * dz;
+        continue;
+      }
       if (Math.abs(d - L) > worst) worst = Math.abs(d - L);
-      const who = con[k + 4], f = (d - L) / d, fi = who === 0 ? 0.5 * f : who === 1 ? f : 0, fj = f - fi;
+      const f = (d - L) / d, fi = who === 0 ? 0.5 * f : who === 1 ? f : 0, fj = f - fi;
       c[i] += fi * dx; c[i + 1] += fi * dy; c[i + 2] += fi * dz; c[j] -= fj * dx; c[j + 1] -= fj * dy; c[j + 2] -= fj * dz;
     }
   }
@@ -4145,11 +4154,20 @@ function morphBuild(S) {
       if (put(i, j, 2.7)) { add(i, j); add(j, i); }           // a bond far too long at either end (a bond of one structure only) is left alone
     }
     nbr.forEach(l => { for (let x = 0; x < l.length; x++) for (let y = x + 1; y < l.length; y++) put(l[x], l[y], 4.5); });
+    const nextCA = new Map();
     const isCA = i => { pa.index = i; return pa.atomname === 'CA'; }, isC = i => { pa.index = i; return pa.atomname === 'C'; }, isN = i => { pa.index = i; return pa.atomname === 'N'; };
     nbr.forEach((l, i) => {                                   // Cα – C – N – Cα
       if (!isCA(i)) return;
-      for (const c of l) if (isC(c)) for (const n of nbr.get(c)) if (n !== i && isN(n)) for (const x of nbr.get(n)) if (x !== c && isCA(x)) put(i, x, 4.5);
+      for (const c of l) if (isC(c)) for (const n of nbr.get(c)) if (n !== i && isN(n)) for (const x of nbr.get(n)) if (x !== c && isCA(x)) { put(i, x, 4.5); nextCA.set(i, x); }
     });
+    /* Cα two to four residues on: where a loop becomes a helix (E 775–778 of 24PU on 7DA2), each residue's own motion
+       brought them to 4.0 Å half way, between 8.7 Å and 5.4 Å at the ends: the chain crumpled and unfolded again.
+       Held loosely (MORPH_LOOSE) between the two ends' distances, a turn forms (or opens) steadily; held as
+       strictly as the bonds, they pulled about 1% of the bonds more than 0.1 Å off. */
+    const n0 = con.length;
+    nextCA.forEach((x, i) => { for (let k = 2, y = x; k <= 4; k++) { y = nextCA.get(y); if (y === undefined) break; if (same[i] && same[y] && put(i, y, 16)) con[con.length - 1] = 3; } });
+    // they go first in each pass, so that the bonds, set after them, have the last word
+    { const head = con.splice(0, n0); for (let k = 0; k < head.length; k++) con.push(head[k]); }
   }
   const conF = [];
   for (let k = 0; k < con.length; k += 5) if (!same[con[k]] || !same[con[k + 1]]) conF.push(con[k], con[k + 1], con[k + 2], con[k + 3], con[k + 4]);
@@ -4186,7 +4204,7 @@ function morphBegin(S = structs[active], scene) {
   if (sym && S === structs[active]) { clearSymComps(); sym = null; $('#symOn').checked = false; $('#symInfo').textContent = '構造を動かしたため、対称分子の表示を解除しました（もう一度オンにすると、動かした位置に合わせて置き直します）。'; }
   Object.assign(mo, {S, ref: m.ref, a: m.a, b: m.b, mot: m.mot, am: m.am, res: m.res, brk: m.brk, con: m.con, conF: m.conF, soloA: m.soloA, soloB: m.soloB, t: 0, raf: 0, hid: false, cur: new Float32Array(m.a.length)});
   S.notes = (S.notes || []).filter(n => !n.morph);
-  S.notes.unshift({t: 'モーフ表示中：補間した座標です', d: '2 つの構造から補間した座標で、実験で得た構造ではありません。「終了」で元の座標に戻ります。', morph: true});
+  S.notes.unshift({t: 'モーフ表示中：補間した座標です。解析や編集の前に、モーフ欄の「終了」を押してください', d: '途中で止めただけでは、座標は補間したもののままです（相互作用の解析や測定もこの座標で行われます）。2 つの構造から補間した座標で、実験で得た構造ではありません。「終了」で元の座標に戻ります。', morph: true});
   vnoteUpdate();
   morphFadeOn();
   if (!scene) morphHideRef();                  // in a scene video the scenes say which structures are shown
