@@ -148,6 +148,20 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     `devColor`, `devCap`); chains not used for the fit are paired by sequence and closeness; `devClear` drops it when the structure or its
     reference moves; bottom tab `dev` (`#dpane`, `devRender`, `devSvg`: dots per residue, threshold `dev.thr` with counts per chain; `devSeries`: one structure along its own
     residues, or with `dev.over` every structure on the same reference along the reference's residues). Not saved in sessions. Legend entries (`data-dc`) open the colour picker: `devCols` ('fit', 'rest', 's:<name>'; localStorage `pdv_devcols`). The bar `#devWbar` sets the plot width `dev.w` (localStorage `pdv_devw`, double-click = automatic); `dev.W` is the width drawn, used by `#devSave` (SVG) and `#devPng` (PNG, 600 dpi).
+  - Morph (banner "morph between a superposed structure and its reference"; `#morphBox` in `#supBox`, shown by `morphUi` when the active
+    structure has `supDev`): `morphBuild` makes start and end coordinates (`mo.a`, `mo.b`) from `S.supDev.rows` (`rri` = reference residue;
+    atoms by name, `MORPH_FLIP` for symmetric side chains, `same[i]` = the atom itself is in the reference; atoms the reference residue
+    lacks go rigidly with the residue's matched atoms; residues without a partner follow `lead(rp)`: the paired residue next along the
+    chain, rigidly with the main chain of it and its neighbours; rows with `fit` only unless `#morphAll`). The motion:
+    one screw motion per paired residue (`screwFit` on the paired Cα around it, `MORPH_SIGMA` 7 Å; `screwAt`; `mo.mot`, `mo.am`,
+    left-over `mo.res` added linearly; the side chain beyond Cβ gets a motion of its own, fitted to its atoms and Cβ), `morphBonds` (links
+    between residues, `mo.brk`, are pointed at one atom twice in the bond store, i.e. not drawn, while `MORPH_BREAK` longer than at the start), then `morphTidy` puts bonds, 1–3 distances and successive Cα back to the distance between the two
+    ends' (`mo.con`; conditions with an atom the reference lacks, `mo.conF`, keep the start distance, only that atom gives way, and get
+    many more passes). Fitting motions per atom instead of per residue was tried and tore neighbours apart. `morphSet(t)` goes through
+    `setPositions`, `morphPlay`, `morphRec` (one round trip with `vidRecorder`, the recorder shared with `vidRun`). Every way out goes
+    through `morphEnd` (real coordinates back; called by `superposeActive`, `#supUndo`, `devClear`, `removeStruct`). Morph scenes: `sc.morph = {sid, dir: go | back | round, sec}` (`morphScnAdd`, `#scnMorph`, `morphScnRun` called by `sceneGo`; like `sc.spin`
+    they keep the view of the scene before, `still(sc)` in `vidRun`; saved with the structure's index, but `supDev` is not in sessions, so a
+    reopened session needs the superposition again). The focus lines (`focusShape`) are hidden while t > 0. No clash avoidance. A straight-line choice was removed (the owner saw no use for it).
   - Superposition (TM-align-like; sequence pairs over several chains come from `chainwisePairs`: chains aligned one against one, the assignment chosen in space from seeds on the longest chain, `CHAIN_NEAR`; the structure-based one from `superposeStructChains`, seeded by `superposeStruct` on single chain pairs and finished by `structFinish`; the alignment over the joined chains is kept when its TM-score is higher; auto goes to the structure at identity < 40% or RMSD > 3 Å); symmetry mates (`computeSym`). NGL ignores the file's SCALE matrix: `applyFileScale`
     (after loading, `S.scaleReady`) reads it (`fileText`, `parseScale`) and, when it differs, makes it the unit cell, keeping
     NGL's standard one in `S.symStd`; `computeSym` turns NGL's operators into exact fractional ones and places them with
