@@ -784,6 +784,10 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <select id="symMode" title="接するChain: 元の構造に接する対称コピーを Chain 単位で表示します（結晶接触を見る）。単位胞の中身: 単位胞 1 つに入る非対称単位をすべて表示します（結晶の詰まり方を見る）">
       <option value="near">接するChain</option><option value="cell">単位胞の中身</option></select>
   </div>
+  <div class="row">
+    <label title="結晶の単位胞を箱で表示します"><input type="checkbox" id="cellOn"> 単位胞を表示</label>
+    <label title="単位胞の箱を、元の構造が真ん中に来る位置にずらします。「単位胞の中身」では、その箱に入る対称分子を表示します。結晶は同じで、箱の置き方だけが変わります（対称軸は箱の角や辺からずれます）"><input type="checkbox" id="symMid"> 箱を元の構造の中心に合わせる</label>
+  </div>
   <div class="row" id="symNearRow">
     <span class="small">元の分子から</span><input type="number" id="symCut" value="5" step="1" min="2" max="30" style="width:58px"><span class="small">Å以内のChain</span>
     <label title="接したChainだけでなく、その対称分子の非対称単位（元の構造のChainすべて）を表示します。解析に加える対称分子の一覧は、接したChainのままです"><input type="checkbox" id="symWhole"> 非対称単位ごと</label>
@@ -797,12 +801,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <span class="small" title="単位胞を a・b・c の向きにいくつ並べるか。2×2×1 なら a と b の向きに 2 個ずつ、計 4 個の単位胞の中身を表示します">並べる単位胞</span>
     <span class="small">a</span><select id="symNa"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select><span class="small">× b</span><select id="symNb"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select><span class="small">× c</span><select id="symNc"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
   </div>
-   <div class="row">
-    <label title="単位胞の箱を、元の構造が真ん中に来る位置にずらし、その箱に入る対称分子を表示します。結晶は同じで、箱の置き方だけが変わります（対称軸は箱の角や辺からずれます）"><input type="checkbox" id="symMid"> 箱を元の構造の中心に合わせる</label>
-   </div>
   </div>
   <div class="row"><span class="small">不透明度</span><input type="range" id="symOp" min="0.1" max="0.9" step="0.05" value="0.35"><span class="lv" id="symOpV" style="width:40px">0.35</span></div>
-  <div class="row"><label title="結晶の単位胞を箱で表示します"><input type="checkbox" id="cellOn"> 単位胞を表示</label></div>
   <div class="small" id="cellInfo"></div>
   <div class="small" id="symInfo">結晶構造で使えます。色と表示形式は元のChainに合わせ、半透明で表示します。対称分子をクリックすると、解析に加える候補として選べます。</div>
   <div class="small" id="symAsuList" style="display:none"></div>
@@ -1708,7 +1708,7 @@ const EXACT = new Map(Object.entries({
   '表示の設定を初期状態に戻しました（ラベルやパネルの幅などの設定は、次にページを開いたときに初期状態になります）': 'Display settings reset (labels, panel widths and the like go back to their defaults the next time the page is opened)',
   '並べる単位胞': 'Cells side by side',
   '箱を元の構造の中心に合わせる': 'Centre the box on the structure',
-  '単位胞の箱を、元の構造が真ん中に来る位置にずらし、その箱に入る対称分子を表示します。結晶は同じで、箱の置き方だけが変わります（対称軸は箱の角や辺からずれます）': 'Moves the unit cell box so that the structure sits in its middle, and shows the symmetry copies that fall in that box. The crystal is the same; only where the box is put changes (the symmetry axes are then off its corners and edges).',
+  '単位胞の箱を、元の構造が真ん中に来る位置にずらします。「単位胞の中身」では、その箱に入る対称分子を表示します。結晶は同じで、箱の置き方だけが変わります（対称軸は箱の角や辺からずれます）': 'Moves the unit cell box so that the structure sits in its middle. With "Unit cell contents", the symmetry copies that fall in that box are shown. The crystal is the same; only where the box is put changes (the symmetry axes are then off its corners and edges).',
   '単位胞を a・b・c の向きにいくつ並べるか。2×2×1 なら a と b の向きに 2 個ずつ、計 4 個の単位胞の中身を表示します': 'How many unit cells to lay side by side along a, b and c. 2×2×1 shows the contents of 2 cells along a and 2 along b, 4 in all',
   '元の分子から': 'Chains within',
   'Å以内のChain': 'Å of the model',
@@ -2208,7 +2208,7 @@ const PATTERNS = [
     `${n} symmetry mates within ${c} Å (${k} chains). Space group ${sg}` + (more ? `. Too many; showing the nearest ${max} chains` : '')),
   P(/^対称分子を表示しました（(\d+) 個）$/, (m, n) => `Showing ${n} symmetry mates`),
   P(/^単位胞 (\d+)×(\d+)×(\d+) 個の中身を表示しました（非対称単位 (\d+) 個）$/, (m, a, b, c, n) => `Showing the contents of ${a}×${b}×${c} unit cells (${n} asymmetric units)`),
-  P(/^薄い線：並べた単位胞（ほかに (\d+) 個）$/, (m, n) => `Faint lines: the other unit cells laid side by side (${n})`),
+  P(/^並べた単位胞：(\S+) ＝ 計 (\d+) 個（太い線が元の箱）$/, (m, k, n) => `Unit cells side by side: ${k} = ${n} in all (thick lines: the original box)`),
   P(/^単位胞の中身を表示しました（非対称単位 (\d+) 個）$/, (m, n) => `Showing the unit cell contents (${n} asymmetric units)`),
   P(/^単位胞の中身: 空間群 (.*?)。非対称単位の数（一般位置の多重度 ＝ 対称操作の数）＝ (\d+)。(単位胞 (\d+)×(\d+)×(\d+) 個で、非対称単位は合計 (\d+) 個。)?(多すぎるため近い順に (\d+) Chain分だけ表示しています。)?$/,
     (m, sg, n, cl, a, b, c, tot, more, max) => `Unit cell contents: space group ${sg}. Asymmetric units per cell (multiplicity of the general position = number of symmetry operations) = ${n}.` + (cl ? ` ${a}×${b}×${c} unit cells, ${tot} asymmetric units in all.` : '') + (more ? ` Too many; showing the nearest ${max} chains.` : '')),
@@ -9526,7 +9526,7 @@ async function structToJSON(st) {
     ifc: {on: {...u.ifOn}, labels: u.ifLabels, dist: u.ifDist, show: u.ifShow, ...(st.ifRanges && st.ifRanges.length ? {ranges: st.ifRanges} : {})},
     ifcs: ifcHist.filter(e => e.st === st).map(e => ({A: e.chA, B: e.chB, cut: e.cut, groups: e.groups, ...(e.sel ? {sel: e.sel} : {}), n: e.n, ui: e.ui, open: e === ifcShown,
       lblOffCh: e.lblOffCh ? [...e.lblOffCh] : undefined, lblRes: e.lblRes && e.lblRes.size ? [...e.lblRes] : undefined})),
-    sym: {on: u.symOn, cut: u.symCut, opacity: u.symOp, ...(u.symMode === 'cell' ? {mode: 'cell', asu: u.symAsu !== false, ...(u.symCells && u.symCells !== '1,1,1' ? {cells: u.symCells} : {}), ...(u.symMid ? {mid: true} : {})} : {...(u.symWhole ? {whole: true} : {}), ...(u.symAsuN ? {asuN: true} : {})})},
+    sym: {on: u.symOn, cut: u.symCut, opacity: u.symOp, ...(u.symMode === 'cell' ? {mode: 'cell', asu: u.symAsu !== false, ...(u.symCells && u.symCells !== '1,1,1' ? {cells: u.symCells} : {})} : {...(u.symWhole ? {whole: true} : {}), ...(u.symAsuN ? {asuN: true} : {})}), ...(u.symMid ? {mid: true} : {})},
     ...(st.cellRep ? {cell: true} : {}),
     focus: st.lastFocus,
     ...(st.lastFocus?.chainSel ? {focusChain: true} : {}), ...(st.lastFocus?.chainSur ? {focusSur: true} : {}),
@@ -10416,9 +10416,9 @@ const asuColor = op => { const c = new NGL.Color().setHSL(((op - 1) * 0.381966 +
    so there each copy gets its own colour */
 // in cell mode the original's copies in the next cells (operator x,y,z) keep the chain colours, like the original itself
 const symCol = s => sym.mode === 'cell' ? (s.op === 1 ? null : asuColor(s.op)) : asuColor(sym.list.indexOf(s) + 2);
-/* 'cell' mode with the box moved so that the model's centre is in its middle: the crystal is the same, only which copies
-   count as that cell's changes. Kept on the structure (S.cellMid) because the box is drawn by NGL from the structure. */
-const cellMid = () => $('#symMode').value === 'cell' && $('#symMid').checked;
+/* The box moved so that the model's centre is in its middle: the crystal is the same, only which copies
+   count as that cell's (in 'cell' mode) changes. Kept on the structure (S.cellMid) because the box is drawn by NGL from the structure. */
+const cellMid = () => $('#symMid').checked;
 function cellMidSync() { const S = structs[active]; if (!S) return; const m = cellMid(); if (!!S.cellMid === m) return; S.cellMid = m; if (S.cellRep) setCell(true); }
 const symCells = () => ['#symNa', '#symNb', '#symNc'].map(q => Math.min(3, Math.max(1, +$(q).value || 1)));   // cells laid side by side in 'cell' mode
 const symCellsSet = v => { const a = String(v || '1,1,1').split(','); ['#symNa', '#symNb', '#symNc'].forEach((q, i) => { $(q).value = String(Math.min(3, Math.max(1, +a[i] || 1))); }); };
@@ -10480,8 +10480,9 @@ function cellsDraw() {
   const S = structs[active], uc = cellParams(S);
   if (!uc || !S.cellRep || !sym || !$('#symOn').checked || !sym.comps.length) return;
   const X = xfMat(S), Xi = X.clone().invert(), c = comp.structure.center;
-  const cellOf = v => v.clone().applyMatrix4(Xi).applyMatrix4(uc.cartToFrac).floor();
-  const k0 = cellOf(c).toArray().join(','), cells = new Map(), lay = sym.mode === 'cell';
+  // the corner of the box drawn (a lattice point, or with the box centred half a cell before the centre) and cells counted from it
+  const fr = v => v.clone().applyMatrix4(Xi).applyMatrix4(uc.cartToFrac), f0 = fr(c), o = S.cellMid ? f0.clone().subScalar(0.5) : f0.clone().floor();
+  const cells = new Map(), lay = sym.mode === 'cell';
   if (lay) {   // the cells laid side by side, beside the one NGL draws
     const [na, nb, nc] = sym.list.cells, n0 = sym.list.n0;
     for (let k = 0; k < nc; k++) for (let j = 0; j < nb; j++) for (let i = 0; i < na; i++) {
@@ -10489,8 +10490,8 @@ function cellsDraw() {
       if (i + j + k) cells.set(key, n);
     }
   } else sym.comps.forEach(cp => {
-    const n = cellOf(c.clone().applyMatrix4(sym.list[cp.symIdx].m)), k = n.toArray().join(',');
-    if (k !== k0) cells.set(k, n);
+    const d = fr(c.clone().applyMatrix4(sym.list[cp.symIdx].m)).sub(o); d.set(Math.floor(d.x + 1e-6), Math.floor(d.y + 1e-6), Math.floor(d.z + 1e-6));
+    if (d.x || d.y || d.z) cells.set(d.toArray().join(','), o.clone().add(d));
   });
   if (!cells.size) return;
   const sh = new NGL.Shape('unit cells'), v = new NGL.Vector3(), col = [1, 0.82, 0.4];
@@ -10501,7 +10502,7 @@ function cellsDraw() {
   cc.addRepresentation('buffer', {opacity: 0.55, disablePicking: true});
   if (S.visible === false) cc.setVisibility(false);
   const el = $('#cellInfo');
-  if (el) { const d = document.createElement('div'); d.id = 'cellsNote'; d.textContent = lay ? `薄い線：並べた単位胞（ほかに ${cells.size} 個）` : `薄い線：接する対称分子のある単位胞（${cells.size} 個）`; el.appendChild(d); }
+  if (el) { const d = document.createElement('div'); d.id = 'cellsNote'; d.textContent = lay ? `並べた単位胞：${sym.list.cells.join('×')} ＝ 計 ${cells.size + 1} 個（太い線が元の箱）` : `薄い線：接する対称分子のある単位胞（${cells.size} 個）`; el.appendChild(d); }
 }
 async function updateSym() {
   if (!comp) return;
