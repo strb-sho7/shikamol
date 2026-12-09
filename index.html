@@ -1721,9 +1721,9 @@ const EXACT = new Map(Object.entries({
   'すぐ解析': 'Quick analysis', '① すぐ解析': '① Quick analysis', '② 側を選んで解析': '② Choose the sides',
   '：核酸かリガンドを選ぶだけ（相手は「それ以外すべて」）': ': just choose the nucleic acids or a ligand (against everything else)',
   '：Chain・核酸・リガンド・範囲を側A・側Bに選ぶ': ': put chains, nucleic acids, ligands or ranges on side A and side B', '側A ⇄ 側B を解析': 'Analyse side A ⇄ side B',
-  '核酸（すべての DNA・RNA）かリガンドを選んで「すぐ解析」を押すと、それを側A、「それ以外すべて」を側Bにしてすぐ計算します。Chain を絞るときは下の「② 側を選んで解析」を使います': 'Choose the nucleic acids (all DNA and RNA) or a ligand and press "すぐ解析": it becomes side A, with everything else as side B, and is computed at once. To narrow it to chains, use "② Choose the sides" below',
+  '核酸（すべての DNA・RNA）かリガンドを選んで「すぐ解析」を押すと、それを側A、「それ以外すべて」を側Bにしてすぐ計算します。Chain を絞るときは下の「② 側を選んで解析」を使います': 'Choose the nucleic acids (all DNA and RNA) or a ligand and press "Quick analysis": it becomes side A, with everything else as side B, and is computed at once. To narrow it to chains, use "② Choose the sides" below',
   '選んだものと「それ以外すべて」の相互作用と界面面積を計算します': 'Computes the interactions and interface area between the choice and everything else',
-  '結果の表の各行の「ShikaPlot で図にする」で 2D 図にできます。図の種類は側の中身で決まります：片側が核酸だけなら核酸の模式図、リガンドだけならリガンドの図、それ以外は2列の図。': 'Each row of the results table has "ShikaPlot で図にする" for a 2D figure. Its kind follows the sides: a side of nucleic acids only gives the nucleic-acid schematic, ligands only the ligand figure, anything else the two-column figure.',
+  '結果の表の各行の「ShikaPlot で図にする」で 2D 図にできます。図の種類は側の中身で決まります：片側が核酸だけなら核酸の模式図、リガンドだけならリガンドの図、それ以外は2列の図。': 'Each row of the results table has "Draw in ShikaPlot" for a 2D figure. Its kind follows the sides: a side of nucleic acids only gives the nucleic-acid schematic, ligands only the ligand figure, anything else the two-column figure.',
   'すべての DNA・RNA（鎖の中の脱塩基部位などの類似体も含む）': 'All DNA and RNA (with analogues built into the strands, such as abasic sites)',
   'リガンド': 'Ligand', '加えたリガンド：': 'Ligands added:', '側のボタンから外す': 'Remove from the side buttons',
   '近くのリガンド・イオンも側Aに加える（同じ図に構造式で描きます）：': 'Add nearby ligands and ions to side A too (drawn as structures in the same figure):',
@@ -2260,8 +2260,8 @@ const PATTERNS = [
   P(/^保存度を計算中: (.*)$/, (m, a) => `Computing conservation: ${a}`),
   P(/^(.+?)（([\d,]+) 原子）を読み込みました。構造は (\d+) 個。ファイルに記録のない S–S 結合を (\d+) 本、距離（2\.35 Å 以内）から追加しました（(.+)）$/, (m, a, n, k, ss, l) => `Loaded ${a} (${n} atoms). ${k} structure(s) open. Added ${ss} S–S bond(s) not recorded in the file, from distances within 2.35 Å (${l.replace(/、/g, ', ').replace(/ ほか$/, ' and more')})`),
   P(/^(.+?)（([\d,]+) 原子）を読み込みました。構造は (\d+) 個$/, (m, a, n, k) => `Loaded ${a} (${n} atoms). ${k} structure(s) open`),
-  P(/^(.+?) ⇄ (.+?): 接触する残基の組 (\d+)。「ShikaPlot で図にする」で(核酸の模式図|リガンドの図)になります$/, (m, a, b, n, k) => `${tr(a)} ⇄ ${tr(b)}: ${n} residue pairs in contact. "ShikaPlot で図にする" draws the ${k === '核酸の模式図' ? 'nucleic-acid schematic' : 'ligand figure'}`),
-  P(/^側Aに (.+) を加えました。「すぐ解析」を押すと一緒に計算します$/, (m, a) => `Added ${a} to side A. Press "すぐ解析" to compute it with the rest`),
+  P(/^(.+?) ⇄ (.+?): 接触する残基の組 (\d+)。「ShikaPlot で図にする」で(核酸の模式図|リガンドの図)になります$/, (m, a, b, n, k) => `${tr(a)} ⇄ ${/以外すべて$/.test(b) ? 'everything else' : tr(b)}: ${n} residue pairs in contact. "Draw in ShikaPlot" draws the ${k === '核酸の模式図' ? 'nucleic-acid schematic' : 'ligand figure'}`),
+  P(/^側Aに (.+) を加えました。「すぐ解析」を押すと一緒に計算します$/, (m, a) => `Added ${a} to side A. Press "Quick analysis" to compute it with the rest`),
   P(/^(.+)に原子がありません$/, (m, a) => `No atoms in ${a === '相手側' ? 'the partner side' : tr(a)}`),
   P(/^(.+?) ⇄ (.+?): 接触する残基の組 (\d+)$/, (m, a, b, n) => `${a} ⇄ ${b === 'それ以外' ? 'everything else' : b}: ${n} residue pairs in contact`),
   P(/^(.+?) ⇄ (.+?): 残基の組 (\d+)（関与する残基 (\d+)）$/, (m, a, b, n, r) => `${a} ⇄ ${b.replace(/以外すべて$/, ' – everything else')}: ${n} residue pairs (${r} residues)`),
@@ -7883,9 +7883,12 @@ function ifLigUi() {
     for (const g of hetGroups(S)) if (g.kind === 'lig') for (const c of g.copies)
       list.push(['l:' + resCode({ch: c.chain, rs: c.resno, ic: c.ins, rn: g.rn}), `${g.rn} ${c.chain}${c.resno}${c.ins}${g.name ? ' — ' + g.name.slice(0, 28) : ''}`]);
   }
-  sel.innerHTML = list.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  // the box stays once a structure is open (it vanishing looked like a fault); without nucleic acids or ligands it says so
+  sel.innerHTML = list.length ? list.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('') : '<option value="">（核酸もリガンドもありません）</option>';
   if (list.some(x => x[0] === was)) sel.value = was;
-  $('#ifQuick').style.display = list.length ? '' : 'none';
+  sel.disabled = $('#ifQuickRun').disabled = !list.length;
+  $('#ifQuickRun').classList.toggle('pri', !!list.length);   // a blue button that does nothing misleads
+  $('#ifQuick').style.display = comp ? '' : 'none';
   const A = ifPick.A, mineL = S ? S.ifLigs || [] : [];
   const listed = mineL.length ? '<span>加えたリガンド：</span>' + mineL.map((t, i) => `<span class="ifrdef">${esc(ifTokLabel(t))}<button data-ldel="${i}" title="側のボタンから外す">✕</button></span>`).join('') : '';
   near.innerHTML = listed;
