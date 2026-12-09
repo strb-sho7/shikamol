@@ -10,6 +10,8 @@ Load a PDB ID or a file, and you can display the structure, overlay electron den
 
 **▶ Open the viewer: https://strb-sho7.github.io/shikamol/**
 
+**📖 Tutorial (basics): https://strb-sho7.github.io/shikamol/tutorial/?lang=en** — a step-by-step page with slides and a handout to download.
+
 ---
 
 ## Getting started

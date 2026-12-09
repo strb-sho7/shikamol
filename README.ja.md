@@ -10,6 +10,8 @@ PDB ID かファイルを読み込むだけで、構造の表示、電子密度�
 
 **▶ 使ってみる：https://strb-sho7.github.io/shikamol/**
 
+**📖 入門（基礎編）：https://strb-sho7.github.io/shikamol/tutorial/** — 手順を順に追えるページです。スライドとハンドアウトもダウンロードできます。
+
 ---
 
 ## 使い方
