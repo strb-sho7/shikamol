@@ -1524,7 +1524,7 @@ const EXACT = new Map(Object.entries({
   '🔒 画面固定': '🔒 Pin view', '🔒 画面固定 ON': '🔒 Pin view: ON', '解除': 'Unpin',
   '🔒 画面固定中：背景のダブルクリックでこの場所に戻ります': '🔒 View pinned: double-click the background to come back here',
   '画面固定を終えます（固定した表示は消えます）': 'End the pinned view (its display goes)', 'いまの表示（スティック・相互作用の点線・ラベル）と場所（向き・ズーム）を固定して、選択だけを解除します。固定中は残基を選んでも画面が動かず、背景のダブルクリックでこの場所に戻ります。もう一度押すか「解除」で終わります（固定した表示は消えます）': 'Pins the current display (sticks, interaction lines, labels) and place (orientation, zoom) and clears only the selection. While pinned, selecting residues does not move the view and double-clicking the background comes back here. Press again or "Unpin" to end (the pinned display goes)',
-  '固定した表示を見せる／隠す': 'Show or hide the pinned view', 'この固定を外します（表示が消えます）': 'Remove this pin (its display goes)',
+  '固定した表示を見せる／隠す': 'Show or hide the pinned view', '固定したときの場所（向き・ズーム）に戻ります': 'Go back to where the view was pinned (orientation and zoom)', 'この固定を外します（表示が消えます）': 'Remove this pin (its display goes)',
   '選んだ残基とその周囲に付く残基名のラベルを、出すか消すかを切り替えます（PNG にも反映されます）': 'Show or hide the residue labels of the selection and its surroundings (PNG exports follow)',
   '新しい構造にコピー…': 'Copy to a new structure…', '選択した残基だけ': 'Selected residues only',
   '選択した残基だけを新しい構造に': 'Selected residues only, as a new structure',
@@ -2147,6 +2147,7 @@ const PATTERNS = [
   P(/^「(.+)」の表示を固定しました。その場で別の残基を選べます（背景のダブルクリックでこの場所に戻る、「解除」で終了）$/, (m, n) => `Pinned the view of ${n}. Select other residues here (double-click the background to come back, "Unpin" to end)`),
   P(/^画面固定を解除しました（「(.+)」の固定した表示を消しました）$/, (m, n) => `Unpinned (the pinned display of ${n} is removed)`),
   P(/^「(.+)」の固定を外しました$/, (m, n) => `Removed the pin of ${n}`),
+  P(/^「(.+)」の固定した場所に戻りました$/, (m, n) => `Back to where ${n} was pinned`),
   P(/^固定した表示（(\d+) 件）$/, (m, n) => `Pinned views (${n})`),
   P(/^周囲 ([\d.]+) Å も含む（水も）$/, (m, r) => `With everything within ${r} Å (waters too)`),
   P(/^周囲 ([\d.]+) Å も含めて新しい構造に（水も）$/, (m, r) => `With everything within ${r} Å (waters too), as a new structure`),
@@ -11673,9 +11674,11 @@ function pinView() {
   // the labels move over with their dragged places
   const L = comp.lblId && lblSets.get('focus|' + comp.lblId);
   if (L) { lblSets.delete('focus|' + comp.lblId); L.src = src; lblSets.set(src + '|' + comp.lblId, L); p.lab = L.items.map(it => it.i); }
+  // the camera goes with the pin itself, so its row can bring the view back (also after the session is reopened)
+  p.orient = stage.viewerControls.getOrientation().toArray();
   (S.pins = S.pins || []).push(p);
   // the pin mode: clicks select without moving the camera, and the background double-click comes back to this view
-  pinMode = {S, p, orient: stage.viewerControls.getOrientation().toArray()};
+  pinMode = {S, p, orient: p.orient};
   unfocus();
   renderGroups(); pinUi();
   status(`「${p.name}」の表示を固定しました。その場で別の残基を選べます（背景のダブルクリックでこの場所に戻る、「解除」で終了）`);
@@ -11747,7 +11750,7 @@ function pinDrop(S, p) {
   setLabelSet(p.src, S.comp, []);
   S.pins = (S.pins || []).filter(x => x !== p);
 }
-const pinToJSON = S => (S.pins || []).map(p => ({name: p.name, on: p.on, idx: p.idx, lab: p.lab, dist: !!p.dist, ref: p.ref, lines: p.lines !== false,
+const pinToJSON = S => (S.pins || []).map(p => ({name: p.name, on: p.on, orient: p.orient || null, idx: p.idx, lab: p.lab, dist: !!p.dist, ref: p.ref, lines: p.lines !== false,
   items: p.items.map(it => JSON.parse(JSON.stringify(it, (k, v) => k === 'el' ? undefined : v)))}));
 /* from a session: drawn with the session's click display settings, which were saved with it */
 function pinRestore(S, list) {
@@ -11770,10 +11773,18 @@ function pinRestore(S, list) {
     });
     if (items.length && p.lines) p.shape = lineShape(items, p.dist);
     p.lab = Array.isArray(q.lab) ? q.lab.filter(i => Number.isInteger(i) && i >= 0 && i < n) : [];
+    if (Array.isArray(q.orient) && q.orient.length === 16 && q.orient.every(Number.isFinite)) p.orient = q.orient;
     if (p.lab.length) setLabelSet(src, S.comp, p.lab);
     (S.pins = S.pins || []).push(p);
     if (q.on === false) pinShow(S, p, false);
   });
+}
+/* back to where the pin was made; pins from sessions saved before the camera was kept zoom onto the pinned residues */
+function pinGo(S, p) {
+  if (!p.on) { pinShow(S, p, true); renderGroups(); }
+  if (p.orient) stage.animationControls.orient(p.orient, 600);
+  else if (p.idx.length) S.comp.autoView('@' + p.idx.join(','), 600);
+  status(`「${p.name}」の固定した場所に戻りました`);
 }
 $('#pinBtn').onclick = () => pinMode ? pinModeOff() : pinView();
 $('#pinOff').onclick = pinModeOff;
@@ -12860,7 +12871,7 @@ function renderGroups() {
   const gs = live.flatMap(({S, i}) => (S.groups || []).map((g, j) => gRow(S, i, g, j)));
   const ps = live.flatMap(({S, i}) => (S.pins || []).map((p, j) => `<div class="g gp" data-s="${i}" data-p="${j}">
       <input type="checkbox" data-k="pinOn" ${p.on ? 'checked' : ''} title="固定した表示を見せる／隠す">
-      <span class="gnm">🔒 ${esc(p.name)}</span>${tag(S, i)}<span class="n">${p.items.length ? `相互作用 ${p.items.length} 件` : ''}</span>
+      <span class="gnm"><button class="ggo" data-k="pinGo" title="固定したときの場所（向き・ズーム）に戻ります">🔒 ${esc(p.name)}</button></span>${tag(S, i)}<span class="n">${p.items.length ? `相互作用 ${p.items.length} 件` : ''}</span>
       <button class="gdel" data-k="pinDel" title="この固定を外します（表示が消えます）">×</button></div>`));
   const pinBox = ps.length ? `<div class="small" style="margin:2px 0;opacity:.8">固定した表示（${ps.length} 件）</div>${ps.join('')}<div style="height:8px"></div>` : '';
   // recent selections of every structure, newest first (entries made before the time was kept go last, in their own order)
@@ -12874,6 +12885,7 @@ function renderGroups() {
 $('#groups').addEventListener('click', e => {
   const k = e.target.dataset.k; if (!k) return;
   const row = e.target.closest('.g'); if (!row) return;
+  if (k === 'pinGo') { const S = structs[+row.dataset.s], p = S && (S.pins || [])[+row.dataset.p]; if (p) pinGo(S, p); return; }
   if (k === 'pinDel') { const S = structs[+row.dataset.s], p = S && (S.pins || [])[+row.dataset.p]; if (p) { pinDrop(S, p); renderGroups(); status(`「${p.name}」の固定を外しました`); } return; }
   const si = +row.dataset.s, S = structs[si]; if (!S) return;
   if (si !== active && (k === 'show' || k === 'keep')) activate(si, true);
