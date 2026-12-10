@@ -1520,9 +1520,9 @@ const EXACT = new Map(Object.entries({
   'Chain 名の列幅を調整': 'Resize the chain name column', 'Chain 名の列幅を調整（ダブルクリックで一番長い名前に合わせる／元に戻す）': 'Resize the chain name column (double-click: fit the longest name / back)', 'クリックでこの構造の配列をたたむ／開く': 'Click to fold or unfold this structure’s sequences',
   '選択部分を新しい構造にコピー': 'Copy selection to a new structure',
   '新しい構造にコピー…': 'Copy to a new structure…', '選択した残基だけ': 'Selected residues only',
-  '⧉ 新しい構造へ…': '⧉ To a new structure…', '選択した残基だけを新しい構造に': 'Selected residues only, as a new structure',
-  'この選択の残基を取り出して、新しい構造として追加します（元の構造はそのまま）。周囲も含めると、選択から「周囲の範囲」（表示・出力タブ ③）以内にある残基・リガンド・イオン・水も一緒に取り出します。取り出した構造は、色や表示形式を元の構造とは別に変えられます': 'Adds the residues of this selection as a new structure (the original stays as it is). With the surroundings, the residues, ligands, ions and waters within the "Surroundings" range (Display & export tab, ③) are taken too. The new structure can be coloured and styled apart from the original',
-  'チェックを入れると、この残基を常に表示します（選択を解除しても消えません）。色は分子表示画面の右クリック「色を変える」で変えます': 'Tick to keep these residues shown (they stay when the selection is cleared). Change the colour with "Change colour" in the right-click menu of the molecule window',
+  '選択した残基だけを新しい構造に': 'Selected residues only, as a new structure',
+  '操作メニュー（色を変える・新しい構造にコピー）': 'Actions (change colour, copy to a new structure)',
+  'チェックを入れると、この残基を常に表示します（選択を解除しても消えません）。色は行の「⋯」か、分子表示画面の右クリックの「色を変える」で変えます': 'Tick to keep these residues shown (they stay when the selection is cleared). Change the colour from the row\'s "⋯" or "Change colour" in the right-click menu of the molecule window',
   'この選択の残基だけを取り出して、新しい構造として追加します（元の構造はそのまま）。「周囲も含む」は、選択から「周囲の範囲」（表示・出力タブ ③）以内にある残基・リガンド・イオン・水も一緒に取り出します。取り出した構造は、色や表示形式を元の構造とは別に変えられます': 'Adds the residues of this selection as a new structure (the original stays as it is). "With surroundings" also takes the residues, ligands and ions within the "Surroundings" range (Display & export tab, ③) of the selection, waters included. The new structure has its own colours and styles',
   'クリックしたときの表示の設定を開く（「表示・出力」タブ ③：周囲の範囲・スティックの形式と太さ・相互作用・周りを薄くする）': 'Open the settings for clicked residues (Display & export tab, ③: surroundings range, stick style and thickness, interactions, fading the rest)',
   '選択から「周囲の範囲」以内にある残基・リガンド・イオン・水も一緒に取り出します': 'Also takes the residues, ligands, ions and waters within the "Surroundings" range of the selection',
@@ -12606,10 +12606,10 @@ function renderGroups() {
   if (!live.length) { el.innerHTML = '<div class="small">（構造なし）</div>'; return; }
   const multi = live.length > 1;
   const tag = (S, i) => multi ? `<span class="gst${i === active ? ' on' : ''}" title="${esc(S.name)}${i === active ? '（編集中）' : ''}">${esc(S.name)}</span>` : '';
-  // a button with a short menu: the list box read as a setting rather than an action
-  const copySel = `<button data-k="copy" class="gcopy" aria-expanded="false" title="この選択の残基を取り出して、新しい構造として追加します（元の構造はそのまま）。周囲も含めると、選択から「周囲の範囲」（表示・出力タブ ③）以内にある残基・リガンド・イオン・水も一緒に取り出します。取り出した構造は、色や表示形式を元の構造とは別に変えられます">⧉ 新しい構造へ…</button>`;
+  // the row's less frequent actions sit in one menu (a list box for the copy read as a setting rather than an action)
+  const copySel = `<button data-k="copy" class="x gmore" aria-expanded="false" title="操作メニュー（色を変える・新しい構造にコピー）" aria-label="操作メニュー">⋯</button>`;
   const gRow = (S, si, g, i) => `<div class="g gl" data-s="${si}" data-g="${i}">
-      <input type="checkbox" data-k="on" ${g.on ? 'checked' : ''} style="accent-color:${g.color}" title="チェックを入れると、この残基を常に表示します（選択を解除しても消えません）。色は分子表示画面の右クリック「色を変える」で変えます">
+      <input type="checkbox" data-k="on" ${g.on ? 'checked' : ''} style="accent-color:${g.color}" title="チェックを入れると、この残基を常に表示します（選択を解除しても消えません）。色は行の「⋯」か、分子表示画面の右クリックの「色を変える」で変えます">
       <span class="gnm">${si + ':' + i === groupEdit ? `<input type="text" data-k="gname" value="${esc(g.name)}" maxlength="80">`
         : `<button class="ggo" data-k="show" title="この残基を選んでズームします（Ctrl／⌘／Shift を押しながらだと、いまの選択に追加）">${esc(g.name)}</button><button class="ren" data-k="gren" title="名前を変えます">✎</button>`}</span>
       ${tag(S, si)}<span class="n">${g.res.length} 残基</span>
@@ -12636,7 +12636,11 @@ $('#groups').addEventListener('click', e => {
   if (!item) return;
   if (k === 'copy') {
     if (!item.res.length) return;
-    return showRowActions(e.target, S, [
+    const btn = e.target;
+    return showRowActions(btn, S, [
+      // the right-click menu cannot colour a saved whole chain or single ligand (it offers the chain's or ligand's own colour);
+      // the picker opens after the click that closes menus
+      ...(isH ? [] : [['color', '色を変える…', () => setTimeout(() => openPicker(btn, item.color, c => { item.color = c; drawGroups(S); renderGroups(); }), 0)]]),
       ['copySel', '選択した残基だけを新しい構造に', () => { const list = item.res.slice(); list.chainSel = !!item.res.chainSel; copyStructure(S, list); }],
       ['copyAround', `周囲 ${focusR} Å も含めて新しい構造に（水も）`, () => copyStructure(S, aroundList(S, item.res))],
     ]);
