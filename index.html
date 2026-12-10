@@ -1206,7 +1206,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div id="vnote"></div>
     <div id="boxLayer"><div id="boxRect"></div></div>
     <div id="vtools"><div class="vrow"><span class="vgrp"><button id="qPng" title="PNG を書き出します。大きさと解像度は「表示・出力」タブの「④ 画像の書き出し」の設定に従います（初期値は幅 85 mm・600 dpi・縦横比は画面と同じ）">⬇ PNG</button><button id="qPngSet" class="gear" title="画像の設定を開く（「表示・出力」タブ ④：幅・解像度・縦横比・透過背景）" aria-label="画像の設定を開く">⚙</button></span><span class="vgrp"><button id="qSes" title="今の表示をセッション（.json）に保存します。あとで開くと続きから作業できます">⬇ セッション</button><button id="qSesSet" class="gear" title="保存と共有を開く（「表示・出力」タブ ⑤：PyMOL への書き出し・リンクで共有）" aria-label="保存と共有を開く">⚙</button></span></div><div class="vrow"><button id="undoBtn" disabled title="1つ前の表示に戻す（Ctrl／⌘＋Z）">↶ 戻す</button><button id="redoBtn" disabled title="戻した操作をやり直す（Ctrl／⌘＋Shift＋Z）">↷</button><button id="boxBtn" title="オンの間は、分子表示画面上でドラッグした四角の中の残基をまとめて選択します（Alt／Option を押しながらドラッグでも同じ）。Ctrl／⌘／Shift を押しながら、または「＋ 追加選択」がオンのときは選択に追加します">▭ 範囲選択</button></div><div class="vrow"><select id="measKind" style="display:none" title="測るもの"><option value="2">距離（2原子）</option><option value="3">角度（3原子）</option><option value="4">二面角（4原子）</option></select><button id="measBtn" title="オンの間は、タップ（クリック）した原子どうしの距離・角度・二面角を測ります（Esc でオフ）">📏 測定</button><button id="fullBtn" title="分子表示画面だけを画面いっぱいに表示します（F キー。もう一度押すか Esc で戻る）">⛶ 全画面</button></div><div class="vrow"><button id="sceneBtn" title="今の表示（視点・色・表示形式・選択・ラベル）に名前を付けてシーンとして残します。結果パネルの「シーン」タブから切り替えられます">🎬 シーンを追加</button></div><div class="vrow"><div id="turnPad" title="矢印の向きに、真ん中の角度だけ分子を回します（真ん中を押すと 30°・45°・90°・180° を切り替え）"><button data-t="u" title="上へ回す">▲</button><button data-t="l" title="左へ回す">◀</button><button id="turnDeg" title="回す角度（押すたびに 30° → 45° → 90° → 180°）">90°</button><button data-t="r" title="右へ回す">▶</button><button data-t="d" title="下へ回す">▼</button></div></div><div id="measPanel"></div></div>
-    <div id="info"><span id="infoT"></span><button id="selSave" title="いまの選択に名前を付けて保存します（結果パネルの「選択の履歴と保存」に入ります）">★ 選択を保存</button><button id="scBtn" title="選んだ残基の周囲もスティック表示するかどうか（「表示・出力」タブの「③ クリックしたときの表示」と同じ設定）">周囲 5 Å</button><button id="scSet" class="gear" title="クリックしたときの表示の設定を開く（「表示・出力」タブ ③：周囲の範囲・スティックの形式と太さ・相互作用・周りを薄くする）" aria-label="クリックしたときの表示の設定を開く">⚙</button><button id="ifSelection" style="display:none" title="選んだチェーン全体と、表示中の相互作用の相手チェーンとの界面を計算します">界面面積を計算</button><button id="ixOpen" style="display:none" title="結果パネルの「相互作用」タブを開いて、選んだ残基の相互作用の一覧を表示します"><span>⇄ 相互作用</span> <span id="ixOpenN"></span></button><button id="ctxBtn" title="右クリックと同じメニューを開きます（タブレットでは分子表示画面の長押しでも開けます）">⋯ メニュー</button><button id="addMode" title="オンの間は、タップ（クリック）した残基を選択に追加します。キーボードの Ctrl／⌘ と同じ働きです。タブレット向け">＋ 追加選択</button><button id="keepBtn" style="display:none" title="別の構造の残基をクリックしても、前の構造の選択（スティックと相互作用）を消さずに残します。構造ごとに別々の残基を選んで見比べるときに使います（同じ構造の中で残基を足すのは Ctrl／⌘＋クリック）。背景のダブルクリックで全部消えます">📌 他構造も残す</button><button id="linkBtn" style="display:none" title="選んだ残基と Chain 名・残基番号が同じ残基を、ほかの構造にも自動でスティック表示します（相互作用も構造ごとに計算）。Chain 名や番号がずれている構造どうしでは「他構造も残す」を使ってください">🔗 他構造と連動</button></div>
+    <div id="info"><span id="infoT"></span><button id="selSave" title="いまの選択に名前を付けて保存します（結果パネルの「選択の履歴と保存」に入ります）">★ 選択を保存</button><button id="pinBtn" title="いまの表示（スティック・相互作用の点線・ラベル）をこのまま残して、選択だけを解除します。続けて別の残基を選べます。残した表示は結果パネルの「選択の履歴と保存」で隠したり外したりできます">🔒 表示固定</button><button id="scBtn" title="選んだ残基の周囲もスティック表示するかどうか（「表示・出力」タブの「③ クリックしたときの表示」と同じ設定）">周囲 5 Å</button><button id="scSet" class="gear" title="クリックしたときの表示の設定を開く（「表示・出力」タブ ③：周囲の範囲・スティックの形式と太さ・相互作用・周りを薄くする）" aria-label="クリックしたときの表示の設定を開く">⚙</button><button id="flBtn" title="選んだ残基とその周囲に付く残基名のラベルを、出すか消すかを切り替えます（PNG にも反映されます）">ラベル ON</button><button id="ifSelection" style="display:none" title="選んだチェーン全体と、表示中の相互作用の相手チェーンとの界面を計算します">界面面積を計算</button><button id="ixOpen" style="display:none" title="結果パネルの「相互作用」タブを開いて、選んだ残基の相互作用の一覧を表示します"><span>⇄ 相互作用</span><span id="ixOpenN"></span></button><button id="ctxBtn" title="右クリックと同じメニューを開きます（タブレットでは分子表示画面の長押しでも開けます）">⋯ メニュー</button><button id="addMode" title="オンの間は、タップ（クリック）した残基を選択に追加します。キーボードの Ctrl／⌘ と同じ働きです。タブレット向け">＋ 追加選択</button><button id="keepBtn" style="display:none" title="別の構造の残基をクリックしても、前の構造の選択（スティックと相互作用）を消さずに残します。構造ごとに別々の残基を選んで見比べるときに使います（同じ構造の中で残基を足すのは Ctrl／⌘＋クリック）。背景のダブルクリックで全部消えます">📌 他構造も残す</button><button id="linkBtn" style="display:none" title="選んだ残基と Chain 名・残基番号が同じ残基を、ほかの構造にも自動でスティック表示します（相互作用も構造ごとに計算）。Chain 名や番号がずれている構造どうしでは「他構造も残す」を使ってください">🔗 他構造と連動</button></div>
     <div id="status" class="show">PDB IDを入力して「読込」</div>
     <div id="cropBox"><div id="cropFrame"><span></span></div></div>
     <div id="askOffer" role="dialog" aria-live="polite"><div class="t"></div><div class="row"><button class="pri" data-k="tab">別タブで開く</button><button data-k="here" title="いま開いている構造・マップを閉じて、この画面にセッションを開きます">この画面で開く（いまの作業を閉じる）</button><button data-k="cancel">やめる</button></div></div>
@@ -1519,7 +1519,13 @@ const EXACT = new Map(Object.entries({
   'すぐに削除します（確認は出ません）。削除すると「戻す」では復元できません': 'Deletes at once, without asking. Undo does not bring it back',
   'Chain 名の列幅を調整': 'Resize the chain name column', 'Chain 名の列幅を調整（ダブルクリックで一番長い名前に合わせる／元に戻す）': 'Resize the chain name column (double-click: fit the longest name / back)', 'クリックでこの構造の配列をたたむ／開く': 'Click to fold or unfold this structure’s sequences',
   '選択部分を新しい構造にコピー': 'Copy selection to a new structure',
+  '🔒 表示固定': '🔒 Pin view', 'いまの表示（スティック・相互作用の点線・ラベル）をこのまま残して、選択だけを解除します。続けて別の残基を選べます。残した表示は結果パネルの「選択の履歴と保存」で隠したり外したりできます': 'Keeps the current display (sticks, interaction lines, labels) as it is and clears only the selection, so other residues can be selected next. Hide or remove pinned views in the "Selection history & saved" tab of the results panel',
+  '固定した表示を見せる／隠す': 'Show or hide the pinned view', 'この固定を外します（表示が消えます）': 'Remove this pin (its display goes)',
+  '選んだ残基とその周囲に付く残基名のラベルを、出すか消すかを切り替えます（PNG にも反映されます）': 'Show or hide the residue labels of the selection and its surroundings (PNG exports follow)',
   '新しい構造にコピー…': 'Copy to a new structure…', '選択した残基だけ': 'Selected residues only',
+  '選択した残基だけを新しい構造に': 'Selected residues only, as a new structure',
+  '操作メニュー（色を変える・新しい構造にコピー）': 'Actions (change colour, copy to a new structure)',
+  'チェックを入れると、この残基を常に表示します（選択を解除しても消えません）。色は行の「⋯」か、分子表示画面の右クリックの「色を変える」で変えます': 'Tick to keep these residues shown (they stay when the selection is cleared). Change the colour from the row\'s "⋯" or "Change colour" in the right-click menu of the molecule window',
   'この選択の残基だけを取り出して、新しい構造として追加します（元の構造はそのまま）。「周囲も含む」は、選択から「周囲の範囲」（表示・出力タブ ③）以内にある残基・リガンド・イオン・水も一緒に取り出します。取り出した構造は、色や表示形式を元の構造とは別に変えられます': 'Adds the residues of this selection as a new structure (the original stays as it is). "With surroundings" also takes the residues, ligands and ions within the "Surroundings" range (Display & export tab, ③) of the selection, waters included. The new structure has its own colours and styles',
   'クリックしたときの表示の設定を開く（「表示・出力」タブ ③：周囲の範囲・スティックの形式と太さ・相互作用・周りを薄くする）': 'Open the settings for clicked residues (Display & export tab, ③: surroundings range, stick style and thickness, interactions, fading the rest)',
   '選択から「周囲の範囲」以内にある残基・リガンド・イオン・水も一緒に取り出します': 'Also takes the residues, ligands, ions and waters within the "Surroundings" range of the selection',
@@ -2126,8 +2132,13 @@ const PATTERNS = [
   P(/^([^（）]+?)(?: ほか (\d+) 個)?（([^（）]+) の状態）$/, (m, n, k, d) => `${n.replace(/、/g, ', ')}${k ? ` and ${k} more` : ''} (as of ${d})`),
   P(/^周囲 ([\d.]+) Å$/, (m, r) => `Within ${r} Å`),
   P(/^周囲 ([\d.]+) Å 表示 (ON|OFF)$/, (m, r, o) => `Within ${r} Å: ${o}`),
+  P(/^ラベル (ON|OFF)$/, (m, o) => `Labels ${o}`),
   P(/^周囲 ([\d.]+) Å も選択に加える$/, (m, r) => `Add the residues within ${r} Å`),
+  P(/^「(.+)」の表示を固定しました。続けて別の残基を選べます（結果パネルの「選択の履歴と保存」で隠す・外す）$/, (m, n) => `Pinned the view of ${n}. Select other residues now (hide or remove it in the "Selection history & saved" tab)`),
+  P(/^「(.+)」の固定を外しました$/, (m, n) => `Removed the pin of ${n}`),
+  P(/^固定した表示（(\d+) 件）$/, (m, n) => `Pinned views (${n})`),
   P(/^周囲 ([\d.]+) Å も含む（水も）$/, (m, r) => `With everything within ${r} Å (waters too)`),
+  P(/^周囲 ([\d.]+) Å も含めて新しい構造に（水も）$/, (m, r) => `With everything within ${r} Å (waters too), as a new structure`),
   P(/^周囲 ([\d.]+) Å も含めて新しい構造にコピー$/, (m, r) => `Copy with the residues within ${r} Å to a new structure`),
   P(/^([\d.]+) Å$/, (m, r) => `${r} Å`),
   P(/^マップ係数を読み込み中: (.+) …$/, (m, a) => `Reading map coefficients: ${a} …`),
@@ -3325,6 +3336,9 @@ function disposeStructDrawings(st) {
   if (ifcShown && ifcShown.st === st) ifcShown = null;
   ifcHist = ifcHist.filter(e => e.st !== st);
   if (st.focusShape) stage.removeComponent(st.focusShape);
+  (st.pins || []).slice().forEach(p => pinDrop(st, p));
+  // pinned linked drawings on this structure belong to another structure's pin: let go of them
+  structs.forEach(T => (T.pins || []).forEach(p => { p.link = p.link.filter(d => d.comp !== st.comp); }));
 }
 function removeStruct(i) {
   if (mo.S) morphEnd();
@@ -3357,6 +3371,7 @@ function clearAll() {
   focusItems = []; focusRef = null; renderFlist(); $('#info').style.display = 'none';
   servers.forEach(s => s.ctrl && s.ctrl.abort());
   symJob++;
+  structs.forEach(S => (S.pins || []).forEach(p => setLabelSet(p.src, S.comp, [])));     // their HTML labels outlive the components
   stage.removeAllComponents();
   structs = []; active = -1; ifcHist = []; ifcShown = null; maps = []; servers = []; seqData = []; ligData = [];
   loadGlobals(emptyState()); uiWrite(defaultUI());
@@ -3375,6 +3390,7 @@ function setStructVisible(i, on) {
     labelSetVisible('ifc', st.comp, v);
   }
   if (st.focusShape) st.focusShape.setVisibility(on);
+  (st.pins || []).forEach(p => { const v = on && p.on; p.reps.forEach(r => r.setVisibility(v)); if (p.shape) p.shape.setVisibility(v); labelSetVisible(p.src, st.comp, v); });
   if (linkOn && lastFocus && i !== active) focusOn(lastFocus, false);   // linked display follows which structures are shown
   renderSeq();
   spotRefresh();
@@ -3829,6 +3845,7 @@ function positionsOf(st) { const arr = new Float32Array(st.atomCount * 3); let i
 function setPositions(S, arr) {
   const c = S.comp;
   c.structure.updatePosition(arr);
+  if (mo.S !== S) pinFollow(S);      // during a morph the pinned lines are hidden instead (morphSet)
   // Buffer representations do not rebuild from NGL's updated atom positions.
   for (const ch of S.chains) {
     ch.reps = ch.reps.map(r => {
@@ -3848,6 +3865,7 @@ function setPositions(S, arr) {
 }
 function afterMove(msg) {
   dropFocus();
+  linkUI();
   if (sym) { clearSymComps(); sym = null; $('#symOn').checked = false; $('#symInfo').textContent = '構造を動かしたため、対称分子の表示を解除しました（もう一度オンにすると、動かした位置に合わせて置き直します）。'; }
   // the cell box goes with the structure (cellFollow); NGL does not redraw it by itself
   if (structs[active] && structs[active].cellRep) setCell(true);
@@ -4601,6 +4619,7 @@ function morphSet(t) {
   /* the sticks of clicked residues are representations and move along; the dashed interaction lines are a fixed
      drawing, so they are hidden while the atoms are away from where the lines were made */
   { const fs = S === structs[active] ? focusShape : S.focusShape; if (fs) fs.setVisibility(t === 0 && S.visible !== false); }
+  (S.pins || []).forEach(p => { if (p.shape) p.shape.setVisibility(t === 0 && p.on && S.visible !== false); });
   setPositions(S, c);
   morphLabels(S, c);
   morphFadeSet(t);
@@ -4631,6 +4650,7 @@ function morphEnd() {
   if (structs.includes(S)) {
     if (mo.t !== 0) { setPositions(S, mo.a); morphLabels(S, mo.a); try { measRefresh(); } catch (e) {} }
     { const fs = S === structs[active] ? focusShape : S.focusShape; if (fs) fs.setVisibility(S.visible !== false); }
+    (S.pins || []).forEach(p => { if (p.shape) p.shape.setVisibility(p.on && S.visible !== false); });
     S.notes = (S.notes || []).filter(n => !n.morph);
     try { vnoteUpdate(); } catch (e) {}
   }
@@ -9911,6 +9931,7 @@ async function structToJSON(st) {
     focus: st.lastFocus,
     ...(st.lastFocus?.chainSel ? {focusChain: true} : {}), ...(st.lastFocus?.chainSur ? {focusSur: true} : {}),
     groups: (st.groups || []).map(g => ({name: g.name, res: g.res, on: !!g.on, color: g.color, style: g.style, w: g.w || 1, ...(g.cart ? {cart: 1} : {})})),
+    ...(st.pins && st.pins.length ? {pins: pinToJSON(st)} : {}),
     cons: st.cons || null, plddt: !!(st.comp && st.comp.structure.__plddt), cmode: cmOf(st), pal: palOf(st),
     mutHist: (st.mutHist || []).slice(0, 10),
     ...(st.mmHist && st.mmHist.length ? {mmHist: st.mmHist, ...(mm && mm.S === st ? {mmOn: mm.key.split('|').slice(1).join('|')} : {})} : {}),
@@ -10207,6 +10228,7 @@ async function restoreStruct(j, prepared) {
   if (Array.isArray(j.groups)) S.groups = j.groups.filter(g => g && Array.isArray(g.res)).map((g, i) => ({id: 'g' + i, name: String(g.name || ''), res: g.res,
     on: !!g.on, color: /^#[0-9a-f]{6}$/i.test(g.color) ? g.color : GROUP_COLS[i % GROUP_COLS.length], style: parseStyle(g.style).t, w: parseStyle(`x|${g.w}`).w, cart: !!g.cart, reps: []}));
   drawGroups(S);
+  if (Array.isArray(j.pins)) try { pinRestore(S, j.pins); } catch (e) { log('固定した表示: ' + (e.message || e)); }
   if (j.hetKinds || j.hetHidden) { restoreHetDisplay(S, j); applyHet(); drawSym(); }
   if (Array.isArray(j.mmHist)) {
     S.mmHist = j.mmHist.filter(h => h && typeof h.ch === 'string' && Number.isFinite(+h.no) && typeof h.to === 'string' && MM_DATA[h.to]).slice(0, MM_HIST_MAX)
@@ -11562,6 +11584,102 @@ function clearFocusDraw() {
   selMarkClear();
   focusItems = []; renderFlist();
 }
+/* ---------- pinned views: the selection's sticks, interaction lines and labels kept as they are drawn ---------- */
+/* The drawings are taken over from the selection rather than drawn again, so they stay exactly as they looked (frozen:
+   later changes to the click display settings do not reach them). The spotlight and the selection mark belong to the
+   selection and go with it. Kept per structure in S.pins; a session stores the atoms and interactions and draws them anew. */
+let pinSeq = 0;
+function pinView() {
+  const S = structs[active];
+  if (!S || !comp || !lastFocus || !lastFocus.length) return;
+  const id = ++pinSeq, src = 'pin' + id;
+  const p = {id, src, name: selLabel(lastFocus, 3), on: true, reps: focusReps, shape: focusShape,
+    idx: focusShownIdx.slice(), items: focusItems.filter(it => itemShown(it) && !it._hid), lab: [], link: linkDrawn, dist: $('#focusDist').checked, lines: !!focusShape};   // with the surroundings off no lines are drawn
+  p.ref = pinRef(S, p.idx);
+  focusReps = []; focusShape = null; linkDrawn = []; linkSums = [];
+  // the labels move over with their dragged places
+  const L = comp.lblId && lblSets.get('focus|' + comp.lblId);
+  if (L) { lblSets.delete('focus|' + comp.lblId); L.src = src; lblSets.set(src + '|' + comp.lblId, L); p.lab = L.items.map(it => it.i); }
+  (S.pins = S.pins || []).push(p);
+  unfocus();
+  renderGroups();
+  status(`「${p.name}」の表示を固定しました。続けて別の残基を選べます（結果パネルの「選択の履歴と保存」で隠す・外す）`);
+}
+/* The sticks are representations and move with the atoms; the dashed lines are a fixed drawing and the labels keep the
+   place they were made at. When the structure is moved rigidly (superposition, undoing it), the motion is read from the
+   pinned atoms (p.ref: where they were) and applied to the lines (ring centres have no atom of their own) and labels. */
+function pinRef(S, idx) {
+  const ap = S.comp.structure.getAtomProxy(), step = Math.max(1, Math.floor(idx.length / 60));
+  const r = [];
+  for (let k = 0; k < idx.length; k += step) { ap.index = idx[k]; r.push([idx[k], ap.x, ap.y, ap.z]); }
+  return r;
+}
+/* the motion of the pinned atoms since p.ref was taken (null when they have not moved); p.ref is brought up to date */
+function pinMotion(S, p) {
+  if (!p.ref || p.ref.length < 3) return null;
+  const ap = S.comp.structure.getAtomProxy();
+  const P = p.ref.map(r => r.slice(1)), Q = p.ref.map(r => { ap.index = r[0]; return [ap.x, ap.y, ap.z]; });
+  p.ref = Q.map((q, k) => [p.ref[k][0], ...q]);
+  if (P.every((v, k) => Math.hypot(v[0] - Q[k][0], v[1] - Q[k][1], v[2] - Q[k][2]) < 1e-3)) return null;
+  const rt = fitRT(P, Q);
+  return o => { if (o) { const q = applyRT(rt, [o.x, o.y, o.z]); o.x = q[0]; o.y = q[1]; o.z = q[2]; } };
+}
+function pinFollow(S) {
+  if (!S || !S.pins || !S.pins.length) return;
+  S.pins.forEach(p => {
+    const mv = pinMotion(S, p); if (!mv) return;
+    p.items.forEach(it => { mv(it.a); mv(it.b); mv(it.w); });
+    if (p.shape) { try { stage.removeComponent(p.shape); } catch (e) {} p.shape = null; }
+    if (p.items.length && p.lines !== false) { p.shape = lineShape(p.items, p.dist); if (p.shape && !(p.on && S.visible !== false)) p.shape.setVisibility(false); }
+    const L = S.comp.lblId && lblSets.get(p.src + '|' + S.comp.lblId);
+    if (L) L.items.forEach(mv);
+  });
+  try { lblFrame(); } catch (e) {}
+}
+function pinShow(S, p, on) {
+  p.on = on;
+  const v = on && S.visible !== false;
+  p.reps.forEach(r => r.setVisibility(v));
+  if (p.shape) p.shape.setVisibility(v);
+  p.link.forEach(d => { d.reps.forEach(r => r.setVisibility(on)); if (d.shape) d.shape.setVisibility(on); });
+  labelSetVisible(p.src, S.comp, v);
+}
+function pinDrop(S, p) {
+  p.reps.forEach(r => { try { S.comp.removeRepresentation(r); } catch (e) {} });
+  if (p.shape) try { stage.removeComponent(p.shape); } catch (e) {}
+  p.link.forEach(d => { d.reps.forEach(r => { try { d.comp.removeRepresentation(r); } catch (e) {} }); if (d.shape) try { stage.removeComponent(d.shape); } catch (e) {} });
+  setLabelSet(p.src, S.comp, []);
+  S.pins = (S.pins || []).filter(x => x !== p);
+}
+const pinToJSON = S => (S.pins || []).map(p => ({name: p.name, on: p.on, idx: p.idx, lab: p.lab, dist: !!p.dist, ref: p.ref, lines: p.lines !== false,
+  items: p.items.map(it => JSON.parse(JSON.stringify(it, (k, v) => k === 'el' ? undefined : v)))}));
+/* from a session: drawn with the session's click display settings, which were saved with it */
+function pinRestore(S, list) {
+  (S.pins || []).slice().forEach(p => pinDrop(S, p));
+  list.filter(q => q && Array.isArray(q.idx)).forEach(q => {
+    const id = ++pinSeq, src = 'pin' + id, n = S.comp.structure.atomCount;
+    const idx = q.idx.filter(i => Number.isInteger(i) && i >= 0 && i < n);
+    const items = Array.isArray(q.items) ? q.items.filter(it => it && it.a && it.b && IT[it.t]) : [];
+    const p = {id, src, name: String(q.name || ''), on: true, reps: [], shape: null, idx, items, lab: [], link: [], dist: q.dist !== undefined ? !!q.dist : $('#focusDist').checked, lines: q.lines !== false};
+    // the lines were saved where the atoms were then; bring them to where the atoms are now
+    p.ref = Array.isArray(q.ref) ? q.ref.filter(r => Array.isArray(r) && r.length === 4 && Number.isInteger(r[0]) && r[0] >= 0 && r[0] < n) : [];
+    const mv = pinMotion(S, p);
+    if (mv) items.forEach(it => { mv(it.a); mv(it.b); mv(it.w); });
+    p.ref = pinRef(S, idx);
+    withComp(S, () => {
+      const ap = S.comp.structure.getAtomProxy();
+      const draw = stickTrimOn() ? idx.filter(i => !stickHide(ap, i)) : idx;
+      if (draw.length) p.reps = focusDraw(draw);
+      if (stickTrimOn()) { const extra = trimBack(items, idx, ap); if (extra.length) p.reps.push(...focusDraw(extra)); }
+    });
+    if (items.length && p.lines) p.shape = lineShape(items, p.dist);
+    p.lab = Array.isArray(q.lab) ? q.lab.filter(i => Number.isInteger(i) && i >= 0 && i < n) : [];
+    if (p.lab.length) setLabelSet(src, S.comp, p.lab);
+    (S.pins = S.pins || []).push(p);
+    if (q.on === false) pinShow(S, p, false);
+  });
+}
+$('#pinBtn').onclick = pinView;
 /* ---------- spotlight: everything outside a sphere around the focus is drawn transparent ---------- */
 /* The original representations are hidden and replaced by "ghost" copies that leave out the highlighted region,
    so the outer and inner parts never overlap. Default: opaque, colour blended toward the background (no see-through
@@ -11719,7 +11837,7 @@ function ixBtnSync() {
   const areaButton = $('#ifSelection'), display = selectionInterfaceGroups() ? '' : 'none';
   if (areaButton.style.display !== display) { areaButton.style.display = display; placeFlist(); }
   b.style.display = lastFocus && n ? '' : 'none';
-  $('#ixOpenN').textContent = n ? String(n) : '';
+  $('#ixOpenN').textContent = tabN(n);     // the same bracketed count as the tab
   b.classList.toggle('on', btab === 'ix');
 }
 document.getElementById('ixOpen').onclick = () => { btab = btab === 'ix' ? 'seq' : 'ix'; bottomUpdate(); ixBtnSync(); };
@@ -11763,6 +11881,8 @@ var btab = 'seq', ixHas = 0, ixKey = '', seqTouch = 0, fOpenSet = null;
 const fOpen = () => fOpenSet !== null ? fOpenSet : $('#bpane').clientWidth >= 640 || innerWidth >= 640;
 function mmNow() { try { return !!mm; } catch (e) { return false; } }
 function nMeas() { try { return measHere().length; } catch (e) { return 0; } }
+/* the count on a results-panel tab, in brackets so it does not read as part of the name; full-width in Japanese */
+function tabN(n, zero) { return n || zero ? (LANG === 'en' ? ` (${n})` : `（${n}）`) : ''; }
 function bottomUpdate() {
   try { ixBtnSync(); } catch (e) {}
   try { cellInfoSync(); } catch (e) {}
@@ -11801,7 +11921,7 @@ function bottomUpdate() {
   $('#opane').style.display = any && eff === 'log' ? 'block' : 'none';
   $('#npane').style.display = any && eff === 'note' ? 'block' : 'none';
   $('#btabs button[data-b=note]').style.display = nNo ? '' : 'none';
-  $('#btNoN').textContent = nNo ? ` ${nNo}` : '';
+  $('#btNoN').textContent = tabN(nNo);
   if (any && eff === 'note') try { noteRender(); } catch (e) { log('構造の注意: ' + (e.message || e)); }
   $('#tpane').style.display = any && eff === 'txt' ? 'flex' : 'none';
   $('#mpane').style.display = any && eff === 'meas' ? 'block' : 'none';
@@ -11810,12 +11930,12 @@ function bottomUpdate() {
   if (any && eff === 'dev') try { devRender(); } catch (e) { log('残基ごとのずれ: ' + (e.message || e)); }
   $('#spane').style.display = any && eff === 'scn' ? 'block' : 'none';
   $('#btabs button[data-b=scn]').style.display = nSc ? '' : 'none';
-  $('#btScN').textContent = nSc ? ` ${nSc}` : '';
+  $('#btScN').textContent = tabN(nSc);
   $('#upane').style.display = any && eff === 'mut' ? 'block' : 'none';
   $('#upMm').style.display = hasMm ? 'block' : 'none'; $('#upMut').style.display = hasMutR ? 'block' : 'none'; $('#upMut').classList.toggle('sep', hasMm);
   $('#btabs button[data-b=mut]').style.display = hasMut ? '' : 'none';
   $('#btabs button[data-b=meas]').style.display = nMe ? '' : 'none';
-  $('#btMeN').textContent = nMe ? ` ${nMe}` : '';
+  $('#btMeN').textContent = tabN(nMe);
   if (eff === 'log') { const o = $('#opane'); o.scrollTop = o.scrollHeight; }
   if (mobOn) {
     const p = eff.startsWith('p-'), sd = $('#side'), wasP = sd.style.display === 'block';
@@ -11828,8 +11948,8 @@ function bottomUpdate() {
   });
   btabsEdges(true);
   const ng = structs.reduce((a, S) => a + (S && S.groups ? S.groups.length : 0), 0);
-  $('#btGrN').textContent = ng ? ` ${ng}` : '';
-  $('#btIxN').textContent = hasIx ? ` ${ixHas}` : lastFocus && lastFocus.length && $('#focusIx').checked ? ' 0' : '';
+  $('#btGrN').textContent = tabN(ng);
+  $('#btIxN').textContent = hasIx ? tabN(ixHas) : lastFocus && lastFocus.length && $('#focusIx').checked ? tabN(0, true) : '';
   try { txtRender(); } catch (e) {}
   if ((was === 'block') !== any) stage.handleResize();
 }
@@ -12066,9 +12186,12 @@ function linkSumText() {
 }
 function linkUI() {
   const many = structs.length > 1;
-  [['#keepBtn', keepOn, '📌 他構造も残す'], ['#linkBtn', linkOn, '🔗 他構造と連動']].forEach(([id, on, t]) => {
+  // the same residue numbers only sit side by side once structures are superposed, so the link button waits for that
+  // (it stays while on, to be switched off; the setting in the Display & export tab is always there)
+  const sup = structs.some(S => S && S.xf);
+  [['#keepBtn', keepOn, '📌 他構造も残す', many], ['#linkBtn', linkOn, '🔗 他構造と連動', many && (sup || linkOn)]].forEach(([id, on, t, show]) => {
     const b = $(id); if (!b) return;
-    b.style.display = many ? '' : 'none'; b.classList.toggle('on', on); b.textContent = on ? t + ' ON' : t;
+    b.style.display = show ? '' : 'none'; b.classList.toggle('on', on); b.textContent = on ? t + ' ON' : t;
   });
   if ($('#multiSel')) $('#multiSel').value = multiMode;
 }
@@ -12157,7 +12280,7 @@ function focusOn(list, move) {
       if (!list.chainSel) { linkMirror(list, idx, ap); devPartner(list); }
       const ls = linkSumText(); if (ls) setInfo(infoBase + `\n🔗 ${ls}`);
     }
-    if (!list.chainSel) { applySpot(list); setLabelSet('focus', comp, lab); }
+    if (!list.chainSel) { applySpot(list); focusLab = lab; setLabelSet('focus', comp, focusLblOn ? lab : []); }
   } catch (err) { log('周囲表示: ' + (err.message || err)); }
 }
 // background click: the cyan mark of the selection is switched off or on again; the selection, its info bar, the
@@ -12602,14 +12725,14 @@ function renderGroups() {
   try { bottomUpdate(); } catch (e) {}
   try { if (structs[active]) fillIfSelects(); } catch (e) {}     // saved selections are also sides of the interface analysis
   const live = structs.map((S, i) => ({S, i})).filter(x => x.S && x.S.comp);
-  $('#gdesc').style.display = live.some(x => x.S.groups && x.S.groups.length) ? 'none' : '';   // the how-to only until something is saved
+  $('#gdesc').style.display = live.some(x => (x.S.groups && x.S.groups.length) || (x.S.pins && x.S.pins.length)) ? 'none' : '';   // the how-to only until something is saved
   if (!live.length) { el.innerHTML = '<div class="small">（構造なし）</div>'; return; }
   const multi = live.length > 1;
   const tag = (S, i) => multi ? `<span class="gst${i === active ? ' on' : ''}" title="${esc(S.name)}${i === active ? '（編集中）' : ''}">${esc(S.name)}</span>` : '';
-  const copySel = `<select data-k="copy" class="gcopy" title="この選択の残基だけを取り出して、新しい構造として追加します（元の構造はそのまま）。「周囲も含む」は、選択から「周囲の範囲」（表示・出力タブ ③）以内にある残基・リガンド・イオン・水も一緒に取り出します。取り出した構造は、色や表示形式を元の構造とは別に変えられます"><option value="">新しい構造にコピー…</option><option value="sel">選択した残基だけ</option><option value="around">周囲 ${focusR} Å も含む（水も）</option></select>`;
+  // the row's less frequent actions sit in one menu (a list box for the copy read as a setting rather than an action)
+  const copySel = `<button data-k="copy" class="x gmore" aria-expanded="false" title="操作メニュー（色を変える・新しい構造にコピー）" aria-label="操作メニュー">⋯</button>`;
   const gRow = (S, si, g, i) => `<div class="g gl" data-s="${si}" data-g="${i}">
-      <input type="checkbox" data-k="on" ${g.on ? 'checked' : ''} title="チェックを入れると、この残基を常に表示します（選択を解除しても消えません）">
-      <button class="sw" data-k="col" style="background:${g.color}" title="色を選ぶ（炭素の色。N・O・S は元素の色）"></button>
+      <input type="checkbox" data-k="on" ${g.on ? 'checked' : ''} style="accent-color:${g.color}" title="チェックを入れると、この残基を常に表示します（選択を解除しても消えません）。色は行の「⋯」か、分子表示画面の右クリックの「色を変える」で変えます">
       <span class="gnm">${si + ':' + i === groupEdit ? `<input type="text" data-k="gname" value="${esc(g.name)}" maxlength="80">`
         : `<button class="ggo" data-k="show" title="この残基を選んでズームします（Ctrl／⌘／Shift を押しながらだと、いまの選択に追加）">${esc(g.name)}</button><button class="ren" data-k="gren" title="名前を変えます">✎</button>`}</span>
       ${tag(S, si)}<span class="n">${g.res.length} 残基</span>
@@ -12619,9 +12742,14 @@ function renderGroups() {
       ${copySel}
       <button class="gdel" data-k="del" title="このグループを削除します">×</button></div>`;
   const gs = live.flatMap(({S, i}) => (S.groups || []).map((g, j) => gRow(S, i, g, j)));
+  const ps = live.flatMap(({S, i}) => (S.pins || []).map((p, j) => `<div class="g gp" data-s="${i}" data-p="${j}">
+      <input type="checkbox" data-k="pinOn" ${p.on ? 'checked' : ''} title="固定した表示を見せる／隠す">
+      <span class="gnm">🔒 ${esc(p.name)}</span>${tag(S, i)}<span class="n">${p.items.length ? `相互作用 ${p.items.length} 件` : ''}</span>
+      <button class="gdel" data-k="pinDel" title="この固定を外します（表示が消えます）">×</button></div>`));
+  const pinBox = ps.length ? `<div class="small" style="margin:2px 0;opacity:.8">固定した表示（${ps.length} 件）</div>${ps.join('')}<div style="height:8px"></div>` : '';
   // recent selections of every structure, newest first (entries made before the time was kept go last, in their own order)
   const hs = live.flatMap(({S, i}) => (S.hist || []).map((h, j) => ({S, i, h, j}))).sort((a, b) => (b.h.t || 0) - (a.h.t || 0));
-  el.innerHTML = (gs.length ? gs.join('')
+  el.innerHTML = pinBox + (gs.length ? gs.join('')
     : '<div class="small">保存した選択はまだありません。残基を選んで、分子表示画面左上の「★ 選択を保存」を押してください。</div>') +
     (hs.length ? `<div id="histBox"><div class="small" style="margin:10px 0 2px;opacity:.8">最近の選択（${hs.length} 件、自動）</div>${hs.map(({S, i, h, j}) => `<div class="g" data-s="${i}" data-h="${j}">
       <button data-k="show" title="この残基を選択した状態にします">選択</button><button data-k="keep" title="名前を付けて保存します">★ 保存</button>${copySel}
@@ -12630,10 +12758,22 @@ function renderGroups() {
 $('#groups').addEventListener('click', e => {
   const k = e.target.dataset.k; if (!k) return;
   const row = e.target.closest('.g'); if (!row) return;
+  if (k === 'pinDel') { const S = structs[+row.dataset.s], p = S && (S.pins || [])[+row.dataset.p]; if (p) { pinDrop(S, p); renderGroups(); status(`「${p.name}」の固定を外しました`); } return; }
   const si = +row.dataset.s, S = structs[si]; if (!S) return;
   if (si !== active && (k === 'show' || k === 'keep')) activate(si, true);
   const isH = row.dataset.h !== undefined, item = isH ? (S.hist || [])[+row.dataset.h] : (S.groups || [])[+row.dataset.g];
   if (!item) return;
+  if (k === 'copy') {
+    if (!item.res.length) return;
+    const btn = e.target;
+    return showRowActions(btn, S, [
+      // the right-click menu cannot colour a saved whole chain or single ligand (it offers the chain's or ligand's own colour);
+      // the picker opens after the click that closes menus
+      ...(isH ? [] : [['color', '色を変える…', () => setTimeout(() => openPicker(btn, item.color, c => { item.color = c; drawGroups(S); renderGroups(); }), 0)]]),
+      ['copySel', '選択した残基だけを新しい構造に', () => { const list = item.res.slice(); list.chainSel = !!item.res.chainSel; copyStructure(S, list); }],
+      ['copyAround', `周囲 ${focusR} Å も含めて新しい構造に（水も）`, () => copyStructure(S, aroundList(S, item.res))],
+    ]);
+  }
   if (k === 'show') {
     let list = item.res.slice();
     if ((e.ctrlKey || e.metaKey || e.shiftKey) && Array.isArray(lastFocus)) {       // with a modifier: add to the current selection
@@ -12643,20 +12783,12 @@ $('#groups').addEventListener('click', e => {
     focusRef = null; applySelection(list, null, true);
     status(`${isH ? selLabel(item.res, 3) : item.name} を選択しました（${item.res.length} 残基）`);
   }
-  else if (k === 'col') openPicker(e.target, item.color, c => { item.color = c; drawGroups(S); renderGroups(); });
   else if (k === 'gren') { groupEdit = si + ':' + row.dataset.g; renderGroups(); const inp = $('#groups input[data-k=gname]'); if (inp) { inp.focus(); inp.select(); } }
   else if (k === 'del') { item.on = false; drawGroups(S); S.groups.splice(+row.dataset.g, 1); groupEdit = ''; renderGroups(); }
   else if (k === 'keep') { const g = saveGroup(item.res); status(`「${g.name}」として保存しました。名前は上の欄で書き換えられます`); }
 });
 $('#groups').addEventListener('change', e => {
-  if (e.target.dataset.k === 'copy') {            // saved and recent selections alike
-    const v = e.target.value, r = e.target.closest('.g'), T = r && structs[+r.dataset.s]; e.target.value = '';
-    const it = T && (r.dataset.h !== undefined ? (T.hist || [])[+r.dataset.h] : (T.groups || [])[+r.dataset.g]);
-    if (!v || !it || !it.res.length) return;
-    const list = v === 'around' ? aroundList(T, it.res) : it.res.slice();
-    if (v !== 'around') list.chainSel = !!it.res.chainSel;
-    return copyStructure(T, list);
-  }
+  if (e.target.dataset.k === 'pinOn') { const r = e.target.closest('.g'), S = r && structs[+r.dataset.s], p = S && (S.pins || [])[+r.dataset.p]; if (p) pinShow(S, p, e.target.checked); return; }
   const row = e.target.closest('.g[data-g]'), S = row && structs[+row.dataset.s]; if (!S) return;
   const g = (S.groups || [])[+row.dataset.g]; if (!g) return;
   if (e.target.dataset.k === 'gname') return;          // committed on Enter or when leaving the box
@@ -13469,6 +13601,20 @@ function hoverAfterCanvasClick(pp, before) {
   bpaneNeed = px => { if (h < px) setH(px); };          // room for a plot; not stored, the user's own height comes back next time
   bpaneTall = () => { const mainH = document.querySelector('main').clientHeight || innerHeight; if (h < mainH * 0.4) setH(mainH * 0.45); };
 }
+/* labels of the clicked residues and their surroundings: a quick switch, kept between visits */
+let focusLab = [], focusLblOn = (() => { try { return localStorage.getItem('pdv_focus_lbl') !== '0'; } catch (e) { return true; } })();
+function flSync() {
+  const b = $('#flBtn'); if (!b) return;
+  b.textContent = `ラベル ${focusLblOn ? 'ON' : 'OFF'}`;
+  b.classList.toggle('on', focusLblOn); b.setAttribute('aria-pressed', String(focusLblOn));
+}
+$('#flBtn').onclick = () => {
+  focusLblOn = !focusLblOn;
+  try { localStorage.setItem('pdv_focus_lbl', focusLblOn ? '1' : '0'); } catch (e) {}
+  flSync();
+  if (comp && lastFocus && !lastFocus.chainSel) setLabelSet('focus', comp, focusLblOn ? focusLab : []);
+};
+flSync();
 function scSync() {
   const b = $('#scBtn'); if (!b) return;
   const chain = lastFocus?.chainSel;
@@ -15713,7 +15859,7 @@ function renderScenes() {
     + `<button class="del" data-k="del" title="このシーンを消します">×</button></div>` + (i === sceneTime ? sceneTimeEditor(i) : '')).join('');
   const tot = $('#vidTotal'); if (tot) tot.textContent = vidList().length ? `合計 約 ${+vidTotal().toFixed(1)} 秒` : '';
   const inp = box.querySelector('input[data-k=name]'); if (inp) { inp.focus(); inp.select(); }
-  const bt = $('#btScN'); if (bt) bt.textContent = scenes.length ? ` ${scenes.length}` : '';
+  const bt = $('#btScN'); if (bt) bt.textContent = tabN(scenes.length);
 }
 function sceneRename(inp, keep) {
   const i = +inp.closest('.scn').dataset.i, v = inp.value.trim();
