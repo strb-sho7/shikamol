@@ -81,6 +81,9 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 #measList .mrow .mdel{margin-left:auto}
 #vnote{position:absolute;left:10px;top:44px;z-index:4;display:none;max-width:60%;font-size:12px;font-weight:700;color:#ff5a5a;background:#000a;padding:3px 8px;border-radius:6px}
 #vnote div{display:flex;gap:6px;align-items:baseline}
+#pinBar{position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#ffd54a;background:#000b;padding:3px 6px 3px 10px;border-radius:6px;white-space:nowrap}
+#pinBar.on{display:flex}
+#pinBar button{font-size:11px;padding:1px 8px}
 #vnote button{font-size:11px;padding:0 5px;background:none;border:none;color:#ff9a9a;cursor:pointer}
 #measList .mrow{cursor:pointer}
 #measList .mrow:hover{background:#ffffff12}
@@ -1204,6 +1207,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div id="lblLayer"><svg id="lblLines"></svg></div>
     <div id="chainLegend"></div>
     <div id="vnote"></div>
+    <div id="pinBar"><span>🔒 表示固定中：背景のダブルクリックでこの場所に戻ります</span><button id="pinOff" title="表示固定を終えます（固定した表示は消えます）">解除</button></div>
     <div id="boxLayer"><div id="boxRect"></div></div>
     <div id="vtools"><div class="vrow"><span class="vgrp"><button id="qPng" title="PNG を書き出します。大きさと解像度は「表示・出力」タブの「④ 画像の書き出し」の設定に従います（初期値は幅 85 mm・600 dpi・縦横比は画面と同じ）">⬇ PNG</button><button id="qPngSet" class="gear" title="画像の設定を開く（「表示・出力」タブ ④：幅・解像度・縦横比・透過背景）" aria-label="画像の設定を開く">⚙</button></span><span class="vgrp"><button id="qSes" title="今の表示をセッション（.json）に保存します。あとで開くと続きから作業できます">⬇ セッション</button><button id="qSesSet" class="gear" title="保存と共有を開く（「表示・出力」タブ ⑤：PyMOL への書き出し・リンクで共有）" aria-label="保存と共有を開く">⚙</button></span></div><div class="vrow"><button id="undoBtn" disabled title="1つ前の表示に戻す（Ctrl／⌘＋Z）">↶ 戻す</button><button id="redoBtn" disabled title="戻した操作をやり直す（Ctrl／⌘＋Shift＋Z）">↷</button><button id="boxBtn" title="オンの間は、分子表示画面上でドラッグした四角の中の残基をまとめて選択します（Alt／Option を押しながらドラッグでも同じ）。Ctrl／⌘／Shift を押しながら、または「＋ 追加選択」がオンのときは選択に追加します">▭ 範囲選択</button></div><div class="vrow"><select id="measKind" style="display:none" title="測るもの"><option value="2">距離（2原子）</option><option value="3">角度（3原子）</option><option value="4">二面角（4原子）</option></select><button id="measBtn" title="オンの間は、タップ（クリック）した原子どうしの距離・角度・二面角を測ります（Esc でオフ）">📏 測定</button><button id="fullBtn" title="分子表示画面だけを画面いっぱいに表示します（F キー。もう一度押すか Esc で戻る）">⛶ 全画面</button></div><div class="vrow"><button id="sceneBtn" title="今の表示（視点・色・表示形式・選択・ラベル）に名前を付けてシーンとして残します。結果パネルの「シーン」タブから切り替えられます">🎬 シーンを追加</button></div><div class="vrow"><div id="turnPad" title="矢印の向きに、真ん中の角度だけ分子を回します（真ん中を押すと 30°・45°・90°・180° を切り替え）"><button data-t="u" title="上へ回す">▲</button><button data-t="l" title="左へ回す">◀</button><button id="turnDeg" title="回す角度（押すたびに 30° → 45° → 90° → 180°）">90°</button><button data-t="r" title="右へ回す">▶</button><button data-t="d" title="下へ回す">▼</button></div></div><div id="measPanel"></div></div>
     <div id="info"><span id="infoT"></span><button id="selSave" title="いまの選択に名前を付けて保存します（結果パネルの「選択の履歴と保存」に入ります）">★ 選択を保存</button><button id="pinBtn" title="いまの表示（スティック・相互作用の点線・ラベル）をこのまま残して、選択だけを解除します。続けて別の残基を選べます。残した表示は結果パネルの「選択の履歴と保存」で隠したり外したりできます">🔒 表示固定</button><button id="scBtn" title="選んだ残基の周囲もスティック表示するかどうか（「表示・出力」タブの「③ クリックしたときの表示」と同じ設定）">周囲 5 Å</button><button id="scSet" class="gear" title="クリックしたときの表示の設定を開く（「表示・出力」タブ ③：周囲の範囲・スティックの形式と太さ・相互作用・周りを薄くする）" aria-label="クリックしたときの表示の設定を開く">⚙</button><button id="flBtn" title="選んだ残基とその周囲に付く残基名のラベルを、出すか消すかを切り替えます（PNG にも反映されます）">ラベル ON</button><button id="ifSelection" style="display:none" title="選んだチェーン全体と、表示中の相互作用の相手チェーンとの界面を計算します">界面面積を計算</button><button id="ixOpen" style="display:none" title="結果パネルの「相互作用」タブを開いて、選んだ残基の相互作用の一覧を表示します"><span>⇄ 相互作用</span><span id="ixOpenN"></span></button><button id="ctxBtn" title="右クリックと同じメニューを開きます（タブレットでは分子表示画面の長押しでも開けます）">⋯ メニュー</button><button id="addMode" title="オンの間は、タップ（クリック）した残基を選択に追加します。キーボードの Ctrl／⌘ と同じ働きです。タブレット向け">＋ 追加選択</button><button id="keepBtn" style="display:none" title="別の構造の残基をクリックしても、前の構造の選択（スティックと相互作用）を消さずに残します。構造ごとに別々の残基を選んで見比べるときに使います（同じ構造の中で残基を足すのは Ctrl／⌘＋クリック）。背景のダブルクリックで全部消えます">📌 他構造も残す</button><button id="linkBtn" style="display:none" title="選んだ残基と Chain 名・残基番号が同じ残基を、ほかの構造にも自動でスティック表示します（相互作用も構造ごとに計算）。Chain 名や番号がずれている構造どうしでは「他構造も残す」を使ってください">🔗 他構造と連動</button></div>
@@ -1519,7 +1523,9 @@ const EXACT = new Map(Object.entries({
   'すぐに削除します（確認は出ません）。削除すると「戻す」では復元できません': 'Deletes at once, without asking. Undo does not bring it back',
   'Chain 名の列幅を調整': 'Resize the chain name column', 'Chain 名の列幅を調整（ダブルクリックで一番長い名前に合わせる／元に戻す）': 'Resize the chain name column (double-click: fit the longest name / back)', 'クリックでこの構造の配列をたたむ／開く': 'Click to fold or unfold this structure’s sequences',
   '選択部分を新しい構造にコピー': 'Copy selection to a new structure',
-  '🔒 表示固定': '🔒 Pin view', 'いまの表示（スティック・相互作用の点線・ラベル）をこのまま残して、選択だけを解除します。続けて別の残基を選べます。残した表示は結果パネルの「選択の履歴と保存」で隠したり外したりできます': 'Keeps the current display (sticks, interaction lines, labels) as it is and clears only the selection, so other residues can be selected next. Hide or remove pinned views in the "Selection history & saved" tab of the results panel',
+  '🔒 表示固定': '🔒 Pin view', '🔒 表示固定 ON': '🔒 Pin view: ON', '解除': 'Unpin',
+  '🔒 表示固定中：背景のダブルクリックでこの場所に戻ります': '🔒 View pinned: double-click the background to come back here',
+  '表示固定を終えます（固定した表示は消えます）': 'End the pinned view (its display goes)', 'いまの表示（スティック・相互作用の点線・ラベル）をこのまま残して、選択だけを解除します。続けて別の残基を選べます。残した表示は結果パネルの「選択の履歴と保存」で隠したり外したりできます': 'Keeps the current display (sticks, interaction lines, labels) as it is and clears only the selection, so other residues can be selected next. Hide or remove pinned views in the "Selection history & saved" tab of the results panel',
   '固定した表示を見せる／隠す': 'Show or hide the pinned view', 'この固定を外します（表示が消えます）': 'Remove this pin (its display goes)',
   '選んだ残基とその周囲に付く残基名のラベルを、出すか消すかを切り替えます（PNG にも反映されます）': 'Show or hide the residue labels of the selection and its surroundings (PNG exports follow)',
   '新しい構造にコピー…': 'Copy to a new structure…', '選択した残基だけ': 'Selected residues only',
@@ -2135,6 +2141,8 @@ const PATTERNS = [
   P(/^ラベル (ON|OFF)$/, (m, o) => `Labels ${o}`),
   P(/^周囲 ([\d.]+) Å も選択に加える$/, (m, r) => `Add the residues within ${r} Å`),
   P(/^「(.+)」の表示を固定しました。続けて別の残基を選べます（結果パネルの「選択の履歴と保存」で隠す・外す）$/, (m, n) => `Pinned the view of ${n}. Select other residues now (hide or remove it in the "Selection history & saved" tab)`),
+  P(/^「(.+)」の表示を固定しました。その場で別の残基を選べます（背景のダブルクリックでこの場所に戻る、「解除」で終了）$/, (m, n) => `Pinned the view of ${n}. Select other residues here (double-click the background to come back, "Unpin" to end)`),
+  P(/^表示固定を解除しました（「(.+)」の固定した表示を消しました）$/, (m, n) => `Unpinned (the pinned display of ${n} is removed)`),
   P(/^「(.+)」の固定を外しました$/, (m, n) => `Removed the pin of ${n}`),
   P(/^固定した表示（(\d+) 件）$/, (m, n) => `Pinned views (${n})`),
   P(/^周囲 ([\d.]+) Å も含む（水も）$/, (m, r) => `With everything within ${r} Å (waters too)`),
@@ -11601,9 +11609,31 @@ function pinView() {
   const L = comp.lblId && lblSets.get('focus|' + comp.lblId);
   if (L) { lblSets.delete('focus|' + comp.lblId); L.src = src; lblSets.set(src + '|' + comp.lblId, L); p.lab = L.items.map(it => it.i); }
   (S.pins = S.pins || []).push(p);
+  // the pin mode: clicks select without moving the camera, and the background double-click comes back to this view
+  pinMode = {S, p, orient: stage.viewerControls.getOrientation().toArray()};
   unfocus();
-  renderGroups();
-  status(`「${p.name}」の表示を固定しました。続けて別の残基を選べます（結果パネルの「選択の履歴と保存」で隠す・外す）`);
+  renderGroups(); pinUi();
+  status(`「${p.name}」の表示を固定しました。その場で別の残基を選べます（背景のダブルクリックでこの場所に戻る、「解除」で終了）`);
+}
+/* one pin at a time is "on" (pinMode); turning it off removes its display (the owner's choice: off = back to normal) */
+var pinMode = null;
+function pinUi() {
+  const b = $('#pinBtn'); if (b) { b.textContent = pinMode ? '🔒 表示固定 ON' : '🔒 表示固定'; b.classList.toggle('on', !!pinMode); b.setAttribute('aria-pressed', String(!!pinMode)); }
+  const bar = $('#pinBar'); if (bar) bar.classList.toggle('on', !!pinMode);
+}
+function pinModeOff() {
+  const m = pinMode; if (!m) return;
+  pinMode = null;
+  if (structs.includes(m.S)) pinDrop(m.S, m.p);
+  renderGroups(); pinUi();
+  status(`表示固定を解除しました（「${m.p.name}」の固定した表示を消しました）`);
+}
+// at the pinned view already (nothing turned, moved or zoomed since): the double-click goes on to the whole view
+function pinAtHome() {
+  if (!pinMode) return false;
+  const a = stage.viewerControls.getOrientation().toArray(), b = pinMode.orient;
+  const sc = Math.max(...b.map(Math.abs), 1);
+  return a.every((v, i) => Math.abs(v - b[i]) < 1e-3 * sc);
 }
 /* The sticks are representations and move with the atoms; the dashed lines are a fixed drawing and the labels keep the
    place they were made at. When the structure is moved rigidly (superposition, undoing it), the motion is read from the
@@ -11645,6 +11675,7 @@ function pinShow(S, p, on) {
   labelSetVisible(p.src, S.comp, v);
 }
 function pinDrop(S, p) {
+  if (pinMode && pinMode.p === p) { pinMode = null; pinUi(); }
   p.reps.forEach(r => { try { S.comp.removeRepresentation(r); } catch (e) {} });
   if (p.shape) try { stage.removeComponent(p.shape); } catch (e) {}
   p.link.forEach(d => { d.reps.forEach(r => { try { d.comp.removeRepresentation(r); } catch (e) {} }); if (d.shape) try { stage.removeComponent(d.shape); } catch (e) {} });
@@ -11679,7 +11710,8 @@ function pinRestore(S, list) {
     if (q.on === false) pinShow(S, p, false);
   });
 }
-$('#pinBtn').onclick = pinView;
+$('#pinBtn').onclick = () => pinMode ? pinModeOff() : pinView();
+$('#pinOff').onclick = pinModeOff;
 /* ---------- spotlight: everything outside a sphere around the focus is drawn transparent ---------- */
 /* The original representations are hidden and replaced by "ghost" copies that leave out the highlighted region,
    so the outer and inner parts never overlap. Default: opaque, colour blended toward the background (no see-through
@@ -12227,7 +12259,7 @@ function focusOn(list, move) {
   if (!list.length) return;
   selMarkSet(list);
   const last = list[list.length - 1];
-  move = move && $('#focusZoom').checked;
+  move = move && $('#focusZoom').checked && !pinMode;      // pinned: the view stays where it was pinned
   scSync();
   if (list.chainSel && !chainSurroundings.has(list)) return;
   try {
@@ -12294,7 +12326,9 @@ function toggleSelMark() {
 function bgReset() {
   selMarkHidden = false;
   if (lastFocus || (keepOn && structs.some(S => S.lastFocus))) unfocus();
-  ifcHide(); resetView();
+  ifcHide();
+  if (pinMode && !pinAtHome()) { stage.animationControls.orient(pinMode.orient, 600); return; }
+  resetView();
 }
 function unfocus() {
   if (!comp) return;
