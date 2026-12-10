@@ -17024,6 +17024,9 @@ function applyMouseMode(m) {
   if (mc && A) {
   mc.preset('default');
   ['clickPick-ctrl-left', 'clickPick-right'].forEach(t => { try { mc.remove(t); } catch (e) {} });   // Ctrl+click adds residues; right click = menu
+  // NGL's Ctrl+Shift drags move or turn one structure's drawing only: its atoms keep their coordinates, so the
+  // interaction lines, measurements and analyses stay where they were and the structure seems to leave them behind
+  ['drag-ctrl-shift-left', 'drag-ctrl-shift-right'].forEach(t => { try { mc.remove(t); } catch (e) {} });
   ['clickPick-left', 'clickPick-middle'].forEach(t => { try { mc.remove(t); mc.add(t, safeMove); } catch (e) {} });
   try { mc.remove('hoverPick'); mc.add('hoverPick', (stg, pp) => hoverTip(pp)); } catch (e) {}
   if (mouseMode === 'pymol') {
