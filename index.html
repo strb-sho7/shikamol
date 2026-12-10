@@ -11705,8 +11705,12 @@ const isBBBB = it => isBBatom(it.a) && isBBatom(it.b);
 const itemShown = it => focusTypeOn[it.t] && (isBBBB(it) ? focusCat.bb : focusCat.other);
 const saveFocusPrefs = () => { try { localStorage.setItem(FT_KEY, JSON.stringify(focusTypeOn)); localStorage.setItem(FC_KEY, JSON.stringify(focusCat)); } catch (e) {} };
 const ixPartner = it => it.w ? `HOH${it.w.rs}` : '';
+/* with the surroundings off, the partners are not drawn as sticks, so lines would end on the cartoon or in empty space:
+   the interactions stay in the results panel's list, but no lines are drawn in the molecule window */
+const focusLinesOn = () => !!lastFocus?.chainSel || $('#focusSc').checked;
 function drawFocusShape() {
   if (focusShape) { stage.removeComponent(focusShape); focusShape = null; }
+  if (!focusLinesOn()) return;
   const shown = focusItems.filter(it => itemShown(it) && !it._hid);
   if (shown.length) focusShape = lineShape(shown, $('#focusDist').checked);
 }
@@ -12049,7 +12053,7 @@ function linkMirror(list, idx, apA) {
         items = focusInteractions(st, ap, listS, sIdx);
         if (trim) { const extra = trimBack(items, sIdx, ap); if (extra.length) d.reps.push(...focusDraw(extra)); }
         const shown = items.filter(it => itemShown(it) && !it._hid);
-        if (shown.length) d.shape = lineShape(shown, $('#focusDist').checked);
+        if (shown.length && focusLinesOn()) d.shape = lineShape(shown, $('#focusDist').checked);
       }
       linkDrawn.push(d);
       const cnt = {}; items.forEach(it => cnt[it.t] = (cnt[it.t] || 0) + 1);
