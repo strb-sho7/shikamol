@@ -591,6 +591,10 @@ details.sec{margin-bottom:12px}
 @media (hover:hover) and (pointer:fine){#ctxBtn{display:none!important}}
 #vwrap canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #info #scBtn{border-radius:6px 0 0 6px}#info #scSet{margin-left:0;border-left:0;border-radius:0 6px 6px 0;padding:1px 5px;opacity:.85}
+#surfSec{margin:6px 0 8px;border-top:1px solid #ffffff14;padding-top:4px}
+#surfSec>summary{cursor:pointer;font-size:12px;color:var(--mute,#9aa3ad);padding:3px 0}
+#surfSec[open]>summary{margin-bottom:2px}
+#surfN{margin-left:6px;color:#5aa9ff}
 #addMode.on,#scBtn.on{background:#5aa9ff;color:#000;border-color:#5aa9ff}
 #groups .g{display:flex;align-items:center;gap:6px;margin:3px 0}
 #groups .gl{flex-wrap:wrap;row-gap:3px;padding:2px 0;border-top:1px solid #ffffff10}
@@ -724,21 +728,13 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
 
   <div id="chainHolder" style="display:none">
   <div id="chainPanel">
-  <div class="row" style="justify-content:space-between;margin-top:2px">
-    <b style="font-size:13px">色・表示形式</b>
-    <!-- filled from #colorBy at start-up, so the two lists always offer the same colourings -->
-    <select id="stColor" style="min-width:0;max-width:60%" title="この構造だけの色分け。全構造をまとめて変えるときは、上の「全構造：」で選びます"></select>
-  </div>
-  <div class="row"><label>二次構造の判定
-    <select id="ssAssignment"><option value="dssp">複合体全体を DSSP で再判定</option><option value="input">元の割り当て（ファイル優先）</option></select>
-  </label></div>
-  <div class="row" id="hRow" style="display:none"><label title="ファイルに入っている水素原子の表示です（スティック・線・球の表示に効きます）。極性水素は N・O・S に結合した水素で、水素結合に関わります。相互作用の判定は変わりません">水素原子
-    <select id="hMode"><option value="none">表示しない</option><option value="polar">極性水素のみ</option><option value="all">すべて表示</option></select>
-  </label><span class="small" id="hCount"></span></div>
-  <!-- surface settings above the tables: they apply to every chain and ligand below, and long lists no longer push them out of reach -->
-  <div class="row">
-    <span class="small">表面の色</span>
-    <select id="surfColor">
+  <!-- one column of names, so every control starts at the same place; the colouring list is filled from #colorBy at start-up -->
+  <div class="frow"><span class="fl">色</span><select id="stColor" title="この構造だけの色分け。全構造をまとめて変えるときは、上の「全構造：」で選びます"></select></div>
+  <div class="frow"><span class="fl">二次構造</span><select id="ssAssignment" title="二次構造（ヘリックス・βストランド）の決め方。DSSP で再判定：複合体全体の座標から DSSP で判定し直します。ファイルの割り当て：ファイルに書かれた二次構造を使います（書かれていないときは表示ライブラリ NGL が座標から判定したもの）"><option value="dssp">DSSP で再判定</option><option value="input">ファイルの割り当て</option></select></div>
+  <div class="frow" id="hRow" style="display:none" title="ファイルに入っている水素原子の表示です（スティック・線・球の表示に効きます）。極性水素は N・O・S に結合した水素で、水素結合に関わります。相互作用の判定は変わりません"><span class="fl">水素</span><div class="fc nowrap"><select id="hMode"><option value="none">表示しない</option><option value="polar">極性水素のみ</option><option value="all">すべて表示</option></select><span class="small" id="hCount"></span></div></div>
+  <!-- surfaces are off most of the time, so their settings fold away; the fold opens by itself when a surface is turned on (surfSecSync) -->
+  <details id="surfSec"><summary title="下の表で Chain やリガンド・イオンの「表面」にチェックを入れると、表面を重ねて表示します。ここの設定は、この構造の表面すべてに共通です">表面の設定<span id="surfN" data-notr></span></summary>
+  <div class="frow"><span class="fl">色</span><select id="surfColor">
       <option value="chain">Chain・リガンドの色</option>
       <option value="grey">灰色（外形を見る）</option>
       <option value="white">白</option>
@@ -747,11 +743,10 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
       <option value="hydro">疎水性（Kyte–Doolittle）</option>
       <option value="apbs">APBSの静電ポテンシャル（.dx を読み込み）</option>
       <option value="cons">保存度（ConSurf風・解析タブで読み込み）</option>
-    </select>
-  </div>
+    </select></div>
   <input type="hidden" id="surfStyle" value="solid">
-  <div class="frow"><span class="fl">表面の種類</span><select id="surfType" title="分子表面：溶媒（半径 1.4 Å の球）が触れる境界（もっとも一般的）。溶媒露出面：溶媒の球の中心が通る面（一回り大きい）。ファンデルワールス面：原子の球をそのまま重ねた面。なめらか：大きめの球（半径 2.5 Å）で作り、さらに面をならした分子表面（細かい凹凸を省いた見た目用）"><option value="ms">分子表面</option><option value="soft">なめらか</option><option value="sas">溶媒露出面</option><option value="vws">ファンデルワールス</option></select></div>
-  <div class="frow"><span class="fl">表面の細かさ</span><div class="fc"><input type="range" id="surfRes" min="1" max="4" step="0.5" value="2" title="大きくするほど細かくなめらかになりますが、計算に時間がかかります（大きな構造では注意）"><span class="lv" id="surfResV">2.0</span></div></div>
+  <div class="frow"><span class="fl">種類</span><select id="surfType" title="分子表面：溶媒（半径 1.4 Å の球）が触れる境界（もっとも一般的）。溶媒露出面：溶媒の球の中心が通る面（一回り大きい）。ファンデルワールス面：原子の球をそのまま重ねた面。なめらか：大きめの球（半径 2.5 Å）で作り、さらに面をならした分子表面（細かい凹凸を省いた見た目用）"><option value="ms">分子表面</option><option value="soft">なめらか</option><option value="sas">溶媒露出面</option><option value="vws">ファンデルワールス</option></select></div>
+  <div class="frow"><span class="fl">細かさ</span><div class="fc"><input type="range" id="surfRes" min="1" max="4" step="0.5" value="2" title="大きくするほど細かくなめらかになりますが、計算に時間がかかります（大きな構造では注意）"><span class="lv" id="surfResV">2.0</span></div></div>
   <div id="apbsBox" style="display:none">
     <div class="row">
       <input type="file" id="apbsFile" accept=".dx,.gz" hidden>
@@ -760,10 +755,11 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     </div>
     <div class="row"><span class="small">色の範囲 ±</span><input type="range" id="apbsRange" min="1" max="20" step="0.5" value="5"><span class="lv" id="apbsV" style="width:76px">5 kT/e</span></div>
   </div>
-  <div class="row"><span class="small">表面の不透明度</span><input type="range" id="surfOp" min="0.02" max="1" step="0.02" value="0.6"><span class="lv" id="surfOpV" style="width:40px">0.60</span></div>
-  <div class="row" id="elecRow" style="display:none"><span class="small">色の範囲 ±</span><input type="range" id="elecRange" min="1" max="30" step="1" value="10"><span class="lv" id="elecV" style="width:110px">10 kcal/(mol·e)</span></div>
+  <div class="frow"><span class="fl">不透明度</span><div class="fc"><input type="range" id="surfOp" min="0.02" max="1" step="0.02" value="0.6"><span class="lv" id="surfOpV">0.60</span></div></div>
+  <div class="frow" id="elecRow" style="display:none"><span class="fl">色の範囲 ±</span><div class="fc"><input type="range" id="elecRange" min="1" max="30" step="1" value="10"><span class="lv" id="elecV" style="width:110px">10 kcal/(mol·e)</span></div></div>
   <div id="surfLegend" class="small" style="display:none"></div>
-  <div class="small">下の表で Chain やリガンド・イオンの「表面」にチェックを入れると、現在の表示に表面を重ねます。ここの表面設定は、この構造の Chain とリガンド・イオンに共通です。</div>
+  <div class="small">表の「表面」にチェックを入れた Chain・リガンドに表面を重ねます。</div>
+  </details>
   <div id="chains" class="card"><span class="small">構造を読み込むとChainが表示されます</span></div>
 
   <!-- the old all-at-once switches stay (hidden) for sessions and links; the table below replaces them -->
@@ -2001,6 +1997,11 @@ const EXACT = new Map(Object.entries({
   'この行の操作は全Chainにまとめて効きます': 'Controls in this row apply to all chains',
   '全Chainの表示/非表示': 'Show/hide all chains', '全Chainの表面を表示/非表示': 'Show/hide surfaces on all chains',
   '構造全体にズーム': 'Zoom to the whole structure', 'このChainに表面を重ねて表示': 'Overlay a surface on this chain',
+  '水素': 'Hydrogens', '種類': 'Type', '細かさ': 'Detail', 'DSSP で再判定': 'Reassign with DSSP', 'ファイルの割り当て': 'As in the file', '表面の設定': 'Surface settings',
+  '二次構造（ヘリックス・βストランド）の決め方。DSSP で再判定：複合体全体の座標から DSSP で判定し直します。ファイルの割り当て：ファイルに書かれた二次構造を使います（書かれていないときは表示ライブラリ NGL が座標から判定したもの）': 'How helices and β strands are assigned. Reassign with DSSP: DSSP run on the coordinates of the whole complex. As in the file: the secondary structure written in the file (where none is written, the one NGL assigns from the coordinates)',
+  'ファイルに入っている水素原子の表示です（スティック・線・球の表示に効きます）。極性水素は N・O・S に結合した水素で、水素結合に関わります。相互作用の判定は変わりません': 'Hydrogen atoms in the file (sticks, lines and spheres). Polar hydrogens are those on N, O and S, which take part in hydrogen bonds. The interaction analysis is not changed',
+  '下の表で Chain やリガンド・イオンの「表面」にチェックを入れると、表面を重ねて表示します。ここの設定は、この構造の表面すべてに共通です': 'Tick Surface for a chain, ligand or ion in the tables below to overlay a surface. These settings apply to every surface of this structure',
+  '表の「表面」にチェックを入れた Chain・リガンドに表面を重ねます。': 'Surfaces are drawn on the chains and ligands ticked under Surface in the table.',
   '下の表で Chain やリガンド・イオンの「表面」にチェックを入れると、現在の表示に表面を重ねます。ここの表面設定は、この構造の Chain とリガンド・イオンに共通です。': 'Check Surface on a chain, ligand or ion in the tables below to overlay a surface. These settings apply to all of these surfaces in this structure.',
   '表面は各Chainの行の「表面」にチェックを入れると、カートゥーンやスティックに重ねて表示されます。下が透けて見えるよう不透明度で調整してください。表面だけ見たいときは表示形式を「なし（表面だけ）」に。': 'Tick "Surface" on a chain row to overlay its surface on the cartoon or sticks. Lower the opacity to see what is underneath. For a surface only, set the style to "None (surface only)".',
   // texts found untranslated by an English-mode sweep of the whole page
@@ -6436,6 +6437,18 @@ function renderChains() {
   markStructureSelection();
   if (structs[active]) syncChainHighlight(structs[active]);
   renderActiveBar();
+  surfSecSync();
+}
+/* The surface settings sit in a fold: its title says what has a surface, and it opens by itself when the first
+   surface of a structure is turned on (that is when the settings are wanted). */
+let surfSecWas = {sid: null, any: false};
+function surfSecSync() {
+  const d = $('#surfSec'); if (!d) return;
+  const S = structs[active], n = chains.filter(c => c.surf).length, lig = hetReps.some(isSurf), any = n > 0 || lig;
+  const en = LANG === 'en', what = [n ? (en ? `${n} chain${n > 1 ? 's' : ''}` : `Chain ${n} 本`) : '', lig ? (en ? 'ligands' : 'リガンド') : ''].filter(Boolean);
+  $('#surfN').textContent = any ? (en ? `(on ${what.join(', ')})` : `（${what.join('・')}に表示中）`) : '';
+  if (any && !(S && surfSecWas.sid === S.sid && surfSecWas.any)) d.open = true;
+  surfSecWas = {sid: S ? S.sid : null, any};
 }
 $('#chains').addEventListener('input', e => {
   const k = e.target.dataset.k;
@@ -6929,6 +6942,7 @@ function applyHet() {
   // The native surface can be clicked like the sticks underneath it.
   hetSpecs(structs[active]).forEach(([t, sele, p]) => add(t, sele, t === 'surface' ? {...p, disablePicking: false} : p));
   spotRefresh();
+  surfSecSync();
 }
 ['#showLig','#showIon','#showWat'].forEach(id => $(id).addEventListener('input', () => { applyHet(); drawSym(); }));
 
