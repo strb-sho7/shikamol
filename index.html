@@ -13153,6 +13153,40 @@ $('#seq').addEventListener('click', e => {
   if (i !== active) activate(i);
   selectAtom(comp.structure.getAtomProxy(r.ti), mode);
 });
+/* right-click in the sequence strip: the same menu as in the molecule window, for the residue, ligand or chain under
+   the pointer (or the selection, when the residue is part of it) instead of the browser's own menu */
+function seqCtxTarget(e) {
+  const pick = (sid, ti) => {
+    const i = structs.findIndex(x => x.sid === sid); if (i < 0) return null;
+    if (i !== active) activate(i);
+    const atom = comp.structure.getAtomProxy(ti), f = focusOf(atom);
+    const hit = {ch: atom.chainname, ri: atom.residueIndex, rn: atom.resname};
+    const sel = Array.isArray(lastFocus) && lastFocus.length ? lastFocus : null;
+    if (sel && sel.some(x => x.modelIndex === f.modelIndex && x.resname === f.resname && focusKey(x) === focusKey(f))) return {list: sel, sel: true, ...hit};
+    return {list: [f], sel: false, ...hit};
+  };
+  const t = e.target.closest('i[data-c]');
+  if (t) { const row = seqData[+t.dataset.c], r = row && row.res[+t.dataset.r]; return r ? pick(row.sid, r.ti) : null; }
+  const lg = e.target.closest('.lgc[data-l]');
+  if (lg) { const l = ligData[+lg.dataset.l]; return l ? pick(l.sid, l.ti) : null; }
+  const c = e.target.closest('.sqc[data-c]');
+  if (c) {
+    const row = seqData[+c.dataset.c]; if (!row) return null;
+    const i = structs.findIndex(x => x.sid === row.sid); if (i < 0) return null;
+    if (i !== active) activate(i);
+    const sel = Array.isArray(lastFocus) && lastFocus.chainSel && lastFocus.some(f => f.chainname === row.ch) ? lastFocus : null;
+    return sel ? {list: sel, sel: true, ch: row.ch} : {list: [], sel: false, ch: row.ch, head: `Chain ${row.ch}`};
+  }
+  return null;
+}
+$('#seq').addEventListener('contextmenu', e => {
+  if (e.target.closest('input, textarea, select') || !comp) return;
+  // nothing under the pointer: as on the empty background of the molecule window (the selection, if any)
+  const T = seqCtxTarget(e) || ctxTargetAt(0, 0, true);
+  e.preventDefault();
+  if (seqDrag) { clearTimeout(seqDrag.timer); seqDrag = null; seqDragMark(); }
+  openCtxMenu(e.clientX, e.clientY, null, T);
+});
 $('#seqOn').oninput = renderSeq;
 
 /* ---------- search in the sequences (Ctrl/⌘+F): a motif in one-letter code, over every structure and chain ---------- */
@@ -17250,15 +17284,15 @@ function ctxHetTarget(S, T) {
 }
 var ctxOpenT = 0;
 const ctxColorSwatch = color => `<span class="ctxSwatch" aria-hidden="true" style="background:${color}"></span>`;
-function openCtxMenu(cx, cy, anchor) {
+function openCtxMenu(cx, cy, anchor, target) {
   hoverTipHide();
   ctxOpenT = performance.now();
   if (!comp) return;
-  const T = ctxT = ctxTargetAt(cx, cy, !!anchor);
+  const T = ctxT = target || ctxTargetAt(cx, cy, !!anchor);
   let m = $('#ctxMenu');
   if (!m) { m = document.createElement('div'); m.id = 'ctxMenu'; document.body.appendChild(m); m.addEventListener('click', ctxAct); }
   const n = T.list.length, has = n > 0;
-  const head = has ? `${T.sel ? '選択' : 'この残基'}: ${esc(selLabel(T.list, 3))}${n > 1 ? `（${n} 残基）` : ''}` : '何も選んでいません';
+  const head = T.head ? esc(T.head) : has ? `${T.sel ? '選択' : 'この残基'}: ${esc(selLabel(T.list, 3))}${n > 1 ? `（${n} 残基）` : ''}` : '何も選んでいません';
   const S = T.source = structs[active];
   // the chains the chain items act on: every chain of a chain selection (picked from the chain names), else the chain under the pointer
   T.chs = (T.sel && T.list.chainSel ? [...new Set(T.list.map(f => f.chainname))] : T.ch ? [T.ch] : []).map(n => chains.find(c => c.name === n)).filter(Boolean);
