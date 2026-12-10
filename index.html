@@ -14224,7 +14224,13 @@ $('#lookReset').onclick = lookReset;
 function resetView() {
   stage.setParameters({clipNear: 0, clipFar: 100});
   setFog(String(fogV));
-  if (structs.filter(S => S.visible !== false).length > 1 || !comp) stage.autoView(600); else comp.autoView(600);
+  // fit the structures on show only: NGL's own fit takes every object drawn, hidden structures included, and with one
+  // structure on show the active one was fitted even when it was the hidden one
+  const cOf = S => S === structs[active] ? comp : S.comp, vis = structs.filter(S => S.visible !== false && cOf(S));
+  if (!vis.length) { stage.autoView(600); return; }
+  if (vis.length === 1) { cOf(vis[0]).autoView(600); return; }
+  const box = cOf(vis[0]).getBox().clone(); vis.slice(1).forEach(S => box.union(cOf(S).getBox()));
+  stage.animationControls.zoomMove(box.getCenter(new NGL.Vector3()), stage.getZoomForBox(box), 600);
 }
 /* publication PNG: width in mm / inch / px at a chosen dpi; the dpi is written into the PNG (pHYs chunk) */
 const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
