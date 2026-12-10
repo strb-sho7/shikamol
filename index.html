@@ -1374,6 +1374,7 @@ const JPRE = /[　-ヿ㐀-鿿＀-￯]/;
 let LANG = 'ja';
 try { LANG = localStorage.getItem('pdv_lang') || 'ja'; } catch (e) {}
 const EXACT = new Map(Object.entries({
+  '共有結合は相互作用に数えず、別に示します（ShikaPlot では実線の結合として描きます）': 'Covalent bonds are not counted as interactions and are listed apart (ShikaPlot draws them as solid bonds)',
   '目印': 'Marks', '置き換えた側鎖を描き直しています。少し待ってから選んでください': 'The new side chains are being redrawn. Wait a moment and pick again', '置き換えた残基に、変異の名前のラベルと Cα の位置の半透明の球を付けます（引いて見ても場所が分かるように）。配列の帯でもピンクの枠で示します': 'Mark the replaced residues with a label naming the change and a see-through ball at the Cα, so they are found when zoomed out; the sequence strip frames them in pink',
   'この変異を、選んだロタマーのまま構造上にもう一度作ります': 'Build this change on the structure again, with the rotamers chosen', '履歴から消します（表示中の変異はそのまま残ります）': 'Remove from the history (a change on show stays)',
   "＋ モーフを追加": "+ Add morph",
@@ -2274,6 +2275,7 @@ const PATTERNS = [
   P(/^水素結合 (\d+)本$/, (m, n) => `${n} H-bonds`),
   P(/^主鎖どうし (\d+)$/, (m, n) => `Backbone–backbone ${n}`), P(/^それ以外 (\d+)$/, (m, n) => `Other ${n}`), P(/^（表示 (\d+)）$/, (m, n) => `(${n} shown)`),
   P(/^相互作用 (\d+) 件$/, (m, n) => `${n} interactions`),
+  P(/^共有結合 (\d+) は別$/, (m, n) => `${n} covalent bond${n === '1' ? '' : 's'} listed apart`),
   P(/^半径 (\d+) Å$/, (m, n) => `radius ${n} Å`),
   P(/^（(\d+) dpi で (.+?) × (.+?) mm）$/, (m, d, a, b) => `(${a} × ${b} mm at ${d} dpi)`),
   P(/^出力: (.+?) × (.+?) px（(\d+) dpi で (.+?) × (.+?) mm）(.*)$/, (m, w, h, d, a, b, r) => `Output: ${w} × ${h} px (${a} × ${b} mm at ${d} dpi)`),
@@ -2405,6 +2407,7 @@ const FRAGS = Object.entries({
   "クライオ電顕・": "Cryo-EM · ", "X線・": "X-ray · ", "密度サーバー": "density server", "のマップファイル": " map file", "EMDB のファイル": "EMDB file", "手元のファイル": "local file", "マップ係数": "map coefficients",
   "表面（露出 ": "surface (exposed ", "保存度 データ不足": "conservation: insufficient data", "保存度 ": "conservation ", "相互作用: ": "Interactions: ", "（主鎖）": " (main chain)", "（核酸）": " (nucleic acid)", "（リガンド・イオン）": " (ligand/ion)", "埋もれている": "buried", "一部露出": "partly exposed", "（露出 ": " (exposed ", "、Chain 単独では ": ", chain alone ", "αヘリックス": "α-helix", "3₁₀ヘリックス": "3₁₀-helix", "πヘリックス": "π-helix", "βストランド": "β-strand", "βブリッジ": "β-bridge", "ループ": "loop", "；": "; ", " ・ ": " · ",
   '（重ね合わせ済み）': ' (superposed)', '（非表示）': ' (hidden)', '（PDBeファイル）': ' (PDBe file)', '（RCSBファイル）': ' (RCSB file)',
+  '共有結合': 'Covalent bond',
   '水を介した水素結合': 'Water bridge', 'ハロゲン結合': 'Halogen bond', '金属配位': 'Metal coordination', 'πスタッキング': 'π-stacking', 'カチオン-π': 'Cation–π', 'その他の接触': 'Other contact', '水素結合': 'H-bond', '塩橋': 'Salt bridge',
   '疎水性': 'Hydrophobic', '環の重心': 'ring centroid', '平行': 'parallel', 'T字': 'T-shaped', 'π–アルキル': 'π–alkyl', 'アルキル': 'alkyl', '接触': 'contact', '最短': 'closest',
   '半径': 'radius', '密度': 'density', '構造全体': 'whole model', 'マップ全体': 'whole map', '周囲表示': 'Neighbourhood', '図の読み取り': 'Reading the figure',
@@ -6998,6 +7001,7 @@ $('#extras').addEventListener('click', e => {
    Interface analysis between two chains
    ===================================================================== */
 const IT = {
+  cov:   {n: '共有結合',     c: '#f2f2f2'},     // not an interaction: listed apart (analyseSel's links), always shown
   hb:    {n: '水素結合',     c: '#ffd84d'},
   salt:  {n: '塩橋',         c: '#ff5cf0'},
   pi:    {n: 'πスタッキング', c: '#3dff8a'},
@@ -7272,6 +7276,23 @@ function analyseInterface(chA, chB, cut, groups) {
   if (sym2) markTwins(r.pairs);
   return {chA, chB, cut, pairs: r.pairs, resMaps: r.resMaps, bsa, groups, sym2, reps: [], shape: null};
 }
+/* covalent bonds between the two sides of an analysis (see analyseSel) */
+const COV_SLACK = 0.4;
+/* the atoms of a residue up to two bonds from atom x (bonds from the covalent radii), as a map atom → number of bonds */
+function bondSteps(res, x) {
+  const out = new Map([[x, 0]]);
+  if (!res) return out;
+  let front = [x];
+  for (let k = 1; k <= 2; k++) {
+    const next = [];
+    for (const u of front) for (const v of res) {
+      if (out.has(v) || !COV_R[u.el] || !COV_R[v.el] || d3(u, v) > COV_R[u.el] + COV_R[v.el] + COV_SLACK) continue;
+      out.set(v, k); next.push(v);
+    }
+    front = next;
+  }
+  return out;
+}
 function analyseSel(selA, selB, cut) {
   const st = comp.structure;
   const all = [collectAtoms(selA), collectAtoms(selB)];
@@ -7285,11 +7306,34 @@ function analyseSel(selA, selB, cut) {
     return pairs.get(k);
   };
   const hydBest = new Map();
+  // Covalent bonds between the two sides (retinal–Lys, a glycosylase trapped on its abasic site, glycans, covalent
+  // inhibitors, a disulfide between chains): a bond is no interaction, and neither are the atoms next to it, which sit at
+  // bond-angle distances. Such a residue pair gets the bond in p.links instead of a 1.3 Å "other contact"; atom pairs up
+  // to four bonds apart through the bond are skipped, and the pair gets no plain contact. Found from the distance (the
+  // two covalent radii + COV_SLACK; metals have no radius there, their coordination stays an interaction), so files
+  // without LINK records are covered too
+  const near = new Map(), linkKeys = new Set();
+  for (const a of A) {
+    if (!COV_R[a.el] || a.el === 'H') continue;
+    for (const b of B) {
+      if (!COV_R[b.el] || b.el === 'H' || Math.abs(a.x - b.x) > 2.5) continue;
+      const d = d3(a, b);
+      if (d > COV_R[a.el] + COV_R[b.el] + COV_SLACK) continue;
+      const p = pairOf(a, b);
+      (p.links ||= []).push({t: 'cov', d, a, b});
+      linkKeys.add(p);
+      // atoms up to two bonds from each end, inside its own residue, with their bond counts
+      const da = bondSteps(resMaps[0].get(a.key), a), db = bondSteps(resMaps[1].get(b.key), b);
+      const m = near.get(p) || []; m.push([da, db]); near.set(p, m);
+    }
+  }
+  const tooClose = (p, a, b) => { const m = near.get(p); return !!m && m.some(([da, db]) => da.has(a) && db.has(b) && da.get(a) + db.get(b) + 1 <= 4); };
   const reach = Math.max(cut, HBSET.max + 0.6, HBSET.hyd, HBSET.metal, HBSET.hal);
   for (const a of A) for (const b of B) {
     const d = d3(a, b);
     if (d > reach) continue;
     const p = pairOf(a, b);
+    if (tooClose(p, a, b)) continue;
     if (d <= cut && d < p.min) { p.min = d; p.mp = [a, b]; }
     // metal complexes (PLIP: ≤ 3.0 Å)
     if ((isMetal(a) && isDonorAtom(b)) || (isMetal(b) && isDonorAtom(a))) { if (d <= HBSET.metal) p.items.push({t: 'metal', d, a, b}); continue; }
@@ -7409,7 +7453,8 @@ function analyseSel(selA, selB, cut) {
     if (!sub.length) continue;
     if (h) h.sub = sub.join('/'); else p.csub = sub.join('/');       // no Japanese mark: the note is shown in English mode too
   }
-  const list = [...pairs.values()].filter(p => p.items.length || p.min <= cut);
+  linkKeys.forEach(p => { p.min = Infinity; p.mp = null; p.csub = null; });
+  const list = [...pairs.values()].filter(p => p.items.length || p.min <= cut || p.links);
   list.forEach(p => p.items.sort((x, y) => x.d - y.d));
   list.sort((x, y) => x.ra.rs - y.ra.rs || x.ra.ic.localeCompare(y.ra.ic) || x.rb.ch.localeCompare(y.rb.ch) || x.rb.rs - y.rb.rs || x.rb.ic.localeCompare(y.rb.ic));
   return {pairs: list, resMaps, all};
@@ -7474,7 +7519,7 @@ const IFC_KEY = 'pdv_ifc_cats';
 const ifCat = (() => { const d = {bb: false, other: true}; try { Object.assign(d, JSON.parse(localStorage.getItem(IFC_KEY) || '{}')); } catch (e) {} return d; })();
 const visibleItems = p => p.items.filter(it => ifOn[it.t] && (isBBBB(it) ? ifCat.bb : ifCat.other));
 // with "once" ticked on a 2-fold interface, the turned-round copy of each residue pair is left out
-const pairShown = (p, e = ifc) => !(p.twin && e && e.sym2 && e.ui && e.ui.fold2) && (visibleItems(p).length > 0 || (ifOn.cont && p.min <= e.cut));
+const pairShown = (p, e = ifc) => !(p.twin && e && e.sym2 && e.ui && e.ui.fold2) && (visibleItems(p).length > 0 || (ifOn.cont && p.min <= e.cut) || !!p.links);
 
 function ifcLblOn(e, key, atoms, resKeys) {
   const o = e.lblRes && e.lblRes.get(key);
@@ -7765,7 +7810,7 @@ function ifcDelete(e) {
 function ifcCounts(e) {
   const cnt = {}, all = {};
   Object.keys(IT).forEach(t => { cnt[t] = 0; all[t] = 0; });
-  e.pairs.forEach(p => { p.items.forEach(it => all[it.t]++); if (!p.items.length) all.cont++; });
+  e.pairs.forEach(p => { p.items.forEach(it => all[it.t]++); if (!p.items.length && p.mp) all.cont++; (p.links || []).forEach(() => all.cov++); });
   const shown = e.pairs.filter(p => pairShown(p, e));
   shown.forEach(p => visibleItems(p).forEach(it => cnt[it.t]++));
   return {cnt, all, shown, nRes: new Set(shown.flatMap(p => [p.ra.key, p.rb.key])).size};
@@ -7793,19 +7838,21 @@ function ifcBody(e, C) {
   const rows = [];
   e.pairs.forEach((p, pi) => {
     if (p.twin && e.sym2 && e.ui.fold2) return;
+    (p.links || []).forEach((it, li) => rows.push({it, pi, ii: -1, li, on: true}));
     if (p.items.length) p.items.forEach((it, ii) => rows.push({it, pi, ii, on: ifOn[it.t] && (isBBBB(it) ? ifCat.bb : ifCat.other)}));
-    else rows.push({it: {t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min, sub: p.csub}, pi, ii: -1, on: !!ifOn.cont && p.min <= e.cut});
+    else if (p.mp) rows.push({it: {t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min, sub: p.csub}, pi, ii: -1, on: !!ifOn.cont && p.min <= e.cut});
   });
   const cnt = {}; rows.forEach(x => cnt[x.it.t] = (cnt[x.it.t] || 0) + 1);
   const order = Object.keys(IT).filter(t => cnt[t]);
   rows.sort((x, y) => order.indexOf(x.it.t) - order.indexOf(y.it.t) || (x.it.d ?? x.it.d1) - (y.it.d ?? y.it.d1));
   const all = e.pairs.flatMap(p => p.items), nbb = all.filter(isBBBB).length, nOn = rows.filter(x => x.on).length;
-  const head = `<div class="fh"><b>相互作用 ${rows.length} 件</b><span>（表示 ${nOn}）</span><span class="sechint">残基の組 ${shown.length}（関与する残基 ${nRes}）</span>
+  const nCov = cnt.cov || 0, covNote = nCov ? `<span class="sechint" title="共有結合は相互作用に数えず、別に示します（ShikaPlot では実線の結合として描きます）">共有結合 ${nCov} は別</span>` : '';
+  const head = `<div class="fh"><b>相互作用 ${rows.length - nCov} 件</b><span>（表示 ${nOn - nCov}）</span>${covNote}<span class="sechint">残基の組 ${shown.length}（関与する残基 ${nRes}）</span>
 <button data-k="ifplot" class="pri" title="この結果をそのまま ShikaPlot で図にします">ShikaPlot で図にする</button><button data-k="ifcopy" title="この結果の表をコピー（TSV）">コピー</button><button data-k="ifopts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button></div>
-    <details class="fdet ifsub" data-sub="flt"${e.ui.flt !== false ? ' open' : ''}><summary>種類で絞り込む</summary><div class="ft">${order.map(t => `<label><input type="checkbox" data-t="${t}" ${ifOn[t] ? 'checked' : ''}><span class="sw" style="background:${IT[t].c}"></span>${IT[t].n} ${cnt[t]}</label>`).join('')}<span class="fsep"></span><label title="タンパク質の主鎖原子（N・CA・C・O）どうし"><input type="checkbox" data-c="bb" ${ifCat.bb ? 'checked' : ''}>主鎖どうし ${nbb}</label>
+    <details class="fdet ifsub" data-sub="flt"${e.ui.flt !== false ? ' open' : ''}><summary>種類で絞り込む</summary><div class="ft">${order.filter(t => t !== 'cov').map(t => `<label><input type="checkbox" data-t="${t}" ${ifOn[t] ? 'checked' : ''}><span class="sw" style="background:${IT[t].c}"></span>${IT[t].n} ${cnt[t]}</label>`).join('')}<span class="fsep"></span><label title="タンパク質の主鎖原子（N・CA・C・O）どうし"><input type="checkbox" data-c="bb" ${ifCat.bb ? 'checked' : ''}>主鎖どうし ${nbb}</label>
       <label title="側鎖・核酸・リガンド・水・金属が関わるもの（主鎖とDNAリン酸の水素結合なども含む）"><input type="checkbox" data-c="other" ${ifCat.other ? 'checked' : ''}>それ以外 ${all.length - nbb}</label>
       <button data-k="ifall">全表示</button><button data-k="ifnone">全非表示</button></div></details>`;
-  const table = rows.length ? `<table class="interaction-table">${rows.map(x => `<tr data-pair="${x.pi}"${x.ii >= 0 ? ` data-item="${x.ii}"` : ''} style="${x.on ? '' : 'opacity:.35'}">${interactionCells(x.it)}</tr>`).join('')}</table>`
+  const table = rows.length ? `<table class="interaction-table">${rows.map(x => `<tr data-pair="${x.pi}"${x.ii >= 0 ? ` data-item="${x.ii}"` : ''}${x.li != null ? ` data-link="${x.li}"` : ''} style="${x.on ? '' : 'opacity:.35'}">${interactionCells(x.it)}</tr>`).join('')}</table>`
     : '<div class="small">表示対象の相互作用がありません。種類のチェックや距離を変えてみてください。</div>';
   const isNuc = ch => chains.some(c => c.name === ch && c.nucleic);
   const hint = !e.sel && (e.groups ? ifcChainsOf(e).some(isNuc) : isNuc(e.chA) || isNuc(e.chB))
@@ -8217,7 +8264,7 @@ function dnaMapData(cut, pre, chs, other) {
     const hit = ntIdx.get(p.ra.key);
     if (hit === undefined) continue;
     const n = typeof hit === 'number' ? hit : hit.n;
-    const items = p.items.length ? p.items : p.min <= cut ? [{t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min, sub: p.csub}] : [];
+    const items = [...(p.links || []), ...(p.items.length ? p.items : p.min <= cut ? [{t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min, sub: p.csub}] : [])];
     for (const it of items) {
       // in a nucleotide with no base ring (an abasic site such as ORP), atoms named C1–C5 and O1–O5 belong to the sugar
       const an = it.a.an || 'ring', part = typeof hit === 'number' ? (p3an.has(n) && an.split('/').some(x => p3an.get(n).has(x)) ? 'P3' : !nts[n].xb && /^[CO][1-5]$/.test(an) ? 'S' : nucPart(an)) : hit.part;
@@ -8342,7 +8389,7 @@ function ligMapData(comps, cut, pre, other) {
     return a.key;
   };
   for (const p of r.pairs) {
-    const items = p.items.length ? p.items : p.min <= cut ? [{t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min, sub: p.csub}] : [];
+    const items = [...(p.links || []), ...(p.items.length ? p.items : p.min <= cut ? [{t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min, sub: p.csub}] : [])];
     for (const it of items) {
       const la = ligEnd(it.a);
       contacts.push({r: resOf(p.rb), la, t: it.t, d: +it.d.toFixed(2), na: nameOf(la), ra: it.b.an || 'ring',
@@ -8498,7 +8545,7 @@ function ppMapData(e) {
   };
   const nm = x => !x ? '' : x.names ? x.names.join('/') : x.an || 'ring';
   for (const p of e.pairs) {
-    const items = p.items.length ? p.items : p.min <= e.cut ? [{t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min, sub: p.csub}] : [];
+    const items = [...(p.links || []), ...(p.items.length ? p.items : p.min <= e.cut ? [{t: 'cont', a: p.mp[0], b: p.mp[1], d: p.min, sub: p.csub}] : [])];
     if (!items.length) continue;
     const a = side(p.ra, 0), b = side(p.rb, 1);
     for (const it of items) contacts.push({a, b, t: it.t, d: +(it.d ?? it.d1).toFixed(2), aa: nm(it.a), ba: nm(it.b), sub: it.sub || '',
@@ -8749,9 +8796,10 @@ $('#ifList').addEventListener('click', ev => {
   }
   const row = ev.target.closest('tr[data-pair]'); if (!row) return;
   const p = e.pairs[+row.dataset.pair];
-  const it = p.items[row.dataset.item], a = it ? it.a : p.mp[0], b = it ? it.b : p.mp[1];
+  const lk = row.dataset.link != null && p.links ? p.links[+row.dataset.link] : null;
+  const it = lk || p.items[row.dataset.item] || (p.mp ? null : p.items[0] || p.links[0]), a = it ? it.a : p.mp[0], b = it ? it.b : p.mp[1];
   stage.animationControls.move([(a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2], 500);
-  setInfo(`${p.ra.ch}:${resLabel(p.ra)} ⇄ ${p.rb.ch}:${resLabel(p.rb)}　最短 ${p.min.toFixed(2)} Å`);
+  setInfo(`${p.ra.ch}:${resLabel(p.ra)} ⇄ ${p.rb.ch}:${resLabel(p.rb)}　${lk ? `共有結合 ${lk.d.toFixed(2)} Å` : `最短 ${(p.mp ? p.min : it.d).toFixed(2)} Å`}`);
   $('#info').style.display = 'block';
 });
 async function copyTSV(rows, msg) {
@@ -8770,7 +8818,8 @@ function ifcCopy(e) {
     ['ChainA','ResidueA','AtomA','ChainB','ResidueB','AtomB','Type','Distance_A']];
   e.pairs.filter(p => pairShown(p, e)).forEach(p => {
     const its = visibleItems(p);
-    if (!its.length) rows.push([p.ra.ch, resLabel(p.ra), p.mp[0].an, p.rb.ch, resLabel(p.rb), p.mp[1].an, '接触' + (p.csub ? '(' + p.csub + ')' : ''), p.min.toFixed(2)]);
+    (p.links || []).forEach(it => rows.push([p.ra.ch, resLabel(p.ra), it.a.an, p.rb.ch, resLabel(p.rb), it.b.an, '共有結合', it.d.toFixed(2)]));
+    if (!its.length && p.mp) rows.push([p.ra.ch, resLabel(p.ra), p.mp[0].an, p.rb.ch, resLabel(p.rb), p.mp[1].an, '接触' + (p.csub ? '(' + p.csub + ')' : ''), p.min.toFixed(2)]);
     its.forEach(it => rows.push([p.ra.ch, resLabel(p.ra), it.a.an || 'ring', p.rb.ch, resLabel(p.rb), it.b.an || 'ring',
       (it.t === 'cont' ? '接触' : IT[it.t].n) + (it.sub ? '(' + it.sub + ')' : '') + (it.w ? ` via HOH${it.w.rs}` : ''), it.w ? `${it.d1.toFixed(2)}/${it.d2.toFixed(2)}` : it.d.toFixed(2)]));
   });
@@ -15163,12 +15212,12 @@ $('#figInfoBtn').onclick = async () => {
    These are drafts the owner rewrites: they list what was found and how, and leave the interpretation out. */
 let txtSrc = 'fig', txtDoc = 'leg', txtLang = 'en';
 try { txtLang = localStorage.getItem('shikamol_txtLang') || 'en'; txtDoc = localStorage.getItem('shikamol_txtDoc') || 'leg'; } catch (e) {}
-const TX_EN = {salt: 'salt bridges', hb: 'hydrogen bonds', water: 'water-mediated hydrogen bonds', metal: 'metal coordination', pi: 'π-stacking',
+const TX_EN = {cov: 'covalent bonds', salt: 'salt bridges', hb: 'hydrogen bonds', water: 'water-mediated hydrogen bonds', metal: 'metal coordination', pi: 'π-stacking',
   catpi: 'cation–π interactions', halogen: 'halogen bonds', hyd: 'hydrophobic contacts'};
-const TX_EN1 = {salt: 'a salt bridge', hb: 'a hydrogen bond', water: 'a water-mediated hydrogen bond', metal: 'metal coordination', pi: 'π-stacking',
+const TX_EN1 = {cov: 'a covalent bond', salt: 'a salt bridge', hb: 'a hydrogen bond', water: 'a water-mediated hydrogen bond', metal: 'metal coordination', pi: 'π-stacking',
   catpi: 'a cation–π interaction', halogen: 'a halogen bond', hyd: 'hydrophobic contacts'};
-const TX_JA = {salt: '塩橋', hb: '水素結合', water: '水を介した水素結合', metal: '金属配位', pi: 'πスタッキング', catpi: 'カチオン–π 相互作用', halogen: 'ハロゲン結合', hyd: '疎水性相互作用'};
-const TX_ORDER = ['salt', 'hb', 'water', 'metal', 'pi', 'catpi', 'halogen', 'hyd'];
+const TX_JA = {cov: '共有結合', salt: '塩橋', hb: '水素結合', water: '水を介した水素結合', metal: '金属配位', pi: 'πスタッキング', catpi: 'カチオン–π 相互作用', halogen: 'ハロゲン結合', hyd: '疎水性相互作用'};
+const TX_ORDER = ['cov', 'salt', 'hb', 'water', 'metal', 'pi', 'catpi', 'halogen', 'hyd'];
 const TX_SALT = {molstar: ['電荷をもつ原子間 < 5.0 Å（Mol*）', 'charged atoms < 5.0 Å apart (as in Mol*)'],
   bt: ['電荷をもつ N–O < 4.0 Å（Barlow & Thornton 1983）', 'charged N–O < 4.0 Å (Barlow & Thornton, 1983)'],
   kn: ['電荷中心 ≤ 4.0 Å かつ N–O ≤ 4.0 Å（Kumar & Nussinov 2002）', 'charge centres ≤ 4.0 Å and N–O ≤ 4.0 Å (Kumar & Nussinov, 2002)'],
@@ -15177,6 +15226,7 @@ const TX_REFS = {
   plip: 'Salentin S, Schreiber S, Haupt VJ, Adasme MF, Schroeder M (2015) PLIP: fully automated protein–ligand interaction profiler. Nucleic Acids Res 43:W443–W447. doi:10.1093/nar/gkv315',
   sr: 'Shrake A, Rupley JA (1973) Environment and exposure to solvent of protein atoms. Lysozyme and insulin. J Mol Biol 79:351–371. doi:10.1016/0022-2836(73)90011-9',
   hbplus: 'McDonald IK, Thornton JM (1994) Satisfying hydrogen bonding potential in proteins. J Mol Biol 238:777–793. PMID:8182748',
+  cov: 'Cordero B, Gómez V, Platero-Prats AE, Revés M, Echeverría J, Cremades E, Barragán F, Alvarez S (2008) Covalent radii revisited. Dalton Trans 2008:2832–2838. doi:10.1039/b801115j',
   ngl: 'Rose AS, Bradley AR, Valasatava Y, Duarte JM, Prlić A, Rose PW (2018) NGL viewer: web-based molecular graphics for large complexes. Bioinformatics 34:3755–3758. doi:10.1093/bioinformatics/bty419'};
 // every condition the analysis applies, angles and offsets too: a Methods text with the distances alone reads looser than it was
 function txCrit(c, t, en) {
@@ -15190,6 +15240,7 @@ function txCrit(c, t, en) {
     case 'catpi': return num(c.catpi) && X(`正電荷中心–環の重心 ≤ ${num(c.catpi)} Å、ずれ < 2.0 Å`, `cation–ring centroid ≤ ${num(c.catpi)} Å, offset < 2.0 Å`);
     case 'halogen': return num(c.hal) && X(`ハロゲン–受容体 ≤ ${num(c.hal)} Å、C–X···A 165 ± 30°、X···A–Y 120 ± 30°`, `halogen–acceptor ≤ ${num(c.hal)} Å, C–X···A 165 ± 30° and X···A–Y 120 ± 30°`);
     case 'hyd': return num(c.hyd) && X(`炭素どうし ≤ ${num(c.hyd)} Å`, `carbon–carbon ≤ ${num(c.hyd)} Å`);
+    case 'cov': return X(`共有結合半径（Cordero ら 2008）の和 + ${COV_SLACK} Å 以内（相互作用には数えない）`, `within the sum of the covalent radii (Cordero et al., 2008) + ${COV_SLACK} Å (not counted as interactions)`);
   }
   return null;
 }
@@ -15269,7 +15320,7 @@ function anaText(e, en) {
       + (a.iface != null ? '埋没表面積は Shrake–Rupley 法（プローブ半径 1.4 Å；Shrake & Rupley, 1973）で求め、界面面積はその合計の 1/2 とした。' : ''),
     `Interactions were identified with ShikaMol (https://strb-sho7.github.io/shikamol/) using criteria adapted from PLIP (Salentin et al., 2015)${crit.length ? ': ' + crit.map(([t, c]) => `${TX_EN[t]}, ${c}`).join('; ') : ''}. Contacts were defined as heavy atoms within ${cut} Å.`
       + (a.iface != null ? ' Buried surface area was calculated by the Shrake–Rupley method (probe radius 1.4 Å; Shrake & Rupley, 1973), and the interface area was taken as half of the total buried surface area.' : ''));
-  return {legend, results: results.join(en ? ' ' : ''), methods, refs: [TX_REFS.plip].concat((d.crit || {}).acc && types.includes('hb') ? [TX_REFS.hbplus] : [], a.iface != null ? [TX_REFS.sr] : [])};
+  return {legend, results: results.join(en ? ' ' : ''), methods, refs: [TX_REFS.plip].concat(types.includes('cov') ? [TX_REFS.cov] : [], (d.crit || {}).acc && types.includes('hb') ? [TX_REFS.hbplus] : [], a.iface != null ? [TX_REFS.sr] : [])};
 }
 // the figure on screen: the legend read from the picture, the interactions and measurements drawn in it, and Methods
 function figTexts(en = true) {
