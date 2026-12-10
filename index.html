@@ -400,12 +400,15 @@ details.sec{margin-bottom:12px}
 .seg button:hover:not(.on){border-color:#5aa9ff88}
 #seq{height:100%;box-sizing:border-box;overflow:auto;background:#0b0d11;padding:4px 8px 6px;display:none;font:13px/1 ui-monospace,Menlo,Consolas,monospace}
 #bpane{flex:none;height:120px;display:none;min-height:0;position:relative}
-#seqFind{display:none;flex:none;margin-left:auto;align-items:center;gap:4px;padding:0 0 3px 14px;font-size:12px}
-#btabs.find #seqFind{display:flex}
+/* the search field stays in view at the right of the tab row; the tabs alone scroll sideways, and on a narrow window
+   the field goes to a line of its own under them */
+#btabRow{flex:none;display:none;flex-wrap:wrap;align-items:flex-end;background:#14171d;border-bottom:1px solid #2c313b}
+#seqFind{display:none;flex:none;margin-left:auto;align-items:center;gap:4px;padding:3px 8px 3px 14px;font-size:12px}
+#btabRow.find #seqFind{display:flex}
 #seqFind input{flex:none;width:150px;height:21px;box-sizing:border-box;font:12px ui-monospace,Menlo,Consolas,monospace;padding:1px 6px}
 #seqFind input.bad{outline:1px solid #e0564c}
-#btabs #seqFind button{font-size:11px;padding:1px 7px;border-radius:5px;border:1px solid #3a414e;background:#232833;color:#dfe3ea}
-#btabs #seqFind button:hover:not(:disabled){background:#2e3542}
+#seqFind button{font-size:11px;padding:1px 7px;border-radius:5px;border:1px solid #3a414e;background:#232833;color:#dfe3ea}
+#seqFind button:hover:not(:disabled){background:#2e3542}
 #sfN{flex:none;color:#9aa2b1;min-width:56px;white-space:nowrap}
 #seqFind .sfI{flex:none;font-size:12px;opacity:.8;cursor:default}
 #seq .sqr i.fd{box-shadow:inset 0 -2px 0 #ffd400;background-color:#ffd40030}
@@ -552,7 +555,7 @@ details.sec{margin-bottom:12px}
 #btLgN{color:var(--warn);margin-left:4px}
 #opane .oph label{display:flex;align-items:center;gap:3px;white-space:nowrap;flex:none}
 #gpane{height:100%;box-sizing:border-box;overflow:auto;background:#0b0d11;color:#e8eaee;font-size:13px;padding:4px 10px 6px;display:none}
-#btabs{flex:none;display:none;gap:2px;padding:3px 8px 0;background:#14171d;border-bottom:1px solid #2c313b;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#btabs{flex:1 1 300px;min-width:0;display:flex;gap:2px;padding:3px 8px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #btabs::-webkit-scrollbar{display:none}
 #btabs.more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
 #btabs.less{-webkit-mask-image:linear-gradient(to right,transparent,#000 36px);mask-image:linear-gradient(to right,transparent,#000 36px)}
@@ -628,7 +631,7 @@ body.mob #btabs .pb{display:inline-block}
 body.mob #btabs .pb.pl{margin-right:10px}
 body.molonly #app{display:block;height:100vh;height:100dvh;overflow:hidden}
 body.molonly main{height:100vh;height:100dvh}
-body.molonly #side,body.molonly #sbar,body.molonly #seqbar,body.molonly #btabs,body.molonly #bpane{display:none!important}
+body.molonly #side,body.molonly #sbar,body.molonly #seqbar,body.molonly #btabRow,body.molonly #bpane{display:none!important}
 body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
 @media(max-width:760px){html,body:not(.mob){overflow:visible}#sbar{display:none}#app{grid-template-columns:1fr;grid-template-rows:65vh auto;height:auto}main{height:65vh;order:-1}#side{border-right:0}}
 </style>
@@ -1244,7 +1247,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div id="drop">ここにドロップ（構造・マップ・MTZ・マップ係数・セッション）</div>
   </div>
   <div id="seqbar" title="ドラッグで結果パネルの高さを変更（ダブルクリックで元の高さ）"></div>
-  <div id="btabs"><button data-b="p-struct" class="pb">構造</button><button data-b="p-ana" class="pb">解析</button><button data-b="p-map" class="pb">電子密度</button><button data-b="p-view" class="pb pl">表示・出力</button><button data-b="seq">配列</button><button data-b="ix">相互作用<span id="btIxN"></span></button><button data-b="ifc" title="チェーン間の相互作用と界面面積の解析結果">チェーン間の相互作用と界面面積</button><button data-b="grp" title="最近の選択と保存した選択の一覧（すべての構造）">選択の履歴と保存<span id="btGrN"></span></button><button data-b="scn" title="保存したシーンの一覧（押すとその表示に移ります）">シーン<span id="btScN"></span></button><button data-b="mut" title="「解析」タブの「変異の位置」と「構造上で置き換えてみる」の結果">変異</button><button data-b="meas" title="測った距離・角度・二面角の一覧">測定<span id="btMeN"></span></button><button data-b="dev" title="重ね合わせの結果（RMSD、対応した Chain）と、残基ごとの Cα 間距離・主鎖 RMSD のグラフ">重ね合わせ結果</button><button data-b="txt" title="解析の結果と表示中の図から、図の説明文（Figure legend）・本文（Results）・Methods の下書きを作ります">図の説明文</button><button data-b="note" title="読み込んだ構造について気をつけること（交互配座、描かなかった結合など）：どこか、どういうことか、何に影響するか">構造の注意<span id="btNoN"></span></button><button data-b="log" title="これまでの操作とその結果の記録（新しいものが下）">操作の記録<span id="btLgN" title="エラーの数（「エラーとお知らせだけ」で絞り込めます。黄色のお知らせは数えません）"></span></button><div id="seqFind"><span class="sfI" title="Ctrl／⌘＋F でここにカーソルが入ります">🔍</span><input type="text" id="sfQ" placeholder="配列を検索" spellcheck="false" autocomplete="off" autocapitalize="characters" title="1文字表記の配列で探します（すべての構造・Chain）。X または . は任意の1残基、[ST] は S か T、[^P] または {P} は P 以外、x(2,4) は 2〜4 残基。未モデルの区間をまたぐ一致は数えません。Enter で次、Shift＋Enter で前の一致を選択してズーム"><span id="sfN"></span><button id="sfPrev" title="前の一致を選択してズーム（Shift＋Enter）">▲</button><button id="sfNext" title="次の一致を選択してズーム（Enter）">▼</button><button id="sfAll" title="一致した残基をすべて選択します（保存した選択にできます）">すべて選択</button><button id="sfX" title="検索を消す（Esc）">✕</button></div></div>
+  <div id="btabRow"><div id="btabs"><button data-b="p-struct" class="pb">構造</button><button data-b="p-ana" class="pb">解析</button><button data-b="p-map" class="pb">電子密度</button><button data-b="p-view" class="pb pl">表示・出力</button><button data-b="seq">配列</button><button data-b="ix">相互作用<span id="btIxN"></span></button><button data-b="ifc" title="チェーン間の相互作用と界面面積の解析結果">チェーン間の相互作用と界面面積</button><button data-b="grp" title="最近の選択と保存した選択の一覧（すべての構造）">選択の履歴と保存<span id="btGrN"></span></button><button data-b="scn" title="保存したシーンの一覧（押すとその表示に移ります）">シーン<span id="btScN"></span></button><button data-b="mut" title="「解析」タブの「変異の位置」と「構造上で置き換えてみる」の結果">変異</button><button data-b="meas" title="測った距離・角度・二面角の一覧">測定<span id="btMeN"></span></button><button data-b="dev" title="重ね合わせの結果（RMSD、対応した Chain）と、残基ごとの Cα 間距離・主鎖 RMSD のグラフ">重ね合わせ結果</button><button data-b="txt" title="解析の結果と表示中の図から、図の説明文（Figure legend）・本文（Results）・Methods の下書きを作ります">図の説明文</button><button data-b="note" title="読み込んだ構造について気をつけること（交互配座、描かなかった結合など）：どこか、どういうことか、何に影響するか">構造の注意<span id="btNoN"></span></button><button data-b="log" title="これまでの操作とその結果の記録（新しいものが下）">操作の記録<span id="btLgN" title="エラーの数（「エラーとお知らせだけ」で絞り込めます。黄色のお知らせは数えません）"></span></button></div><div id="seqFind"><span class="sfI" title="Ctrl／⌘＋F でここにカーソルが入ります">🔍</span><input type="text" id="sfQ" placeholder="配列を検索" spellcheck="false" autocomplete="off" autocapitalize="characters" title="1文字表記の配列で探します（すべての構造・Chain）。X または . は任意の1残基、[ST] は S か T、[^P] または {P} は P 以外、x(2,4) は 2〜4 残基。未モデルの区間をまたぐ一致は数えません。Enter で次、Shift＋Enter で前の一致を選択してズーム"><span id="sfN"></span><button id="sfPrev" title="前の一致を選択してズーム（Shift＋Enter）">▲</button><button id="sfNext" title="次の一致を選択してズーム（Enter）">▼</button><button id="sfAll" title="一致した残基をすべて選択します（保存した選択にできます）">すべて選択</button><button id="sfX" title="検索を消す（Esc）">✕</button></div></div>
   <div id="bpane"><div id="seq"></div><div id="flist"></div><div id="ipane"><div class="row" id="ifTools" style="display:none">    <label><input type="checkbox" id="ifShow" checked> 3D表示</label><label class="small" title="界面の残基にラベル（残基名）を付けます。表記・大きさ・Chain名を付けるかは「表示・出力」タブのラベル設定で変えます"><input type="checkbox" id="ifLabels"> ラベル</label><span id="ifLblCh" title="ラベルを付ける Chain（押すと切り替え）"></span><label class="small"><input type="checkbox" id="ifDist"> 距離</label><label class="small" title="界面の残基から決めた距離の範囲だけをふつうに描き、ほかを薄くするか隠します。「相互作用する残基だけ」は、表示中の相互作用に関わる残基の部分だけカートゥーンをふつうに描き、ほかを薄くします（広い範囲にわたる相互作用を見渡すとき）">表示範囲 <select data-emph="zone"><option value="off">全体</option><option value="fade">界面の周りだけ（ほかは薄く）</option><option value="hide">界面の周りだけ（ほかは隠す）</option><option value="res">相互作用する残基だけ（ほかは薄く）</option></select></label><label class="small" id="ifZr">半径 <select data-emph="zr"><option value="6">6 Å</option><option value="8">8 Å</option><option value="10">10 Å</option><option value="12">12 Å</option><option value="15">15 Å</option></select></label><button id="ifOpts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button>        <button id="ifCopy" title="残した結果を1行ずつ並べた比較表（界面面積・埋没表面積・相互作用の数）をコピー（TSV）">比較表をコピー</button>    <button id="ifClear" title="残した結果をすべて消し、種類のチェックなどを初期値に戻します">すべて消す</button>  </div><div id="ifList"></div></div><div id="gpane"><div class="small" id="gdesc">残基を選んで分子表示画面左上の「★ 選択を保存」を押すと、名前を付けてここに残せます。左のチェックを入れると、その残基を選んだ色で常に表示します。セッションにも入ります。</div><div id="groups"></div></div><div id="upane"><div id="upMm" style="display:none"><div class="uph">構造上で置き換えた結果</div><div id="mmHist"></div><div id="mmRes"></div></div><div id="upMut" style="display:none"><div class="uph">変異の位置</div><div id="mutHist"></div><div class="row" id="mutTools" style="display:none">
     <label><input type="checkbox" id="mutShow" checked> 3D表示</label>
     <button id="mutSelAll" title="変異の位置をまとめて選択し、それぞれの相互作用を分子表示画面に出します">まとめて選択</button>
@@ -11776,9 +11779,9 @@ function bottomUpdate() {
   if (eff === 'note' && !nNo) eff = hasSeq ? 'seq' : hasGrp || !mobOn ? 'grp' : 'p-' + curTab();
   const any = mobOn || hasSeq || hasIx || hasGrp || btab === 'log' || nMe > 0 || nSc > 0 || hasMut, pane = $('#bpane'), was = pane.style.display;
   pane.style.display = $('#seqbar').style.display = any ? 'block' : 'none';
-  $('#btabs').style.display = any ? 'flex' : 'none';
+  $('#btabRow').style.display = any ? 'flex' : 'none';
   $('#seq').style.display = any && eff === 'seq' ? 'block' : 'none';
-  sf.open = any && eff === 'seq' && seqData.length > 0; $('#btabs').classList.toggle('find', sf.open);     // the search field is always there with the sequences
+  sf.open = any && eff === 'seq' && seqData.length > 0; $('#btabRow').classList.toggle('find', sf.open);     // the search field is always there with the sequences
   $('#flist').style.display = any && eff === 'ix' ? 'block' : 'none';
   $('#gpane').style.display = any && eff === 'grp' ? 'block' : 'none';
   $('#ipane').style.display = any && eff === 'ifc' ? 'block' : 'none';
@@ -11831,7 +11834,7 @@ $('#opane').addEventListener('click', async e => {
 });
 /* the tab row scrolls sideways when it does not fit (phones); faded edges show that there is more, and the open tab is kept in view */
 function btabsEdges(reveal) {
-  const bar = $('#btabs'); if (!bar || bar.style.display === 'none') return;
+  const bar = $('#btabs'); if (!bar || $('#btabRow').style.display === 'none') return;
   if (reveal && document.activeElement && document.activeElement.closest('#seqFind')) reveal = false;     // typing in the search field: keep it in view
   if (reveal) { const on = bar.querySelector('button.on'); if (on) { const l = on.offsetLeft - 8, r = on.offsetLeft + on.offsetWidth + 8; if (l < bar.scrollLeft) bar.scrollLeft = l; else if (r > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = r - bar.clientWidth; } }
   bar.classList.toggle('less', bar.scrollLeft > 2);
@@ -13097,7 +13100,6 @@ function sfShow(on) {
     if (!($('#seqOn').checked && seqData.length)) return;
     btab = 'seq'; bottomUpdate();
     q.focus(); q.select();
-    { const bar = $('#btabs'); bar.scrollLeft = bar.scrollWidth; }     // the tab row scrolls sideways on narrow windows: the field is at its end
   } else { q.value = ''; q.blur(); }
   sfSearch(); sfMark(on);
 }
