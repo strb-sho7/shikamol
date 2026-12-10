@@ -3863,6 +3863,7 @@ function setPositions(S, arr) {
 }
 function afterMove(msg) {
   dropFocus();
+  linkUI();
   if (sym) { clearSymComps(); sym = null; $('#symOn').checked = false; $('#symInfo').textContent = '構造を動かしたため、対称分子の表示を解除しました（もう一度オンにすると、動かした位置に合わせて置き直します）。'; }
   // the cell box goes with the structure (cellFollow); NGL does not redraw it by itself
   if (structs[active] && structs[active].cellRep) setCell(true);
@@ -12181,9 +12182,12 @@ function linkSumText() {
 }
 function linkUI() {
   const many = structs.length > 1;
-  [['#keepBtn', keepOn, '📌 他構造も残す'], ['#linkBtn', linkOn, '🔗 他構造と連動']].forEach(([id, on, t]) => {
+  // the same residue numbers only sit side by side once structures are superposed, so the link button waits for that
+  // (it stays while on, to be switched off; the setting in the Display & export tab is always there)
+  const sup = structs.some(S => S && S.xf);
+  [['#keepBtn', keepOn, '📌 他構造も残す', many], ['#linkBtn', linkOn, '🔗 他構造と連動', many && (sup || linkOn)]].forEach(([id, on, t, show]) => {
     const b = $(id); if (!b) return;
-    b.style.display = many ? '' : 'none'; b.classList.toggle('on', on); b.textContent = on ? t + ' ON' : t;
+    b.style.display = show ? '' : 'none'; b.classList.toggle('on', on); b.textContent = on ? t + ' ON' : t;
   });
   if ($('#multiSel')) $('#multiSel').value = multiMode;
 }
