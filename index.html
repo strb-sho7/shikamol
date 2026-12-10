@@ -11587,7 +11587,7 @@ function pinView() {
   if (!S || !comp || !lastFocus || !lastFocus.length) return;
   const id = ++pinSeq, src = 'pin' + id;
   const p = {id, src, name: selLabel(lastFocus, 3), on: true, reps: focusReps, shape: focusShape,
-    idx: focusShownIdx.slice(), items: focusItems.filter(it => itemShown(it) && !it._hid), lab: [], link: linkDrawn, dist: $('#focusDist').checked};
+    idx: focusShownIdx.slice(), items: focusItems.filter(it => itemShown(it) && !it._hid), lab: [], link: linkDrawn, dist: $('#focusDist').checked, lines: !!focusShape};   // with the surroundings off no lines are drawn
   p.ref = pinRef(S, p.idx);
   focusReps = []; focusShape = null; linkDrawn = []; linkSums = [];
   // the labels move over with their dragged places
@@ -11623,7 +11623,7 @@ function pinFollow(S) {
     const mv = pinMotion(S, p); if (!mv) return;
     p.items.forEach(it => { mv(it.a); mv(it.b); mv(it.w); });
     if (p.shape) { try { stage.removeComponent(p.shape); } catch (e) {} p.shape = null; }
-    if (p.items.length) { p.shape = lineShape(p.items, p.dist); if (p.shape && !(p.on && S.visible !== false)) p.shape.setVisibility(false); }
+    if (p.items.length && p.lines !== false) { p.shape = lineShape(p.items, p.dist); if (p.shape && !(p.on && S.visible !== false)) p.shape.setVisibility(false); }
     const L = S.comp.lblId && lblSets.get(p.src + '|' + S.comp.lblId);
     if (L) L.items.forEach(mv);
   });
@@ -11644,7 +11644,7 @@ function pinDrop(S, p) {
   setLabelSet(p.src, S.comp, []);
   S.pins = (S.pins || []).filter(x => x !== p);
 }
-const pinToJSON = S => (S.pins || []).map(p => ({name: p.name, on: p.on, idx: p.idx, lab: p.lab, dist: !!p.dist, ref: p.ref,
+const pinToJSON = S => (S.pins || []).map(p => ({name: p.name, on: p.on, idx: p.idx, lab: p.lab, dist: !!p.dist, ref: p.ref, lines: p.lines !== false,
   items: p.items.map(it => JSON.parse(JSON.stringify(it, (k, v) => k === 'el' ? undefined : v)))}));
 /* from a session: drawn with the session's click display settings, which were saved with it */
 function pinRestore(S, list) {
@@ -11653,7 +11653,7 @@ function pinRestore(S, list) {
     const id = ++pinSeq, src = 'pin' + id, n = S.comp.structure.atomCount;
     const idx = q.idx.filter(i => Number.isInteger(i) && i >= 0 && i < n);
     const items = Array.isArray(q.items) ? q.items.filter(it => it && it.a && it.b && IT[it.t]) : [];
-    const p = {id, src, name: String(q.name || ''), on: true, reps: [], shape: null, idx, items, lab: [], link: [], dist: q.dist !== undefined ? !!q.dist : $('#focusDist').checked};
+    const p = {id, src, name: String(q.name || ''), on: true, reps: [], shape: null, idx, items, lab: [], link: [], dist: q.dist !== undefined ? !!q.dist : $('#focusDist').checked, lines: q.lines !== false};
     // the lines were saved where the atoms were then; bring them to where the atoms are now
     p.ref = Array.isArray(q.ref) ? q.ref.filter(r => Array.isArray(r) && r.length === 4 && Number.isInteger(r[0]) && r[0] >= 0 && r[0] < n) : [];
     const mv = pinMotion(S, p);
@@ -11665,7 +11665,7 @@ function pinRestore(S, list) {
       if (draw.length) p.reps = focusDraw(draw);
       if (stickTrimOn()) { const extra = trimBack(items, idx, ap); if (extra.length) p.reps.push(...focusDraw(extra)); }
     });
-    if (items.length) p.shape = lineShape(items, p.dist);
+    if (items.length && p.lines) p.shape = lineShape(items, p.dist);
     p.lab = Array.isArray(q.lab) ? q.lab.filter(i => Number.isInteger(i) && i >= 0 && i < n) : [];
     if (p.lab.length) setLabelSet(src, S.comp, p.lab);
     (S.pins = S.pins || []).push(p);
