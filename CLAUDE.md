@@ -120,6 +120,10 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   the `hyd` item's `sub`, or `p.csub` for a pair with only a plain contact, is CH–π / S–π / π–アルキル / アルキル (joined by `/`); a pair with
   other items but no `hyd` gets a `cont` item (carbon or sulfur to the ring centroid, `ring: true`) in `p.items`, so `cont` can now sit
   beside other types (the mutation analysis skips it). A note, not a type: ShikaPlot's data format is unchanged (the owner's choice). π–anion and amide–π are not done.
+  Covalent bonds between the two sides (`analyseSel`: atoms within `COV_R` + `COV_SLACK` 0.4 Å, no metals) go in `p.links` ({t: 'cov'}),
+  not in `p.items`: atom pairs within four bonds through the bond (`bondSteps`) are skipped and the pair gets no plain contact (`p.mp` null).
+  The table lists them as 共有結合 rows (`IT.cov`, `data-link`, not counted, no filter box); payloads put them first among the contacts as `t: 'cov'`
+  (ShikaPlot draws them as bonds); `TX_*` and `txCrit` word them, with `TX_REFS.cov` (Cordero et al. 2008).
   The chain pickers `#ifA` / `#ifB` are chip rows (`ifPick`, `renderIfPick`, `fillIfSelects`); one chain per side runs the pair
   analysis, more run `analyseInterface(…, groups)` (`groups[1] = ['*']` for everything else). `chainsJa` / `chainsEn` word a side. Pointing at a chip, or at a row of a result in `#ifList`, highlights it like a chain-list row (`updatePanelHover`, `hoverPanels`).
   Side tokens: chain name, `'r:<label>|<NGL sele>'` (ranges `S.ifRanges`, saved in the session's `ifc.ranges`, and saved selections
