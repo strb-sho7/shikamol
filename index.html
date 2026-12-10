@@ -1520,6 +1520,9 @@ const EXACT = new Map(Object.entries({
   'Chain 名の列幅を調整': 'Resize the chain name column', 'Chain 名の列幅を調整（ダブルクリックで一番長い名前に合わせる／元に戻す）': 'Resize the chain name column (double-click: fit the longest name / back)', 'クリックでこの構造の配列をたたむ／開く': 'Click to fold or unfold this structure’s sequences',
   '選択部分を新しい構造にコピー': 'Copy selection to a new structure',
   '新しい構造にコピー…': 'Copy to a new structure…', '選択した残基だけ': 'Selected residues only',
+  '⧉ 新しい構造へ…': '⧉ To a new structure…', '選択した残基だけを新しい構造に': 'Selected residues only, as a new structure',
+  'この選択の残基を取り出して、新しい構造として追加します（元の構造はそのまま）。周囲も含めると、選択から「周囲の範囲」（表示・出力タブ ③）以内にある残基・リガンド・イオン・水も一緒に取り出します。取り出した構造は、色や表示形式を元の構造とは別に変えられます': 'Adds the residues of this selection as a new structure (the original stays as it is). With the surroundings, the residues, ligands, ions and waters within the "Surroundings" range (Display & export tab, ③) are taken too. The new structure can be coloured and styled apart from the original',
+  'チェックを入れると、この残基を常に表示します（選択を解除しても消えません）。色は分子表示画面の右クリック「色を変える」で変えます': 'Tick to keep these residues shown (they stay when the selection is cleared). Change the colour with "Change colour" in the right-click menu of the molecule window',
   'この選択の残基だけを取り出して、新しい構造として追加します（元の構造はそのまま）。「周囲も含む」は、選択から「周囲の範囲」（表示・出力タブ ③）以内にある残基・リガンド・イオン・水も一緒に取り出します。取り出した構造は、色や表示形式を元の構造とは別に変えられます': 'Adds the residues of this selection as a new structure (the original stays as it is). "With surroundings" also takes the residues, ligands and ions within the "Surroundings" range (Display & export tab, ③) of the selection, waters included. The new structure has its own colours and styles',
   'クリックしたときの表示の設定を開く（「表示・出力」タブ ③：周囲の範囲・スティックの形式と太さ・相互作用・周りを薄くする）': 'Open the settings for clicked residues (Display & export tab, ③: surroundings range, stick style and thickness, interactions, fading the rest)',
   '選択から「周囲の範囲」以内にある残基・リガンド・イオン・水も一緒に取り出します': 'Also takes the residues, ligands, ions and waters within the "Surroundings" range of the selection',
@@ -2128,6 +2131,7 @@ const PATTERNS = [
   P(/^周囲 ([\d.]+) Å 表示 (ON|OFF)$/, (m, r, o) => `Within ${r} Å: ${o}`),
   P(/^周囲 ([\d.]+) Å も選択に加える$/, (m, r) => `Add the residues within ${r} Å`),
   P(/^周囲 ([\d.]+) Å も含む（水も）$/, (m, r) => `With everything within ${r} Å (waters too)`),
+  P(/^周囲 ([\d.]+) Å も含めて新しい構造に（水も）$/, (m, r) => `With everything within ${r} Å (waters too), as a new structure`),
   P(/^周囲 ([\d.]+) Å も含めて新しい構造にコピー$/, (m, r) => `Copy with the residues within ${r} Å to a new structure`),
   P(/^([\d.]+) Å$/, (m, r) => `${r} Å`),
   P(/^マップ係数を読み込み中: (.+) …$/, (m, a) => `Reading map coefficients: ${a} …`),
@@ -12602,10 +12606,10 @@ function renderGroups() {
   if (!live.length) { el.innerHTML = '<div class="small">（構造なし）</div>'; return; }
   const multi = live.length > 1;
   const tag = (S, i) => multi ? `<span class="gst${i === active ? ' on' : ''}" title="${esc(S.name)}${i === active ? '（編集中）' : ''}">${esc(S.name)}</span>` : '';
-  const copySel = `<select data-k="copy" class="gcopy" title="この選択の残基だけを取り出して、新しい構造として追加します（元の構造はそのまま）。「周囲も含む」は、選択から「周囲の範囲」（表示・出力タブ ③）以内にある残基・リガンド・イオン・水も一緒に取り出します。取り出した構造は、色や表示形式を元の構造とは別に変えられます"><option value="">新しい構造にコピー…</option><option value="sel">選択した残基だけ</option><option value="around">周囲 ${focusR} Å も含む（水も）</option></select>`;
+  // a button with a short menu: the list box read as a setting rather than an action
+  const copySel = `<button data-k="copy" class="gcopy" aria-expanded="false" title="この選択の残基を取り出して、新しい構造として追加します（元の構造はそのまま）。周囲も含めると、選択から「周囲の範囲」（表示・出力タブ ③）以内にある残基・リガンド・イオン・水も一緒に取り出します。取り出した構造は、色や表示形式を元の構造とは別に変えられます">⧉ 新しい構造へ…</button>`;
   const gRow = (S, si, g, i) => `<div class="g gl" data-s="${si}" data-g="${i}">
-      <input type="checkbox" data-k="on" ${g.on ? 'checked' : ''} title="チェックを入れると、この残基を常に表示します（選択を解除しても消えません）">
-      <button class="sw" data-k="col" style="background:${g.color}" title="色を選ぶ（炭素の色。N・O・S は元素の色）"></button>
+      <input type="checkbox" data-k="on" ${g.on ? 'checked' : ''} style="accent-color:${g.color}" title="チェックを入れると、この残基を常に表示します（選択を解除しても消えません）。色は分子表示画面の右クリック「色を変える」で変えます">
       <span class="gnm">${si + ':' + i === groupEdit ? `<input type="text" data-k="gname" value="${esc(g.name)}" maxlength="80">`
         : `<button class="ggo" data-k="show" title="この残基を選んでズームします（Ctrl／⌘／Shift を押しながらだと、いまの選択に追加）">${esc(g.name)}</button><button class="ren" data-k="gren" title="名前を変えます">✎</button>`}</span>
       ${tag(S, si)}<span class="n">${g.res.length} 残基</span>
@@ -12630,6 +12634,13 @@ $('#groups').addEventListener('click', e => {
   if (si !== active && (k === 'show' || k === 'keep')) activate(si, true);
   const isH = row.dataset.h !== undefined, item = isH ? (S.hist || [])[+row.dataset.h] : (S.groups || [])[+row.dataset.g];
   if (!item) return;
+  if (k === 'copy') {
+    if (!item.res.length) return;
+    return showRowActions(e.target, S, [
+      ['copySel', '選択した残基だけを新しい構造に', () => { const list = item.res.slice(); list.chainSel = !!item.res.chainSel; copyStructure(S, list); }],
+      ['copyAround', `周囲 ${focusR} Å も含めて新しい構造に（水も）`, () => copyStructure(S, aroundList(S, item.res))],
+    ]);
+  }
   if (k === 'show') {
     let list = item.res.slice();
     if ((e.ctrlKey || e.metaKey || e.shiftKey) && Array.isArray(lastFocus)) {       // with a modifier: add to the current selection
@@ -12639,20 +12650,11 @@ $('#groups').addEventListener('click', e => {
     focusRef = null; applySelection(list, null, true);
     status(`${isH ? selLabel(item.res, 3) : item.name} を選択しました（${item.res.length} 残基）`);
   }
-  else if (k === 'col') openPicker(e.target, item.color, c => { item.color = c; drawGroups(S); renderGroups(); });
   else if (k === 'gren') { groupEdit = si + ':' + row.dataset.g; renderGroups(); const inp = $('#groups input[data-k=gname]'); if (inp) { inp.focus(); inp.select(); } }
   else if (k === 'del') { item.on = false; drawGroups(S); S.groups.splice(+row.dataset.g, 1); groupEdit = ''; renderGroups(); }
   else if (k === 'keep') { const g = saveGroup(item.res); status(`「${g.name}」として保存しました。名前は上の欄で書き換えられます`); }
 });
 $('#groups').addEventListener('change', e => {
-  if (e.target.dataset.k === 'copy') {            // saved and recent selections alike
-    const v = e.target.value, r = e.target.closest('.g'), T = r && structs[+r.dataset.s]; e.target.value = '';
-    const it = T && (r.dataset.h !== undefined ? (T.hist || [])[+r.dataset.h] : (T.groups || [])[+r.dataset.g]);
-    if (!v || !it || !it.res.length) return;
-    const list = v === 'around' ? aroundList(T, it.res) : it.res.slice();
-    if (v !== 'around') list.chainSel = !!it.res.chainSel;
-    return copyStructure(T, list);
-  }
   const row = e.target.closest('.g[data-g]'), S = row && structs[+row.dataset.s]; if (!S) return;
   const g = (S.groups || [])[+row.dataset.g]; if (!g) return;
   if (e.target.dataset.k === 'gname') return;          // committed on Enter or when leaving the box
