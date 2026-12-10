@@ -701,8 +701,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </div>
   <div class="small" id="dropHint" style="margin:-2px 0 6px">構造（.pdb / .cif）・セッション（.json / .pse）・マップ（.map / .mrc / .ccp4）・MTZ は、画面のどこにでもドラッグ＆ドロップで開けます</div>
   <div class="row" id="globalTools" style="display:none" title="この行の操作は、開いているすべての構造に効きます">
-    <span class="small">全構造：</span>
-    <select id="colorBy" style="flex:1;min-width:0" title="開いているすべての構造の色分けをまとめて変えます。構造ごとに変えるときは、下の構造パネルの「色・表示形式」で選びます"><option value="mixed" hidden>色: 構造ごとに異なる</option><option value="chain">色: Chainごと（標準）</option><option value="chain-okabe" title="色覚の多様性に配慮した Okabe-Ito の8色">色: Chainごと（Okabe-Ito・色覚配慮）</option><option value="chain-pastel">色: Chainごと（パステル）</option><option value="chain-gray">色: 全部グレー</option><option value="struct">色: 構造ごとに単色</option><option value="rainbowcb" title="色覚の多様性に配慮した配色（viridis）">色: N末→C末（紫→緑→黄）</option><option value="aatype" title="アミノ酸を性質の種類ごとに塗ります（疎水性・芳香族・正電荷・負電荷・極性・Cys・Gly・Pro）">色: アミノ酸の種類</option><option value="charge" title="正電荷（Lys・Arg）を青、負電荷（Asp・Glu）を赤、His を水色（側鎖の pKa が約 6 で、環境によって正電荷をもつため）、それ以外を灰色で塗ります">色: 電荷（＋青・−赤）</option><option value="chargex" title="電荷の色分けに加えて、Cys を黄色で塗ります（Zn フィンガー・Fe-S クラスター・ジスルフィド結合を見つけやすくするため）">色: 電荷＋His・Cys</option><option value="hydro" title="非極性（疎水性）を橙、極性（親水性）を青緑で塗ります">色: 極性（疎水性・親水性）</option><option value="ss" title="ヘリックス（αヘリックス・3₁₀ヘリックス）を赤、βストランドを水色、それ以外を薄い灰色で塗ります。二次構造の判定方法は構造パネルで切り替えられます">色: 二次構造（ヘリックス赤・β水色）</option><option value="plddt" title="AlphaFold などの予測構造の信頼度。B 因子の欄に入っている値で、AlphaFold Database と同じ4段階の色で塗ります（ColabFold などで予測した手元のファイルにも使えます）">色: pLDDT（予測の信頼度）</option><option value="dev" hidden title="重ね合わせたあとの、相手の残基との Cα 間距離で塗ります（結果パネルの「重ね合わせ結果」タブで切り替え）">色: 重ね合わせのずれ（青→白→赤）</option></select>
+    <span class="small">すべての構造の色</span>
+    <select id="colorBy" style="flex:1;min-width:0" title="開いているすべての構造の色分けをまとめて変えます。構造ごとに変えるときは、下の構造パネルの「色・表示形式」で選びます"><option value="mixed" hidden>構造ごとに異なる</option><option value="chain">Chainごと（標準）</option><option value="chain-okabe" title="色覚の多様性に配慮した Okabe-Ito の8色">Chainごと（Okabe-Ito・色覚配慮）</option><option value="chain-pastel">Chainごと（パステル）</option><option value="chain-gray">全部グレー</option><option value="struct">構造ごとに単色</option><option value="rainbowcb" title="色覚の多様性に配慮した配色（viridis）">N末→C末（紫→緑→黄）</option><option value="aatype" title="アミノ酸を性質の種類ごとに塗ります（疎水性・芳香族・正電荷・負電荷・極性・Cys・Gly・Pro）">アミノ酸の種類</option><option value="charge" title="正電荷（Lys・Arg）を青、負電荷（Asp・Glu）を赤、His を水色（側鎖の pKa が約 6 で、環境によって正電荷をもつため）、それ以外を灰色で塗ります">電荷（＋青・−赤）</option><option value="chargex" title="電荷の色分けに加えて、Cys を黄色で塗ります（Zn フィンガー・Fe-S クラスター・ジスルフィド結合を見つけやすくするため）">電荷＋His・Cys</option><option value="hydro" title="非極性（疎水性）を橙、極性（親水性）を青緑で塗ります">極性（疎水性・親水性）</option><option value="ss" title="ヘリックス（αヘリックス・3₁₀ヘリックス）を赤、βストランドを水色、それ以外を薄い灰色で塗ります。二次構造の判定方法は「表示・出力」タブのカートゥーンの「二次構造の判定」で切り替えられます">二次構造（ヘリックス赤・β水色）</option><option value="plddt" title="AlphaFold などの予測構造の信頼度。B 因子の欄に入っている値で、AlphaFold Database と同じ4段階の色で塗ります（ColabFold などで予測した手元のファイルにも使えます）">pLDDT（予測の信頼度）</option><option value="dev" hidden title="重ね合わせたあとの、相手の残基との Cα 間距離で塗ります（結果パネルの「重ね合わせ結果」タブで切り替え）">重ね合わせのずれ（青→白→赤）</option></select>
     <button id="closeAll" style="flex:none" title="開いている構造とマップをすべて閉じます（確認が出ます）">すべて閉じる</button>
   </div>
   <div id="structs"></div>
@@ -733,8 +733,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div id="chainHolder" style="display:none">
   <div id="chainPanel">
   <!-- one column of names, so every control starts at the same place; the colouring list is filled from #colorBy at start-up -->
-  <div class="frow"><span class="fl">色</span><select id="stColor" title="この構造だけの色分け。全構造をまとめて変えるときは、上の「全構造：」で選びます"></select></div>
-  <div class="frow"><span class="fl">二次構造</span><select id="ssAssignment" title="二次構造（ヘリックス・βストランド）の決め方。DSSP で再判定：複合体全体の座標から DSSP で判定し直します。ファイルの割り当て：ファイルに書かれた二次構造を使います（書かれていないときは表示ライブラリ NGL が座標から判定したもの）"><option value="dssp">DSSP で再判定</option><option value="input">ファイルの割り当て</option></select></div>
+  <div class="frow"><span class="fl">この構造の色</span><select id="stColor" title="この構造だけの色分け。全部の構造をまとめて変えるときは、上の「すべての構造の色」で選びます"></select></div>
   <div class="frow" id="hRow" style="display:none" title="ファイルに入っている水素原子の表示です（スティック・線・球の表示に効きます）。極性水素は N・O・S に結合した水素で、水素結合に関わります。相互作用の判定は変わりません"><span class="fl">水素</span><div class="fc nowrap"><select id="hMode"><option value="none">表示しない</option><option value="polar">極性水素のみ</option><option value="all">すべて表示</option></select><span class="small" id="hCount"></span></div></div>
   <!-- surfaces are off most of the time, so their settings fold away; the fold opens by itself when a surface is turned on (surfSecSync) -->
   <details id="surfSec"><summary title="下の表で Chain やリガンド・イオンの「表面」にチェックを入れると、表面を重ねて表示します。ここの設定は、この構造の表面すべてに共通です">表面の設定<span id="surfN" data-notr></span></summary>
@@ -1083,6 +1082,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="frow"><span class="fl">交互配座</span><select id="altMode" title="1 つの残基に複数の配座（A・B…）が登録されている場合の描き方。解析（相互作用・界面・図）は各原子の最初に書かれた配座を使います。「すべて描く」では、解析に使わない配座を半透明で描きます"><option value="all">すべて描く</option><option value="one">1 つだけ描く</option></select></div>
   <div class="subh">カートゥーン</div>
   <div class="frow"><span class="fl">描き方</span><select id="sheetArrow" title="「二次構造をはっきり」は PyMOL の Flat Sheets ＋ Fancy Sheets に近い描き方です。ヘリックスは端で切り、βストランドは平たい矢印、ループ・ターンは細い筒にします"><option value="0">標準</option><option value="2">二次構造をはっきり</option></select></div>
+  <div class="frow"><span class="fl">二次構造の判定</span><select id="ssAssignment" title="二次構造（ヘリックス・βストランド）の決め方。開いているすべての構造に効き、あとから読み込む構造にも使います。DSSP で再判定：複合体全体の座標から DSSP で判定し直します。ファイルの割り当て：ファイルに書かれた二次構造を使います（書かれていないときは表示ライブラリ NGL が座標から判定したもの）。カートゥーンの形のほか、二次構造の色分け、配列の二次構造、シカプロットの図のヘリックス・ストランドの名前にも効きます"><option value="mixed" hidden>構造ごとに異なる</option><option value="dssp">DSSP で再判定</option><option value="input">ファイルの割り当て</option></select></div>
   <div class="frow"><span class="fl">透明度</span><div class="fc"><input type="range" id="cartOp" min="0" max="90" step="5" value="0"><span class="lv">0%</span></div></div>
   <div class="frow"><span class="fl">欠けた残基</span><label class="fc" title="座標のない残基（電子密度が見えず置かれていない部分）の前後を、Chain の色の点線でつなぎます。残基番号が飛んでいるか、隣どうしの Cα（核酸は C4'）が離れすぎている所を探します"><input type="checkbox" id="gapOn"> 座標のない部分を点線でつなぐ</label></div>
   <div class="frow" style="display:none"><span class="fl">まとめて設定</span><div class="fc btns"><button id="toonPreset" title="質感をフラット、背景を白、輪郭線を標準、奥行きのぼかしを強めにします">イラスト風</button><button id="softPreset" title="Chain の色を淡い色にし、質感を「淡い」、背景を白、輪郭線を細めにします">淡い色調</button></div></div>
@@ -1441,7 +1441,7 @@ const EXACT = new Map(Object.entries({
   '二次構造の判定': 'Secondary structure assignment',
   '複合体全体を DSSP で再判定': 'Reassign whole complex with DSSP',
   '元の割り当て（ファイル優先）': 'Original assignment (prefer file annotations)',
-  '二次構造の再判定に失敗しました': 'Could not reassign secondary structure',
+  '二次構造の再判定に失敗しました': 'Could not reassign secondary structure', '二次構造を DSSP で判定しています…': 'Assigning secondary structure with DSSP…', '二次構造を DSSP で判定し直しました（すべての構造）': 'Secondary structure reassigned with DSSP (all structures)', '二次構造をファイルの割り当てに戻しました（すべての構造）': 'Secondary structure back to the assignment in the file (all structures)',
   '別タブで開く': 'Open in a new tab', 'この画面で開く（いまの作業を閉じる）': 'Open here (closes the current work)', 'いま開いている構造・マップを閉じて、この画面にセッションを開きます': 'Close the open structures and maps and open the session in this window',
   '新しいタブを開けませんでした。下のボタンからもう一度開いてください': 'Could not open a new tab. Use the button below to try again.',
   '別タブでセッションを開く': 'Open session in a new tab',
@@ -1615,7 +1615,7 @@ const EXACT = new Map(Object.entries({
   "ここにドロップ（構造・マップ・MTZ・マップ係数・セッション）": "Drop here (structure, map, MTZ, map coefficients, session)",
   "「二次構造をはっきり」は PyMOL の Flat Sheets ＋ Fancy Sheets に近い描き方です。ヘリックスは端で切り、βストランドは平たい矢印、ループ・ターンは細い筒にします": "\"Clear secondary structure\" is close to PyMOL's Flat Sheets + Fancy Sheets: helices cut at their ends, β strands as flat arrows, loops and turns as thin tubes", "ヘリックスとβストランドをはっきり描き、ループ・ターンを細い筒にしています（βストランドの矢印の先が C 末側）": "Helices and β strands drawn clearly, loops and turns as thin tubes (strand arrows point to the C-terminus)",
   "描き方": 'Style', "βストランドを矢印に": "β strands as arrows", "二次構造をはっきり": "Clear secondary structure", "「二次構造をはっきり」は PyMOL の Flat Sheets ＋ Fancy Sheets に近い描き方です": "\"Clear secondary structure\" is close to PyMOL's Flat Sheets + Fancy Sheets", "ヘリックスとβストランドをはっきり描き、ループ・ターンを細くしています（βストランドの矢印の先が C 末側）": "Helices and β strands drawn clearly with thin loops and turns (strand arrows point to the C-terminus)", "カートゥーンを標準の描き方に戻しました": "Cartoon back to the standard style",
-  "βストランド": "β strands", "帯（今までの描き方）": "Ribbons (as before)", "矢印": "Arrows", "矢印にすると、ストランドの向き（平行・逆平行）がひと目で分かります": "With arrows, the direction of each strand (parallel or antiparallel) is clear at a glance", "βストランドを矢印で描いています（矢印の先が C 末側）": "β strands drawn as arrows (pointing to the C-terminus)", "βストランドを帯で描いています": "β strands drawn as ribbons", "選んだ残基の周囲もスティック表示": "Also show the surrounding residues as sticks", "周囲の範囲": "Surroundings", "スティック表示": "shown as sticks", "表示のみ": "display only", "選んだ残基から、どこまでの距離にある残基をスティックで表示するか（原子どうしの距離）。表示だけの範囲で、相互作用の判定には「解析」タブの「判定条件」の距離を使います": "How far from the selected residues other residues are shown as sticks (atom–atom distance). Display only: interactions are judged with the distance in the criteria (Analysis tab)", "選んだ残基の周囲もスティック表示するかどうか（「表示・出力」タブの「③ クリックしたときの表示」と同じ設定）": "Whether the surrounding residues are also shown as sticks (the same setting as \"③ On click\" in the Display & export tab)", "色: 二次構造（ヘリックス赤・β水色）": "Colour: secondary structure (helix red, β sky blue)", "ヘリックス（αヘリックス・3₁₀ヘリックス）を赤、βストランドを水色、それ以外を薄い灰色で塗ります。二次構造の判定方法は構造パネルで切り替えられます": "Helices (α and 3₁₀) red, β strands sky blue, everything else light grey. Change the secondary structure assignment in the Structure panel", "二次構造で色分けしています：ヘリックス＝赤、βストランド＝水色、それ以外＝薄い灰色": "Coloured by secondary structure: helix red, β strand sky blue, others light grey",
+  "βストランド": "β strands", "帯（今までの描き方）": "Ribbons (as before)", "矢印": "Arrows", "矢印にすると、ストランドの向き（平行・逆平行）がひと目で分かります": "With arrows, the direction of each strand (parallel or antiparallel) is clear at a glance", "βストランドを矢印で描いています（矢印の先が C 末側）": "β strands drawn as arrows (pointing to the C-terminus)", "βストランドを帯で描いています": "β strands drawn as ribbons", "選んだ残基の周囲もスティック表示": "Also show the surrounding residues as sticks", "周囲の範囲": "Surroundings", "スティック表示": "shown as sticks", "表示のみ": "display only", "選んだ残基から、どこまでの距離にある残基をスティックで表示するか（原子どうしの距離）。表示だけの範囲で、相互作用の判定には「解析」タブの「判定条件」の距離を使います": "How far from the selected residues other residues are shown as sticks (atom–atom distance). Display only: interactions are judged with the distance in the criteria (Analysis tab)", "選んだ残基の周囲もスティック表示するかどうか（「表示・出力」タブの「③ クリックしたときの表示」と同じ設定）": "Whether the surrounding residues are also shown as sticks (the same setting as \"③ On click\" in the Display & export tab)", "色: 二次構造（ヘリックス赤・β水色）": "Colour: secondary structure (helix red, β sky blue)", "ヘリックス（αヘリックス・3₁₀ヘリックス）を赤、βストランドを水色、それ以外を薄い灰色で塗ります。二次構造の判定方法は「表示・出力」タブのカートゥーンの「二次構造の判定」で切り替えられます": "Helices (α and 3₁₀) red, β strands sky blue, everything else light grey. Change the secondary structure assignment under Cartoon in the Display & export tab", "二次構造で色分けしています：ヘリックス＝赤、βストランド＝水色、それ以外＝薄い灰色": "Coloured by secondary structure: helix red, β strand sky blue, others light grey",
   "精密化の MTZ（Phenix の 2FOFCWT / FOFCWT、Refmac の FWT / DELFWT など）から、ブラウザの中で密度を計算します。PDB ID のない構造でも使えます。RCSB PDB のエントリーのページの「Download Files」から取った wwPDB のマップ係数（2fo-fc と fo-fc の map coefficients の CIF。2つ同時に選べます。.gz のままで可）も読み込めます。ボタンを使わず、ファイルを画面のどこにでもドラッグ＆ドロップしても読み込めます。ファイルはどこにも送信されません。": "Computes density in your browser from a refinement MTZ (Phenix 2FOFCWT / FOFCWT, Refmac FWT / DELFWT, etc.). Works for structures without a PDB ID. wwPDB map coefficients from \"Download Files\" on an RCSB PDB entry page (the 2fo-fc and fo-fc map-coefficient CIFs; both can be chosen at once, .gz is fine) can be read too. Files can also be dragged and dropped anywhere on the page instead of using the button. The files are not sent anywhere.",
   "このブラウザは .gz を展開できません。展開してから読み込んでください": "This browser cannot unpack .gz; unpack it first",
   "空間群が分かりません。先に構造を読み込んでください": "Unknown space group. Open the structure first",
@@ -1649,7 +1649,7 @@ const EXACT = new Map(Object.entries({
   "配列": "Sequence",
   "種類・範囲で絞り込む": "Filter by type and scope",
   "pLDDT をやめて Chain の色に戻す": "Stop pLDDT colouring (back to chain colours)", "pLDDT（予測の信頼度）の4段階の色で塗る": "Colour by pLDDT (prediction confidence), four bands",
-  "全構造：": "All structures:", "この行の操作は、開いているすべての構造に効きます": "This row applies to every open structure",
+  "全構造：": "All structures:", "すべての構造の色": "Colour of all structures", "この行の操作は、開いているすべての構造に効きます": "This row applies to every open structure",
   "PDB ID の形が正しくありません": "This is not a valid PDB ID", "構造ファイル（.pdb / .cif）ではありません": "This is not a structure file (.pdb / .cif)", "構造を読み込めませんでした": "The structure could not be loaded",
   "閉じる構造はありません": "Nothing to close", "すべて閉じました": "All closed", "開いている構造とマップをすべて閉じます（確認が出ます）": "Close every open structure and map (asks first)",
   "この構造を予測の信頼度（pLDDT、B 因子の欄の値）で、AlphaFold Database と同じ4段階の色に塗ります。もう一度押すと Chain の色に戻ります": "Colour this structure by prediction confidence (pLDDT, from the B-factor column) in the four bands of the AlphaFold Database. Press again to return to chain colours",
@@ -1909,7 +1909,7 @@ const EXACT = new Map(Object.entries({
   '色: Chainごと（パステル）': 'Colour: by chain (pastel)', '色: 全部グレー': 'Colour: all grey', '色: 構造ごとに異なる': 'Colour: (differs between structures)',
   '色覚の多様性に配慮した Okabe-Ito の8色': 'The eight Okabe-Ito colours, safe for colour-blind viewers',
   '開いているすべての構造の色分けをまとめて変えます。構造ごとに変えるときは、下の構造パネルの「色・表示形式」で選びます': 'Changes the colouring of every open structure. To colour one structure, use "Colours & style" in the structure panel below',
-  'この構造だけの色分け。全構造をまとめて変えるときは、上の「全構造：」で選びます': 'Colouring of this structure only. To change every structure, use "All structures:" above',
+  'この構造だけの色分け。全部の構造をまとめて変えるときは、上の「すべての構造の色」で選びます': 'Colouring of this structure only. To change every structure, use "Colour of all structures" above', 'この構造の色': 'Colour of this structure',
   'すべての構造を灰色で表示しています': 'All structures are shown in grey', 'Chainごとの色で表示しています': 'Coloured by chain', '色: N末→C末（青→緑→赤）': 'Colour: N→C (blue→green→red)', '色: N末→C末（紫→緑→黄）': 'Colour: N→C (purple→green→yellow)', '色: 構造ごとに単色': 'Colour: one per structure',
   '表面の色': 'Surface colour', 'Chainの色': 'Chain colour',
   '電荷をもつ残基（Lys/Arg 青・Asp/Glu/リン酸 赤）': 'Charged residues (Lys/Arg blue, Asp/Glu/phosphate red)',
@@ -2006,7 +2006,7 @@ const EXACT = new Map(Object.entries({
   '全Chainの表示/非表示': 'Show/hide all chains', '全Chainの表面を表示/非表示': 'Show/hide surfaces on all chains',
   '構造全体にズーム': 'Zoom to the whole structure', 'このChainに表面を重ねて表示': 'Overlay a surface on this chain',
   '水素': 'Hydrogens', '種類': 'Type', '細かさ': 'Detail', 'DSSP で再判定': 'Reassign with DSSP', 'ファイルの割り当て': 'As in the file', '表面の設定': 'Surface settings',
-  '二次構造（ヘリックス・βストランド）の決め方。DSSP で再判定：複合体全体の座標から DSSP で判定し直します。ファイルの割り当て：ファイルに書かれた二次構造を使います（書かれていないときは表示ライブラリ NGL が座標から判定したもの）': 'How helices and β strands are assigned. Reassign with DSSP: DSSP run on the coordinates of the whole complex. As in the file: the secondary structure written in the file (where none is written, the one NGL assigns from the coordinates)',
+  '二次構造（ヘリックス・βストランド）の決め方。開いているすべての構造に効き、あとから読み込む構造にも使います。DSSP で再判定：複合体全体の座標から DSSP で判定し直します。ファイルの割り当て：ファイルに書かれた二次構造を使います（書かれていないときは表示ライブラリ NGL が座標から判定したもの）。カートゥーンの形のほか、二次構造の色分け、配列の二次構造、シカプロットの図のヘリックス・ストランドの名前にも効きます': 'How helices and β strands are assigned. It applies to every open structure and to those loaded later. Reassign with DSSP: DSSP run on the coordinates of the whole complex. As in the file: the secondary structure written in the file (where none is written, the one NGL assigns from the coordinates). Besides the cartoon, it decides the colouring by secondary structure, the secondary structure in the sequence strip and the helix and strand names in ShikaPlot figures', '構造ごとに異なる': '(differs between structures)',
   'ファイルに入っている水素原子の表示です（スティック・線・球の表示に効きます）。極性水素は N・O・S に結合した水素で、水素結合に関わります。相互作用の判定は変わりません': 'Hydrogen atoms in the file (sticks, lines and spheres). Polar hydrogens are those on N, O and S, which take part in hydrogen bonds. The interaction analysis is not changed',
   '下の表で Chain やリガンド・イオンの「表面」にチェックを入れると、表面を重ねて表示します。ここの設定は、この構造の表面すべてに共通です': 'Tick Surface for a chain, ligand or ion in the tables below to overlay a surface. These settings apply to every surface of this structure',
   '表の「表面」にチェックを入れた Chain・リガンドに表面を重ねます。': 'Surfaces are drawn on the chains and ligands ticked under Surface in the table.',
@@ -2026,6 +2026,8 @@ const EXACT = new Map(Object.entries({
   'タンパク質の主鎖原子（N・CA・C・O）どうし。ヘリックスやβシートの水素結合など': 'Between protein backbone atoms (N, CA, C, O), such as the hydrogen bonds of helices and β-sheets',
   '側鎖・核酸・リガンド・水・金属が関わるもの（主鎖とDNAリン酸の水素結合なども含む）': 'Those involving side chains, nucleic acids, ligands, water or metals (including hydrogen bonds between the backbone and DNA phosphates)',
 }));
+// the colouring lists dropped their "色: " prefix (the row names say colour): the same entries without it
+for (const [k, v] of [...EXACT]) if (k.startsWith('色: ') && v.startsWith('Colour: ') && !EXACT.has(k.slice(3))) EXACT.set(k.slice(3), v.slice(8).replace(/^(?!pLDDT)[a-z]/, c => c.toUpperCase()));
 const P = (re, f) => [re, f];
 const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベース': 'structure-based', '残基番号': 'residue numbers', '自動': 'auto'};
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
@@ -2183,7 +2185,7 @@ const PATTERNS = [
   P(/^開いている構造 (\d+) 個(?:とマップ (\d+) 個)?をすべて閉じます。色・選択・解析などの設定も消えます（必要ならセッションを保存してから閉じてください）。閉じてよいですか？$/, (m, n, k) => `Close all ${n} structure(s)${k ? ` and ${k} map(s)` : ''}? Colours, selections and analysis settings will be lost too (save a session first if you need them).`),
   P(/^(.+) を予測の信頼度（pLDDT）で色分けしました：(.+)$/, (m, n, b) => `${n} coloured by prediction confidence (pLDDT): ${b.replace(/ 以上（非常に高い）/, ' and above (very high)').replace(/（高い）/, ' (high)').replace(/（低い）/, ' (low)').replace(/ 未満（非常に低い）/, ' and below (very low)').replace(/・/g, ', ')}`),
   P(/^(.+) を Chain ごとの色に戻しました$/, (m, n) => `${n}: back to chain colours`),
-  P(/^(.+) だけを「(.+)」で塗りました（全構造をまとめて変えるときは上の「全構造：」）$/, (m, n, c) => `Coloured ${n} only: ${tr('色: ' + c).replace(/^Colour: /, '')} (to change every structure, use "All structures:" above)`),
+  P(/^(.+) だけを「(.+)」で塗りました（全部の構造をまとめて変えるときは上の「すべての構造の色」）$/, (m, n, c) => `Coloured ${n} only: ${tr('色: ' + c).replace(/^Colour: /, '')} (to change every structure, use "Colour of all structures" above)`),
   P(/^AlphaFold の予測構造 (.+?)(?:（(.+)）)?を読み込みました。予測の信頼度（pLDDT）で色分けしています（Chain の色に戻すには、Chain の表の「一括」の色ボタンを押します）$/, (m, n, d) => `Loaded the AlphaFold model ${n}${d ? ' (' + d + ')' : ''}, coloured by prediction confidence (pLDDT). To return to chain colours, use the colour button in the "All" row of the chain table`),
   P(/^AlphaFold の予測構造 (.+) を探しています…$/, (m, a) => `Looking for the AlphaFold model of ${a}…`),
   P(/^(.+) の予測構造は AlphaFold Database にありません（UniProt ID を確かめてください）$/, (m, a) => `No AlphaFold Database model for ${a} (check the UniProt ID)`),
@@ -3296,7 +3298,7 @@ async function loadStructure(src, o, srcInfo, pid, prepared, ssMode) {
   const copied = restoreCopiedTopology(c.structure, srcInfo?.copy);
   const ssOriginal = c.structure.residueStore.sstruc.slice(0, c.structure.residueCount);
   let ssDssp;
-  ssMode = ssMode || (copied ? 'input' : 'dssp');
+  ssMode = ssMode || (copied ? 'input' : ssPref);
   if (ssMode === 'dssp') {
     try {
       ssDssp = await calculateSecondaryStructure(c.structure);
@@ -3562,7 +3564,7 @@ function renderStructs() {
   try { idHelpSync(); } catch (e) {}
   stash();
   const panel = $('#chainPanel');
-  $('#ssAssignment').value = structs[active]?.ssMode || 'input';
+  ssUiSync();
   hUiSync();
   $('#chainHolder').appendChild(panel);          // park the panel before the list is rebuilt
   $('#structs').innerHTML = structs.map((st, i) => {
@@ -3601,30 +3603,49 @@ function renderActiveBar() {
   $('#activeDot').style.background = st && st.chains[0] ? st.chains[0].color : 'transparent';
   sel.title = st ? `${st.name}${st.comp.structure.title ? ' — ' + st.comp.structure.title : ''}` : '';
 }
-$('#ssAssignment').onchange = async e => {
-  const S = structs[active], field = e.target, mode = field.value;
-  if (!S?.ssOriginal || mode === S.ssMode) return;
-  field.disabled = true;
-  try {
-    if (mode === 'dssp') S.ssDssp ||= await calculateSecondaryStructure(S.comp.structure);
-    if (structs[active] !== S) return;
-    S.comp.structure.residueStore.sstruc.set(mode === 'dssp' ? S.ssDssp : S.ssOriginal);
-    S.ssMode = mode;
-    S.comp.rebuildRepresentations();
-    chains.forEach(chainReps);
-    drawGroups(S);
-    drawSym();
-    refreshChainColored();
-    buildSeq();
-    stash();
-  } catch (error) {
-    log('DSSP: ' + (error.message || error));
-    status('二次構造の再判定に失敗しました', true);
-  } finally {
-    field.value = structs[active]?.ssMode || 'input';
-    field.disabled = false;
+/* The assignment is one choice for every structure (set in the Display & export tab, beside the cartoon style), since
+   comparing structures assigned in different ways misleads. Each structure still keeps its own mode (sessions carry it),
+   and the list says "differs" when an old session brings mixed ones. Copies made with copyStructure keep the secondary
+   structure they were copied with, as DSSP on a part of a complex would differ from the whole. */
+var ssPref = (() => { try { return localStorage.getItem('pdv_ss_mode') === 'input' ? 'input' : 'dssp'; } catch (e) { return 'dssp'; } })();
+const ssOwn = S => S && S.comp && S.ssOriginal && !(S.structSrc && S.structSrc.copy);
+function ssUiSync() {
+  const f = $('#ssAssignment'); if (!f) return;
+  const ms = new Set(structs.filter(ssOwn).map(S => S.ssMode));
+  f.value = ms.size > 1 ? 'mixed' : ms.size === 1 ? [...ms][0] : ssPref;
+}
+async function setSsMode(mode) {
+  const field = $('#ssAssignment');
+  ssPref = mode === 'input' ? 'input' : 'dssp';
+  try { localStorage.setItem('pdv_ss_mode', ssPref); } catch (e) {}
+  const todo = structs.filter(S => ssOwn(S) && S.ssMode !== ssPref);
+  if (!todo.length) return ssUiSync();
+  if (field) field.disabled = true;
+  if (ssPref === 'dssp') status('二次構造を DSSP で判定しています…');
+  let failed = 0;
+  // DSSP first for all, so the structures are not switched while a calculation is still running
+  for (const S of todo) {
+    if (ssPref !== 'dssp' || S.ssDssp) continue;
+    try { S.ssDssp = await calculateSecondaryStructure(S.comp.structure); }
+    catch (error) { failed++; log('DSSP: ' + (error.message || error)); }
   }
-};
+  const back = active, tab = btab;
+  structs.forEach((S, i) => {
+    if (!todo.includes(S) || !structs.includes(S) || (ssPref === 'dssp' && !S.ssDssp)) return;
+    S.comp.structure.residueStore.sstruc.set(ssPref === 'dssp' ? S.ssDssp : S.ssOriginal);
+    S.ssMode = ssPref;
+    S.comp.rebuildRepresentations();
+    activate(i, true); chains.forEach(chainReps); drawGroups(S); try { drawSym(); } catch (e) {}
+  });
+  if (back >= 0 && structs[back]) activate(back, true);
+  btab = tab; bottomUpdate();
+  refreshChainColored(); buildSeq(); stash();
+  if (field) field.disabled = false;
+  ssUiSync();
+  if (failed) status('二次構造の再判定に失敗しました', true);
+  else status(ssPref === 'dssp' ? '二次構造を DSSP で判定し直しました（すべての構造）' : '二次構造をファイルの割り当てに戻しました（すべての構造）');
+}
+$('#ssAssignment').onchange = e => { if (e.target.value !== 'mixed') setSsMode(e.target.value); };
 $('#activeSel').onchange = e => { const i = +e.target.value; if (i !== active) { stOpen = false; activate(i); } };
 $('#structs').addEventListener('click', e => {
   if (e.target.closest('a')) return;               // external links open normally
@@ -6373,7 +6394,7 @@ function setStructColor(v) {
   applyColorValue(S, v);
   redrawColors(); renderSeq(); renderChains();
   try { if (lblPref.color === 'chain') lblStyle(); } catch (e) {}
-  status(`${S.name} だけを「${colorLabelJa(v).replace(/^色: /, '')}」で塗りました（全構造をまとめて変えるときは上の「全構造：」）`);
+  status(`${S.name} だけを「${colorLabelJa(v).replace(/^色: /, '')}」で塗りました（全部の構造をまとめて変えるときは上の「すべての構造の色」）`);
 }
 $('#stColor').onchange = e => setStructColor(e.target.value);
 

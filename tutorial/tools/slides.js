@@ -121,8 +121,8 @@ section(T('見る','Viewing'));
 // 11 colour by
 { const s=content(T('色分けを変える','Change the colour scheme')); const r=R('color');
   shot(s,{img:'color',crop:FULL,x:IX,y:IY,w:8.4,h:5.4,rects:r,boxes:[{key:'colorBy'},{key:'stColor'}],marks:[{n:1,key:'colorBy',side:'r'},{n:2,key:'stColor',side:'l'}]});
-  steps(s,EN?[{n:1,t:'Colour scheme for all structures',d:'Applies to every open structure. Shown: secondary structure (helix red, β strand sky blue).',h:1.3},{n:2,t:'Colour scheme per structure',d:'Inside "Open colours & style". Changes that structure only.',h:1.05}]
-   :[{n:1,t:'「全構造」の色分け',d:'開いている構造すべてに効きます。図は「二次構造」（ヘリックス赤・β ストランド水色）。',h:1.3},{n:2,t:'構造ごとの色分け',d:'「色・表示形式を開く」の中。その構造だけを変えます。',h:1.05}],9.3,IY,3.4,0.15);
+  steps(s,EN?[{n:1,t:'"Colour of all structures"',d:'Applies to every open structure. Shown: secondary structure (helix red, β strand sky blue).',h:1.3},{n:2,t:'"Colour of this structure"',d:'Inside "Open colours & style". Changes that structure only.',h:1.05}]
+   :[{n:1,t:'「すべての構造の色」',d:'開いている構造すべてに効きます。図は「二次構造」（ヘリックス赤・β ストランド水色）。',h:1.3},{n:2,t:'「この構造の色」',d:'「色・表示形式を開く」の中。その構造だけを変えます。',h:1.05}],9.3,IY,3.4,0.15);
   s.addText([{text:T('選べる色分け','Schemes'),options:{bold:true,fontSize:14,color:C.text2,breakLine:true}},{text:T('Chain ごと ／ N 末→C 末 ／ 二次構造 ／ アミノ酸の種類 ／ 電荷 ／ 極性','by chain / N→C / secondary structure / amino-acid type / charge / polarity'),options:{fontSize:13,color:C.text1}}],{x:9.3,y:4.2,w:3.4,h:1.2,valign:'top',margin:0,isTextBox:true,paraSpaceAfter:4});
   note(s,T('「Chain ごと」に戻すと，自分で決めた Chain の色に戻ります。','Going back to "by chain" brings back the chain colours you chose.'),9.3,5.75,3.4,1.1); }
 // 12 style / surface
