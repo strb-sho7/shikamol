@@ -711,7 +711,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
       <button class="pri" id="supRun">重ね合わせ</button>
       <button id="supUndo">元の位置に戻す</button>
     </div>
-    <div class="row"><button id="supAll">全構造をこの基準に一括で重ね合わせ</button></div>
+    <div class="row"><button id="supAll" title="構造の一覧でチェックを入れている（表示している）構造だけを、この基準に重ね合わせます。チェックを外した構造は動かしません">チェックした構造をこの基準に一括で重ね合わせ</button></div>
     <div id="morphBox" style="display:none;border-top:1px solid var(--line, #8884);margin:6px 0 4px;padding-top:4px">
       <div class="row"><b style="font-size:13px">モーフ</b><span class="small" id="morphWho" style="flex:1"></span></div>
       <div class="row"><button id="morphPlay" title="重ね合わせた構造を、基準の構造の形まで動かして戻します（くり返し）">▶ 再生</button><input type="range" id="morphT" min="0" max="1000" value="0" style="flex:1;min-width:0" title="左端：この構造　右端：基準の構造の形"><label class="small" title="片道にかける時間">片道 <input type="number" id="morphSec" value="2" min="0.5" max="20" step="0.5" style="width:3.6em"> 秒</label></div>
@@ -1892,7 +1892,9 @@ const EXACT = new Map(Object.entries({
   'この構造には結晶の格子・空間群の情報がありません（クライオEM・NMR構造など）': 'This structure has no unit cell / space group (cryo-EM, NMR, …)',
   '特定の相互作用なし': 'no specific interactions',
   '応答に密度データのブロックがありません': 'The response contains no density data block',
-  '全構造をこの基準に一括で重ね合わせ': 'Superpose all structures onto this reference',
+  'チェックした構造をこの基準に一括で重ね合わせ': 'Superpose the ticked structures onto this reference',
+  '構造の一覧でチェックを入れている（表示している）構造だけを、この基準に重ね合わせます。チェックを外した構造は動かしません': 'Superposes only the structures ticked (shown) in the structure list onto this reference. Unticked structures are not moved',
+  'チェックを入れた構造がありません（構造の一覧のチェックで選びます）': 'No structure is ticked (tick them in the structure list)',
   '色: Chainごと': 'Colour: by chain', '色: Chainごと（標準）': 'Colour: by chain (standard)', '色: Chainごと（Okabe-Ito・色覚配慮）': 'Colour: by chain (Okabe-Ito, colour-blind safe)',
   '色: Chainごと（パステル）': 'Colour: by chain (pastel)', '色: 全部グレー': 'Colour: all grey', '色: 構造ごとに異なる': 'Colour: (differs between structures)',
   '色覚の多様性に配慮した Okabe-Ito の8色': 'The eight Okabe-Ito colours, safe for colour-blind viewers',
@@ -2218,6 +2220,7 @@ const PATTERNS = [
   P(/^グラフ用にだけ対応付けた Chain（重ね合わせには不使用）\s+(.+)$/, (m, pairs) => `Chains paired for the plot only (not used for the superposition) · ${pairs.replace(/（(\d+) 残基）/g, ' ($1 residues)').replace(/、/g, ', ')}`),
   P(/^一括重ね合わせ（基準 (.+)）$/, (m, ref) => `Batch superposition (reference ${ref})`),
   P(/^一括重ね合わせ\s+成功 (\d+) 件／失敗 (\d+) 件$/, (m, ok, fail) => `Batch superposition · ${ok} succeeded / ${fail} failed`),
+  P(/^チェックなしで動かさなかった構造: (.+)$/, (m, l) => `Not moved (unticked): ${l.split('、').join(', ')}`),
   P(/^・(.+?): 失敗（(.+)）$/, (m, name, reason) => `· ${name}: Failed (${tr(reason)})`),
   P(/^・(.+?): (配列アライメント|構造ベース|残基番号)、RMSD (.+?) Å（(\d+)\/(\d+) Cα）、TM-score (.+?)、一致 (\d+)%$/, (m, a, me, r, n, N, tm, id) => `· ${a}: ${SUP_EN[me]}, RMSD ${r} Å (${n}/${N} Cα), TM-score ${tm}, identity ${id}%`),
   P(/^(.+) の全Chainを同じ色にしました（Chainごとの色は各行の色ボタンで変えられます）$/, (m, n) => `All chains of ${n} now have the same colour (change single chains with the colour button on each row)`),
@@ -4059,8 +4062,11 @@ $('#supAll').onclick = () => {
   const mode = $('#supMode').value, chR = $('#supRefCh').value, chMsel = $('#supMovCh').value;
   const results = [];
   let succeeded = 0;
-  for (let i = 0; i < structs.length; i++) {
-    if (i === refIdx) continue;
+  // Only the structures ticked (shown) in the list move, so a few can be fitted without touching the rest.
+  const picked = structs.map((S, i) => i).filter(i => i !== refIdx && structs[i].visible);
+  const skipped = structs.filter((S, i) => i !== refIdx && !S.visible).map(S => S.name);
+  if (!picked.length) return status('チェックを入れた構造がありません（構造の一覧のチェックで選びます）', true);
+  for (const i of picked) {
     activate(i);
     // Same moving chain where available, otherwise use all protein chains.
     const chM = chMsel !== '*' && chains.some(c => c.name === chMsel) ? chMsel : '*';
@@ -4078,6 +4084,7 @@ $('#supAll').onclick = () => {
   appendSupLine(info, `一括重ね合わせ（基準 ${ref.name}）`, true);
   const summary = `一括重ね合わせ　成功 ${succeeded} 件／失敗 ${failed} 件`;
   appendSupLine(info, summary);
+  if (skipped.length) appendSupLine(info, `チェックなしで動かさなかった構造: ${skipped.join('、')}`);
   for (const {name, r} of results) {
     if (typeof r === 'string') {
       appendSupLine(info, `・${name}: 失敗（${r}）`);
