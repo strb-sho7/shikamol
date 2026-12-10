@@ -3409,6 +3409,7 @@ function setStructVisible(i, on) {
   if (linkOn && lastFocus && i !== active) focusOn(lastFocus, false);   // linked display follows which structures are shown
   renderSeq();
   spotRefresh();
+  renderSup();     // the superposition lists mark hidden structures; the checkbox alone does not redraw them
 }
 let stOpen = false;  // is the colour/style panel open under the active structure? (only the ▸/▾ button opens it)
 const entryLinks = id => {
