@@ -723,7 +723,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div id="morphBox" style="display:none;border-top:1px solid var(--line, #8884);margin:6px 0 4px;padding-top:4px">
       <div class="row"><b style="font-size:13px">モーフ</b><span class="small" id="morphWho" style="flex:1"></span></div>
       <div class="row"><button id="morphPlay" title="重ね合わせた構造を、基準の構造の形まで動かして戻します（くり返し）">▶ 再生</button><input type="range" id="morphT" min="0" max="1000" value="0" style="flex:1;min-width:0" title="左端：この構造　右端：基準の構造の形"><label class="small" title="片道にかける時間">片道 <input type="number" id="morphSec" value="2" min="0.5" max="20" step="0.5" style="width:3.6em"> 秒</label></div>
-      <div class="row"><label class="small" title="動かしているあいだ、基準の構造を隠します（終了すると元に戻します）"><input type="checkbox" id="morphHide" checked> 基準を隠す</label><label class="small" id="morphAllL" title="重ね合わせに使わなかった Chain も、対応する Chain の位置まで動かします。オフのときは、その場に残ります"><input type="checkbox" id="morphAll"> ほかの Chain も動かす</label><label class="small" id="morphFadeL" title="片方の構造にしかないリガンドやイオン（アポとホロの違い）を、動きに合わせて薄くして消し、基準にしかないものは基準を隠しているあいだ、だんだん現れるように描きます。結合や解離の道筋を示すものではありません"><input type="checkbox" id="morphFade" checked> 相手のないリガンドを薄くする</label><label class="small" id="morphSlideL" title="薄くするのに加えて、ポケットのいちばん開けた方向へまっすぐ出ていく（基準にしかないものは入ってくる）ように描きます。向きは形から機械的に選んだ模式的な表現で、実際の結合・解離の道筋ではありません。途中でタンパク質と重なることがあります"><input type="checkbox" id="morphSlide"> 外から移動させる（模式的）</label></div>
+      <div class="row"><label class="small" title="動かしているあいだ、基準の構造を隠します（終了すると元に戻します）"><input type="checkbox" id="morphHide" checked> 基準を隠す</label><label class="small" id="morphAllL" title="重ね合わせに使わなかった Chain も、対応する Chain の位置まで動かします。オフのときは、その場に残ります"><input type="checkbox" id="morphAll"> ほかの Chain も動かす</label><label class="small" id="morphFadeL" title="片方の構造にしかないリガンドやイオン（アポとホロの違い）と、片方でしかモデルされていない Chain の末端を、動きに合わせて薄くして消し、基準にしかないものは基準を隠しているあいだ、だんだん現れるように描きます。結合や解離の道筋を示すものではありません"><input type="checkbox" id="morphFade" checked> 相手のないリガンドや末端を薄くする</label><label class="small" id="morphSlideL" title="薄くするのに加えて、ポケットのいちばん開けた方向へまっすぐ出ていく（基準にしかないものは入ってくる）ように描きます。向きは形から機械的に選んだ模式的な表現で、実際の結合・解離の道筋ではありません。途中でタンパク質と重なることがあります"><input type="checkbox" id="morphSlide"> 外から移動させる（模式的）</label></div>
       <div class="row"><button id="morphRec" title="今の画面（向き・表示）のまま、往復 1 回を録画して動画ファイルに保存します。大きさとラベルは、結果パネルの「シーン」タブの動画の設定に従います（Esc で中止）">● 往復 1 回を録画</button><button id="morphScn" title="今の画面（向き・表示）のシーンと、その画面のまま構造を基準の形へ動かすモーフのシーンを、続けて追加します。動画は結果パネルの「シーン」タブで書き出します">＋ シーンに追加</button><button id="morphEnd" title="元の座標に戻して、モーフを終わります">終了</button></div>
       <div class="small">途中の形は 2 つの構造から補間したもので、実験で得た構造ではありません。</div>
     </div>
@@ -1389,10 +1389,10 @@ const EXACT = new Map(Object.entries({
   "モーフのシーンを飛ばしました（構造の重ね合わせがありません）": "Morph scene skipped (the structure is not superposed)",
   "回転やモーフだけでは始められません。最初に表示のシーンを1つ入れてください": "A video cannot start with only rotations or morphs. Put a display scene first",
   "ほかの Chain も動かす": "Move the other chains too",
-  "相手のないリガンドを薄くする": "Fade ligands without a partner",
+  "相手のないリガンドや末端を薄くする": "Fade ligands and chain ends without a partner",
   "外から移動させる（模式的）": "Slide them in and out (schematic)",
   "薄くするのに加えて、ポケットのいちばん開けた方向へまっすぐ出ていく（基準にしかないものは入ってくる）ように描きます。向きは形から機械的に選んだ模式的な表現で、実際の結合・解離の道筋ではありません。途中でタンパク質と重なることがあります": "Besides fading, they leave straight along the most open direction of the pocket (those only the reference has come in). The direction is chosen from the shape alone: a schematic picture, not a real path of binding or release. They may pass through the protein on the way",
-  "片方の構造にしかないリガンドやイオン（アポとホロの違い）を、動きに合わせて薄くして消し、基準にしかないものは基準を隠しているあいだ、だんだん現れるように描きます。結合や解離の道筋を示すものではありません": "Ligands and ions that only one of the two structures has (apo against holo) fade out with the motion, and those only the reference has fade in while the reference is hidden. This does not show a path of binding or release",
+  "片方の構造にしかないリガンドやイオン（アポとホロの違い）と、片方でしかモデルされていない Chain の末端を、動きに合わせて薄くして消し、基準にしかないものは基準を隠しているあいだ、だんだん現れるように描きます。結合や解離の道筋を示すものではありません": "Ligands and ions that only one of the two structures has (apo against holo), and chain ends modelled in one of them only, fade out with the motion, and those only the reference has fade in while the reference is hidden. This does not show a path of binding or release",
   "重ね合わせに使わなかった Chain も、対応する Chain の位置まで動かします。オフのときは、その場に残ります": "Chains not used for the superposition also go to the place of their partner chain. When off, they stay where they are",
   "モーフ": "Morph",
   "▶ 再生": "▶ Play",
@@ -4459,6 +4459,32 @@ function morphBuild(S) {
   const conF = [];
   for (let k = 0; k < con.length; k += 5) if (!same[con[k]] || !same[con[k + 1]]) conF.push(con[k], con[k + 1], con[k + 2], con[k + 3], con[k + 4]);
   soloA = soloA.filter(x => am[x.i] >= 0);          // one in a chain that stays where it is is not part of the morph
+  /* Chain ends only one structure has (modelled further in one crystal): they have nowhere to go, and led by the last
+     paired residue they swung about. They are handed to morphFade like the ligands: each end is {sel: its residues,
+     tsel: those and a few paired ones next to them, so that the ribbon copy joins the chain and is long enough to draw}. */
+  {
+    const rsel = r => `(${r.resno}${r.inscode ? '^' + r.inscode : ''}${r.chainname ? ':' + r.chainname : ''} and [${r.resname}])`;
+    const ends = (st, rp, paired) => {
+      const by = new Map(), out = [];
+      st.eachResidue(r => { if (r.isPolymer() && !(r.modelIndex > 0)) { let l = by.get(r.chainname); if (!l) by.set(r.chainname, l = []); l.push(r.index); } });
+      by.forEach(l => {
+        const f = l.findIndex(paired); if (f < 0) return;
+        let e = l.length - 1; while (!paired(l[e])) e--;
+        [[l.slice(0, f), l.slice(f, f + 4)], [l.slice(e + 1), l.slice(Math.max(f, e - 3), e + 1)]].forEach(([seg, nb]) => {
+          if (!seg.length) return;
+          const keep = Math.max(1, 4 - seg.length), join = nb === undefined ? [] : (seg[0] < nb[0] ? nb.slice(0, keep) : nb.slice(-keep));
+          const sel = [], tsel = []; let lo = Infinity, hi = 0;
+          seg.forEach(ri => { rp.index = ri; sel.push(rsel(rp)); lo = Math.min(lo, rp.atomOffset); hi = Math.max(hi, rp.atomOffset + rp.atomCount); });
+          join.forEach(ri => { rp.index = ri; tsel.push(rsel(rp)); });
+          out.push({term: true, ri: seg[0], i: lo, n: hi - lo, c: [0, 0, 0], sel: '(' + sel.join(' or ') + ')', tsel: '(' + sel.concat(tsel).join(' or ') + ')'});
+        });
+      });
+      return out;
+    };
+    const pairedA = ri => { ra.index = ri; for (let i = ra.atomOffset, e = ra.atomOffset + ra.atomCount; i < e; i++) if (same[i]) return true; return false; };
+    soloA = soloA.concat(ends(sa, ra, pairedA).filter(x => am[x.i] >= 0));
+    soloB = soloB.concat(ends(sb, rb, ri => refGot.has(ri)));
+  }
   return {ref, a, b, soloA, soloB, mot: new Float64Array(mot), am, res, brk, con: new Float64Array(con), conF: new Float64Array(conF), n: S.supDev.rows.filter(r => r.ai >= 0 && done[r.ai] && same[r.ai]).length, nNuc, nLig, nAtoms};
 }
 function morphUi() {
@@ -4503,7 +4529,10 @@ function morphBegin(S = structs[active], scene) {
    structure are drawn by copies of the representations that show them, which fade out with t (the originals leave them
    out meanwhile, st.__fade), and those of the reference by a component of their own, which fades in while the reference
    itself is hidden. No path of binding or release is meant. */
+const MORPH_TRACE = new Set(['cartoon', 'ribbon', 'tube', 'trace', 'backbone', 'rope', 'base']);
 function morphFadeOff() {
+  (mo.cut || []).forEach(([r, base]) => { try { r.setSelection(base); } catch (e) {} });
+  mo.cut = null;
   (mo.tw || []).forEach(([c, r]) => { try { c.removeRepresentation(r); } catch (e) {} });
   (mo.ghost || []).forEach(x => { try { stage.removeComponent(x.g); } catch (e) {} });
   mo.tw = null; mo.ghost = null; mo.slide = null;
@@ -4517,13 +4546,19 @@ function morphFadeOn() {
   const copy = (from, into, list, extra) => {
     const out = [];
     from.reprList.slice().forEach(r => {
-      if (r.__morph || !r.repr || !H_TYPES.has(r.repr.type) || r.visible === false) return;
+      if (r.__morph || !r.repr || r.visible === false) return;
+      const trace = MORPH_TRACE.has(r.repr.type);            // ribbons: for chain ends only
+      if (!trace && !H_TYPES.has(r.repr.type)) return;
       // (the copy is told to be visible: under a hidden reference the parameters read back say it is not)
       let set = null; try { set = r.repr.structureView.atomSet; } catch (e) {}
-      const hit = set ? list.filter(x => set.isSet(x.i)) : []; if (!hit.length) return;
-      const own = hit.map(x => x.sel).join(' or '), base = r.__hBase;
+      const has = x => { if (!x.term) return set.isSet(x.i); for (let i = x.i; i < x.i + x.n; i++) if (set.isSet(i)) return true; return false; };
+      const hit = set ? list.filter(x => (!trace || x.term) && has(x)) : []; if (!hit.length) return;
+      const own = hit.map(x => trace && r.repr.type !== 'base' ? x.tsel : x.sel).join(' or ');   // base sticks need no neighbours
+      let base = r.__hBase; if (trace) { try { base = r.repr.selection.string; } catch (e) { return; } }
       let q; try { q = into.addRepresentation(r.repr.type, {...r.repr.getParameters(), visible: true, ...extra, sele: base ? `(${base}) and (${own})` : own}); } catch (e) { return; }
       q.__morph = true; q.__hSet = null;         // not to be cut out by st.__fade like the others
+      // the ribbon itself stops where the copy takes over (ribbons are not cut by st.__fade); put back by morphFadeOff
+      if (trace && from === into) { try { r.setSelection(`(${base || '*'}) and not (${hit.map(x => x.sel).join(' or ')})`); mo.cut.push([r, base]); } catch (e) {} }
       out.push([into, q]); hit.forEach(x => { x.shown = true; });
     });
     return out;
@@ -4554,23 +4589,25 @@ function morphFadeOn() {
     }
     return best;
   };
-  mo.tw = [];
+  mo.tw = []; mo.cut = [];
   if (mo.soloA && mo.soloA.length) {
     mo.soloA.forEach(x => { x.shown = false; });
     mo.tw = copy(S.comp, S.comp, mo.soloA, {});
     const st = S.comp.structure, sel = mo.soloA.filter(x => x.shown).map(x => x.sel).join(' or ');
     if (sel) { st.__fade = sel; mo.fadeSt = st; hRefresh(st); }
-    if (slide) { const a = mo.a; mo.slide = groups(mo.soloA.filter(x => x.shown)).map(g => ({g, d: wayOut(g, st, (i, k) => a[3 * i + k])})); }
+    if (slide) { const a = mo.a; mo.slide = groups(mo.soloA.filter(x => x.shown && !x.term)).map(g => ({g, d: wayOut(g, st, (i, k) => a[3 * i + k])})); }
   }
   if (mo.soloB && mo.soloB.length && mo.ref && mo.ref.comp) {
     const sb = mo.ref.comp.structure, ap = sb.getAtomProxy(), xyz = (i, k) => { ap.index = i; return k === 0 ? ap.x : k === 1 ? ap.y : ap.z; };
     mo.ghost = [];
-    (slide ? groups(mo.soloB) : [mo.soloB]).forEach(grp => {
+    const ligB = mo.soloB.filter(x => !x.term), endB = mo.soloB.filter(x => x.term);
+    (slide ? groups(ligB) : [ligB]).concat([endB]).forEach(grp => {
+      if (!grp.length) return;
       const g = stage.addComponentFromObject(sb, {name: 'morph'});
       hWrap(g); g.dispose = symSafeDispose;      // the structure belongs to the reference's component
       g.setVisibility(false);
       const reps = copy(mo.ref.comp, g, grp, {disablePicking: true});
-      if (reps.length) mo.ghost.push({g, reps, d: slide ? wayOut(grp, sb, xyz) : null}); else { try { stage.removeComponent(g); } catch (e) {} }
+      if (reps.length) mo.ghost.push({g, reps, d: slide && grp !== endB ? wayOut(grp, sb, xyz) : null}); else { try { stage.removeComponent(g); } catch (e) {} }
     });
   }
   morphFadeSet(mo.t || 0);
