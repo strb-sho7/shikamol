@@ -11759,6 +11759,8 @@ var btab = 'seq', ixHas = 0, ixKey = '', seqTouch = 0, fOpenSet = null;
 const fOpen = () => fOpenSet !== null ? fOpenSet : $('#bpane').clientWidth >= 640 || innerWidth >= 640;
 function mmNow() { try { return !!mm; } catch (e) { return false; } }
 function nMeas() { try { return measHere().length; } catch (e) { return 0; } }
+/* the count on a results-panel tab, in brackets so it does not read as part of the name; full-width in Japanese */
+function tabN(n, zero) { return n || zero ? (LANG === 'en' ? ` (${n})` : `（${n}）`) : ''; }
 function bottomUpdate() {
   try { ixBtnSync(); } catch (e) {}
   try { cellInfoSync(); } catch (e) {}
@@ -11797,7 +11799,7 @@ function bottomUpdate() {
   $('#opane').style.display = any && eff === 'log' ? 'block' : 'none';
   $('#npane').style.display = any && eff === 'note' ? 'block' : 'none';
   $('#btabs button[data-b=note]').style.display = nNo ? '' : 'none';
-  $('#btNoN').textContent = nNo ? ` ${nNo}` : '';
+  $('#btNoN').textContent = tabN(nNo);
   if (any && eff === 'note') try { noteRender(); } catch (e) { log('構造の注意: ' + (e.message || e)); }
   $('#tpane').style.display = any && eff === 'txt' ? 'flex' : 'none';
   $('#mpane').style.display = any && eff === 'meas' ? 'block' : 'none';
@@ -11806,12 +11808,12 @@ function bottomUpdate() {
   if (any && eff === 'dev') try { devRender(); } catch (e) { log('残基ごとのずれ: ' + (e.message || e)); }
   $('#spane').style.display = any && eff === 'scn' ? 'block' : 'none';
   $('#btabs button[data-b=scn]').style.display = nSc ? '' : 'none';
-  $('#btScN').textContent = nSc ? ` ${nSc}` : '';
+  $('#btScN').textContent = tabN(nSc);
   $('#upane').style.display = any && eff === 'mut' ? 'block' : 'none';
   $('#upMm').style.display = hasMm ? 'block' : 'none'; $('#upMut').style.display = hasMutR ? 'block' : 'none'; $('#upMut').classList.toggle('sep', hasMm);
   $('#btabs button[data-b=mut]').style.display = hasMut ? '' : 'none';
   $('#btabs button[data-b=meas]').style.display = nMe ? '' : 'none';
-  $('#btMeN').textContent = nMe ? ` ${nMe}` : '';
+  $('#btMeN').textContent = tabN(nMe);
   if (eff === 'log') { const o = $('#opane'); o.scrollTop = o.scrollHeight; }
   if (mobOn) {
     const p = eff.startsWith('p-'), sd = $('#side'), wasP = sd.style.display === 'block';
@@ -11824,8 +11826,8 @@ function bottomUpdate() {
   });
   btabsEdges(true);
   const ng = structs.reduce((a, S) => a + (S && S.groups ? S.groups.length : 0), 0);
-  $('#btGrN').textContent = ng ? ` ${ng}` : '';
-  $('#btIxN').textContent = hasIx ? ` ${ixHas}` : lastFocus && lastFocus.length && $('#focusIx').checked ? ' 0' : '';
+  $('#btGrN').textContent = tabN(ng);
+  $('#btIxN').textContent = hasIx ? tabN(ixHas) : lastFocus && lastFocus.length && $('#focusIx').checked ? tabN(0, true) : '';
   try { txtRender(); } catch (e) {}
   if ((was === 'block') !== any) stage.handleResize();
 }
@@ -15709,7 +15711,7 @@ function renderScenes() {
     + `<button class="del" data-k="del" title="このシーンを消します">×</button></div>` + (i === sceneTime ? sceneTimeEditor(i) : '')).join('');
   const tot = $('#vidTotal'); if (tot) tot.textContent = vidList().length ? `合計 約 ${+vidTotal().toFixed(1)} 秒` : '';
   const inp = box.querySelector('input[data-k=name]'); if (inp) { inp.focus(); inp.select(); }
-  const bt = $('#btScN'); if (bt) bt.textContent = scenes.length ? ` ${scenes.length}` : '';
+  const bt = $('#btScN'); if (bt) bt.textContent = tabN(scenes.length);
 }
 function sceneRename(inp, keep) {
   const i = +inp.closest('.scn').dataset.i, v = inp.value.trim();
