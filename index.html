@@ -3839,6 +3839,7 @@ function positionsOf(st) { const arr = new Float32Array(st.atomCount * 3); let i
 function setPositions(S, arr) {
   const c = S.comp;
   c.structure.updatePosition(arr);
+  if (mo.S !== S) pinFollow(S);      // during a morph the pinned lines are hidden instead (morphSet)
   // Buffer representations do not rebuild from NGL's updated atom positions.
   for (const ch of S.chains) {
     ch.reps = ch.reps.map(r => {
@@ -4611,6 +4612,7 @@ function morphSet(t) {
   /* the sticks of clicked residues are representations and move along; the dashed interaction lines are a fixed
      drawing, so they are hidden while the atoms are away from where the lines were made */
   { const fs = S === structs[active] ? focusShape : S.focusShape; if (fs) fs.setVisibility(t === 0 && S.visible !== false); }
+  (S.pins || []).forEach(p => { if (p.shape) p.shape.setVisibility(t === 0 && p.on && S.visible !== false); });
   setPositions(S, c);
   morphLabels(S, c);
   morphFadeSet(t);
@@ -4641,6 +4643,7 @@ function morphEnd() {
   if (structs.includes(S)) {
     if (mo.t !== 0) { setPositions(S, mo.a); morphLabels(S, mo.a); try { measRefresh(); } catch (e) {} }
     { const fs = S === structs[active] ? focusShape : S.focusShape; if (fs) fs.setVisibility(S.visible !== false); }
+    (S.pins || []).forEach(p => { if (p.shape) p.shape.setVisibility(p.on && S.visible !== false); });
     S.notes = (S.notes || []).filter(n => !n.morph);
     try { vnoteUpdate(); } catch (e) {}
   }
@@ -11584,7 +11587,8 @@ function pinView() {
   if (!S || !comp || !lastFocus || !lastFocus.length) return;
   const id = ++pinSeq, src = 'pin' + id;
   const p = {id, src, name: selLabel(lastFocus, 3), on: true, reps: focusReps, shape: focusShape,
-    idx: focusShownIdx.slice(), items: focusItems.filter(it => itemShown(it) && !it._hid), lab: [], link: linkDrawn};
+    idx: focusShownIdx.slice(), items: focusItems.filter(it => itemShown(it) && !it._hid), lab: [], link: linkDrawn, dist: $('#focusDist').checked};
+  p.ref = pinRef(S, p.idx);
   focusReps = []; focusShape = null; linkDrawn = []; linkSums = [];
   // the labels move over with their dragged places
   const L = comp.lblId && lblSets.get('focus|' + comp.lblId);
@@ -11593,6 +11597,37 @@ function pinView() {
   unfocus();
   renderGroups();
   status(`「${p.name}」の表示を固定しました。続けて別の残基を選べます（結果パネルの「選択の履歴と保存」で隠す・外す）`);
+}
+/* The sticks are representations and move with the atoms; the dashed lines are a fixed drawing and the labels keep the
+   place they were made at. When the structure is moved rigidly (superposition, undoing it), the motion is read from the
+   pinned atoms (p.ref: where they were) and applied to the lines (ring centres have no atom of their own) and labels. */
+function pinRef(S, idx) {
+  const ap = S.comp.structure.getAtomProxy(), step = Math.max(1, Math.floor(idx.length / 60));
+  const r = [];
+  for (let k = 0; k < idx.length; k += step) { ap.index = idx[k]; r.push([idx[k], ap.x, ap.y, ap.z]); }
+  return r;
+}
+/* the motion of the pinned atoms since p.ref was taken (null when they have not moved); p.ref is brought up to date */
+function pinMotion(S, p) {
+  if (!p.ref || p.ref.length < 3) return null;
+  const ap = S.comp.structure.getAtomProxy();
+  const P = p.ref.map(r => r.slice(1)), Q = p.ref.map(r => { ap.index = r[0]; return [ap.x, ap.y, ap.z]; });
+  p.ref = Q.map((q, k) => [p.ref[k][0], ...q]);
+  if (P.every((v, k) => Math.hypot(v[0] - Q[k][0], v[1] - Q[k][1], v[2] - Q[k][2]) < 1e-3)) return null;
+  const rt = fitRT(P, Q);
+  return o => { if (o) { const q = applyRT(rt, [o.x, o.y, o.z]); o.x = q[0]; o.y = q[1]; o.z = q[2]; } };
+}
+function pinFollow(S) {
+  if (!S || !S.pins || !S.pins.length) return;
+  S.pins.forEach(p => {
+    const mv = pinMotion(S, p); if (!mv) return;
+    p.items.forEach(it => { mv(it.a); mv(it.b); mv(it.w); });
+    if (p.shape) { try { stage.removeComponent(p.shape); } catch (e) {} p.shape = null; }
+    if (p.items.length) { p.shape = lineShape(p.items, p.dist); if (p.shape && !(p.on && S.visible !== false)) p.shape.setVisibility(false); }
+    const L = S.comp.lblId && lblSets.get(p.src + '|' + S.comp.lblId);
+    if (L) L.items.forEach(mv);
+  });
+  try { lblFrame(); } catch (e) {}
 }
 function pinShow(S, p, on) {
   p.on = on;
@@ -11609,7 +11644,7 @@ function pinDrop(S, p) {
   setLabelSet(p.src, S.comp, []);
   S.pins = (S.pins || []).filter(x => x !== p);
 }
-const pinToJSON = S => (S.pins || []).map(p => ({name: p.name, on: p.on, idx: p.idx, lab: p.lab,
+const pinToJSON = S => (S.pins || []).map(p => ({name: p.name, on: p.on, idx: p.idx, lab: p.lab, dist: !!p.dist, ref: p.ref,
   items: p.items.map(it => JSON.parse(JSON.stringify(it, (k, v) => k === 'el' ? undefined : v)))}));
 /* from a session: drawn with the session's click display settings, which were saved with it */
 function pinRestore(S, list) {
@@ -11618,14 +11653,19 @@ function pinRestore(S, list) {
     const id = ++pinSeq, src = 'pin' + id, n = S.comp.structure.atomCount;
     const idx = q.idx.filter(i => Number.isInteger(i) && i >= 0 && i < n);
     const items = Array.isArray(q.items) ? q.items.filter(it => it && it.a && it.b && IT[it.t]) : [];
-    const p = {id, src, name: String(q.name || ''), on: true, reps: [], shape: null, idx, items, lab: [], link: []};
+    const p = {id, src, name: String(q.name || ''), on: true, reps: [], shape: null, idx, items, lab: [], link: [], dist: q.dist !== undefined ? !!q.dist : $('#focusDist').checked};
+    // the lines were saved where the atoms were then; bring them to where the atoms are now
+    p.ref = Array.isArray(q.ref) ? q.ref.filter(r => Array.isArray(r) && r.length === 4 && Number.isInteger(r[0]) && r[0] >= 0 && r[0] < n) : [];
+    const mv = pinMotion(S, p);
+    if (mv) items.forEach(it => { mv(it.a); mv(it.b); mv(it.w); });
+    p.ref = pinRef(S, idx);
     withComp(S, () => {
       const ap = S.comp.structure.getAtomProxy();
       const draw = stickTrimOn() ? idx.filter(i => !stickHide(ap, i)) : idx;
       if (draw.length) p.reps = focusDraw(draw);
       if (stickTrimOn()) { const extra = trimBack(items, idx, ap); if (extra.length) p.reps.push(...focusDraw(extra)); }
     });
-    if (items.length) p.shape = lineShape(items, $('#focusDist').checked);
+    if (items.length) p.shape = lineShape(items, p.dist);
     p.lab = Array.isArray(q.lab) ? q.lab.filter(i => Number.isInteger(i) && i >= 0 && i < n) : [];
     if (p.lab.length) setLabelSet(src, S.comp, p.lab);
     (S.pins = S.pins || []).push(p);
