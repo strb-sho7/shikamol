@@ -178,7 +178,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 #hoverTip{position:fixed;display:none;z-index:9999;pointer-events:none;background:rgba(16,19,24,.9);color:#e8eaee;border:1px solid #3a414e;border-radius:6px;padding:3px 8px;font-size:12px;white-space:nowrap;box-shadow:0 2px 8px #0006}
 #linkBtn.on,#keepBtn.on{background:#2f5d8a;color:#fff;border-color:#4a86c2}
 .frow{display:flex;align-items:center;gap:8px;margin:5px 0}
-#critBox .frow>.fl{flex-basis:10.5em;display:block}#critBox .frow>.fl small{display:block;padding-left:34px}#critBox .frow>.fl>.dot{margin:0 5px 0 4px;vertical-align:-1px}
+#critBox .frow>.fl{flex-basis:9.5em;display:block}#critBox .frow>.fl small{display:block;padding-left:34px}#critBox .frow>.fl>.dot{margin:0 5px 0 4px;vertical-align:-1px}
 #critBox .ift{margin:0;vertical-align:-2px}#critBox .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
 #critBox .ifn{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums;min-width:2em;text-align:right;color:var(--ink,#e8eaee)}
 .frow>.fl{flex:0 0 6.6em;font-size:12px;line-height:1.25;color:var(--mute,#9aa3ad)}
@@ -712,11 +712,11 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="row" id="globalTools" style="display:none" title="この行の操作は、開いているすべての構造に効きます">
     <span class="small">すべての構造の色</span>
     <select id="colorBy" style="flex:1;min-width:0" title="開いているすべての構造の色分けをまとめて変えます。構造ごとに変えるときは、下の構造パネルの「色・表示形式」で選びます"><option value="mixed" hidden>構造ごとに異なる</option><option value="chain">Chainごと（標準）</option><option value="chain-okabe" title="色覚の多様性に配慮した Okabe-Ito の8色">Chainごと（Okabe-Ito・色覚配慮）</option><option value="chain-pastel">Chainごと（パステル）</option><option value="chain-gray">全部グレー</option><option value="struct">構造ごとに単色</option><option value="rainbowcb" title="色覚の多様性に配慮した配色（viridis）">N末→C末（紫→緑→黄）</option><option value="aatype" title="アミノ酸を性質の種類ごとに塗ります（疎水性・芳香族・正電荷・負電荷・極性・Cys・Gly・Pro）">アミノ酸の種類</option><option value="charge" title="正電荷（Lys・Arg）を青、負電荷（Asp・Glu）を赤、His を水色（側鎖の pKa が約 6 で、環境によって正電荷をもつため）、それ以外を灰色で塗ります">電荷（＋青・−赤）</option><option value="chargex" title="電荷の色分けに加えて、Cys を黄色で塗ります（Zn フィンガー・Fe-S クラスター・ジスルフィド結合を見つけやすくするため）">電荷＋His・Cys</option><option value="hydro" title="非極性（疎水性）を橙、極性（親水性）を青緑で塗ります">極性（疎水性・親水性）</option><option value="ss" title="ヘリックス（αヘリックス・3₁₀ヘリックス）を赤、βストランドを水色、それ以外を薄い灰色で塗ります。二次構造の判定方法は「表示・出力」タブのカートゥーンの「二次構造の判定」で切り替えられます">二次構造（ヘリックス赤・β水色）</option><option value="plddt" title="AlphaFold などの予測構造の信頼度。B 因子の欄に入っている値で、AlphaFold Database と同じ4段階の色で塗ります（ColabFold などで予測した手元のファイルにも使えます）">pLDDT（予測の信頼度）</option><option value="dev" hidden title="重ね合わせたあとの、相手の残基との Cα 間距離で塗ります（結果パネルの「重ね合わせ結果」タブで切り替え）">重ね合わせのずれ（青→白→赤）</option></select>
-    <button id="closeAll" style="flex:none" title="開いている構造とマップをすべて閉じます（確認が出ます）">すべて閉じる</button>
   </div>
   <div id="structs"></div>
-  <div class="row" id="structTools" style="display:none">
-    <span class="small">クリックした構造が編集対象（下のChain・相互作用・対称分子の設定はその構造に効きます）</span>
+  <div class="row" id="structTools" style="display:none;align-items:flex-start">
+    <span class="small" id="structHint" style="flex:1">クリックした構造が編集対象です（カードの中の設定と、「解析」タブの相互作用・対称分子などがその構造に効きます）</span>
+    <button id="closeAll" style="flex:none" title="開いている構造とマップをすべて閉じます（確認が出ます）">すべて閉じる</button>
   </div>
   <div id="supBox" class="card" style="display:none">
     <h3 style="margin-top:2px">重ね合わせ（Cα）</h3>
@@ -787,15 +787,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </div>
   </div>
 
-  </div>
-
-  <div class="tabpane" data-tab="ana">
-  <div id="measBox"><h2>測定（距離・角度・二面角・分子の寸法） <span class="small" id="measCount"></span></h2>
-    <div class="dshort1">右上の「📏 測定」を押して原子を順にタップします。結果は結果パネルの「測定」タブに並びます。</div><details class="ddet"><summary>詳しく</summary><div class="small">測るもの（距離＝2原子・角度＝3原子・二面角＝4原子）は、測定中に「📏 測定」の左に出る欄で選びます。原子をはっきり選ぶには、スティック表示の部分をタップしてください（カートゥーンをタップすると Cα になります）。「測定」タブでは、1件ずつ隠す・消す、一覧のコピーができます。</div></details>
-  <div class="frow" style="margin-top:6px"><span class="fl">分子の寸法</span><select id="dimTarget" title="寸法（最大径と主軸方向の長さ）を測って分子表示画面に表示する対象"><option value="-">表示しない</option></select></div>
-  <div class="small" id="dimInfo"></div>
-  <div class="frow"><span class="fl">スケールバー</span><label title="画面の右下に、拡大率に合わせた長さ（Å）の目盛りを出します。論文用の画像にも入ります。正確なのは平行投影のときで、透視投影では画面中心の奥行きでの目安です"><input type="checkbox" id="scaleOn"> 表示する</label></div>
-  </div>
+  <!-- display of a typed selection: it adds to the look of the active structure, so it sits with the structure, not in the analysis tab -->
   <h2>選択範囲を追加表示</h2>
   <div class="row">
     <input type="text" id="seleTxt" placeholder="例 45-60:A ／ ARG and :B ／ 10:C">
@@ -808,6 +800,16 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </div>
   <div id="extras"></div>
   <div class="small">選択式はNGL形式: <kbd>:A</kbd> Chain, <kbd>10-20</kbd> 残基番号, <kbd>LYS</kbd> 残基名, <kbd>.CA</kbd> 原子名, <kbd>and / or / not</kbd></div>
+
+  </div>
+
+  <div class="tabpane" data-tab="ana">
+  <div id="measBox"><h2>測定（距離・角度・二面角・分子の寸法） <span class="small" id="measCount"></span></h2>
+    <div class="dshort1">右上の「📏 測定」を押して原子を順にタップします。結果は結果パネルの「測定」タブに並びます。</div><details class="ddet"><summary>詳しく</summary><div class="small">測るもの（距離＝2原子・角度＝3原子・二面角＝4原子）は、測定中に「📏 測定」の左に出る欄で選びます。原子をはっきり選ぶには、スティック表示の部分をタップしてください（カートゥーンをタップすると Cα になります）。「測定」タブでは、1件ずつ隠す・消す、一覧のコピーができます。</div></details>
+  <div class="frow" style="margin-top:6px"><span class="fl">分子の寸法</span><select id="dimTarget" title="寸法（最大径と主軸方向の長さ）を測って分子表示画面に表示する対象"><option value="-">表示しない</option></select></div>
+  <div class="small" id="dimInfo"></div>
+  <div class="frow"><span class="fl">スケールバー</span><label title="画面の右下に、拡大率に合わせた長さ（Å）の目盛りを出します。論文用の画像にも入ります。正確なのは平行投影のときで、透視投影では画面中心の奥行きでの目安です"><input type="checkbox" id="scaleOn"> 表示する</label></div>
+  </div>
 
   <h2>対称分子（結晶） <span class="small an"></span></h2>
   <div class="card" id="symCard">
@@ -882,22 +884,22 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="small" style="margin:2px 0 4px">結果の表の各行の「ShikaPlot で図にする」で 2D 図にできます。図の種類は対象・相手の中身で決まります：どちらかが核酸だけなら核酸の模式図、リガンドだけならリガンドの図、それ以外は2列の図。</div>
   <details class="card" id="critBox" style="margin:6px 0" open><summary><b>判定条件</b>（クリックしたときの相互作用と Chain 間の解析に共通）</summary>
   <div class="small" style="margin:2px 0 4px">左の ☑ は Chain 間の解析で表示する種類、右の数字は見つかった数です。</div>
-  <div class="frow"><span class="fl">水素結合<small>供与体–受容体</small></span><select id="hbMax">
+  <div class="frow"><span class="fl">水素結合<small>供与体–受容体</small></span><select id="hbMax" title="3.35 Å: LIGPLOT・NUCPLOT／3.5 Å: Mol*・WHAT IF／3.9 Å: HBPLUS の既定／4.1 Å: PLIP">
       <option value="3.2">3.2 Å（厳しめ）</option>
-      <option value="3.35">3.35 Å（LIGPLOT・NUCPLOT）</option>
-      <option value="3.5">3.5 Å（Mol*・WHAT IF）</option>
-      <option value="3.9">3.9 Å（HBPLUS の既定）</option>
+      <option value="3.35">3.35 Å（LIGPLOT）</option>
+      <option value="3.5">3.5 Å（Mol*）</option>
+      <option value="3.9">3.9 Å（HBPLUS）</option>
       <option value="4.1">4.1 Å（PLIP）</option>
     </select></div>
   <div class="frow"><span class="fl"></span><label title="硫黄は原子が大きく、S が関わる水素結合は長めになるため（Mol* は 4.1 Å まで）"><input type="checkbox" id="hbS"> S が関わるときは +0.6 Å</label></div>
   <div class="frow"><span class="fl"></span><label title="受容体の裏側（受容体に結合した原子の側）から近づいている組を除きます。供与体···受容体–受容体に結合した原子 の角度が、どの結合についても 90° 以上のときだけ水素結合とします（HBPLUS の D···A–AA ≥ 90° と同じ。水素の位置は使いません）"><input type="checkbox" id="hbAcc"> 受容体側の角度も見る（≥ 90°）</label></div>
-  <div class="frow"><span class="fl">塩橋</span><select data-crit="salt">
-      <option value="molstar">電荷をもつ原子間 &lt; 5.0 Å（Mol*）</option>
-      <option value="bt">電荷をもつ N–O 原子間 &lt; 4.0 Å（Barlow &amp; Thornton 1983）</option>
-      <option value="kn">電荷中心 ≤ 4.0 Å かつ N–O ≤ 4.0 Å（Kumar &amp; Nussinov 2002）</option>
-      <option value="plip">電荷中心 ≤ 5.5 Å（PLIP）</option>
+  <div class="frow"><span class="fl">塩橋<small>電荷をもつ基どうし</small></span><select data-crit="salt" title="Mol*: 電荷をもつ原子間 &lt; 5.0 Å／Barlow &amp; Thornton 1983: 電荷をもつ N–O 原子間 &lt; 4.0 Å／Kumar &amp; Nussinov 2002: 電荷中心 ≤ 4.0 Å かつ N–O ≤ 4.0 Å／PLIP: 電荷中心 ≤ 5.5 Å">
+      <option value="molstar">原子間 &lt; 5.0 Å（Mol*）</option>
+      <option value="bt">N–O &lt; 4.0 Å（Barlow）</option>
+      <option value="kn">中心・N–O ≤ 4 Å（Kumar）</option>
+      <option value="plip">中心 ≤ 5.5 Å（PLIP）</option>
     </select></div>
-  <div class="frow"><span class="fl">疎水性<small>炭素どうし</small></span><select data-crit="hyd"><option value="3.6">3.6 Å</option><option value="3.9">3.9 Å（HBPLUS の非結合接触）</option><option value="4">4.0 Å（PLIP・Mol*）</option></select></div>
+  <div class="frow"><span class="fl">疎水性<small>炭素どうし</small></span><select data-crit="hyd" title="3.9 Å: HBPLUS の非結合接触／4.0 Å: PLIP・Mol*"><option value="3.6">3.6 Å</option><option value="3.9">3.9 Å（HBPLUS）</option><option value="4">4.0 Å（PLIP・Mol*）</option></select></div>
   <div class="frow"><span class="fl">πスタッキング<small>環の重心間</small></span><select data-crit="pi"><option value="4.5">4.5 Å</option><option value="5">5.0 Å</option><option value="5.5">5.5 Å（PLIP・Mol*）</option></select></div>
   <div class="frow"><span class="fl">カチオン–π<small>電荷中心–環の重心</small></span><select data-crit="catpi"><option value="4.5">4.5 Å</option><option value="5">5.0 Å</option><option value="6">6.0 Å（PLIP・Mol*）</option></select></div>
   <div class="frow"><span class="fl">金属配位</span><select data-crit="metal"><option value="2.6">2.6 Å</option><option value="2.8">2.8 Å</option><option value="3">3.0 Å（PLIP・Mol*）</option></select></div>
@@ -1009,7 +1011,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="dstep" data-step="1"><div class="dshort">PDBe の密度サーバーにまだない構造（公開されたばかりなど）は、RCSB PDB のマップ係数を取ってきて、ブラウザの中で計算します。</div><details class="ddet"><summary>詳しく</summary><div class="small">公開されたばかりの構造など、PDBe の密度サーバーにまだマップがないときに使います。wwPDB が検証レポートと一緒に公開しているマップ係数を RCSB PDB から取得し、ブラウザの中で密度を計算します。</div></details></div>
   <div class="row">
     <input type="file" id="mtzFile" accept=".mtz,.cif,.gz" multiple hidden>
-    <button id="mtzBtn">MTZ・マップ係数から計算（2Fo-Fc ＋ Fo-Fc）…</button>
+    <button id="mtzBtn" title="MTZ やマップ係数のファイルから 2Fo-Fc と Fo-Fc を計算します">MTZ・マップ係数から計算…</button>
   </div>
   <div class="dstep" data-step="2"><div class="dshort">手元の MTZ や、RCSB PDB の「Download Files」で取ったマップ係数のファイル（Validation 2fo-fc / fo-fc coefficients）を読み込みます。画面にドラッグ＆ドロップしても読み込めます。</div><details class="ddet"><summary>詳しく</summary><div class="small">精密化の MTZ（Phenix の 2FOFCWT / FOFCWT、Refmac の FWT / DELFWT など）から、ブラウザの中で密度を計算します。PDB ID のない構造でも使えます。RCSB PDB のエントリーのページの「Download Files」から取った wwPDB のマップ係数（2fo-fc と fo-fc の map coefficients の CIF。2つ同時に選べます。.gz のままで可）も読み込めます。ボタンを使わず、ファイルを画面のどこにでもドラッグ＆ドロップしても読み込めます。ファイルはどこにも送信されません。</div></details></div>
   <details class="mapmore"><summary>PDBe のマップファイル（2Fo-Fc・Fo-Fc）</summary>
@@ -1028,11 +1030,11 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="dshort1 small">EMDB からファイルごと取ってきて、元の細かさで全体を表示します。大きいので PC で使ってください。</div>
   <details class="mapmore" id="emManual"><summary>自動で取れないとき（手でダウンロードする）</summary><div class="small" id="emManualBody"></div></details>
   <div class="mapsec"><span>手元のマップ・表示</span></div>
-  <div class="frow"><span class="fl">手元のマップ<small>ファイルの種類</small></span><div class="fc nowrap"><select id="mapKind"><option value="normal">通常マップ（2Fo-Fc / EM）</option><option value="diff">差マップ（Fo-Fc, ±表示）</option></select><input type="file" id="mapFile" accept=".ccp4,.map,.mrc,.dsn6,.omap,.brix,.dx,.mtz,.gz" hidden><button id="mapBtn">開く…</button></div></div>
+  <div class="frow"><span class="fl">手元のマップ<small>ファイルの種類</small></span><div class="fc nowrap"><select id="mapKind"><option value="normal">通常（2Fo-Fc・EM）</option><option value="diff">差（Fo-Fc、±）</option></select><input type="file" id="mapFile" accept=".ccp4,.map,.mrc,.dsn6,.omap,.brix,.dx,.mtz,.gz" hidden><button id="mapBtn">開く…</button></div></div>
   <div class="frow"><span class="fl">メッシュの線<small>すべてのマップ</small></span><select id="meshLW"><option value="1">細い</option><option value="1.5">標準</option><option value="2.5">太い</option></select></div>
   <div class="mapsec" id="mapsHead" style="display:none"><span>読み込んだマップ</span></div>
   <div id="maps"></div>
-  <div class="small">「表示範囲」は画面中心を中心とする球の半径（Å）。0で構造全体（サーバー取得）／マップ全体（ファイル）。</div>
+  <div class="small" id="mapsNote" style="display:none">「表示範囲」は画面中心を中心とする球の半径（Å）。0で構造全体（サーバー取得）／マップ全体（ファイル）。</div>
 
   </div>
 
@@ -1050,6 +1052,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <span class="mhelp" data-m="pymol" style="display:none">左ドラッグ: 回転　ホイールを押し込んでドラッグ: 平行移動　右ドラッグ: ズーム<br>
     ホイール: 奥行きクリップ（スラブ）　<kbd>Ctrl</kbd>＋ホイール: ズーム<br></span>
     ホイールをクリック: その原子を画面の中心に<br>
+    右上の ▲◀▶▼: 決まった角度だけ回す（真ん中の数字で角度）／「⟳ 回転」: 回し続ける・止める（速さは横の ⚙）<br>
+    分子表示画面と下の欄の境目をドラッグ: 下の欄の高さ（ダブルクリックで元の高さ）<br>
     <b class="hgrp">選ぶ</b>
     残基をクリック: 選択（周りをスティックで表示してズーム。内容は下の ③ で変えられます）<br>
     同じ残基をもう一度クリック: 選択を解除<br>
@@ -1067,6 +1071,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <kbd>F</kbd>: 全画面　<kbd>Ctrl</kbd>/<kbd>⌘</kbd>＋<kbd>F</kbd>: 配列を検索　<kbd>PgUp</kbd>/<kbd>PgDn</kbd>: 前後のシーン<br>
     <b class="hgrp">タブレット</b>
     1本指で回転、2本指でズームと移動<br>
+    ダブルタップ（背景）: 全体表示に戻す<br>
     長押し: 右クリックと同じメニュー（残基情報の「⋯ メニュー」からも開けます）<br>
     配列の文字を少し長押ししてからなぞる: 範囲選択<br>
     複数の残基を選ぶ: 残基情報の「＋ 追加選択」をオンにしてからタップ
@@ -1075,9 +1080,9 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </details>
   <details class="sec" data-sec="look" open><summary><b>① 全体の見た目</b><span class="sechint">背景・質感・輪郭線・回転</span></summary>
   <div class="secbody">
-  <div class="frow"><span class="fl">回転の速さ</span><div class="fc"><input type="range" id="spinV" min="1" max="10" step="1" value="3" title="右へ動かすほど速く回ります。回すか止めるかは、分子表示画面の「⟳ 回転」で切り替えます"><span class="lv" id="spinVV">3</span></div><input type="checkbox" id="spin" hidden></div>
   <div class="frow"><span class="fl">投影</span><select id="cam"><option value="perspective">透視投影</option><option value="orthographic">平行投影</option></select></div>
   <div class="frow"><span class="fl">背景</span><div class="fc"><input type="range" id="bgR" min="0" max="100" step="5" value="100" title="左が白、右が黒"><span class="lv" id="bgRV">黒</span></div><input type="hidden" id="bg" value="black"></div>
+  <div class="frow"><span class="fl">回転の速さ</span><div class="fc"><input type="range" id="spinV" min="1" max="10" step="1" value="3" title="右へ動かすほど速く回ります。回すか止めるかは、分子表示画面の「⟳ 回転」で切り替えます"><span class="lv" id="spinVV">3</span></div><input type="checkbox" id="spin" hidden></div>
   <div class="subh">光と質感</div>
   <div class="frow"><span class="fl">質感<small>光沢・陰影の初期値</small></span><select id="look">
       <option value="std">標準（少し光沢）</option>
@@ -1518,6 +1523,9 @@ const EXACT = new Map(Object.entries({
   "タブレット": "Tablet",
   "ホイール: 奥行きクリップ（スラブ）": "Wheel: depth clipping (slab)",
   "ホイールをクリック: その原子を画面の中心に": "Wheel click: centre the view on that atom",
+  "右上の ▲◀▶▼: 決まった角度だけ回す（真ん中の数字で角度）／「⟳ 回転」: 回し続ける・止める（速さは横の ⚙）": "▲◀▶▼ at the top right: turn by a set angle (the number in the middle sets it) / \"⟳ Spin\": keep spinning or stop (speed under its ⚙)",
+  "分子表示画面と下の欄の境目をドラッグ: 下の欄の高さ（ダブルクリックで元の高さ）": "Drag the bar between the molecule window and the pane below: the pane's height (double-click for the default)",
+  "ダブルタップ（背景）: 全体表示に戻す": "Double tap (background): back to the whole view",
   "残基をクリック: 選択（周りをスティックで表示してズーム。内容は下の ③ で変えられます）": "Click a residue: select it (sticks around it and zoom; change this in section ③ below)",
   "同じ残基をもう一度クリック: 選択を解除": "Click the same residue again: unselect",
   "＋クリック: 選択に追加（選択済みの残基は外す）": "+ click: add to the selection (a selected residue is removed)",
@@ -1641,7 +1649,7 @@ const EXACT = new Map(Object.entries({
   "空間群が分かりません。先に構造を読み込んでください": "Unknown space group. Open the structure first",
   "格子定数が分かりません。先に構造を読み込んでください": "Unknown cell. Open the structure first",
   "マップ係数（_refln.pdbx_FWT / pdbx_PHWT か pdbx_DELFWT / pdbx_DELPHWT）が見つかりません": "No map coefficients found (_refln.pdbx_FWT / pdbx_PHWT or pdbx_DELFWT / pdbx_DELPHWT)",
-  "2Fo-Fc ＋ Fo-Fc（RCSB のマップ係数から計算）": "2Fo-Fc + Fo-Fc (computed from RCSB map coefficients)", "公開されたばかりの構造など、PDBe の密度サーバーにまだマップがないときに使います。wwPDB が検証レポートと一緒に公開しているマップ係数を RCSB PDB から取得し、ブラウザの中で密度を計算します。": "For when the PDBe density server has no map yet, e.g. for a newly released entry. Fetches the map coefficients that wwPDB publishes with the validation report from RCSB PDB and computes the density in your browser.", "MTZ・マップ係数から計算（2Fo-Fc ＋ Fo-Fc）…": "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…", "4 文字の PDB ID の構造で使えます": "Works for structures with a 4-character PDB ID",
+  "2Fo-Fc ＋ Fo-Fc（RCSB のマップ係数から計算）": "2Fo-Fc + Fo-Fc (computed from RCSB map coefficients)", "公開されたばかりの構造など、PDBe の密度サーバーにまだマップがないときに使います。wwPDB が検証レポートと一緒に公開しているマップ係数を RCSB PDB から取得し、ブラウザの中で密度を計算します。": "For when the PDBe density server has no map yet, e.g. for a newly released entry. Fetches the map coefficients that wwPDB publishes with the validation report from RCSB PDB and computes the density in your browser.", "MTZ・マップ係数から計算（2Fo-Fc ＋ Fo-Fc）…": "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…", "MTZ・マップ係数から計算…": "From MTZ or map coefficients…", "MTZ やマップ係数のファイルから 2Fo-Fc と Fo-Fc を計算します": "Computes 2Fo-Fc and Fo-Fc from an MTZ or map-coefficient file", "通常（2Fo-Fc・EM）": "Regular (2Fo-Fc, EM)", "差（Fo-Fc、±）": "Difference (Fo-Fc, ±)", "4 文字の PDB ID の構造で使えます": "Works for structures with a 4-character PDB ID",
   "⛶ 全画面": "⛶ Full screen", "⛶ 全画面を解除": "⛶ Exit full screen", "全画面表示": "Full screen", "全画面表示を終了": "Left full screen", "分子表示画面だけを画面いっぱいに表示します（F キー。もう一度押すか Esc で戻る）": "Show only the molecule window, filling the screen (F key; press again or Esc to go back)",
   "分子表面を付ける": "Add molecular surface", "分子表面を消す": "Remove molecular surface",
   "マウス操作": "Mouse", "ShikaMol 標準": "ShikaMol standard", "PyMOL 互換": "PyMOL-like", "PyMOL 互換は 3-Button Viewing と同じ割り当てです": "PyMOL-like follows the 3-Button Viewing bindings", "左ドラッグ: 回転　ホイールを押し込んでドラッグ: 平行移動　右ドラッグ: ズーム": "Left drag: rotate   Wheel-press drag: translate   Right drag: zoom", "ホイール: 切り取り面（スラブ）": "Wheel: clipping slab", "＋ホイール: ズーム": "+wheel: zoom", "＋左ドラッグ: なぞって囲んだ残基を選択に追加": "+left drag: add the residues inside a drawn loop to the selection", "ホイールの押し込み（クリック）: その原子を中心に": "Wheel click: centre on the atom", "右クリック: 選択（または指した残基）のメニュー（表示・色・ラベル・中心・周囲 5 Å など）": "Right click: menu for the selection (or the residue under the pointer): style, colour, label, centre, 5 Å around …", "常に表示": "Always show", "CPK": "CPK", "常に表示をやめる（隠す）": "Stop always showing (hide)", "色を変える…": "Change colour…", "ラベルを付ける": "Add labels", "ラベルを消す": "Remove labels", "ここを中心に": "Centre here", "ここにズーム": "Zoom here", "周囲 5 Å も選択に加える": "Add the residues within 5 Å", "選択を保存": "Save selection", "全体表示に戻す": "Fit all", "何も選んでいません": "Nothing selected", "常に表示をやめました": "Stopped always showing", "ラベルを消しました": "Labels removed", "ラベルを付けました": "Labels added", "マウス操作を PyMOL 互換にしました（ホイールは切り取り面、Ctrl＋ホイールでズーム）": "Mouse set to PyMOL-like (wheel = clipping slab, Ctrl+wheel = zoom)", "マウス操作を ShikaMol 標準にしました": "Mouse set to ShikaMol standard",
@@ -1719,6 +1727,7 @@ const EXACT = new Map(Object.entries({
   '.pdb / .cif / .mmcif / .bcif（.gz のままでも可）': '.pdb / .cif / .mmcif / .bcif (.gz is fine)',
   'ShikaMol のセッション（.json）か PyMOL のセッション（.pse）を開きます': 'Open a ShikaMol session (.json) or a PyMOL session (.pse)',
   'クリックした構造が編集対象（下のChain・相互作用・対称分子の設定はその構造に効きます）': 'Click a structure to edit it (the Chain, interaction and symmetry panels below act on it)',
+  'クリックした構造が編集対象です（カードの中の設定と、「解析」タブの相互作用・対称分子などがその構造に効きます）': 'Click a structure to edit it (the settings in its card, and the interactions, symmetry mates and so on in the Analysis tab, act on it)',
   'すべて閉じる': 'Close all',
   '重ね合わせ（Cα）': 'Superpose (Cα)',
   '動かす': 'Move',
@@ -1854,7 +1863,10 @@ const EXACT = new Map(Object.entries({
   'ヒント: 表示形式（スティック・CPK）や太さ、周りを薄くする範囲は「⚙ 表示設定」から変えられます。距離の判定条件は「解析」タブです。': 'Tip: style (sticks, CPK), thickness and the fade radius are under "⚙ Display settings"; distance criteria are in the Analysis tab.', 'クリックした残基と周囲5Åを表示してズーム': 'Show the clicked residue and its 5 Å surroundings, and zoom', '太さ': 'Thickness',
   'ボール＆スティック': 'Ball & stick', 'CPK（空間充填）': 'CPK (space-filling)', '標準': 'Standard', '太め（1.5倍）': 'Thicker (1.5×)',
   'スティック（標準）': 'Sticks (standard)', 'スティック（太め）': 'Sticks (thick)', 'ボール＆スティック（標準）': 'Ball & stick (standard)', 'ボール＆スティック（太め）': 'Ball & stick (thick)', '水素結合の上限（供与体–受容体）': 'H-bond limit (donor–acceptor)', 'S が関わるときは +0.6 Å': '+0.6 Å when S is involved',
-  '3.2 Å（厳しめ）': '3.2 Å (strict)', '3.35 Å（LIGPLOT・NUCPLOT）': '3.35 Å (LIGPLOT, NUCPLOT)', '3.5 Å（Mol*・WHAT IF）': '3.5 Å (Mol*, WHAT IF)', '3.9 Å（HBPLUS の既定）': '3.9 Å (HBPLUS default)', '4.1 Å（PLIP）': '4.1 Å (PLIP)',
+  '3.2 Å（厳しめ）': '3.2 Å (strict)', '3.35 Å（LIGPLOT・NUCPLOT）': '3.35 Å (LIGPLOT, NUCPLOT)', '3.5 Å（Mol*・WHAT IF）': '3.5 Å (Mol*, WHAT IF)', '3.35 Å（LIGPLOT）': '3.35 Å (LIGPLOT)', '3.5 Å（Mol*）': '3.5 Å (Mol*)', '3.9 Å（HBPLUS）': '3.9 Å (HBPLUS)', '3.9 Å: HBPLUS の非結合接触／4.0 Å: PLIP・Mol*': '3.9 Å: HBPLUS non-bonded contact / 4.0 Å: PLIP, Mol*',
+  '原子間 < 5.0 Å（Mol*）': 'Atoms < 5.0 Å (Mol*)', 'N–O < 4.0 Å（Barlow）': 'N–O < 4.0 Å (Barlow)', '中心・N–O ≤ 4 Å（Kumar）': 'Centre, N–O ≤ 4 Å (Kumar)', '中心 ≤ 5.5 Å（PLIP）': 'Centre ≤ 5.5 Å (PLIP)', '電荷をもつ基どうし': 'between charged groups',
+  '3.35 Å: LIGPLOT・NUCPLOT／3.5 Å: Mol*・WHAT IF／3.9 Å: HBPLUS の既定／4.1 Å: PLIP': '3.35 Å: LIGPLOT, NUCPLOT / 3.5 Å: Mol*, WHAT IF / 3.9 Å: HBPLUS default / 4.1 Å: PLIP',
+  'Mol*: 電荷をもつ原子間 < 5.0 Å／Barlow & Thornton 1983: 電荷をもつ N–O 原子間 < 4.0 Å／Kumar & Nussinov 2002: 電荷中心 ≤ 4.0 Å かつ N–O ≤ 4.0 Å／PLIP: 電荷中心 ≤ 5.5 Å': 'Mol*: charged atoms < 5.0 Å / Barlow & Thornton 1983: charged N–O atoms < 4.0 Å / Kumar & Nussinov 2002: charge centres ≤ 4.0 Å and N–O ≤ 4.0 Å / PLIP: charge centres ≤ 5.5 Å', '3.9 Å（HBPLUS の既定）': '3.9 Å (HBPLUS default)', '4.1 Å（PLIP）': '4.1 Å (PLIP)',
   '判定条件': 'Criteria', '（クリックしたときの相互作用と Chain 間の解析に共通）': ' (used for clicked residues and chain interfaces)', '初期値に戻す': 'Reset to defaults',
   '水を介した水素結合は水素結合と同じ上限です。設定はセッションにも保存されます。': 'Water bridges use the H-bond limit. The settings are saved in sessions.',
   '水素結合（供与体–受容体）': 'H-bond (donor–acceptor)', '疎水性（炭素どうし）': 'Hydrophobic (C–C)', 'πスタッキング（環の重心間）': 'π-stacking (ring centroids)', 'カチオン-π（電荷中心–環の重心）': 'Cation–π (charge–ring centroid)',
@@ -3607,7 +3619,9 @@ function renderStructs() {
     </div>${open ? '<div class="stbody" id="stbody"></div>' : ''}`;
   }).join('');
   if (active >= 0 && stOpen && $('#stbody')) $('#stbody').appendChild(panel);
-  $('#structTools').style.display = structs.length ? 'flex' : 'none';
+  // すべて閉じる sits in this row (moved off the colour row, whose list was cut short): shown with maps alone too
+  $('#structTools').style.display = structs.length || maps.length ? 'flex' : 'none';
+  $('#structHint').style.visibility = structs.length ? '' : 'hidden';
   $('#globalTools').style.display = structs.length || maps.length ? 'flex' : 'none';
   renderSup();
   renderActiveBar();
@@ -9149,6 +9163,7 @@ function renderMaps() {
   const sid = structs[active] ? structs[active].sid : null;
   if (sid !== mapFoldFor) { mapFold.clear(); mapFoldFor = sid; }
   const head = $('#mapsHead'); if (head) head.style.display = maps.length ? '' : 'none';
+  $('#mapsNote').style.display = maps.length ? '' : 'none';     // it explains a setting of the map rows
   const groups = new Map();
   maps.forEach((m, i) => { const g = mapGroup(m); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(i); });
   const order = [...groups.entries()].sort((a, b) => mapGroupActive(b[0]) - mapGroupActive(a[0]));
