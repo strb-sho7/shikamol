@@ -5,7 +5,7 @@ const L=require('./lib.js'); const fs=require('fs');
  const tab=t=>p.evaluate(t=>document.querySelector('#tabs [data-tab='+t+']').click(),t);
  const btab=t=>p.evaluate(t=>document.querySelector('#btabs button[data-b='+t+']').click(),t);
  const away=()=>p.mouse.move(90,26);
- const reset=async()=>{await p.mouse.dblclick(392,420); await p.waitForTimeout(2500);};
+ const reset=async()=>{await p.mouse.dblclick(392,420); await p.waitForTimeout(2500); await p.evaluate(()=>{const x=document.querySelector('#undoX'); if(x) x.click();});};  // the undo offer of the double-click is not part of the lesson
  const top=()=>p.evaluate(()=>{let e=document.querySelector('#colorBy');while(e){if(e.scrollTop>0)e.scrollTop=0;e=e.parentElement;}});
  const txt={};
  await p.evaluate(()=>{document.querySelector('#sideHead').parentElement.id||(document.querySelector('#sideHead').parentElement.id='__side');});
