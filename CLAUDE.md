@@ -153,6 +153,7 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   - PNG: `exportImage` (tiles through `makeImageSafe`: `imgSamples` gives 4 × 4 samples per pixel on any screen, fewer for
     very large images; `fineRibbons` builds ribbons finer for the export and puts them back; outlines take up to 32
     directions there (`uN`); then labels, measurements, the scale bar and the legend are drawn on a 2D canvas; `pngSetDpi`).
+  - `#vMenu` (☰, end of the first row of `#vtools`): `vtSet(open, keep)` toggles `#vtools.shut` (CSS hides every button but ☰ and those with `.on`); localStorage `pdv_vtools`, at first shut on a phone (coarse pointer, short side < 600 px).
   - Quick buttons in `#vtools`: `#qPng` (= `exportImage` with the panel's settings, `imgTarget`), `#qSes` (= `saveSession`); the cogs call `openSec('img' | 'ses')`.
   - Figure text: `figInfo` (structures, maps and levels, smoothing, a draft legend and Methods sentence).
   - The bottom tab 図の説明文 (`#tpane`, `data-b="txt"`): `txtRender` (cached by `txtKey`, called from `bottomUpdate`), `anaText(e, en)`
