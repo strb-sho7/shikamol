@@ -324,6 +324,8 @@ label{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
 .idHelp b{color:var(--ink);font-weight:600}
 .idHelp code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;background:#ffffff12;padding:0 3px;border-radius:3px}
 .card{background:#0f1115;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:6px 0}
+#symIn{padding-left:22px}
+#symCard.off #symIn{opacity:.45}
 .chain{display:grid;grid-template-columns:28px 34px 30px minmax(0,1fr) 40px 46px;column-gap:6px;row-gap:1px;align-items:center;padding:5px 0;border-bottom:1px solid #22262e}
 /* molecule name on its own line under the controls, so it stays readable in a narrow panel (two lines at most) */
 .chain > .desc{grid-row:2;grid-column:2 / -1;white-space:normal;font-size:11.5px;line-height:1.35;color:#b4bcc9;
@@ -808,11 +810,12 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="small">選択式はNGL形式: <kbd>:A</kbd> Chain, <kbd>10-20</kbd> 残基番号, <kbd>LYS</kbd> 残基名, <kbd>.CA</kbd> 原子名, <kbd>and / or / not</kbd></div>
 
   <h2>対称分子（結晶） <span class="small an"></span></h2>
+  <div class="card" id="symCard">
   <div class="row">
-    <label title="対称分子と単位胞の箱をまとめて表示・非表示にします。下の設定はそのまま残ります"><input type="checkbox" id="symShow"> 表示</label>
+    <label title="対称分子と単位胞の箱をまとめて表示・非表示にします。下の設定はそのまま残ります"><input type="checkbox" id="symShow"> <b>表示</b></label>
   </div>
+  <div id="symIn">
   <div class="row">
-    <label title="対称分子（対称コピー）を表示します"><input type="checkbox" id="symOn" checked> 対称分子</label>
     <select id="symMode" title="接するChain: 元の構造に接する対称コピーを Chain 単位で表示します（結晶接触を見る）。単位胞の中身: 単位胞 1 つに入る非対称単位をすべて表示します（結晶の詰まり方を見る）">
       <option value="near">接するChain</option><option value="cell">単位胞の中身</option></select>
   </div>
@@ -835,6 +838,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </div>
   </div>
   <div class="row"><span class="small">不透明度</span><input type="range" id="symOp" min="0.1" max="0.9" step="0.05" value="0.35"><span class="lv" id="symOpV" style="width:40px">0.35</span></div>
+  </div>
+  </div>
   <div class="small" id="cellInfo"></div>
   <div class="small" id="symInfo">結晶構造で使えます。色と表示形式は元のChainに合わせ、半透明で表示します。対称分子をクリックすると、解析に加える候補として選べます。</div>
   <div class="small" id="symAsuList" style="display:none"></div>
@@ -2775,12 +2780,12 @@ let ifcHist = [], ifcShown = null, ifcSeq = 0, ifcN = 0;   // kept interface res
 let ifPick = {A: [], B: []};   // what is on each side of the chain–chain analysis (see fillIfSelects)
 let selMark = null, selMarkHidden = false, selMarkList = null, rimSuspend = 0, imgExporting = false;   // the cyan rim of the clicked selection (see selRimLayers)
 const SYM_INFO = '結晶構造で使えます。色と表示形式は元のChainに合わせ、半透明で表示します。対称分子をクリックすると、解析に加える候補として選べます。';
-const defaultUI = () => ({surfColor: 'chain', surfStyle: 'solid', surfType: 'ms', surfRes: 2, surfOp: 0.6, elecK: 10, apbsR: 5, lig: true, ion: true, wat: false, ligColor: '#ffcc80', symShow: false, symOn: true, symCut: 5, symOp: 0.35, symMode: 'near', symAsu: true, symInfo: SYM_INFO,
+const defaultUI = () => ({surfColor: 'chain', surfStyle: 'solid', surfType: 'ms', surfRes: 2, surfOp: 0.6, elecK: 10, apbsR: 5, lig: true, ion: true, wat: false, ligColor: '#ffcc80', symShow: false, symCut: 5, symOp: 0.35, symMode: 'near', symAsu: true, symInfo: SYM_INFO,
   ifA: '', ifB: '', ifLabels: false, ifDist: false, ifShow: true, ifOn: {hb: true, salt: true, pi: true, catpi: true, metal: true, water: true, halogen: true, hyd: true, cont: false}});
 function uiRead() {
   return {surfColor: $('#surfColor').value, surfStyle: $('#surfStyle').value, surfType: $('#surfType').value, surfRes: +$('#surfRes').value, surfOp: +$('#surfOp').value, elecK: +$('#elecRange').value, apbsR: +$('#apbsRange').value,
     lig: $('#showLig').checked, ion: $('#showIon').checked, wat: $('#showWat').checked, ligColor: $('#ligColor').dataset.v,
-    symShow: $('#symShow').checked, symOn: $('#symOn').checked, symCut: +$('#symCut').value, symOp: +$('#symOp').value, symMode: $('#symMode').value, symAsu: $('#symAsuCol').checked, symWhole: $('#symWhole').checked, symAsuN: $('#symAsuColN').checked, symCells: symCells().join(','), symMid: $('#symMid').checked, symInfo: $('#symInfo').textContent,
+    symShow: $('#symShow').checked, symCut: +$('#symCut').value, symOp: +$('#symOp').value, symMode: $('#symMode').value, symAsu: $('#symAsuCol').checked, symWhole: $('#symWhole').checked, symAsuN: $('#symAsuColN').checked, symCells: symCells().join(','), symMid: $('#symMid').checked, symInfo: $('#symInfo').textContent,
     ifA: ifPick.A.slice(), ifB: ifPick.B.slice(), ifLabels: $('#ifLabels').checked, ifDist: $('#ifDist').checked,
     ifShow: $('#ifShow').checked, ifOn: {...ifOn}};
 }
@@ -2804,7 +2809,7 @@ function uiWrite(u) {
   writeSurfaceUI(surfaceToJSON(u));
   $('#showLig').checked = u.lig; $('#showIon').checked = u.ion; $('#showWat').checked = u.wat;
   $('#ligColor').dataset.v = u.ligColor; $('#ligColor').style.background = u.ligColor;
-  $('#symShow').checked = !!u.symShow; $('#symOn').checked = u.symOn !== false; $('#symCut').value = u.symCut; $('#symOp').value = u.symOp; $('#symOpV').textContent = (+u.symOp).toFixed(2);
+  $('#symShow').checked = !!u.symShow; symCardSync(); $('#symCut').value = u.symCut; $('#symOp').value = u.symOp; $('#symOpV').textContent = (+u.symOp).toFixed(2);
   $('#symInfo').textContent = u.symInfo;
   $('#symMode').value = u.symMode === 'cell' ? 'cell' : 'near'; $('#symAsuCol').checked = u.symAsu !== false; $('#symWhole').checked = !!u.symWhole; $('#symAsuColN').checked = !!u.symAsuN; symCellsSet(u.symCells); $('#symMid').checked = !!u.symMid; symModeUi();
   $('#ifLabels').checked = u.ifLabels; $('#ifDist').checked = u.ifDist; $('#ifShow').checked = u.ifShow;
@@ -3918,7 +3923,7 @@ function setPositions(S, arr) {
 function afterMove(msg) {
   dropFocus();
   linkUI();
-  if (sym) { clearSymComps(); sym = null; $('#symOn').checked = false; $('#symInfo').textContent = '構造を動かしたため、対称分子の表示を解除しました（もう一度オンにすると、動かした位置に合わせて置き直します）。'; }
+  if (sym) { clearSymComps(); sym = null; $('#symShow').checked = false; symCardSync(); cellShowAll(); $('#symInfo').textContent = '構造を動かしたため、対称分子の表示を解除しました（もう一度オンにすると、動かした位置に合わせて置き直します）。'; }
   // the cell box goes with the structure (cellFollow); NGL does not redraw it by itself
   if (structs[active] && structs[active].cellRep) setCell(true);
   // contacts do not change when a structure is moved, but the drawn positions do
@@ -4526,7 +4531,7 @@ function morphBegin(S = structs[active], scene) {
   if (!S || !S.supDev) return false;
   const m = morphBuild(S);
   if (!m) { status('モーフに使える対応原子がありません（先に重ね合わせをしてください）', true); return false; }
-  if (sym && S === structs[active]) { clearSymComps(); sym = null; $('#symOn').checked = false; $('#symInfo').textContent = '構造を動かしたため、対称分子の表示を解除しました（もう一度オンにすると、動かした位置に合わせて置き直します）。'; }
+  if (sym && S === structs[active]) { clearSymComps(); sym = null; $('#symShow').checked = false; symCardSync(); cellShowAll(); $('#symInfo').textContent = '構造を動かしたため、対称分子の表示を解除しました（もう一度オンにすると、動かした位置に合わせて置き直します）。'; }
   Object.assign(mo, {S, ref: m.ref, a: m.a, b: m.b, mot: m.mot, am: m.am, res: m.res, brk: m.brk, con: m.con, conF: m.conF, soloA: m.soloA, soloB: m.soloB, t: 0, raf: 0, hid: false, cur: new Float32Array(m.a.length)});
   S.notes = (S.notes || []).filter(n => !n.morph);
   S.notes.unshift({k: 'morph', t: 'モーフ表示中：補間した座標です。解析や編集の前に、モーフ欄の「終了」を押してください', d: '途中で止めただけでは、座標は補間したもののままです（相互作用の解析や測定もこの座標で行われます）。2 つの構造から補間した座標で、実験で得た構造ではありません。「終了」で元の座標に戻ります。', morph: true});
@@ -10037,7 +10042,7 @@ async function structToJSON(st) {
     ifc: {on: {...u.ifOn}, labels: u.ifLabels, dist: u.ifDist, show: u.ifShow, ...(st.ifRanges && st.ifRanges.length ? {ranges: st.ifRanges} : {}), ...(st.ifLigs && st.ifLigs.length ? {ligs: st.ifLigs} : {})},
     ifcs: ifcHist.filter(e => e.st === st).map(e => ({A: e.chA, B: e.chB, cut: e.cut, groups: e.groups, ...(e.sel ? {sel: e.sel} : {}), n: e.n, ui: e.ui, open: e === ifcShown,
       lblOffCh: e.lblOffCh ? [...e.lblOffCh] : undefined, lblRes: e.lblRes && e.lblRes.size ? [...e.lblRes] : undefined})),
-    sym: {show: u.symShow, on: u.symOn, cut: u.symCut, opacity: u.symOp, ...(u.symMode === 'cell' ? {mode: 'cell', asu: u.symAsu !== false, ...(u.symCells && u.symCells !== '1,1,1' ? {cells: u.symCells} : {})} : {...(u.symWhole ? {whole: true} : {}), ...(u.symAsuN ? {asuN: true} : {})}), ...(u.symMid ? {mid: true} : {})},
+    sym: {show: u.symShow, on: u.symShow, cut: u.symCut, opacity: u.symOp, ...(u.symMode === 'cell' ? {mode: 'cell', asu: u.symAsu !== false, ...(u.symCells && u.symCells !== '1,1,1' ? {cells: u.symCells} : {})} : {...(u.symWhole ? {whole: true} : {}), ...(u.symAsuN ? {asuN: true} : {})}), ...(u.symMid ? {mid: true} : {})},
     ...(st.cellWant ? {cell: true} : {}),
     focus: st.lastFocus,
     ...(st.lastFocus?.chainSel ? {focusChain: true} : {}), ...(st.lastFocus?.chainSur ? {focusSur: true} : {}),
@@ -10303,7 +10308,7 @@ async function restoreStruct(j, prepared) {
   if (j.sym) {
     $('#symCut').value = j.sym.cut; $('#symOp').value = j.sym.opacity; $('#symOpV').textContent = (+j.sym.opacity).toFixed(2);
     $('#symMode').value = j.sym.mode === 'cell' ? 'cell' : 'near'; $('#symAsuCol').checked = j.sym.asu !== false; $('#symWhole').checked = !!j.sym.whole; $('#symAsuColN').checked = !!j.sym.asuN; symCellsSet(j.sym.cells); $('#symMid').checked = !!j.sym.mid; symModeUi();
-    $('#symShow').checked = j.sym.show ?? (!!j.sym.on || !!j.cell); $('#symOn').checked = j.sym.show === undefined && !j.sym.on && !j.cell ? true : !!j.sym.on; if (symLive()) await updateSym();
+    $('#symShow').checked = j.sym.show ?? (!!j.sym.on || !!j.cell); symCardSync(); if (symLive()) await updateSym();
   }
   if (j.cell) setCell(true);
   if (j.ifc || j.ifcs) {
@@ -11021,7 +11026,7 @@ function cellsDraw() {
 async function updateSym() {
   if (!comp) return;
   if (structs[active] && structs[active].symBuilt) {
-    $('#symOn').checked = false;
+    $('#symShow').checked = false; symCardSync(); cellShowAll();
     status('この構造は対称分子を加えて作ったものです。対称分子の表示は「元の構造に切り替える」を押してから行ってください', true);
     renderSymList(); return;
   }
@@ -11039,7 +11044,7 @@ async function updateSym() {
       $('#symInfo').textContent = '対称分子を計算中…';
       const list = await computeSym(cut, job, f => { $('#symInfo').textContent = `対称分子を計算中… ${Math.round(f * 100)}%`; }, mode);
       if (list === null || job !== symJob) {              // superseded (new request, or another structure was activated)
-        if (symOwner && symOwner !== structs[active]) { symOwner.ui.symOn = false; symOwner.ui.symInfo = SYM_INFO; }
+        if (symOwner && symOwner !== structs[active]) { symOwner.ui.symShow = false; symOwner.ui.symInfo = SYM_INFO; }
         return;
       }
       sym = {cut, mode, list, comps: [], cellsKey};
@@ -11066,10 +11071,13 @@ async function updateSym() {
 }
 // "表示" shows or hides the mates and the cell box together, like a map's switch; the two ticks below are settings kept
 // while hidden, so one tick brings back the same view. Ticking one of them while hidden turns the switch on.
-function symLive() { return $('#symShow').checked && $('#symOn').checked; }
+function symLive() { return $('#symShow').checked; }
+function symCardSync() { $('#symCard').classList.toggle('off', !$('#symShow').checked); }
 function cellShowAll() { const S = structs[active]; if (S && S.comp) setCell(!!S.cellWant, true); }
-$('#symShow').onchange = () => { cellShowAll(); updateSym(); if (!$('#symShow').checked) status('対称分子と単位胞を隠しました（設定はそのままです）'); };
-$('#symOn').onchange = () => { if ($('#symOn').checked && !$('#symShow').checked) { $('#symShow').checked = true; cellShowAll(); } updateSym(); };
+$('#symShow').onchange = () => { symCardSync(); cellShowAll(); updateSym(); if (!$('#symShow').checked) status('対称分子と単位胞を隠しました（設定はそのままです）'); };
+// a setting changed while hidden is meant to be seen: the switch goes on first (capture runs before the setting's own handler)
+$('#symIn').addEventListener('change', () => { if ($('#symShow').checked) return; $('#symShow').checked = true; symCardSync(); cellShowAll(); updateSym(); }, true);
+symCardSync();
 $('#symCut').onchange = () => { if (symLive()) updateSym(); };
 $('#symMode').onchange = () => {
   const op = $('#symOp'); op.value = $('#symMode').value === 'cell' ? 0.9 : 0.35; $('#symOpV').textContent = (+op.value).toFixed(2);
@@ -11559,7 +11567,7 @@ async function symIfaceRun() {
   if (+$('#symCut').value < cut) $('#symCut').value = Math.ceil(cut);
   // the interfaces are with the neighbours all round the model, not with the contents of one cell
   if ($('#symMode').value !== 'near') { $('#symMode').value = 'near'; symModeUi(); }
-  $('#symOn').checked = true; $('#symShow').checked = true;
+  $('#symShow').checked = true; symCardSync();
   cellShowAll();
   await updateSym();
   if (!sym || !sym.list || structs[active] !== S) return;
@@ -18226,7 +18234,7 @@ function setCell(on, keep) {
   cellInfoSync();
   cellsDraw();
 }
-$('#cellOn').onchange = e => { if (e.target.checked && !$('#symShow').checked) { $('#symShow').checked = true; updateSym(); } setCell(e.target.checked); status(e.target.checked ? '単位胞を表示しました' : '単位胞を隠しました'); };
+$('#cellOn').onchange = e => { setCell(e.target.checked); status(e.target.checked ? '単位胞を表示しました' : '単位胞を隠しました'); };
 
 /* ---------- short choices as buttons ----------
    Selects with a few short options are shown as a row of buttons (the chosen one lit), so every choice is visible at
