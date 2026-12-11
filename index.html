@@ -33,9 +33,16 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 #seqbar{flex:none;height:8px;cursor:ns-resize;background:#232831;border-top:1px solid #2c313b;display:none;touch-action:none;position:relative}
 #seqbar::after{content:"";position:absolute;left:50%;top:2px;width:44px;height:3px;margin-left:-22px;border-radius:2px;background:#5a6375}
 #seqbar:hover,#seqbar.drag{background:#2f3642}
+/* fingers: the bars are thin, so they take touches some way to each side */
+@media (pointer:coarse){#seqbar{height:12px;z-index:6}#seqbar::after{top:4px}#seqbar::before{content:"";position:absolute;left:0;right:0;top:-18px;bottom:-4px}
+#sbar{z-index:6}#sbar::before{content:"";position:absolute;top:0;bottom:0;left:-12px;right:-12px}}
 #viewport{position:absolute;inset:0}
 #vtools{position:absolute;right:10px;top:10px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(300px,60%)}
 #vtools .vrow{display:flex;gap:6px;align-items:center}
+/* the button area is a box over the molecule: only the buttons take the pointer, so a tap or drag in the gaps between
+   them reaches the molecule (on a phone the box covers much of the window) */
+#vtools,#vtools .vrow,#vtools .vgrp,#turnPad{pointer-events:none}
+#vtools button,#vtools select,#vtools input,#vtools label,#measPanel{pointer-events:auto}
 #vtools select{font-size:12px;padding:2px 4px;background:#000a;color:#eee;border:1px solid #ffffff40;border-radius:6px}
 #measPanel.bottom{position:absolute;right:10px;bottom:52px;z-index:5;width:min(260px,calc(100% - 20px));max-height:34%}
 #measPanel{display:none;background:#000c;color:#eee;border-radius:6px;font-size:12px;padding:4px 6px;width:100%;box-sizing:border-box;max-height:38vh;overflow:auto}
@@ -12544,9 +12551,11 @@ stage.signals.clicked.add(pp => {
     const pp = stage.pickingControls.pick(e.clientX - r.left, r.height - (e.clientY - r.top));
     if (pp) pp.tapPos = {x: e.clientX - r.left, y: r.height - (e.clientY - r.top)};   // where the finger was (NGL's own mouse position may lag on touch)
     stage.signals.clicked.dispatch(pp);
-    // a second tap on the background within 0.35 s: back to the whole view
+    // a second tap on the background soon after the first: back to the whole view. Timed from the first finger's lift to
+    // the second's touch (as phones time a double tap), since timing lift to lift counted the second tap's own length and
+    // missed ordinary double taps; a thumb lands a little apart, hence 40 px
     const now = e.timeStamp;
-    if (!pp && lastBgTap && now - lastBgTap.t < 350 && Math.hypot(e.clientX - lastBgTap.x, e.clientY - lastBgTap.y) < 30) { lastBgTap = null; bgReset(); }
+    if (!pp && lastBgTap && d.t - lastBgTap.t < 400 && Math.hypot(e.clientX - lastBgTap.x, e.clientY - lastBgTap.y) < 40) { lastBgTap = null; bgReset(); }
     else lastBgTap = pp ? null : {t: now, x: e.clientX, y: e.clientY};
   };
   let lastBgTap = null;
