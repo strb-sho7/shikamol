@@ -11108,7 +11108,8 @@ async function updateSym() {
     renderSymList(); return;
   }
   const job = ++symJob;
-  if (!symLive()) { clearSymComps(); return; }
+  // hidden: the counts and operator list of what was shown would read as if it were still there
+  if (!symLive()) { clearSymComps(); renderSymList(); $('#symInfo').textContent = SYM_INFO; return; }
   const cut = Math.min(30, Math.max(2, +$('#symCut').value || 5));
   $('#symCut').value = cut;
   try {
