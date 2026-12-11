@@ -1070,7 +1070,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </details>
   <details class="sec" data-sec="look" open><summary><b>① 全体の見た目</b><span class="sechint">背景・質感・輪郭線・回転</span></summary>
   <div class="secbody">
-  <div class="frow"><span class="fl">回転</span><div class="fc"><input type="range" id="spinV" min="0" max="10" step="1" value="0" title="0 で止まります。右へ動かすほど速く回ります"><span class="lv" id="spinVV">止める</span></div><input type="checkbox" id="spin" hidden></div>
+  <div class="frow"><span class="fl">回転の速さ</span><div class="fc"><input type="range" id="spinV" min="1" max="10" step="1" value="3" title="右へ動かすほど速く回ります。回すか止めるかは、分子表示画面の「⟳ 回転」で切り替えます"><span class="lv" id="spinVV">3</span></div><input type="checkbox" id="spin" hidden></div>
   <div class="frow"><span class="fl">投影</span><select id="cam"><option value="perspective">透視投影</option><option value="orthographic">平行投影</option></select></div>
   <div class="frow"><span class="fl">背景</span><div class="fc"><input type="range" id="bgR" min="0" max="100" step="5" value="100" title="左が白、右が黒"><span class="lv" id="bgRV">黒</span></div><input type="hidden" id="bg" value="black"></div>
   <div class="subh">光と質感</div>
@@ -1216,7 +1216,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div id="vnote"></div>
     <div id="pinBar"><span>🔒 画面固定中：背景のダブルクリックでこの場所に戻ります</span><button id="pinOff" title="画面固定を終えます（固定した表示は消えます）">解除</button></div>
     <div id="boxLayer"><svg id="boxPath"><polygon/></svg></div>
-    <div id="vtools"><div class="vrow"><span class="vgrp"><button id="qPng" title="PNG を書き出します。大きさと解像度は「表示・出力」タブの「④ 画像の書き出し」の設定に従います（初期値は幅 85 mm・600 dpi・縦横比は画面と同じ）">⬇ PNG</button><button id="qPngSet" class="gear" title="画像の設定を開く（「表示・出力」タブ ④：幅・解像度・縦横比・透過背景）" aria-label="画像の設定を開く">⚙</button></span><span class="vgrp"><button id="qSes" title="今の表示をセッション（.json）に保存します。あとで開くと続きから作業できます">⬇ セッション</button><button id="qSesSet" class="gear" title="保存と共有を開く（「表示・出力」タブ ⑤：PyMOL への書き出し・リンクで共有）" aria-label="保存と共有を開く">⚙</button></span></div><div class="vrow"><button id="undoBtn" disabled title="1つ前の表示に戻す（Ctrl／⌘＋Z）">↶ 戻す</button><button id="redoBtn" disabled title="戻した操作をやり直す（Ctrl／⌘＋Shift＋Z）">↷</button><button id="boxBtn" title="オンの間は、分子表示画面上をドラッグしてなぞって囲んだ残基をまとめて選択します（Alt／Option を押しながらドラッグでも同じ）。Ctrl／⌘／Shift を押しながら、または「＋ 追加選択」がオンのときは選択に追加します">✎ 範囲選択</button></div><div class="vrow"><select id="measKind" style="display:none" title="測るもの"><option value="2">距離（2原子）</option><option value="3">角度（3原子）</option><option value="4">二面角（4原子）</option></select><button id="measBtn" title="オンの間は、タップ（クリック）した原子どうしの距離・角度・二面角を測ります（Esc でオフ）">📏 測定</button><button id="fullBtn" title="分子表示画面だけを画面いっぱいに表示します（F キー。もう一度押すか Esc で戻る）">⛶ 全画面</button></div><div class="vrow"><button id="sceneBtn" title="今の表示（視点・色・表示形式・選択・ラベル）に名前を付けてシーンとして残します。結果パネルの「シーン」タブから切り替えられます">🎬 シーンを追加</button></div><div class="vrow"><div id="turnPad" title="矢印の向きに、真ん中の角度だけ分子を回します（真ん中を押すと 30°・45°・90°・180° を切り替え）"><button data-t="u" title="上へ回す">▲</button><button data-t="l" title="左へ回す">◀</button><button id="turnDeg" title="回す角度（押すたびに 30° → 45° → 90° → 180°）">90°</button><button data-t="r" title="右へ回す">▶</button><button data-t="d" title="下へ回す">▼</button></div></div><div id="measPanel"></div></div>
+    <div id="vtools"><div class="vrow"><span class="vgrp"><button id="qPng" title="PNG を書き出します。大きさと解像度は「表示・出力」タブの「④ 画像の書き出し」の設定に従います（初期値は幅 85 mm・600 dpi・縦横比は画面と同じ）">⬇ PNG</button><button id="qPngSet" class="gear" title="画像の設定を開く（「表示・出力」タブ ④：幅・解像度・縦横比・透過背景）" aria-label="画像の設定を開く">⚙</button></span><span class="vgrp"><button id="qSes" title="今の表示をセッション（.json）に保存します。あとで開くと続きから作業できます">⬇ セッション</button><button id="qSesSet" class="gear" title="保存と共有を開く（「表示・出力」タブ ⑤：PyMOL への書き出し・リンクで共有）" aria-label="保存と共有を開く">⚙</button></span></div><div class="vrow"><button id="undoBtn" disabled title="1つ前の表示に戻す（Ctrl／⌘＋Z）">↶ 戻す</button><button id="redoBtn" disabled title="戻した操作をやり直す（Ctrl／⌘＋Shift＋Z）">↷</button><button id="boxBtn" title="オンの間は、分子表示画面上をドラッグしてなぞって囲んだ残基をまとめて選択します（Alt／Option を押しながらドラッグでも同じ）。Ctrl／⌘／Shift を押しながら、または「＋ 追加選択」がオンのときは選択に追加します">✎ 範囲選択</button></div><div class="vrow"><select id="measKind" style="display:none" title="測るもの"><option value="2">距離（2原子）</option><option value="3">角度（3原子）</option><option value="4">二面角（4原子）</option></select><button id="measBtn" title="オンの間は、タップ（クリック）した原子どうしの距離・角度・二面角を測ります（Esc でオフ）">📏 測定</button><button id="fullBtn" title="分子表示画面だけを画面いっぱいに表示します（F キー。もう一度押すか Esc で戻る）">⛶ 全画面</button></div><div class="vrow"><button id="sceneBtn" title="今の表示（視点・色・表示形式・選択・ラベル）に名前を付けてシーンとして残します。結果パネルの「シーン」タブから切り替えられます">🎬 シーンを追加</button></div><div class="vrow"><div id="turnPad" title="矢印の向きに、真ん中の角度だけ分子を回します（真ん中を押すと 30°・45°・90°・180° を切り替え）"><button data-t="u" title="上へ回す">▲</button><button data-t="l" title="左へ回す">◀</button><button id="turnDeg" title="回す角度（押すたびに 30° → 45° → 90° → 180°）">90°</button><button data-t="r" title="右へ回す">▶</button><button data-t="d" title="下へ回す">▼</button></div></div><div class="vrow"><span class="vgrp"><button id="spinBtn" title="分子を回し続けます。もう一度押すと止まります">⟳ 回転</button><button id="spinSet" class="gear" title="回転の速さを開く（「表示・出力」タブ ①）" aria-label="回転の速さを開く">⚙</button></span></div><div id="measPanel"></div></div>
     <div id="info"><span id="infoT"></span><button id="selSave" title="いまの選択に名前を付けて保存します（結果パネルの「選択の履歴と保存」に入ります）">★ 選択を保存</button><button id="pinBtn" title="いまの表示（スティック・相互作用の点線・ラベル）と場所（向き・ズーム）を固定して、選択だけを解除します。固定中は残基を選んでも画面が動かず、背景のダブルクリックでこの場所に戻ります。もう一度押すか「解除」で終わります（固定した表示は消えます）">🔒 画面固定</button><button id="scBtn" title="選んだ残基の周囲もスティック表示するかどうか（「表示・出力」タブの「③ クリックしたときの表示」と同じ設定）">周囲 5 Å</button><button id="scSet" class="gear" title="クリックしたときの表示の設定を開く（「表示・出力」タブ ③：周囲の範囲・スティックの形式と太さ・相互作用・周りを薄くする）" aria-label="クリックしたときの表示の設定を開く">⚙</button><button id="flBtn" title="選んだ残基とその周囲に付く残基名のラベルを、出すか消すかを切り替えます（PNG にも反映されます）">ラベル ON</button><button id="ifSelection" style="display:none" title="選んだチェーン全体と、表示中の相互作用の相手チェーンとの界面を計算します">界面面積を計算</button><button id="ixOpen" style="display:none" title="結果パネルの「相互作用」タブを開いて、選んだ残基の相互作用の一覧を表示します"><span>⇄ 相互作用</span><span id="ixOpenN"></span></button><button id="ctxBtn" title="右クリックと同じメニューを開きます（タブレットでは分子表示画面の長押しでも開けます）">⋯ メニュー</button><button id="addMode" title="オンの間は、タップ（クリック）した残基を選択に追加します。キーボードの Ctrl／⌘ と同じ働きです。タブレット向け">＋ 追加選択</button><button id="keepBtn" style="display:none" title="別の構造の残基をクリックしても、前の構造の選択（スティックと相互作用）を消さずに残します。構造ごとに別々の残基を選んで見比べるときに使います（同じ構造の中で残基を足すのは Ctrl／⌘＋クリック）。背景のダブルクリックで全部消えます">📌 他構造も残す</button><button id="linkBtn" style="display:none" title="選んだ残基と Chain 名・残基番号が同じ残基を、ほかの構造にも自動でスティック表示します（相互作用も構造ごとに計算）。Chain 名や番号がずれている構造どうしでは「他構造も残す」を使ってください">🔗 他構造と連動</button></div>
     <div id="status" class="show">PDB IDを入力して「読込」</div>
     <div id="cropBox"><div id="cropFrame"><span></span></div></div>
@@ -1594,7 +1594,10 @@ const EXACT = new Map(Object.entries({
   "灰色（外形を見る）": "Grey (to see the shape)", "表面の描き方": "Surface style", "塗り": "Filled", "網目": "Mesh", "塗りつぶすか、網目（メッシュ）で描くか": "Filled or as a mesh", "表面の種類": "Surface type", "溶媒露出面": "Solvent-accessible", "なめらか": "Smooth", "ファンデルワールス": "van der Waals", "vdW": "vdW", "表面の細かさ": "Surface detail", "大きくするほど細かくなめらかになりますが、計算に時間がかかります（大きな構造では注意）": "Higher values are finer and smoother but take longer to compute (careful with large structures)", "分子表面：溶媒（半径 1.4 Å の球）が触れる境界（もっとも一般的）。溶媒露出面：溶媒の球の中心が通る面（一回り大きい）。ファンデルワールス面：原子の球をそのまま重ねた面": "Molecular surface: the boundary touched by a solvent sphere of radius 1.4 Å (the usual one). Solvent-accessible: the surface traced by the centre of that sphere (larger). van der Waals: the union of the atom spheres", "分子表面：溶媒（半径 1.4 Å の球）が触れる境界（もっとも一般的）。溶媒露出面：溶媒の球の中心が通る面（一回り大きい）。ファンデルワールス面：原子の球をそのまま重ねた面。なめらか：大きめの球（半径 2.5 Å）で作り、さらに面をならした分子表面（細かい凹凸を省いた見た目用）": "Molecular surface: the boundary touched by a solvent sphere of radius 1.4 Å (the usual one). Solvent-accessible: the surface traced by the centre of that sphere (larger). van der Waals: the union of the atom spheres Smooth: a molecular surface made with a larger sphere (radius 2.5 Å) and smoothed further (fewer small bumps; for looks).",
   "マット": "Matte", "フラット": "Flat", "淡い": "Soft", "濃く": "Darker", "淡く": "Lighter", "解析用": "Analysis", "図用": "Figure", "界面のみ": "Interfaces only", "白・黒": "White/black", "骨格のみ": "Backbone only", "表示中すべて": "All shown", "背景色に近づける": "Toward background", 
   '表示する範囲': 'What is shown', '描く部分': 'parts drawn', '疎水性': 'Hydrophobic', 
-  '光沢・陰影の初期値': 'gloss, default shading', '光と質感': 'Light and material', '奥行き': 'Depth', '止める': 'Off', 
+  '光沢・陰影の初期値': 'gloss, default shading', '光と質感': 'Light and material', '奥行き': 'Depth', '止める': 'Off', '回転の速さ': 'Spin speed', '⟳ 回転': '⟳ Spin', '分子を回し続けます。もう一度押すと止まります': 'Keeps the molecule spinning; press again to stop',
+  '回転の速さを開く（「表示・出力」タブ ①）': 'Open the spin speed (Display & export tab, ①)', '回転の速さを開く': 'Open the spin speed',
+  '右へ動かすほど速く回ります。回すか止めるかは、分子表示画面の「⟳ 回転」で切り替えます': 'Further right spins faster. Start and stop it with "⟳ Spin" on the molecule window',
+  '回転を始めました（速さは ⚙ から）': 'Spinning (speed under ⚙)', '回転を止めました': 'Spin stopped', 
   '左が白、右が黒': 'Left white, right black', '左端は自動（白い背景では黒、暗い背景では明るい灰色）。その右は黒から白': 'Left end: automatic (black on a white background, light grey on a dark one); then black to white',
   "陰影": "Shading", "光の当たり方": "lighting", "0 にすると光の向きによる明暗がなくなり、絵の具で塗ったような一様な色になります。上げるほど立体的な陰影が付きます（質感を選ぶと、その質感の標準の値になります）": "At 0 there is no shading from the light direction, so each part is a flat colour, as if painted. Higher values give more three-dimensional shading (choosing a material sets its usual value)", "平ら": "Flat", "描き終えた絵の上で、手前と奥の段差がある所に同じ太さの線を引きます。0 で輪郭線なし": "Lines of even width are drawn on the finished picture wherever there is a step in depth. 0 = no outline", "チェックを外すと自動（白い背景では黒、暗い背景では明るい灰色）": "Unticked: automatic (black on a white background, light grey on a dark one)", "指定": "Set", "左が黒、右が白": "Left black, right white", "自動": "Auto", "奥にあるものほど背景の色に近づけて、手前を目立たせます。0 でぼかしなし": "Parts further back are blended toward the background so the front stands out. 0 = none",
   "輪郭線の色": "Outline colour", "「自動」は白い背景では黒、暗い背景では明るい灰色にします": "\"Auto\" uses black on a white background and light grey on a dark one", "自動（背景に合わせる）": "Auto (to suit the background)", "濃い灰色": "Dark grey", "描き終えた絵の上で、手前と奥の段差がある所に同じ太さの線を引きます": "Lines of even width are drawn on the finished picture wherever there is a step in depth",
@@ -10578,7 +10581,7 @@ async function restoreSession(s, auto) {
   maps.forEach(m => { if (m.mc && !m.visible) m.reps.forEach(r => r.setVisibility(false)); });
   const S = structs[active];
   if (S && S._focus) { lastFocus = Array.isArray(S._focus) ? S._focus : [S._focus]; setInfo(infoBase = infoFor(lastFocus)); focusOn(lastFocus, false); }
-  if (v.spin) setSpinSpeed(v.spinSpeed || 3);
+  if (v.spin) { setSpinSpeed(v.spinSpeed || 3); setSpinOn(true); }
   if (orientOk(v.orientation)) stage.viewerControls.orient(v.orientation); else if (v.orientation) stage.autoView(0);
   for (const g of groups.values()) {
     try {
@@ -14541,17 +14544,26 @@ $('#toonPreset').onclick = () => {
   status('イラスト風にしました（質感: フラット、背景: 白、輪郭線: 標準、奥行きのぼかし: 強め）');
 };
 try { const o = +localStorage.getItem('pdv_outline'); if (o) setOutline(o); const f = localStorage.getItem('pdv_fog'); if (f !== null) setFog(f); } catch (e) {}
-/* spin: 0 stops, 1–10 sets the speed (NGL's default spin, 0.005 rad per frame, is about 3) */
+/* spin: on or off with ⟳ 回転 on the molecule window (#spinBtn, kept in the hidden #spin), the speed 1–10 in the look
+   section (NGL's default spin, 0.005 rad per frame, is about 3). A single slider whose 0 stopped it was hard to read:
+   one could not tell at a glance whether it was on. The speed is remembered (pdv_spinv); whether it spins is not. */
 const SPIN_STEP = 0.0017;
 function setSpinSpeed(v) {
-  v = Math.max(0, Math.min(10, Math.round(+v || 0)));
-  $('#spinV').value = v; $('#spinVV').textContent = v ? String(v) : '止める'; $('#spin').checked = v > 0;
-  try { if (v) stage.spinAnimation.angle = v * SPIN_STEP; } catch (e) {}
-  stage.setSpin(v > 0);
+  v = Math.max(1, Math.min(10, Math.round(+v || 3)));
+  $('#spinV').value = v; $('#spinVV').textContent = String(v);
+  try { stage.spinAnimation.angle = v * SPIN_STEP; } catch (e) {}
+}
+function setSpinOn(on) {
+  $('#spin').checked = !!on; $('#spinBtn').classList.toggle('on', !!on);
+  setSpinSpeed($('#spinV').value);
+  stage.setSpin(!!on);
 }
 $('#spinV').oninput = e => setSpinSpeed(e.target.value);
-$('#spinV').onchange = () => { try { stash(); } catch (e) {} };
-$('#spin').onchange = e => setSpinSpeed(e.target.checked ? (+$('#spinV').value || 3) : 0);
+$('#spinV').onchange = () => { try { localStorage.setItem('pdv_spinv', $('#spinV').value); stash(); } catch (e) {} };
+$('#spin').onchange = e => setSpinOn(e.target.checked);
+$('#spinBtn').onclick = () => { setSpinOn(!$('#spin').checked); status($('#spin').checked ? '回転を始めました（速さは ⚙ から）' : '回転を止めました'); };
+$('#spinSet').onclick = () => openSec('look');
+try { const v = +localStorage.getItem('pdv_spinv'); if (v) setSpinSpeed(v); } catch (e) {}
 /* the sections of the 表示・出力 tab remember whether they were open */
 (function secMemory() {
   let st = {}; try { st = JSON.parse(localStorage.getItem('pdv_secs') || '{}'); } catch (e) {}
@@ -14579,6 +14591,7 @@ function lookReset() {
     if (stickC !== 'chain') setStickC('chain');
     if (!gapOn) { $('#gapOn').checked = true; $('#gapOn').dispatchEvent(new Event('change')); }
     if (altMode !== 'all') { altMode = $('#altMode').value = 'all'; altApply(); }
+    setSpinOn(false); setSpinSpeed(3);
     fogV = 75; resetView();
   } catch (e) { log('表示の設定を戻す途中でエラー: ' + (e.message || e)); }
   try { Object.keys(localStorage).filter(k => /^(pdv_|shikamol_t)/.test(k) && !LS_KEEP.has(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
