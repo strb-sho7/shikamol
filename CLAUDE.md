@@ -199,8 +199,9 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     `#symMid` (beside `#cellOn` under the first row, for both modes; `cellMid()`, ui `symMid`, session `sym.mid`; kept on the structure as `S.cellMid` by `cellMidSync` / `setCell`): the box's corner `list.n0` is the centre minus half a cell instead of a lattice point, and `cellFollow`'s `getPosition` shifts NGL's box the same way; in near mode only the box and `cellsDraw`'s faint cells (counted from that corner) change.
     Hover: `hoverSym(i, ch)` links a row of `#symList` and the copy in the molecule window (`hl.keep`: the outline uses the copy's own representations, `clearHL` removes nothing; from `updatePanelHover` and, through `symCompAt`, `hoverCanvasPick`).
     `symIfaceRun` switches back to near. Saved as `sym.mode` / `sym.asu` in the session.
-    `#symShow` (表示) shows or hides the mates and the cell box together (`symLive()` = `#symShow` and `#symOn`; `S.cellWant` is the
-    cell-box tick, `S.cellRep` what is drawn; `setCell(on, keep)`, `cellShowAll`); saved as `sym.show` (older sessions: on if `sym.on` or `cell`).
+    `#symShow` (表示) heads the card `#symCard` and shows or hides the mates and the cell box together (`symLive()`; there is no separate tick for the mates;
+    the settings in `#symIn` are faint while it is off, `symCardSync`, and a change there turns it on; `S.cellWant` is the cell-box tick, `S.cellRep` what is
+    drawn; `setCell(on, keep)`, `cellShowAll`); saved as `sym.show` (and `sym.on`, the same, for older versions; older sessions: on if `sym.on` or `cell`).
     Interfaces with symmetry copies: `symIfaceRun` (rows in `sym.ifs`, drawn by `renderSymIf`; geometric counts and
     `sasaOf` on transformed coordinates; "加えて解析" calls `buildSymStruct([{i, ch}])`, then `queueIfc`). Added copies keep
     their operator matrix in `S.symBuilt[].m`; `symTwoFold` / `markTwins` mark the turned-round pairs of a 2-fold
