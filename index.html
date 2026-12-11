@@ -2166,6 +2166,8 @@ const PATTERNS = [
   P(/^変異の表示に失敗: (.+)$/, (m, e) => `Could not show the mutant: ${e}`),
   P(/^([\d.]+)×$/, (m, v) => `${v}×`),
   P(/^×([\d.]+)$/, (m, v) => `×${v}`),
+  P(/^表面が大きいため、この端末では細かさを (\S+) から (\S+) に下げて作りました（メモリが足りずページが落ちるのを防ぐため）$/, (m, a, b) => `The surface is large: on this device it was made with fineness ${b} instead of ${a} (so the page does not run out of memory)`),
+  P(/^表面が大きいため、細かさを (\S+) から (\S+) に下げて作りました（メモリが足りずページが落ちるのを防ぐため）$/, (m, a, b) => `The surface is large: it was made with fineness ${b} instead of ${a} (so the page does not run out of memory)`),
   P(/^「(.+)」の太さを(.+)にしました（結果パネルの「選択の履歴と保存」で変更・解除できます）$/, (m, n, w) => `"${n}" thickness set to ${w === '全体と同じ' ? 'the same as the rest' : w} (change or remove it in the "Selection history & saved" tab)`),
   P(/^(.+): リガンド (\d+) 個の結合を化合物辞書（wwPDB CCD）の定義に合わせて描き直しました（座標から距離で決めた結合のつながりか結合次数が辞書と違っていたため）$/, (m, n, k) => `${n}: bonds of ${k} ligand${k > 1 ? 's' : ''} redrawn from the wwPDB Chemical Component Dictionary (the bonds found from distances differed from the dictionary in connections or bond orders)`),
   P(/^(.+): (\S+) は化合物辞書の (\d+) 原子のうち (?:(\S+) )?(\d+) 原子の座標がファイルにありません（(\d+)\/(\d+) 個）。ない原子は描いていません$/, (m, n, rn, t, list, k, a, b) => `${n}: ${rn} — ${k} of the ${t} dictionary atoms${list ? ' (' + list.split('・').join(', ') + ')' : ''} have no coordinates in the file (${a}/${b} copies); they are not drawn`),
@@ -3285,9 +3287,35 @@ function hWith(idx) {
   idx.forEach(i => { ap.index = i; ap.eachBondedAtom(b => { if (b.number === 1 && !seen.has(b.index)) { seen.add(b.index); out.push(b.index); } }); });
   return out;
 }
+/* A molecular surface is computed on a grid over the box of its atoms (NGL's EDTSurf), so its memory grows with the
+   box volume times the fineness cubed (about 20 bytes a grid point). A phone's browser has far less room than a PC's and
+   kills the page when it runs out ("このページを読み込めません"), again at each reload, as the last state is restored.
+   So the fineness is lowered for a surface whose grid would pass the device's limit, and said in a notice. The limits are
+   estimates with room to spare, not measured. */
+// (IOS is declared further down, so the same test is written out here)
+const SURF_LOW = (() => { try { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || matchMedia('(pointer: coarse)').matches || (navigator.deviceMemory && navigator.deviceMemory <= 4); } catch (e) { return false; } })();
+const SURF_VOX = SURF_LOW ? 12e6 : 100e6;
+let surfCapNote = null;
+function surfCap(st, p) {
+  const sf = +p.scaleFactor || 2;
+  let bb; try { bb = st.getBoundingBox(new NGL.Selection(p.sele || '')); } catch (e) { return p; }
+  if (!bb || bb.isEmpty()) return p;
+  const pad = 2 * ((+p.probeRadius || 1.4) + 3), d = [bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z].map(v => v + pad);
+  const vol = d[0] * d[1] * d[2];
+  if (vol * sf ** 3 <= SURF_VOX) return p;
+  const to = Math.max(1, Math.floor(Math.cbrt(SURF_VOX / vol) * 2) / 2);
+  if (to >= sf) return p;
+  if (!surfCapNote) { surfCapNote = {from: sf, to}; setTimeout(() => {
+    const n = surfCapNote; surfCapNote = null;
+    notice(SURF_LOW ? `表面が大きいため、この端末では細かさを ${n.from.toFixed(1)} から ${n.to.toFixed(1)} に下げて作りました（メモリが足りずページが落ちるのを防ぐため）`
+                    : `表面が大きいため、細かさを ${n.from.toFixed(1)} から ${n.to.toFixed(1)} に下げて作りました（メモリが足りずページが落ちるのを防ぐため）`);
+  }, 0); } else surfCapNote.to = Math.min(surfCapNote.to, to);
+  return {...p, scaleFactor: to};
+}
 function hWrap(c) {
   const add = c.addRepresentation.bind(c);
   c.addRepresentation = (t, p) => {
+    if (t === 'surface' && p) p = surfCap(c.structure, p);
     if (!H_TYPES.has(t)) return add(t, p);
     const base = (p && p.sele) || '';
     const r = add(t, {...(p || {}), sele: hSeleOf(base, c.structure)});
