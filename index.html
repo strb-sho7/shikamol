@@ -616,6 +616,9 @@ details.sec{margin-bottom:12px}
 #groups .gst{flex:none;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--mute);border:1px solid #ffffff26;border-radius:3px;padding:0 4px}
 #groups .gst.on{color:#e8eaee;border-color:#ffffff66}
 #gpane{container-type:inline-size}
+#gAdd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 6px}
+#gAdd input[type=text]{flex:1 1 14em;min-width:8em}
+#gAdd select,#gAdd button{font-size:12px}
 @container (max-width:640px){#groups .gnm{flex:1 1 12em;min-width:8em}}
 #groups .gnm input[type=text]{flex:1;min-width:0}
 #groups .gl .ggo{min-width:0;text-align:left;background:transparent;border:0;color:#e8eaee;font-size:13px;font-weight:600;padding:2px 4px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -787,19 +790,11 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </div>
   </div>
 
-  <!-- display of a typed selection: it adds to the look of the active structure, so it sits with the structure, not in the analysis tab -->
-  <h2>選択範囲を追加表示</h2>
-  <div class="row">
-    <input type="text" id="seleTxt" placeholder="例 45-60:A ／ ARG and :B ／ 10:C">
-  </div>
-  <div class="row">
-    <select id="seleType"></select>
-    <button class="sw" id="seleColor" data-v="#ff80ff" title="色"></button>
-    <label class="small"><input type="checkbox" id="seleElem" checked> 炭素だけこの色（N・Oは元素色）</label>
-    <button id="addSele">追加</button>
-  </div>
+  <!-- displays read with a PyMOL session (colours per atom): typed selections are saved selections now (results panel) -->
+  <div id="extrasBox" style="display:none">
+  <h2>読み込んだ表示（PyMOL など）</h2>
   <div id="extras"></div>
-  <div class="small">選択式はNGL形式: <kbd>:A</kbd> Chain, <kbd>10-20</kbd> 残基番号, <kbd>LYS</kbd> 残基名, <kbd>.CA</kbd> 原子名, <kbd>and / or / not</kbd></div>
+  </div>
 
   </div>
 
@@ -1269,7 +1264,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </div>
   <div id="seqbar" title="ドラッグで結果パネルの高さを変更（ダブルクリックで元の高さ）"></div>
   <div id="btabRow"><div id="btabs"><button data-b="p-struct" class="pb">構造</button><button data-b="p-ana" class="pb">解析</button><button data-b="p-map" class="pb">電子密度</button><button data-b="p-view" class="pb pl">表示・出力</button><button data-b="seq">配列</button><button data-b="ix">相互作用<span id="btIxN"></span></button><button data-b="ifc" title="チェーン間の相互作用と界面面積の解析結果">チェーン間の相互作用と界面面積</button><button data-b="grp" title="最近の選択と保存した選択の一覧（すべての構造）">選択の履歴と保存<span id="btGrN"></span></button><button data-b="scn" title="保存したシーンの一覧（押すとその表示に移ります）">シーン<span id="btScN"></span></button><button data-b="mut" title="「解析」タブの「変異の位置」と「構造上で置き換えてみる」の結果">変異</button><button data-b="meas" title="測った距離・角度・二面角の一覧">測定<span id="btMeN"></span></button><button data-b="dev" title="重ね合わせの結果（RMSD、対応した Chain）と、残基ごとの Cα 間距離・主鎖 RMSD のグラフ">重ね合わせ結果</button><button data-b="txt" title="解析の結果と表示中の図から、図の説明文（Figure legend）・本文（Results）・Methods の下書きを作ります">図の説明文</button><button data-b="note" title="読み込んだ構造について気をつけること（交互配座、描かなかった結合など）：どこか、どういうことか、何に影響するか">構造の注意<span id="btNoN"></span></button><button data-b="log" title="これまでの操作とその結果の記録（新しいものが下）">操作の記録<span id="btLgN" title="エラーの数（「エラーとお知らせだけ」で絞り込めます。黄色のお知らせは数えません）"></span></button></div><div id="seqFind"><span class="sfI" title="Ctrl／⌘＋F でここにカーソルが入ります">🔍</span><input type="text" id="sfQ" placeholder="配列を検索" spellcheck="false" autocomplete="off" autocapitalize="characters" title="1文字表記の配列で探します（すべての構造・Chain）。X または . は任意の1残基、[ST] は S か T、[^P] または {P} は P 以外、x(2,4) は 2〜4 残基。未モデルの区間をまたぐ一致は数えません。Enter で次、Shift＋Enter で前の一致を選択してズーム"><span id="sfN"></span><button id="sfPrev" title="前の一致を選択してズーム（Shift＋Enter）">▲</button><button id="sfNext" title="次の一致を選択してズーム（Enter）">▼</button><button id="sfAll" title="一致した残基をすべて選択します（保存した選択にできます）">すべて選択</button><button id="sfX" title="検索を消す（Esc）">✕</button></div></div>
-  <div id="bpane"><div id="seq"></div><div id="flist"></div><div id="ipane"><div class="row" id="ifTools" style="display:none">    <label><input type="checkbox" id="ifShow" checked> 3D表示</label><label class="small" title="界面の残基にラベル（残基名）を付けます。表記・大きさ・Chain名を付けるかは「表示・出力」タブのラベル設定で変えます"><input type="checkbox" id="ifLabels"> ラベル</label><span id="ifLblCh" title="ラベルを付ける Chain（押すと切り替え）"></span><label class="small"><input type="checkbox" id="ifDist"> 距離</label><label class="small" title="界面の残基から決めた距離の範囲だけをふつうに描き、ほかを薄くするか隠します。「相互作用する残基だけ」は、表示中の相互作用に関わる残基の部分だけカートゥーンをふつうに描き、ほかを薄くします（広い範囲にわたる相互作用を見渡すとき）">表示範囲 <select data-emph="zone"><option value="off">全体</option><option value="fade">界面の周りだけ（ほかは薄く）</option><option value="hide">界面の周りだけ（ほかは隠す）</option><option value="res">相互作用する残基だけ（ほかは薄く）</option></select></label><label class="small" id="ifZr">半径 <select data-emph="zr"><option value="6">6 Å</option><option value="8">8 Å</option><option value="10">10 Å</option><option value="12">12 Å</option><option value="15">15 Å</option></select></label><button id="ifOpts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button>        <button id="ifCopy" title="残した結果を1行ずつ並べた比較表（界面面積・埋没表面積・相互作用の数）をコピー（TSV）">比較表をコピー</button>    <button id="ifClear" title="残した結果をすべて消し、種類のチェックなどを初期値に戻します">すべて消す</button>  </div><div id="ifList"></div></div><div id="gpane"><div class="small" id="gdesc">残基を選んで分子表示画面左上の「★ 選択を保存」を押すと、名前を付けてここに残せます。左のチェックを入れると、その残基を選んだ色で常に表示します。セッションにも入ります。</div><div id="groups"></div></div><div id="upane"><div id="upMm" style="display:none"><div class="uph">構造上で置き換えた結果</div><div id="mmHist"></div><div id="mmRes"></div></div><div id="upMut" style="display:none"><div class="uph">変異の位置</div><div id="mutHist"></div><div class="row" id="mutTools" style="display:none">
+  <div id="bpane"><div id="seq"></div><div id="flist"></div><div id="ipane"><div class="row" id="ifTools" style="display:none">    <label><input type="checkbox" id="ifShow" checked> 3D表示</label><label class="small" title="界面の残基にラベル（残基名）を付けます。表記・大きさ・Chain名を付けるかは「表示・出力」タブのラベル設定で変えます"><input type="checkbox" id="ifLabels"> ラベル</label><span id="ifLblCh" title="ラベルを付ける Chain（押すと切り替え）"></span><label class="small"><input type="checkbox" id="ifDist"> 距離</label><label class="small" title="界面の残基から決めた距離の範囲だけをふつうに描き、ほかを薄くするか隠します。「相互作用する残基だけ」は、表示中の相互作用に関わる残基の部分だけカートゥーンをふつうに描き、ほかを薄くします（広い範囲にわたる相互作用を見渡すとき）">表示範囲 <select data-emph="zone"><option value="off">全体</option><option value="fade">界面の周りだけ（ほかは薄く）</option><option value="hide">界面の周りだけ（ほかは隠す）</option><option value="res">相互作用する残基だけ（ほかは薄く）</option></select></label><label class="small" id="ifZr">半径 <select data-emph="zr"><option value="6">6 Å</option><option value="8">8 Å</option><option value="10">10 Å</option><option value="12">12 Å</option><option value="15">15 Å</option></select></label><button id="ifOpts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button>        <button id="ifCopy" title="残した結果を1行ずつ並べた比較表（界面面積・埋没表面積・相互作用の数）をコピー（TSV）">比較表をコピー</button>    <button id="ifClear" title="残した結果をすべて消し、種類のチェックなどを初期値に戻します">すべて消す</button>  </div><div id="ifList"></div></div><div id="gpane"><div id="gAdd"><span class="small">選択式で追加</span><input type="text" id="seleTxt" placeholder="例 45-60:A ／ ARG and :B ／ 10:C" title="NGL形式の選択式: :A Chain、10-20 残基番号、LYS 残基名、.CA 原子名、and / or / not。追加すると保存した選択になり、常に表示されます"><select id="seleType" title="表示形式"></select><button class="sw" id="seleColor" data-v="#ff80ff" title="色"></button><label class="small" title="外すと、選んだ原子をすべてこの色で塗ります"><input type="checkbox" id="seleElem" checked> 炭素だけこの色</label><button id="addSele">追加</button></div><div class="small" id="gdesc">残基を選んで分子表示画面左上の「★ 選択を保存」を押すと、名前を付けてここに残せます。左のチェックを入れると、その残基を選んだ色で常に表示します。セッションにも入ります。</div><div id="groups"></div></div><div id="upane"><div id="upMm" style="display:none"><div class="uph">構造上で置き換えた結果</div><div id="mmHist"></div><div id="mmRes"></div></div><div id="upMut" style="display:none"><div class="uph">変異の位置</div><div id="mutHist"></div><div class="row" id="mutTools" style="display:none">
     <label><input type="checkbox" id="mutShow" checked> 3D表示</label>
     <button id="mutSelAll" title="変異の位置をまとめて選択し、それぞれの相互作用を分子表示画面に出します">まとめて選択</button>
     <button id="mutCopy">表をコピー（TSV）</button>
@@ -1813,6 +1808,10 @@ const EXACT = new Map(Object.entries({
   '不透明度': 'Opacity',
   '結晶構造で使えます。色と表示形式は元のChainに合わせ、半透明で表示します。対称分子をクリックすると、解析に加える候補として選べます。': 'For crystal structures. Copies use their chain\'s colour and style, semi-transparent. Click a copy to pick it for analysis.',
   '選択範囲を追加表示': 'Show a selection',
+  '読み込んだ表示（PyMOL など）': 'Imported displays (PyMOL etc.)', '選択式で追加': 'Add by expression', '炭素だけこの色': 'Carbons only in this colour',
+  'NGL形式の選択式: :A Chain、10-20 残基番号、LYS 残基名、.CA 原子名、and / or / not。追加すると保存した選択になり、常に表示されます': 'NGL selection expression: :A chain, 10-20 residue numbers, LYS residue name, .CA atom name, and / or / not. Added, it becomes a saved selection, always shown',
+  '外すと、選んだ原子をすべてこの色で塗ります': 'Untick to paint every selected atom in this colour', '表示形式': 'Style',
+  '式': 'expr', '炭素だけこの色にする（N・O は元素色）': 'Carbons only in this colour (N, O by element)', '原子をすべてこの色にする': 'Every atom in this colour',
   '例 45-60:A ／ ARG and :B ／ 10:C': 'e.g. 45-60:A / ARG and :B / 10:C',
   '色': 'Colour',
   '炭素だけこの色（N・Oは元素色）': 'Carbons only in this colour (N, O by element)',
@@ -2384,6 +2383,7 @@ const PATTERNS = [
   P(/^選択式の書き方が正しくありません: (.*)$/, (m, s) => `Invalid selection: ${s}`),
   P(/^対応していない拡張子です: (.*)$/, (m, s) => `Unsupported file type: ${s}`),
   P(/^追加: (.*)$/, (m, s) => `Added: ${s}`),
+  P(/^選択式: (.*)$/, (m, s) => `Expression: ${s}`),
   P(/^選択範囲の復元に失敗: (.*)$/, (m, s) => `Could not restore selection: ${s}`),
   P(/^(\d+) Chain( ・ (.*))?$/, (m, n, x, d) => `${n} chain(s)${x ? ' · ' + d : ''}`),
   P(/^(\d+)–(\d+) 未モデル$/, (m, a, b) => `${a}–${b} not modelled`),
@@ -2734,8 +2734,6 @@ const bgLum = v => { const n = parseInt(bgNorm(v).slice(1), 16); return 0.299 * 
 const darkBg = () => bgLum($('#bg').value) < 128;
 const opts = (sel, arr) => sel.innerHTML = arr.map(([v,t]) => `<option value="${v}">${t}</option>`).join('');
 const SELE_TYPES = [...TYPES.filter(t => TYPE_OFFER(t) && !['cartoon+sc', 'ball+stick', 'none'].includes(t[0])), ['surface', '分子表面']];
-opts($('#seleType'), SELE_TYPES);
-$('#seleType').value = 'licorice';
 
 /* ---------- colour panel (PyMOL-style named colours) ---------- */
 const COLORS = [
@@ -5292,7 +5290,7 @@ function gapsRedraw() {
 }
 function chainReps(ch) {
   ch.reps.forEach(r => comp.removeRepresentation(r)); ch.reps = [];
-  bridgesSoon();
+  bridgesSoon(); groupsHidSoon();
   if (!ch.visible) return;
   repSpecs(ch).forEach(([t, p]) => { const r = addSpec(comp, t, p); if (p && p.name === SURF_DEPTH) { r.__pickOnly = true; r.__depthPre = true; } ch.reps.push(r); });
   try { const g = gapRep(comp, ch); if (g) ch.reps.push(g); } catch (e) {}
@@ -5785,8 +5783,9 @@ const STYLE_CHOICES = [['licorice|1', 'スティック'],
   ['ball+stick|1', 'ボール＆スティック'], ['spacefill|1', 'CPK（空間充填）'],
   ['surface|1', '半透明の表面＋スティック']];
 const styleVal = (t, w) => `${t}|1`;
-const styleOpts = (cur, withSurf = true) => STYLE_CHOICES.filter(([v]) => withSurf || !v.startsWith('surface')).map(([v, n]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${n}</option>`).join('');
-const parseStyle = v => { const [t, w] = String(v).split('|'); return {t: ['licorice', 'ball+stick', 'spacefill', 'surface'].includes(t) ? t : 'licorice', w: +w > 0 ? Math.min(3, Math.max(0.3, +w)) : 1}; };
+const STYLE_BACKBONE = [['cartoon|1', 'カートゥーン'], ['trace|1', 'トレース（Cα）']];
+const styleOpts = (cur, withSurf = true, withCart = false) => [...STYLE_CHOICES, ...(withCart ? STYLE_BACKBONE : [])].filter(([v]) => withSurf || !v.startsWith('surface')).map(([v, n]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${n}</option>`).join('');
+const parseStyle = v => { const [t, w] = String(v).split('|'); return {t: ['licorice', 'ball+stick', 'spacefill', 'surface', 'cartoon', 'trace'].includes(t) ? t : 'licorice', w: +w > 0 ? Math.min(3, Math.max(0.3, +w)) : 1}; };
 // a saved selection's own stick factor (on top of the thickness for the whole view)
 const GROUP_W = [[0.6, '細い（×0.6）'], [0.8, 'やや細い（×0.8）'], [1, '全体と同じ'], [1.3, 'やや太い（×1.3）'], [1.6, '太い（×1.6）'], [2, 'とても太い（×2）']];
 /* colour helpers for the soft look: lighter (toward white) and darker (toward black) versions of a colour */
@@ -7048,15 +7047,36 @@ function applyHet() {
 ['#showLig','#showIon','#showWat'].forEach(id => $(id).addEventListener('input', () => { applyHet(); drawSym(); }));
 
 /* ---------- extra selections ---------- */
-$('#addSele').addEventListener('click', () => {
+function addSeleGroup() {
   if (!comp) return status('先に構造を読み込んでください', true);
-  const s = $('#seleTxt').value.trim(); if (!s) return;
-  const sel = new NGL.Selection(s);
-  if (sel.selection && sel.selection.error) return status('選択式の書き方が正しくありません: ' + s, true);
-  if (!comp.structure.getView(sel).atomCount) return status('該当する原子がありません: ' + s, true);
-  addExtra(s, $('#seleType').value, $('#seleColor').dataset.v, $('#seleElem').checked);
-  renderExtras(); status(`追加: ${s}`);
-});
+  const t = $('#seleTxt').value.trim(); if (!t) return;
+  const sel = new NGL.Selection(t);
+  if (sel.selection && sel.selection.error) return status('選択式の書き方が正しくありません: ' + t, true);
+  const S = structs[active], res = seleRes(S, t);
+  if (!res.length) return status('該当する原子がありません: ' + t, true);
+  const g = saveGroup(res, t.slice(0, 80));
+  Object.assign(g, {sele: t, on: true, color: $('#seleColor').dataset.v, style: parseStyle($('#seleType').value).t, full: !$('#seleElem').checked});
+  drawGroups(S); renderGroups();
+  $('#seleTxt').value = '';
+  status(`追加: ${t}`);
+}
+$('#seleType').innerHTML = styleOpts('licorice|1', true, true);
+$('#addSele').addEventListener('click', addSeleGroup);
+$('#seleTxt').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addSeleGroup(); } });
+/* residues of a typed selection (one entry per residue, as a clicked selection has them) */
+function seleRes(S, t) {
+  const out = [], seen = new Set();
+  try { S.comp.structure.eachAtom(a => { if (!seen.has(a.residueIndex)) { seen.add(a.residueIndex); out.push(focusOf(a)); } }, new NGL.Selection(t)); } catch (e) {}
+  return out;
+}
+/* a typed display of an older session or link (no colours per atom) becomes a saved selection */
+const EXTRA_STYLE = {licorice: 'licorice', 'ball+stick': 'ball+stick', spacefill: 'spacefill', surface: 'surface', cartoon: 'cartoon', 'cartoon+sc': 'cartoon', trace: 'trace', backbone: 'trace'};
+function extraToGroup(S, x, i) {
+  const style = EXTRA_STYLE[x.t] || 'licorice';
+  return {id: 'x' + i + '-' + Date.now(), name: String(x.s).slice(0, 80), sele: String(x.s), res: seleRes(S, x.s), on: true,
+          color: /^#[0-9a-f]{6}$/i.test(x.col) ? x.col : GROUP_COLS[i % GROUP_COLS.length], style, w: 1,
+          full: !x.elem || ['cartoon', 'trace', 'surface'].includes(style), reps: []};
+}
 const ATOM_RGB_SCHEME = NGL.ColormakerRegistry.addScheme(function (params) {
   this.atomColor = a => hetCopyColor(a, false, true) ?? params.data.atomData[a.index];
 }, 'imported-atom-rgb');
@@ -7077,6 +7097,7 @@ function addExtra(s, t, col, elem, atomColors) {
   spotRefresh();
 }
 function renderExtras() {
+  $('#extrasBox').style.display = extras.length ? '' : 'none';
   $('#extras').innerHTML = extras.map((x, i) => `<div class="row card" style="margin:4px 0"><span style="width:12px;height:12px;border-radius:3px;background:${x.col}"></span><span style="flex:1;font-family:ui-monospace,monospace;font-size:12px">${esc(x.atomColors ? 'PyMOL' : x.s)}</span><span class="small">${esc((SELE_TYPES.find(t => t[0] === x.t) || TYPES.find(t => t[0] === x.t) || ['', x.t])[1])}</span><button class="x" data-i="${i}">✕</button></div>`).join('');
 }
 $('#extras').addEventListener('click', e => {
@@ -10092,7 +10113,7 @@ async function structToJSON(st) {
     ...(st.cellWant ? {cell: true} : {}),
     focus: st.lastFocus,
     ...(st.lastFocus?.chainSel ? {focusChain: true} : {}), ...(st.lastFocus?.chainSur ? {focusSur: true} : {}),
-    groups: (st.groups || []).map(g => ({name: g.name, res: g.res, on: !!g.on, color: g.color, style: g.style, w: g.w || 1, ...(g.cart ? {cart: 1} : {})})),
+    groups: (st.groups || []).map(g => ({name: g.name, res: g.res, on: !!g.on, color: g.color, style: g.style, w: g.w || 1, ...(g.cart ? {cart: 1} : {}), ...(g.sele ? {sele: g.sele} : {}), ...(g.full ? {full: 1} : {})})),
     ...(st.pins && st.pins.length ? {pins: pinToJSON(st)} : {}),
     cons: st.cons || null, plddt: !!(st.comp && st.comp.structure.__plddt), cmode: cmOf(st), pal: palOf(st),
     mutHist: (st.mutHist || []).slice(0, 10),
@@ -10345,7 +10366,7 @@ async function restoreStruct(j, prepared) {
     if (j.het.ligColor) { $('#ligColor').dataset.v = j.het.ligColor; $('#ligColor').style.background = j.het.ligColor; }
     applyHet();
   }
-  (j.extras || []).forEach(x => { try { addExtra(x.s, x.t, x.col, x.elem, x.atomColors); } catch (e) { log('選択範囲の復元に失敗: ' + x.s); } });
+  (j.extras || []).filter(x => x && x.atomColors).forEach(x => { try { addExtra(x.s, x.t, x.col, x.elem, x.atomColors); } catch (e) { log('選択範囲の復元に失敗: ' + x.s); } });
   if (j.apbs) {
     if (j.apbs.data) await loadApbs(dataURLToFile(j.apbs.data, j.apbs.name), {color: $('#surfColor').value, reveal: false});
     else log(`APBSのマップ ${j.apbs.name} はセッションに埋め込まれていません。.dx を読み込み直してください`);
@@ -10388,7 +10409,11 @@ async function restoreStruct(j, prepared) {
   if (j.focusChain && Array.isArray(S._focus)) S._focus.chainSel = true;
   if (j.focusSur && Array.isArray(S._focus)) S._focus.chainSur = true;
   if (Array.isArray(j.groups)) S.groups = j.groups.filter(g => g && Array.isArray(g.res)).map((g, i) => ({id: 'g' + i, name: String(g.name || ''), res: g.res,
-    on: !!g.on, color: /^#[0-9a-f]{6}$/i.test(g.color) ? g.color : GROUP_COLS[i % GROUP_COLS.length], style: parseStyle(g.style).t, w: parseStyle(`x|${g.w}`).w, cart: !!g.cart, reps: []}));
+    on: !!g.on, color: /^#[0-9a-f]{6}$/i.test(g.color) ? g.color : GROUP_COLS[i % GROUP_COLS.length], style: parseStyle(g.style).t, w: parseStyle(`x|${g.w}`).w, cart: !!g.cart,
+    ...(typeof g.sele === 'string' && g.sele ? {sele: g.sele} : {}), full: !!g.full, reps: []}));
+  // typed displays of older sessions are saved selections now
+  const oldEx = (j.extras || []).filter(x => x && !x.atomColors && typeof x.s === 'string');
+  if (oldEx.length) S.groups = (S.groups || []).concat(oldEx.map((x, i) => extraToGroup(S, x, i)).filter(g => g.res.length));
   drawGroups(S);
   if (Array.isArray(j.pins)) try { pinRestore(S, j.pins); } catch (e) { log('固定した表示: ' + (e.message || e)); }
   if (j.hetKinds || j.hetHidden) { restoreHetDisplay(S, j); applyHet(); drawSym(); }
@@ -12907,24 +12932,30 @@ const GROUP_COLS = ['#ffd54a', '#ff7043', '#4dd0e1', '#ba68c8', '#9ccc65', '#f06
 /* a saved group can stay on screen (its own colour for carbons; N, O, S … by element), independent of the selection */
 function drawGroups(S) {
   if (!S || !S.comp) return;
+  const hid = groupHidSele(S); S.__gHid = hid;
   (S.groups || []).forEach(g => {
     (g.reps || []).forEach(r => { try { S.comp.removeRepresentation(r); } catch (e) {} });
     g.reps = [];
     if (!g.on || !g.res.length) return;
-    const sele = hetVisSele(S, `(${g.res.map(focusSele).join(' or ')}) and not hydrogen`), w = (g.w || 1) * stickK;
+    // a typed selection keeps its own atoms (a backbone atom asked for stays); atoms of hidden chains are left out
+    const base = g.sele ? `(${g.sele})` : `(${g.res.map(focusSele).join(' or ')})`;
+    const sele = hetVisSele(S, `${base}${hid} and not hydrogen`), w = (g.w || 1) * stickK;
     // side chain only (sticks and ball & stick; CPK and the surface keep whole residues)
     let sSele = sele;
-    if (stickTrimOn()) {
+    if (stickTrimOn() && !g.sele) {
       const ap = S.comp.structure.getAtomProxy(), keep = [];
       (S.comp.structure.getAtomIndices(new NGL.Selection(sele)) || []).forEach(i => { if (!stickHide(ap, i)) keep.push(i); });
       sSele = keep.length ? '@' + keep.join(',') : 'none';
     }
-    const p = {sele: sSele, color: 'element', colorValue: hexNum(g.color)};
+    const p = g.full ? {sele: sSele, color: g.color} : {sele: sSele, color: 'element', colorValue: hexNum(g.color)};
     const add = (t, q) => g.reps.push(S.comp.addRepresentation(t, {...p, ...q}));
-    if (g.style === 'spacefill') add('spacefill', {sele});
+    if (g.style === 'cartoon') add('cartoon', {sele: hetVisSele(S, `${base}${hid}`), color: g.color});
+    else if (g.style === 'trace') add('backbone', {sele: hetVisSele(S, `${base}${hid}`), color: g.color});
+    else if (g.style === 'spacefill') add('spacefill', {sele});
     else if (g.style === 'surface') {
       // ChimeraX-like: the group colour (darker) for sticks inside a lighter translucent surface of the same colour
-      g.reps.push(S.comp.addRepresentation('licorice', {sele: sSele, color: 'element', colorValue: hexNum(mixHex(g.color, '#000000', 0.25)), radiusScale: 0.7 * w}));
+      const dark = mixHex(g.color, '#000000', 0.25);
+      g.reps.push(S.comp.addRepresentation('licorice', {sele: sSele, ...(g.full ? {color: dark} : {color: 'element', colorValue: hexNum(dark)}), radiusScale: 0.7 * w}));
       g.reps.push(S.comp.addRepresentation('surface', {sele, color: g.color, opacity: SURF_OP, surfaceType: 'av', probeRadius: 1.4, side: 'front', depthWrite: false, roughness: 1, metalness: 0, disablePicking: true}));
     }
     else if (g.style === 'ball+stick') { add('licorice', {radiusScale: 0.55 * w}); add('spacefill', {radiusType: 'vdw', radiusScale: 0.19 * (1 + (w - 1) / 2)}); }
@@ -12932,6 +12963,20 @@ function drawGroups(S) {
     // w = this selection's own factor × the thickness for the whole view
   });
   if (syncResCol(S) && S.comp === comp) chains.forEach(chainReps);
+}
+/* the polymer of hidden chains, left out of saved selections (they are kept for the analysis, only not drawn) */
+function groupHidSele(S) {
+  const chs = (S === structs[active] ? chains : S.chains) || [], off = chs.filter(c => !c.visible).map(c => ':' + c.name);
+  return off.length ? ` and not (polymer and (${off.join(' or ')}))` : '';
+}
+// chainReps runs for each chain shown or hidden: redraw the saved selections once afterwards, only when that changed them
+let gHidT = 0;
+function groupsHidSoon() {
+  if (gHidT) return; gHidT = 1;
+  Promise.resolve().then(() => {
+    gHidT = 0; const S = structs[active];
+    if (S && S.comp && (S.groups || []).some(g => g.on) && groupHidSele(S) !== (S.__gHid || '')) drawGroups(S);
+  });
 }
 /* residues whose cartoon is painted by a saved selection; true when that changed */
 function syncResCol(S) {
@@ -12961,9 +13006,9 @@ function renderGroups() {
       <input type="checkbox" data-k="on" ${g.on ? 'checked' : ''} style="accent-color:${g.color}" title="チェックを入れると、この残基を常に表示します（選択を解除しても消えません）。色は行の「⋯」か、分子表示画面の右クリックの「色を変える」で変えます">
       <span class="gnm">${si + ':' + i === groupEdit ? `<input type="text" data-k="gname" value="${esc(g.name)}" maxlength="80">`
         : `<button class="ggo" data-k="show" title="この残基を選んでズームします（Ctrl／⌘／Shift を押しながらだと、いまの選択に追加）">${esc(g.name)}</button><button class="ren" data-k="gren" title="名前を変えます">✎</button>`}</span>
-      ${tag(S, si)}<span class="n">${g.res.length} 残基</span>
-      <select data-k="style" title="常に表示するときの表示形式">${styleOpts(styleVal(g.style, g.w))}</select>
-      <label class="gw" title="この選択だけのスティックの太さ（「表示・出力」タブの「スティックの太さ」に掛け合わせます）">太さ <input type="range" data-k="w" min="0.6" max="2" step="0.1" value="${g.w || 1}"><span class="gwv">×${(+(g.w || 1)).toFixed(1)}</span></label>
+      ${tag(S, si)}${g.sele ? `<span class="n" title="選択式: ${esc(g.sele)}">式</span>` : ''}<span class="n">${g.res.length} 残基</span>
+      <select data-k="style" title="常に表示するときの表示形式">${styleOpts(styleVal(g.style, g.w), true, true)}</select>
+      <label class="gw"${['cartoon', 'trace'].includes(g.style) ? ' style="display:none"' : ''} title="この選択だけのスティックの太さ（「表示・出力」タブの「スティックの太さ」に掛け合わせます）">太さ <input type="range" data-k="w" min="0.6" max="2" step="0.1" value="${g.w || 1}"><span class="gwv">×${(+(g.w || 1)).toFixed(1)}</span></label>
       <label class="small gc" title="チェックを入れると、この残基のカートゥーンもこの色で塗ります（常に表示がオンのとき）"><input type="checkbox" data-k="cart" ${g.cart ? 'checked' : ''}> カートゥーンも</label>
       ${copySel}
       <button class="gdel" data-k="del" title="このグループを削除します">×</button></div>`;
@@ -12996,7 +13041,8 @@ $('#groups').addEventListener('click', e => {
     return showRowActions(btn, S, [
       // the right-click menu cannot colour a saved whole chain or single ligand (it offers the chain's or ligand's own colour);
       // the picker opens after the click that closes menus
-      ...(isH ? [] : [['color', '色を変える…', () => setTimeout(() => openPicker(btn, item.color, c => { item.color = c; drawGroups(S); renderGroups(); }), 0)]]),
+      ...(isH ? [] : [['color', '色を変える…', () => setTimeout(() => openPicker(btn, item.color, c => { item.color = c; drawGroups(S); renderGroups(); }), 0)],
+        ['full', item.full ? '炭素だけこの色にする（N・O は元素色）' : '原子をすべてこの色にする', () => { item.full = !item.full; drawGroups(S); renderGroups(); }]]),
       ['copySel', '選択した残基だけを新しい構造に', () => { const list = item.res.slice(); list.chainSel = !!item.res.chainSel; copyStructure(S, list); }],
       ['copyAround', `周囲 ${focusR} Å も含めて新しい構造に（水も）`, () => copyStructure(S, aroundList(S, item.res))],
     ]);
@@ -13021,7 +13067,7 @@ $('#groups').addEventListener('change', e => {
   if (e.target.dataset.k === 'gname') return;          // committed on Enter or when leaving the box
   if (e.target.type === 'text') g.name = e.target.value.trim() || selLabel(g.res, 2);
   else if (e.target.dataset.k === 'on') { g.on = e.target.checked; drawGroups(S); }
-  else if (e.target.dataset.k === 'style') { g.style = parseStyle(e.target.value).t; drawGroups(S); }
+  else if (e.target.dataset.k === 'style') { g.style = parseStyle(e.target.value).t; drawGroups(S); renderGroups(); }
   else if (e.target.dataset.k === 'w') { g.w = Math.min(2, Math.max(0.6, +e.target.value || 1)); drawGroups(S); }
   else if (e.target.dataset.k === 'cart') { g.cart = e.target.checked; if (g.cart && !g.on) g.on = true; if (structs.indexOf(S) !== active) activate(structs.indexOf(S), true); drawGroups(S); renderGroups(); }
 });
@@ -15553,7 +15599,7 @@ function shareStyle(ok) {
     ...(st.het ? {hk: st.het} : {}),
     ...(st.ui ? {sf: surfaceToJSON(st.ui)} : {}),
     ...(st.hetHidden?.size ? {hi: [...st.hetHidden]} : {}),
-    g: (st.groups || []).map(g => [g.name, g.res.map(f => [f.chainname, f.resno, f.inscode || '', f.modelIndex || 0, f.resname || '']), g.on ? 1 : 0, g.color, g.style, g.w || 1, g.cart ? 1 : 0]),
+    g: (st.groups || []).map(g => [g.name, g.res.map(f => [f.chainname, f.resno, f.inscode || '', f.modelIndex || 0, f.resname || '']), g.on ? 1 : 0, g.color, g.style, g.w || 1, g.cart ? 1 : 0, g.sele || '', g.full ? 1 : 0]),
     ...(st.comp && st.comp.structure.__plddt ? {pl: 1} : st.structSrc && st.structSrc.type === 'af' ? {pl: 0} : {}),
     cm: cmOf(st), pp: palOf(st),
     ...(st.mut && st.mut.txt ? {u: [st.mut.txt, st.mut.ch || '', st.mut.off || 0, st.mut.hide ? 1 : 0, st.mut.num === 'unp' ? 1 : 0, st.mut.cb === 'value' ? 1 : 0, st.mut.rev ? 1 : 0]} : {})
@@ -15631,9 +15677,12 @@ async function openShared(q) {
           chains: (t.c || []).map(([name, color, type, f]) => ({name, color, type, surf: !!(f & 1), visible: !(f & 2)})),
           het: t.h ? {lig: !!t.h[0], ion: !!t.h[1], wat: !!t.h[2], ligColor: t.h[3]} : null,
           hetKinds: t.hk, hetHidden: t.hi, surface: t.sf, cm: t.cm, pp: t.pp,
-          extras: (t.e || []).map(([s, tt, col, elem]) => ({s, t: tt, col, elem: !!elem})),
-          groups: (t.g || []).map(([name, res, on, color, style, w, cart], k) => ({id: 'g' + k, name, on: !!on, color, style, w, cart: !!cart,
+          extras: [],
+          groups: (t.g || []).map(([name, res, on, color, style, w, cart, sele, full], k) => ({id: 'g' + k, name, on: !!on, color, style: parseStyle(style).t, w, cart: !!cart,
+            ...(sele ? {sele: String(sele)} : {}), full: !!full,
             res: res.map(([chainname, resno, inscode, modelIndex, resname]) => ({chainname, resno, inscode, modelIndex, resname}))}))
+            // typed displays of older links are saved selections now
+            .concat((t.e || []).map(([s, tt, col, elem], k) => extraToGroup(structs[i], {s, t: tt, col, elem: !!elem}, k)).filter(g => g.res.length).map(({reps, ...g}) => g))
         });
       } catch (e) { log('リンクの表示形式の適用に失敗: ' + (e.message || e)); }
       if (t.pl !== undefined && !!t.pl !== !!structs[i].comp.structure.__plddt) setPlddt(!!t.pl, true);
@@ -15853,7 +15902,7 @@ function undoSnap(includeNames = true) {
       hetKinds: clone(st.het || null), hetHidden: [...(st.hetHidden || [])],
       surface: surfaceToJSON(st.ui),
       extras: st.extras.map(extraToJSON),
-      groups: (st.groups || []).map(g => ({id: g.id, name: g.name, res: clone(g.res), on: !!g.on, color: g.color, style: g.style, w: g.w || 1, cart: !!g.cart})),
+      groups: (st.groups || []).map(g => ({id: g.id, name: g.name, res: clone(g.res), on: !!g.on, color: g.color, style: g.style, w: g.w || 1, cart: !!g.cart, ...(g.sele ? {sele: g.sele} : {}), full: !!g.full})),
       focus: st.lastFocus ? clone(st.lastFocus) : null, fch: !!(st.lastFocus && st.lastFocus.chainSel), fsur: !!(st.lastFocus && st.lastFocus.chainSur)})),
     maps: maps.map(m => ({m, level: m.level, color: m.color, neg: m.neg, style: m.style, vis: !!m.visible}))
   };
@@ -16050,7 +16099,7 @@ async function sceneGo(i, opt) {
     out.extras = c.extras;
     out.groups = c.groups.map(g => {
       const m = (t.groups || []).find(x => x.id === g.id) || (t.groups || []).find(x => sigOf(x) === sigOf(g));
-      return m ? {...g, on: m.on, color: m.color, style: m.style, w: m.w, cart: m.cart} : g;
+      return m ? {...g, on: m.on, color: m.color, style: m.style, w: m.w, cart: m.cart, full: !!m.full} : g;
     });
     return out;
   })});

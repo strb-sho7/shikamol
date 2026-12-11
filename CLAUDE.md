@@ -95,6 +95,11 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   - Drag and drop goes through `routeFiles` → `handleFile`.
   - A dropped `emd_N.map(.gz)` is shown whole at the EMDB recommended level.
 - **Chains and colours.** `setupChains`, `chainReps`, `renderChains`, `PALETTES`. Chain display types are `TYPES`; `ball+stick` is drawn as thin licorice plus small spacefill (as in `drawGroups`), which `figInfo` counts as sticks.
+- **Typed selections are saved selections.** `#gAdd` at the top of `#gpane` (`addSeleGroup`): a group with `g.sele` (the NGL expression,
+  drawn as typed, no side-chain trim; `g.res` from `seleRes` for the count, zoom and analysis), styles `cartoon` / `trace` (`STYLE_BACKBONE`,
+  `styleOpts(cur, surf, true)`), `g.full` (every atom in the colour; ⋯ menu). `drawGroups` leaves out the polymer of hidden chains
+  (`groupHidSele`; `chainReps` → `groupsHidSoon` redraws when that changes). `extras` now hold only PyMOL displays (`atomColors`,
+  `#extrasBox` in the struct tab); older plain extras of sessions and links become groups (`extraToGroup`).
 - **Copy to a new structure.** `copyStructure(S, list)`; `aroundList(S, list)` adds the residues, ligands, ions and waters within `focusR` (also for the menu's 周囲も選択に加える); a saved selection used as an analysis side drops its waters (`selNoWater` in `ifItems`): the right-click menu (`copyAround`) and the `select[data-k=copy]` of each row in `renderGroups`. `#scSet` beside `#scBtn` calls `openSec('focus')`.
 - **Hydrogens.** `structure.__hmode` (none (default) | polar | all; `hModeOf`, `#hMode`, shown when `hCount` > 0). `hWrap(c)` wraps
   `addRepresentation` of every structure component (and symmetry copy): atom-drawing types (`H_TYPES`) get the filter added to
