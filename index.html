@@ -2655,6 +2655,9 @@ const PALETTES = {
   gray:    ['#c8c8c8']
 };
 const TYPES = [['cartoon','カートゥーン'],['cartoon+sc','カートゥーン＋側鎖'],['licorice','スティック'],['ball+stick','ボール＆スティック'],['line','ライン'],['spacefill','球（CPK）'],['trace','トレース（Cα）'],['none','なし']];
+// Lines are no longer offered: WebGL draws them one pixel wide whatever the width, too thin on screen and in figures,
+// and thin sticks (the stick thickness) do the same job. Old sessions and PyMOL imports with lines still draw them.
+const TYPE_OFFER = t => t[0] !== 'line';
 const SURF_DEPTH = 'surf-depth';
 const isSurf = r => r.name !== SURF_DEPTH && ((r.repr && r.repr.type === 'surface') || r.t === 'surface');
 /* See-through chain surfaces. WebGL blends see-through faces in the order they are drawn, and the triangles of one
@@ -2696,7 +2699,7 @@ const bgNorm = v => v === 'white' ? '#ffffff' : v === 'black' ? '#000000' : /^#[
 const bgLum = v => { const n = parseInt(bgNorm(v).slice(1), 16); return 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255); };
 const darkBg = () => bgLum($('#bg').value) < 128;
 const opts = (sel, arr) => sel.innerHTML = arr.map(([v,t]) => `<option value="${v}">${t}</option>`).join('');
-const SELE_TYPES = [...TYPES.filter(t => !['cartoon+sc', 'ball+stick', 'none'].includes(t[0])), ['surface', '分子表面']];
+const SELE_TYPES = [...TYPES.filter(t => TYPE_OFFER(t) && !['cartoon+sc', 'ball+stick', 'none'].includes(t[0])), ['surface', '分子表面']];
 opts($('#seleType'), SELE_TYPES);
 $('#seleType').value = 'licorice';
 
@@ -6443,7 +6446,7 @@ function renderChains() {
   syncColorUI();
   const box = $('#chains');
   if (!chains.length) { box.innerHTML = '<span class="small">構造を読み込むとChainが表示されます</span>'; return; }
-  const typeOpts = sel => TYPES.map(([v,t]) => `<option value="${v}" ${v === sel ? 'selected' : ''}>${t}</option>`).join('');
+  const typeOpts = sel => TYPES.filter(t => TYPE_OFFER(t) || t[0] === sel).map(([v,t]) => `<option value="${v}" ${v === sel ? 'selected' : ''}>${t}</option>`).join('');
   const same = chains.every(c => c.type === chains[0].type) ? chains[0].type : '';
   const head = `
     <div class="chain colhead"><span>表示</span><span>Chain</span><span class="colsw">色</span><span>表示形式</span><span class="surfc">表面</span><span></span></div>
@@ -7012,7 +7015,7 @@ function addExtra(s, t, col, elem, atomColors) {
   spotRefresh();
 }
 function renderExtras() {
-  $('#extras').innerHTML = extras.map((x, i) => `<div class="row card" style="margin:4px 0"><span style="width:12px;height:12px;border-radius:3px;background:${x.col}"></span><span style="flex:1;font-family:ui-monospace,monospace;font-size:12px">${esc(x.atomColors ? 'PyMOL' : x.s)}</span><span class="small">${esc((SELE_TYPES.find(t => t[0] === x.t) || ['', x.t])[1])}</span><button class="x" data-i="${i}">✕</button></div>`).join('');
+  $('#extras').innerHTML = extras.map((x, i) => `<div class="row card" style="margin:4px 0"><span style="width:12px;height:12px;border-radius:3px;background:${x.col}"></span><span style="flex:1;font-family:ui-monospace,monospace;font-size:12px">${esc(x.atomColors ? 'PyMOL' : x.s)}</span><span class="small">${esc((SELE_TYPES.find(t => t[0] === x.t) || TYPES.find(t => t[0] === x.t) || ['', x.t])[1])}</span><button class="x" data-i="${i}">✕</button></div>`).join('');
 }
 $('#extras').addEventListener('click', e => {
   if (e.target.dataset.i === undefined) return;
@@ -17454,7 +17457,7 @@ function openCtxMenu(cx, cy, anchor, target) {
   const curType = cs.length && cs.every(c => c.type === cs[0].type) ? cs[0].type : '';
   const chainSurface = cs.every(c => c.surf);
   const chainHtml = cs.length ? `<div class="msep"></div><div class="ms">Chain ${esc(cName)} の表示形式</div>
-    <div class="mrow">${TYPES.filter(t => t[0] !== 'none').map(([v, l]) => `<button data-a="chtype" data-s="${v}"${v === curType ? ' class="on"' : ''}>${l}</button>`).join('')}</div>
+    <div class="mrow">${TYPES.filter(t => TYPE_OFFER(t) && t[0] !== 'none').map(([v, l]) => `<button data-a="chtype" data-s="${v}"${v === curType ? ' class="on"' : ''}>${l}</button>`).join('')}</div>
     <button data-a="chsurf" aria-pressed="${chainSurface}"${chainSurface ? ' class="on"' : ''}>${chainSurface ? '分子表面を消す' : '分子表面を付ける'}</button>
     <button data-a="chcolor">${ctxColorSwatch(chainColorSwatch(cs))}Chain ${esc(cName)} の色を変える…</button>
     ${cs.some(c => !c.visible) ? `<button data-a="chshow">Chain ${esc(cName)} を表示する</button>` : `<button data-a="chhide">Chain ${esc(cName)} を隠す</button>`}` : '';
