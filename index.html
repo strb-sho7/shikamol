@@ -798,7 +798,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
       <option value="cons">保存度（ConSurf風・解析タブで読み込み）</option>
     </select></div>
   <input type="hidden" id="surfStyle" value="solid">
-  <div class="frow"><span class="fl">種類</span><select id="surfType" title="分子表面：溶媒（半径 1.4 Å の球）が触れる境界（もっとも一般的）。溶媒露出面：溶媒の球の中心が通る面（一回り大きい）。ファンデルワールス面：原子の球をそのまま重ねた面。なめらか：大きめの球（半径 2.5 Å）で作り、さらに面をならした分子表面（細かい凹凸を省いた見た目用）"><option value="ms">分子表面</option><option value="soft">なめらか</option><option value="sas">溶媒露出面</option><option value="vws">ファンデルワールス</option></select></div>
+  <div class="frow"><span class="fl">種類</span><select id="surfType" title="分子表面：溶媒（半径 1.4 Å の球）が触れる境界（もっとも一般的）。外形：大きめの球（半径 2.5 Å）で作り、さらに面をならした分子表面（細かい凹凸を省き、形だけを見る図向け）。ファンデルワールス面：原子の球をそのまま重ねた面"><option value="ms">分子表面</option><option value="soft">外形</option><option value="vws">ファンデルワールス</option></select></div>
   <div class="frow"><span class="fl">細かさ</span><div class="fc"><input type="range" id="surfRes" min="1" max="4" step="0.5" value="2" title="大きくするほど細かくなめらかになりますが、計算に時間がかかります（大きな構造では注意）"><span class="lv" id="surfResV">2.0</span></div></div>
   <div id="apbsBox" style="display:none">
     <div class="row">
@@ -1712,7 +1712,7 @@ const EXACT = new Map(Object.entries({
   'このリガンド・イオンの表面を隠す': 'Hide this ligand or ion surface',
   'このリガンド・イオンの表面表示を切り替える': 'Toggle the surface of this ligand or ion',
   "この種類を表示する": "Show this kind", "炭素の色（N・O などは元素の色）": "Carbon colour (N, O and others keep element colours)", "色（元に戻すときは「元素の色」）": "Colour (use \"element colours\" to go back)", "半透明の表面": "See-through surface", "小さい球": "Small spheres", "この種類の場所にズームします": "Zoom to this kind", "元素の色に戻す": "Back to element colours",
-  "灰色（外形を見る）": "Grey (to see the shape)", "表面の描き方": "Surface style", "塗り": "Filled", "網目": "Mesh", "塗りつぶすか、網目（メッシュ）で描くか": "Filled or as a mesh", "表面の種類": "Surface type", "溶媒露出面": "Solvent-accessible", "なめらか": "Smooth", "ファンデルワールス": "van der Waals", "vdW": "vdW", "表面の細かさ": "Surface detail", "大きくするほど細かくなめらかになりますが、計算に時間がかかります（大きな構造では注意）": "Higher values are finer and smoother but take longer to compute (careful with large structures)", "分子表面：溶媒（半径 1.4 Å の球）が触れる境界（もっとも一般的）。溶媒露出面：溶媒の球の中心が通る面（一回り大きい）。ファンデルワールス面：原子の球をそのまま重ねた面": "Molecular surface: the boundary touched by a solvent sphere of radius 1.4 Å (the usual one). Solvent-accessible: the surface traced by the centre of that sphere (larger). van der Waals: the union of the atom spheres", "分子表面：溶媒（半径 1.4 Å の球）が触れる境界（もっとも一般的）。溶媒露出面：溶媒の球の中心が通る面（一回り大きい）。ファンデルワールス面：原子の球をそのまま重ねた面。なめらか：大きめの球（半径 2.5 Å）で作り、さらに面をならした分子表面（細かい凹凸を省いた見た目用）": "Molecular surface: the boundary touched by a solvent sphere of radius 1.4 Å (the usual one). Solvent-accessible: the surface traced by the centre of that sphere (larger). van der Waals: the union of the atom spheres. Smooth: a molecular surface made with a larger sphere (radius 2.5 Å) and smoothed further (fewer small bumps; for looks).",
+  "灰色（外形を見る）": "Grey (to see the shape)", "表面の描き方": "Surface style", "塗り": "Filled", "網目": "Mesh", "塗りつぶすか、網目（メッシュ）で描くか": "Filled or as a mesh", "表面の種類": "Surface type", "外形": "Outline shape", "なめらか": "Smooth", "ファンデルワールス": "van der Waals", "vdW": "vdW", "表面の細かさ": "Surface detail", "大きくするほど細かくなめらかになりますが、計算に時間がかかります（大きな構造では注意）": "Higher values are finer and smoother but take longer to compute (careful with large structures)", "分子表面：溶媒（半径 1.4 Å の球）が触れる境界（もっとも一般的）。外形：大きめの球（半径 2.5 Å）で作り、さらに面をならした分子表面（細かい凹凸を省き、形だけを見る図向け）。ファンデルワールス面：原子の球をそのまま重ねた面": "Molecular surface: the boundary touched by a solvent sphere of radius 1.4 Å (the usual one). Outline shape: a molecular surface made with a larger sphere (radius 2.5 Å) and smoothed further (small bumps left out; for figures that show the shape). van der Waals: the union of the atom spheres",
   "マット": "Matte", "フラット": "Flat", "淡い": "Soft", "濃く": "Darker", "淡く": "Lighter", "解析用": "Analysis", "図用": "Figure", "界面のみ": "Interfaces only", "白・黒": "White/black", "骨格のみ": "Backbone only", "表示中すべて": "All shown", "背景色に近づける": "Toward background", 
   '表示する範囲': 'What is shown', '描く部分': 'parts drawn', '疎水性': 'Hydrophobic', 
   'ボタンを出す／しまう（押すたびに切り替え。使っている最中のボタンはしまっても残ります）': 'Show or put away the buttons (each press switches; buttons in use stay when put away)', 'ボタンを出す／しまう': 'Show or put away the buttons',
@@ -2963,7 +2963,7 @@ function writeSurfaceUI(surface, defaultOpacity = 0.6) {
   const color = $('#surfColor');
   color.value = [...color.options].some(o => o.value === surface.color) ? surface.color : 'chain';
   $('#surfStyle').value = 'solid';
-  $('#surfType').value = ['ms', 'soft', 'sas', 'vws'].includes(surface.type) ? surface.type : 'ms';
+  $('#surfType').value = ['ms', 'soft', 'vws'].includes(surface.type) ? surface.type : 'ms';
   $('#surfRes').value = surface.res ?? 2;
   $('#surfResV').textContent = (+$('#surfRes').value).toFixed(1);
   $('#surfOp').value = surface.opacity ?? defaultOpacity;
@@ -6550,12 +6550,12 @@ $('#consCopy').onclick = async () => {
 const surfOpacity = () => +$('#surfOp').value;
 /* how chain surfaces are drawn: filled or mesh, which surface, and how fine (NGL's scaleFactor; its default is 2) */
 const surfSide = (opacity = surfOpacity()) => opacity < 0.99 ? {side: 'front', opaqueBack: false} : {side: 'double', opaqueBack: true};
-/* 'soft' (なめらか): a molecular surface rolled with a 2.5 Å sphere and smoothed further, which fills small crevices and
+/* 'soft' (外形, outline shape): a molecular surface rolled with a 2.5 Å sphere and smoothed further, which fills small crevices and
    evens out the bumps of single atoms, for figures in the manner of smooth "soft" surfaces in other programs */
 const surfShapeParams = () => {
   const t = $('#surfType').value || 'ms';
   return {wireframe: false, ...surfSide(), scaleFactor: +$('#surfRes').value || 2,
-    ...(t === 'soft' ? {surfaceType: 'ms', probeRadius: 2.5, smooth: 10} : {surfaceType: t, smooth: 2, ...(t === 'sas' || t === 'ms' ? {probeRadius: 1.4} : {})})};
+    ...(t === 'soft' ? {surfaceType: 'ms', probeRadius: 2.5, smooth: 10} : {surfaceType: t, smooth: 2, ...(t === 'ms' ? {probeRadius: 1.4} : {})})};
 };
 function surfColorParams(chainCol) {
   switch ($('#surfColor').value) {
@@ -14444,7 +14444,7 @@ function hoverLigands(S, g, copy) {
   // Build small envelopes per copy so distant ligands do not share a large surface grid.
   const surfaces = visible.length <= 12 ? visible.map(r => ({
     sele: hetCopiesSelection(S.comp.structure, [r]),
-    probe: hetCopySurfaceOn(cfg, r.ri) && (S === structs[active] ? $('#surfType').value : S.ui?.surfType) === 'sas' ? 1.55 : 0.2
+    probe: 0.2
   })) : [{sele, probe: 0.2}];
   highlight(S, sele, key, [sideRow, ...seqItems], undefined, surfaces);
 }
@@ -19255,7 +19255,7 @@ const SEG = {
   stickPart: {all: '主鎖＋側鎖', side: '側鎖のみ'}, stickNuc: {all: '全体', bb: '骨格のみ', base: '塩基のみ'},
   focusScope: {all: '表示中すべて', sel: 'クリックした残基のみ'},
   spotMode: {transp: '半透明', fade: '背景色に近づける'},
-  imgUnit: null, imgAspect: {view: '画面と同じ'}, surfType: {ms: '分子表面', soft: 'なめらか', sas: '溶媒露出面', vws: 'vdW'}
+  imgUnit: null, imgAspect: {view: '画面と同じ'}, surfType: {ms: '分子表面', soft: '外形', vws: 'vdW'}
 };
 const segs = [];
 Object.entries(SEG).forEach(([id, names]) => {
