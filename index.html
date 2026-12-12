@@ -78,6 +78,8 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 #scaleBar .bar{height:4px;margin-top:3px;border-radius:1px}
 #chainLegend{position:absolute;z-index:3;display:none;font-family:Arial,Helvetica,sans-serif;font-weight:700;line-height:1.35;white-space:nowrap;pointer-events:none;user-select:none;-webkit-user-select:none}
 #chainLegend .lgr{display:flex;align-items:center;gap:.45em;height:1.35em}
+#chainLegend .lgb{width:8em;height:.8em;border-radius:2px;box-shadow:0 0 0 1px rgba(128,128,128,.6);margin:.15em 0}
+#chainLegend .lgl{display:flex;justify-content:space-between;width:8em;font-size:.85em}
 #chainLegend .lgs{width:.9em;height:.9em;border-radius:2px;flex:none;box-shadow:0 0 0 1px rgba(128,128,128,.6)}
 #chainLegend.mv{pointer-events:auto;cursor:move;touch-action:none;outline:1px dashed #4da3ffaa;outline-offset:3px}
 #chainLegend.drag{outline-style:solid}
@@ -719,7 +721,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="small" id="dropHint" style="margin:-2px 0 6px">構造（.pdb / .cif）・セッション（.json / .pse）・マップ（.map / .mrc / .ccp4）・MTZ は、画面のどこにでもドラッグ＆ドロップで開けます</div>
   <div class="row" id="globalTools" style="display:none" title="この行の操作は、開いているすべての構造に効きます">
     <span class="small">すべての構造の色</span>
-    <select id="colorBy" style="flex:1;min-width:0" title="開いているすべての構造の色分けをまとめて変えます。構造ごとに変えるときは、下の構造パネルの「色・表示形式」で選びます"><option value="mixed" hidden>構造ごとに異なる</option><option value="chain">Chainごと（標準）</option><option value="chain-okabe" title="色覚の多様性に配慮した Okabe-Ito の8色">Chainごと（Okabe-Ito・色覚配慮）</option><option value="chain-pastel">Chainごと（パステル）</option><option value="chain-gray">全部グレー</option><option value="struct">構造ごとに単色</option><option value="rainbowcb" title="色覚の多様性に配慮した配色（viridis）">N末→C末（紫→緑→黄）</option><option value="aatype" title="アミノ酸を性質の種類ごとに塗ります（疎水性・芳香族・正電荷・負電荷・極性・Cys・Gly・Pro）">アミノ酸の種類</option><option value="charge" title="正電荷（Lys・Arg）を青、負電荷（Asp・Glu）を赤、His を水色（側鎖の pKa が約 6 で、環境によって正電荷をもつため）、それ以外を灰色で塗ります">電荷（＋青・−赤）</option><option value="chargex" title="電荷の色分けに加えて、Cys を黄色で塗ります（Zn フィンガー・Fe-S クラスター・ジスルフィド結合を見つけやすくするため）">電荷＋His・Cys</option><option value="hydro" title="非極性（疎水性）を橙、極性（親水性）を青緑で塗ります">極性（疎水性・親水性）</option><option value="ss" title="ヘリックス（αヘリックス・3₁₀ヘリックス）を赤、βストランドを水色、それ以外を薄い灰色で塗ります。二次構造の判定方法は「表示・出力」タブのカートゥーンの「二次構造の判定」で切り替えられます">二次構造（ヘリックス赤・β水色）</option><option value="plddt" title="AlphaFold などの予測構造の信頼度。B 因子の欄に入っている値で、AlphaFold Database と同じ4段階の色で塗ります（ColabFold などで予測した手元のファイルにも使えます）">pLDDT（予測の信頼度）</option><option value="dev" hidden title="重ね合わせたあとの、相手の残基との Cα 間距離で塗ります（結果パネルの「重ね合わせ結果」タブで切り替え）">重ね合わせのずれ（青→白→赤）</option></select>
+    <select id="colorBy" style="flex:1;min-width:0" title="開いているすべての構造の色分けをまとめて変えます。構造ごとに変えるときは、下の構造パネルの「色・表示形式」で選びます"><option value="mixed" hidden>構造ごとに異なる</option><option value="chain">Chainごと（標準）</option><option value="chain-okabe" title="色覚の多様性に配慮した Okabe-Ito の8色">Chainごと（Okabe-Ito・色覚配慮）</option><option value="chain-pastel">Chainごと（パステル）</option><option value="chain-gray">全部グレー</option><option value="struct">構造ごとに単色</option><option value="rainbowcb" title="色覚の多様性に配慮した配色（viridis）">N末→C末（紫→緑→黄）</option><option value="aatype" title="アミノ酸を性質の種類ごとに塗ります（疎水性・芳香族・正電荷・負電荷・極性・Cys・Gly・Pro）">アミノ酸の種類</option><option value="charge" title="正電荷（Lys・Arg）を青、負電荷（Asp・Glu）を赤、His を水色（側鎖の pKa が約 6 で、環境によって正電荷をもつため）、それ以外を灰色で塗ります">電荷（＋青・−赤）</option><option value="chargex" title="電荷の色分けに加えて、Cys を黄色で塗ります（Zn フィンガー・Fe-S クラスター・ジスルフィド結合を見つけやすくするため）">電荷＋His・Cys</option><option value="hydro" title="非極性（疎水性）を橙、極性（親水性）を青緑で塗ります">極性（疎水性・親水性）</option><option value="ss" title="ヘリックス（αヘリックス・3₁₀ヘリックス）を赤、βストランドを水色、それ以外を薄い灰色で塗ります。二次構造の判定方法は「表示・出力」タブのカートゥーンの「二次構造の判定」で切り替えられます">二次構造（ヘリックス赤・β水色）</option><option value="bfac" title="B 因子（温度因子）で、低い所を青、高い所を赤で塗ります（PyMOL の spectrum b, blue_white_red と同じ考え方）。範囲は構造の中の最小〜最大です">B 因子（青→白→赤）</option><option value="plddt" title="AlphaFold などの予測構造の信頼度。B 因子の欄に入っている値で、AlphaFold Database と同じ4段階の色で塗ります（ColabFold などで予測した手元のファイルにも使えます）">pLDDT（予測の信頼度）</option><option value="dev" hidden title="重ね合わせたあとの、相手の残基との Cα 間距離で塗ります（結果パネルの「重ね合わせ結果」タブで切り替え）">重ね合わせのずれ（青→白→赤）</option></select>
   </div>
   <div id="structs"></div>
   <div class="row" id="structTools" style="display:none;align-items:flex-start">
@@ -808,6 +810,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div class="dshort1">右上の「📏 測定」を押して原子を順にタップします。結果は結果パネルの「測定」タブに並びます。</div><details class="ddet"><summary>詳しく</summary><div class="small">測るもの（距離＝2原子・角度＝3原子・二面角＝4原子）は、測定中に「📏 測定」の左に出る欄で選びます。原子をはっきり選ぶには、スティック表示の部分をタップしてください（カートゥーンをタップすると Cα になります）。「測定」タブでは、1件ずつ隠す・消す、一覧のコピーができます。</div></details>
   <div class="frow" style="margin-top:6px"><span class="fl">分子の寸法</span><select id="dimTarget" title="寸法（最大径と主軸方向の長さ）を測って分子表示画面に表示する対象"><option value="-">表示しない</option></select></div>
   <div class="small" id="dimInfo"></div>
+  <div class="frow" title="分子表示画面と画像に書く距離の小数の桁数（一覧とコピーはいつも 2 桁）"><span class="fl">距離の表示</span><select id="measDec"><option value="2">2 桁（2.83 Å）</option><option value="1">1 桁（2.8 Å）</option></select></div>
   <div class="frow"><span class="fl">スケールバー</span><label title="画面の右下に、拡大率に合わせた長さ（Å）の目盛りを出します。論文用の画像にも入ります。正確なのは平行投影のときで、透視投影では画面中心の奥行きでの目安です"><input type="checkbox" id="scaleOn"> 表示する</label></div>
   </div>
 
@@ -1102,6 +1105,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="frow"><span class="fl">交互配座</span><select id="altMode" title="1 つの残基に複数の配座（A・B…）が登録されている場合の描き方。解析（相互作用・界面・図）は各原子の最初に書かれた配座を使います。「すべて描く」では、解析に使わない配座を半透明で描きます"><option value="all">すべて描く</option><option value="one">1 つだけ描く</option></select></div>
   <div class="subh">カートゥーン</div>
   <div class="frow"><span class="fl">描き方</span><select id="sheetArrow" title="「二次構造をはっきり」は PyMOL の Flat Sheets ＋ Fancy Sheets に近い描き方です。ヘリックスは端で切り、βストランドは平たい矢印、ループ・ターンは細い筒にします"><option value="0">標準</option><option value="2">二次構造をはっきり</option></select></div>
+  <div class="frow"><span class="fl">太さ</span><label class="small" title="カートゥーンを B 因子に合わせて太さの変わる管にします（PyMOL の putty）。B 因子の高い（動きやすい）所ほど太くなります。太さは構造ごとに、B 因子の下から 5%〜上から 5% の範囲を細い〜太いに割り当てます"><input type="checkbox" id="putty"> B 因子で太さを変える（putty）</label></div>
   <div class="frow"><span class="fl">二次構造の判定</span><select id="ssAssignment" title="二次構造（ヘリックス・βストランド）の決め方。開いているすべての構造に効き、あとから読み込む構造にも使います。DSSP で再判定：複合体全体の座標から DSSP で判定し直します。ファイルの割り当て：ファイルに書かれた二次構造を使います（書かれていないときは表示ライブラリ NGL が座標から判定したもの）。カートゥーンの形のほか、二次構造の色分け、配列の二次構造、ShikaPlot の図のヘリックス・ストランドの名前にも効きます"><option value="mixed" hidden>構造ごとに異なる</option><option value="dssp">DSSP で再判定</option><option value="input">ファイルの割り当て</option></select></div>
   <div class="frow"><span class="fl">透明度</span><div class="fc"><input type="range" id="cartOp" min="0" max="90" step="5" value="0"><span class="lv">0%</span></div></div>
   <div class="frow"><span class="fl">欠けた残基</span><label class="fc" title="座標のない残基（電子密度が見えず置かれていない部分）の前後を、Chain の色の点線でつなぎます。残基番号が飛んでいるか、隣どうしの Cα（核酸は C4'）が離れすぎている所を探します"><input type="checkbox" id="gapOn"> 座標のない部分を点線でつなぐ</label></div>
@@ -1163,6 +1167,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <label class="small"><input type="checkbox" id="focusDist" checked> 距離</label>
     <label class="small"><input type="checkbox" id="focusListOn" checked> 一覧を表示</label>
   </div>
+  <div class="frow" title="相互作用の点線の太さと、種類ごとの色。クリックした残基・Chain 間の解析・📌 で残した表示のすべてに効き、書き出す画像にも入ります。白い背景では、水素結合の黄色を濃い色にすると見やすくなります"><span class="fl">線の太さ</span><select id="itW"><option value="0.05">細い</option><option value="0.075">標準</option><option value="0.11">太い</option><option value="0.15">とても太い</option></select></div>
+  <div class="frow"><span class="fl">線の色</span><div class="fc"><span id="itCols"></span><button id="itColReset" title="相互作用の線の色をすべて最初の色に戻します">元の色</button></div></div>
   <div class="frow"><span class="fl">範囲</span><select id="focusScope" title="スティックで表示している残基どうしの相互作用をすべて出すか、クリックした残基が関わるものだけにするか"><option value="all">範囲: 表示中の残基すべて</option><option value="sel">範囲: クリックした残基のみ</option></select></div>
   <div class="subh">周りを薄くして強調する</div>
   <div class="row">
@@ -1395,6 +1401,18 @@ const JPRE = /[　-ヿ㐀-鿿＀-￯]/;
 let LANG = 'ja';
 try { LANG = localStorage.getItem('pdv_lang') || 'ja'; } catch (e) {}
 const EXACT = new Map(Object.entries({
+  '相互作用の点線の太さと、種類ごとの色。クリックした残基・Chain 間の解析・📌 で残した表示のすべてに効き、書き出す画像にも入ります。白い背景では、水素結合の黄色を濃い色にすると見やすくなります': 'Thickness of the dashed interaction lines and a colour per type. Applies to clicked residues, chain interface analyses and views kept with 📌, and to exported images. On a white background, a darker colour for hydrogen bonds reads better than yellow',
+  '線の太さ': 'Line thickness', '線の色': 'Line colours', 'とても太い': 'Very thick', '元の色': 'Default colours',
+  '相互作用の線の色をすべて最初の色に戻します': 'Put all interaction line colours back to the defaults', '相互作用の線の色を元に戻しました': 'Interaction line colours back to the defaults',
+  '分子表示画面と画像に書く距離の小数の桁数（一覧とコピーはいつも 2 桁）': 'Decimals of distances written in the molecule window and images (the list and copies always have 2)',
+  '距離の表示': 'Distance values', '2 桁（2.83 Å）': '2 decimals (2.83 Å)', '1 桁（2.8 Å）': '1 decimal (2.8 Å)',
+  'B 因子（青→白→赤）': 'B-factor (blue → white → red)',
+  'B 因子（温度因子）で、低い所を青、高い所を赤で塗ります（PyMOL の spectrum b, blue_white_red と同じ考え方）。範囲は構造の中の最小〜最大です': 'Colours by B-factor (temperature factor): low blue, high red (as PyMOL spectrum b, blue_white_red). The range is the minimum to maximum within the structure',
+  'B 因子で太さを変える（putty）': 'Thickness by B-factor (putty)',
+  'カートゥーンを B 因子に合わせて太さの変わる管にします（PyMOL の putty）。B 因子の高い（動きやすい）所ほど太くなります。太さは構造ごとに、B 因子の下から 5%〜上から 5% の範囲を細い〜太いに割り当てます': 'Draws the cartoon as a tube whose thickness follows the B-factor (PyMOL putty): the higher (more mobile), the thicker. For each structure, the 5th to 95th percentile of B-factors spans thin to thick',
+  'カートゥーンを B 因子に合わせた太さで描いています（太い所ほど B 因子が高い）': 'Cartoon thickness follows the B-factor (thicker = higher B-factor)',
+  'カートゥーンの太さを元に戻しました': 'Cartoon thickness back to normal',
+  'B 因子で色分けしています：低い＝青、中間＝白、高い＝赤（構造ごとに最小〜最大）': 'Coloured by B-factor: low blue, middle white, high red (minimum to maximum of each structure)',
   'ラベル・測定値・スケールバー・凡例の文字を、仕上がりの幅で印刷したときのポイント数にそろえます。「画面に合わせる」は画面で見ている大きさの比率のまま拡大します': 'Sets the text of labels, measurement values, the scale bar and the legend to this point size when the figure is printed at the finished width. "Match the screen" enlarges them in proportion to how they look on screen',
   '印刷したとき': 'when printed', '画面に合わせる': 'Match the screen', '⬇ シーンを PNG に': '⬇ Scenes to PNG',
   'チェックしたシーン（今の表示のシーン。回転・モーフは除く）を 1 枚ずつ PNG に書き出します。大きさ・解像度・文字の大きさは「表示・出力」タブ ④ の設定で、どのシーンも同じです': 'Exports each checked scene (view scenes; rotations and morphs are left out) as a PNG. Size, resolution and text size follow ④ in the Display & export tab and are the same for every scene',
@@ -2070,6 +2088,7 @@ const P = (re, f) => [re, f];
 const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベース': 'structure-based', '残基番号': 'residue numbers', '自動': 'auto'};
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
 const PATTERNS = [
+  P(/^(.+)の線の色を変えました$/, (m, t) => `Line colour changed: ${tr(t)}`),
   P(/^文字: (\d+) pt（(\d+) px）$/, (m, a, b) => `Text: ${a} pt (${b} px)`),
   P(/^シーンを PNG に: (\d+) \/ (\d+)「(.+)」…$/, (m, a, b, n) => `Scenes to PNG: ${a} / ${b} "${n}"…`),
   P(/^シーン (\d+) 枚の PNG ができました。.*$/, (m, n) => `${n} scene PNGs are ready. Press "Save…" to choose where each one goes`),
@@ -5682,6 +5701,12 @@ function repSpecs(ch) {
   const add = (t, p) => out.push([t, p]);
   const el = cs ? {color: CONS_SCHEME} : rb ? {color: RB_EL_SCHEME} : {color: 'element', colorValue: hexNum(ch.color)};
   const cartoon = noBase => {
+    if (puttyOn && comp) {
+      // putty is a round tube, so it takes the place of the flat strand arrows as well
+      add('cartoon', {sele: s, color: c, ...cartOpParams(), ...puttyParams(comp.structure)});
+      if (ch.nucleic && !noBase) add('base', {sele: `:${n} and nucleic`, color: c, ...cartOpParams()});
+      return;
+    }
     if (sheetArrow && comp) {
       /* "clear secondary structure" (PyMOL-like): helices as NGL ribbons cut exactly at their ends, β strands as flat arrows
          (strandArrows), everything else as a thin round tube that runs into the neighbouring helix or strand */
@@ -5980,9 +6005,51 @@ const rbFor = st => stFlag(st, '__plddt') ? 'plddt' : cmOf(st);
 const DEV_RAMP = [[0, 0x2f6fe0], [0.5, 0xffffff], [1, 0xe03a3a]];
 let devCap = 4;
 const devColor = a => { const s = a.structure, m = s.__dev || (s.structure && s.structure.__dev), v = m ? m.get(a.residueIndex) : undefined; return v === undefined ? 0x6a6a6a : rampColor(DEV_RAMP, v / devCap); };
+/* 'bfac': B factors from the lowest (blue) through white to the highest (red) of the structure's polymer atoms */
+const BFAC_RAMP = [[0, 0x2f6fe0], [0.5, 0xffffff], [1, 0xe03a3a]];
+const bfacCache = new WeakMap();
+function bfacRange(st) {
+  st = (st && st.structure) || st;
+  let r = bfacCache.get(st);
+  if (!r) {
+    let lo = Infinity, hi = -Infinity;
+    st.eachAtom(a => { if (a.element === 'H' || !a.isPolymer()) return; const b = a.bfactor; if (b < lo) lo = b; if (b > hi) hi = b; });
+    r = isFinite(lo) ? [lo, hi] : [0, 0]; bfacCache.set(st, r);
+  }
+  return r;
+}
+const bfacColor = a => { const [lo, hi] = bfacRange(a.structure); return hi > lo ? rampColor(BFAC_RAMP, (a.bfactor - lo) / (hi - lo)) : 0xc8c8c8; };
+/* putty: a cartoon whose radius follows the B factor of the trace atom (Cα, or C4' in nucleic acids). The 5th to the
+   95th percentile of the structure's trace B factors spans thin to thick, so a few loose ends do not flatten the rest. */
+var puttyOn = (() => { try { return localStorage.getItem('pdv_putty') === '1'; } catch (e) { return false; } })();
+const puttyCache = new WeakMap();
+function puttyParams(st) {
+  st = (st && st.structure) || st;
+  let d = puttyCache.get(st);
+  if (!d) {
+    const tr = [];
+    st.eachAtom(a => { if (a.atomname === 'CA' || a.atomname === "C4'") tr.push([a.index, a.bfactor]); }, new NGL.Selection('polymer'));
+    const bs = tr.map(t => t[1]).sort((x, y) => x - y), q = f => bs.length ? bs[Math.min(bs.length - 1, Math.floor(f * (bs.length - 1)))] : 0;
+    const lo = q(0.05), hi = q(0.95);
+    d = {};
+    tr.forEach(([i, b]) => { const t = hi > lo ? Math.min(1, Math.max(0, (b - lo) / (hi - lo))) : 0.5; d[i] = 0.15 + 1.35 * t; });
+    puttyCache.set(st, d);
+  }
+  return {radiusType: 'data', radiusData: d, radiusScale: 1, aspectRatio: 1};
+}
+function setPutty(on) {
+  puttyOn = !!on;
+  try { localStorage.setItem('pdv_putty', puttyOn ? '1' : '0'); } catch (e) {}
+  $('#putty').checked = puttyOn;
+  const back = active, tab = btab;
+  structs.forEach((S, i) => { if (!S.comp) return; activate(i, true); chains.forEach(chainReps); try { drawSym(); } catch (e) {} });
+  if (back >= 0 && structs[back]) activate(back, true);
+  btab = tab; bottomUpdate();
+}
 const rbColor = a => {
   const s = a.structure, mode = cmOf(s);
   if (mode === 'dev') return devColor(a);
+  if (mode === 'bfac') return bfacColor(a);
   if (stFlag(s, '__plddt')) return plddtColor(a.bfactor);
   if (mode === 'plddt') return stFlag(s, '__exp') ? 0xc8c8c8 : plddtColor(a.bfactor);   // entries opened by PDB ID (experimental) stay grey
   if (mode === 'ss') return ssColor(a);
@@ -6300,6 +6367,7 @@ function surfColorParams(chainCol) {
 }
 function renderSurfLegend() {
   const v = $('#surfColor').value, L = $('#surfLegend');
+  legSoon();              // the colour bar of the legend follows the surface colouring
   $('#elecRow').style.display = v === 'elec' ? 'flex' : 'none';
   $('#apbsBox').style.display = v === 'apbs' ? 'block' : 'none';
   const A = structs[active] && structs[active].apbs, moved = structs[active] && structs[active].xf;
@@ -6371,7 +6439,7 @@ $('#surfOp').onchange = () => { drawSym(); stash(); };
 /* ---------- colouring: the same list for every structure ("All structures") and for one structure ----------
    A list value is 'chain' or 'chain-<palette>' (chain colours from a palette), 'struct' (one colour per structure,
    "All structures" only) or a mode (rainbowcb, aatype, charge, chargex, hydro, ss, plddt). */
-const CMODES = new Set(['rainbow', 'rainbowcb', 'plddt', 'ss', ...RES_MODES]);
+const CMODES = new Set(['rainbow', 'rainbowcb', 'plddt', 'ss', 'bfac', ...RES_MODES]);
 const palOfValue = v => (v.split('-')[1] || 'default');
 const palOf = S => (S && PALETTES[S.palette]) ? S.palette : topPal;
 /* the palette colours continue across structures (as when they were opened), so chain A of two structures differs */
@@ -6465,6 +6533,7 @@ function setColorBy(v, quiet) {
     : rainbowMode === 'charge' ? '電荷で色分けしています：正（Lys・Arg）＝青、負（Asp・Glu）＝赤、His＝水色（環境によって正電荷）、それ以外＝灰色。結果パネルの配列の文字も同じ色です'
     : rainbowMode === 'chargex' ? '電荷と His・Cys で色分けしています：正（Lys・Arg）＝青、負（Asp・Glu）＝赤、His＝水色（環境によって正電荷）、Cys＝黄、それ以外＝灰色。結果パネルの配列の文字も同じ色です'
     : rainbowMode === 'hydro' ? '極性で色分けしています：非極性・疎水性（Ala・Val・Leu・Ile・Met・Phe・Trp・Pro・Gly）＝橙、極性・親水性（それ以外のアミノ酸）＝青緑。結果パネルの配列の文字も同じ色です'
+    : rainbowMode === 'bfac' ? 'B 因子で色分けしています：低い＝青、中間＝白、高い＝赤（構造ごとに最小〜最大）'
     : rainbowMode === 'ss' ? '二次構造で色分けしています：ヘリックス＝赤、βストランド＝水色、それ以外＝薄い灰色'
     : rainbowMode ? `N末から C末（核酸は 5'から 3'）に向かって、Chainごとに紫→緑→黄で塗っています。クリックした残基のスティックの炭素も同じ色です`
     : byStruct ? '構造ごとに単色で表示しています（Chainの色パネルで個別に変えることもできます）' : v === 'chain-gray' ? 'すべての構造を灰色で表示しています' : 'Chainごとの色で表示しています');
@@ -7140,6 +7209,39 @@ const IT = {
   cont:  {n: 'その他の接触', c: '#7aa7ff'}
 };
 const ifOn = {hb: true, salt: true, pi: true, catpi: true, metal: true, water: true, halogen: true, hyd: true, cont: false};
+/* how the interaction lines look: the dash radius and a colour per type (IT[t].c, changed in place so that the lists'
+   swatches follow); kept per browser and in sessions */
+const IT_DEF = Object.fromEntries(Object.entries(IT).map(([k, v]) => [k, v.c]));
+const IT_PICK = ['hb', 'salt', 'pi', 'catpi', 'metal', 'water', 'halogen', 'hyd', 'cont'];
+const itStyle = {w: 0.075, cols: {}};
+try { const j = JSON.parse(localStorage.getItem('pdv_itstyle') || '{}'); if (j.w > 0 && j.w < 0.3) itStyle.w = +j.w; if (j.cols && typeof j.cols === 'object') itStyle.cols = j.cols; } catch (e) {}
+function itApply(st, quiet) {
+  if (st) { if (st.w > 0 && st.w < 0.3) itStyle.w = +st.w; itStyle.cols = st.cols && typeof st.cols === 'object' ? {...st.cols} : {}; }
+  Object.keys(IT_DEF).forEach(k => { IT[k].c = /^#[0-9a-f]{6}$/i.test(itStyle.cols[k] || '') ? itStyle.cols[k] : IT_DEF[k]; });
+  try { localStorage.setItem('pdv_itstyle', JSON.stringify(itStyle)); } catch (e) {}
+  const w = $('#itW'); if (w) w.value = [...w.options].some(o => +o.value === itStyle.w) ? String(itStyle.w) : '0.075';
+  const box = $('#itCols');
+  if (box) box.innerHTML = IT_PICK.map(t => `<button class="sw itsw" data-t="${t}" title="${IT[t].n}" style="background:${IT[t].c}"></button>`).join('');
+  if (quiet) return;
+  // every place that draws interaction lines draws them anew
+  try { if (lastFocus && lastFocus.length) focusOn(lastFocus, false); else drawFocusShape(); } catch (e) {}
+  try { if (ifc && ifc.shape) showIfc(ifc, false); } catch (e) {}
+  structs.forEach(S => (S.pins || []).forEach(p => {
+    if (!p.shape) return;
+    const vis = p.shape.visible;
+    try { stage.removeComponent(p.shape); } catch (e) {}
+    p.shape = lineShape(p.items, p.dist); if (p.shape && !vis) p.shape.setVisibility(false);
+  }));
+  try { renderFlist(); } catch (e) {}
+}
+itApply(null, true);
+$('#itW').onchange = e => { itStyle.w = +e.target.value || 0.075; itApply(); };
+$('#itColReset').onclick = () => { itStyle.cols = {}; itApply(); status('相互作用の線の色を元に戻しました'); };
+$('#itCols').onclick = e => {
+  const b = e.target.closest('.itsw'); if (!b) return;
+  const t = b.dataset.t;
+  openPicker(b, IT[t].c, c => { itStyle.cols[t] = c; itApply(); status(`${IT[t].n}の線の色を変えました`); });
+};
 let ifc = null;
 
 const NUC3 = {DA:'A',DT:'T',DG:'G',DC:'C',DU:'U',DI:'G',A:'A',T:'T',G:'G',C:'C',U:'U',I:'G'};
@@ -7750,7 +7852,7 @@ function lineShape(items, showD) {
     const n = Math.max(2, Math.round(Math.hypot(Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]) / 0.3));
     for (let k = 0; k < n; k += 2) {
       const t0 = k / n, t1 = Math.min(1, (k + 1) / n);
-      shape.addCylinder(P.map((v, j) => v + (Q[j] - v) * t0), P.map((v, j) => v + (Q[j] - v) * t1), col, 0.075, name);
+      shape.addCylinder(P.map((v, j) => v + (Q[j] - v) * t0), P.map((v, j) => v + (Q[j] - v) * t1), col, itStyle.w, name);
     }
   };
   items.forEach(it => {
@@ -10168,7 +10270,7 @@ async function buildSession(saved = new Date().toISOString()) {
       }
     }
     for (const st of s.structs) if (st.apbs && !st.apbs.data) skipped.push(st.apbs.name);
-    s.view = {meas: measToJSON(), scale: scaleOn, leg: clone(legend), orientation: stage.viewerControls.getOrientation().toArray(), bg: $('#bg').value, cam: $('#cam').value, look: $('#look').value, alt: altMode, shade, outline: outlineLevel, fog: +String(fogV), cartOp, sheetArrow, stickK, stickC, gap: gapOn, meshLW, olGrey, silJump, lbl: {...lblPref}, lblOff: [...lblOff],
+    s.view = {meas: measToJSON(), scale: scaleOn, leg: clone(legend), orientation: stage.viewerControls.getOrientation().toArray(), bg: $('#bg').value, cam: $('#cam').value, look: $('#look').value, alt: altMode, shade, outline: outlineLevel, fog: +String(fogV), cartOp, sheetArrow, putty: puttyOn, it: {w: itStyle.w, cols: {...itStyle.cols}}, measDec, stickK, stickC, gap: gapOn, meshLW, olGrey, silJump, lbl: {...lblPref}, lblOff: [...lblOff],
               focusSc: $('#focusSc').checked, focusR, focusSurf: $('#focusSurf').checked, focusZoom: $('#focusZoom').checked, spin: $('#spin').checked, spinSpeed: +$('#spinV').value,
               focusIx: $('#focusIx').checked, focusScope, focusDist: $('#focusDist').checked, seq: $('#seqOn').checked,
               hb: {...HBSET}, ifCat: {...ifCat}, focusCat: {...focusCat}, stick: {...stickPref},
@@ -10594,6 +10696,9 @@ async function restoreSession(s, auto) {
   if (v.stickK !== undefined && +v.stickK !== stickK) setStickK(v.stickK);
   if (v.stickC !== undefined && v.stickC !== stickC) setStickC(v.stickC);
   if (v.sheetArrow !== undefined && (v.sheetArrow ? 2 : 0) !== sheetArrow) setSheetArrow(v.sheetArrow);
+  if (v.putty !== undefined && !!v.putty !== puttyOn) setPutty(v.putty);
+  if (v.it && typeof v.it === 'object') itApply(v.it);
+  if (v.measDec === 1 || v.measDec === 2) { measDec = v.measDec; $('#measDec').value = String(measDec); try { localStorage.setItem('pdv_measdec', String(measDec)); } catch (e) {} measDraw(); }
   if (v.lbl) { Object.assign(lblPref, v.lbl); lblWriteUI(); lblSavePref(); lblRetext(); lblStyle(); lblFrame(); }
   if (typeof v.scale === 'boolean') { scaleOn = v.scale; $('#scaleOn').checked = scaleOn; ovlFrame(); }
   if (v.leg && typeof v.leg === 'object') { Object.assign(legend, legSanitize(v.leg)); legSyncUI(); legRender(); }
@@ -14665,6 +14770,8 @@ $('#stickK').onchange = e => setStickK(e.target.value);
 $('#gapOn').checked = gapOn;
 $('#gapOn').onchange = e => { gapOn = e.target.checked; try { localStorage.setItem('pdv_gaps', gapOn ? '1' : '0'); } catch (er) {} gapsRedraw(); };
 $('#sheetArrow').value = String(sheetArrow);
+$('#putty').checked = puttyOn;
+$('#putty').onchange = e => { setPutty(e.target.checked); status(puttyOn ? 'カートゥーンを B 因子に合わせた太さで描いています（太い所ほど B 因子が高い）' : 'カートゥーンの太さを元に戻しました'); };
 $('#sheetArrow').onchange = e => { setSheetArrow(+e.target.value); status(sheetArrow ? 'ヘリックスとβストランドをはっきり描き、ループ・ターンを細い筒にしています（βストランドの矢印の先が C 末側）' : 'カートゥーンを標準の描き方に戻しました'); };
 setCartOp(cartOp);
 $('#fogR').oninput = e => setFog(+e.target.value === Math.round(+e.target.value) && +e.target.value <= 2 ? +e.target.value + 0.01 : +e.target.value);
@@ -15829,6 +15936,26 @@ function legItems(all) {
   });
   return out;
 }
+/* When the active structure is coloured along a scale (N→C, B factor, pLDDT, deviation, conservation, or a surface
+   by electrostatic potential), the chain colours would not match the picture, so the legend becomes a colour bar.
+   The text is English, as it goes into figures. Returns null for colouring by chain. */
+const hex6 = c => '#' + (c >>> 0).toString(16).padStart(6, '0');
+function cbarSpec() {
+  const S = structs[active]; if (!S || !S.comp || S.visible === false) return null;
+  const st = S.comp.structure, mode = rbFor(st), ramp = (r, title, lo, hi) => ({title, stops: r.map(([t, c]) => [t, hex6(c)]), lo, hi});
+  if (chains.some(consActive)) return {title: 'Conservation (ConSurf grade)', stops: CONS_HEX.slice(1).flatMap((c, i) => [[i / 9, c], [(i + 1) / 9, c]]), lo: '1 variable', hi: '9 conserved'};
+  if (mode === 'rainbowcb') return ramp(RAMP_CB, 'N → C terminus', 'N', 'C');
+  if (mode === 'rainbow') return ramp(RAMP_RB, 'N → C terminus', 'N', 'C');
+  if (mode === 'dev') return ramp(DEV_RAMP, 'Cα deviation (Å)', '0', `≥ ${devCap}`);
+  if (mode === 'bfac') { const [lo, hi] = bfacRange(st); return ramp(BFAC_RAMP, 'B-factor (Å²)', lo.toFixed(0), hi.toFixed(0)); }
+  if (mode === 'plddt' && !(st.__exp && !st.__plddt)) return {title: 'pLDDT', bands: [['> 90 Very high', PLDDT_BANDS[0][1]], ['70–90 Confident', PLDDT_BANDS[1][1]], ['50–70 Low', PLDDT_BANDS[2][1]], ['< 50 Very low', PLDDT_BANDS[3][1]]].map(([t, c]) => [t, hex6(c)])};
+  if (chains.some(c => c.surf && c.visible !== false)) {
+    const sc = $('#surfColor').value;
+    if (sc === 'elec') { const r = $('#elecRange').value; return {title: 'Coulombic potential (kcal/mol·e)', stops: [[0, '#ff0000'], [0.5, '#ffffff'], [1, '#0000ff']], lo: `−${r}`, hi: `+${r}`}; }
+    if (sc === 'apbs' && S.apbs) { const r = $('#apbsRange').value; return {title: 'Electrostatic potential (kT/e)', stops: [[0, '#ff0000'], [0.5, '#ffffff'], [1, '#0000ff']], lo: `−${r}`, hi: `+${r}`}; }
+  }
+  return null;
+}
 /* a short default name from the entity description: nucleic-acid descriptions are often the whole sequence
    ("DNA (5'-D(*CP*CP*GP...)-3')"), so those become DNA / RNA; "PROTEIN (GAL4)" becomes GAL4; long names are cut */
 function legDesc(c) {
@@ -15849,12 +15976,15 @@ function legLift() {
 }
 function legRender() {
   const el = $('#chainLegend'); if (!el) return;
-  const items = legItems(false), {fg, bg} = lblColors();
-  if (!legend.on || !items.length) el.style.display = 'none';
+  const items = legItems(false), {fg, bg} = lblColors(), cb = legend.on && cbarSpec();
+  if (!legend.on || (!items.length && !cb)) el.style.display = 'none';
   else {
     el.style.display = 'block'; el.style.fontSize = legend.size + 'px'; el.style.color = fg;
     el.style.textShadow = `0 0 2px ${bg}, 0 0 2px ${bg}, 0 0 3px ${bg}`;
-    el.innerHTML = items.map(it => `<div class="lgr"><span class="lgs" style="background:${esc(it.color)}"></span><span>${esc(it.name)}</span></div>`).join('');
+    el.innerHTML = cb ? `<div class="lgt" data-notr>${esc(cb.title)}</div>` + (cb.bands
+        ? cb.bands.map(([t, c]) => `<div class="lgr"><span class="lgs" style="background:${c}"></span><span data-notr>${esc(t)}</span></div>`).join('')
+        : `<div class="lgb" style="background:linear-gradient(90deg,${cb.stops.map(([t, c]) => `${c} ${(t * 100).toFixed(1)}%`).join(',')})"></div><div class="lgl" data-notr><span>${esc(cb.lo)}</span><span>${esc(cb.hi)}</span></div>`)
+      : items.map(it => `<div class="lgr"><span class="lgs" style="background:${esc(it.color)}"></span><span>${esc(it.name)}</span></div>`).join('');
     el.classList.toggle('mv', legend.move);
     legPlace();
   }
@@ -15927,18 +16057,36 @@ $('#legReset').onclick = () => { legend.pos = null; legRender(); status('凡例�
 /* for exported images and videos: the same layout, scaled from the window to the image */
 function legSnapshot() {
   if (!legend.on) return null;
-  const items = legItems(false); if (!items.length) return null;
+  const cb = cbarSpec(), items = cb ? (cb.bands || []).map(([name, color]) => ({name, color})) : legItems(false);
+  if (!items.length && !cb) return null;
   const {fg, bg} = lblColors();
-  return {items: items.map(it => ({name: it.name, color: it.color})), size: legend.size, pos: {...(legend.pos || LEG_DEF)}, vh: stage.viewer.height, fg, bg};
+  return {items: items.map(it => ({name: it.name, color: it.color})), cbar: cb && !cb.bands ? cb : null, title: cb ? cb.title : '',
+    size: legend.size, pos: {...(legend.pos || LEG_DEF)}, vh: stage.viewer.height, fg, bg};
 }
 function legDraw(ctx, W, H, L) {
   if (!L) return;
   const s = H / L.vh, f = L.tp || L.size * s, lh = f * 1.35, sw = f * 0.9, gap = f * 0.45;
   ctx.save(); ctx.font = `bold ${f}px Arial, Helvetica, sans-serif`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
-  const tw = Math.max(...L.items.map(it => ctx.measureText(it.name).width)), bw = sw + gap + tw, bh = lh * L.items.length;
+  const txt = (t, x, y) => { ctx.strokeStyle = L.bg; ctx.lineWidth = 3 * f / L.size; ctx.strokeText(t, x, y); ctx.fillStyle = L.fg; ctx.fillText(t, x, y); };
+  const C = L.cbar, rows = L.items.length + (L.title ? 1 : 0) + (C ? 2 : 0);
+  const tw = Math.max(L.title ? ctx.measureText(L.title).width : 0, ...L.items.map(it => sw + gap + ctx.measureText(it.name).width), C ? f * 8 : 0);
+  const bw = tw, bh = lh * rows;
   const x0 = L.pos.ax === 'l' ? L.pos.x * s : W - L.pos.x * s - bw, y0 = L.pos.ay === 't' ? L.pos.y * s : H - L.pos.y * s - bh;
-  L.items.forEach((it, i) => {
-    const yc = y0 + i * lh + lh / 2;
+  let row = 0;
+  if (L.title) txt(L.title, x0, y0 + lh / 2), row++;
+  if (C) {
+    // the colour bar, then its two end values (smaller, as on screen)
+    const by = y0 + row * lh + lh * 0.1, bwid = f * 8, bht = f * 0.8, gr = ctx.createLinearGradient(x0, 0, x0 + bwid, 0);
+    C.stops.forEach(([t, c]) => gr.addColorStop(Math.min(1, Math.max(0, t)), c));
+    ctx.fillStyle = gr; ctx.fillRect(x0, by, bwid, bht);
+    ctx.strokeStyle = 'rgba(128,128,128,.6)'; ctx.lineWidth = Math.max(1, s); ctx.strokeRect(x0, by, bwid, bht);
+    ctx.save(); ctx.font = `bold ${f * 0.85}px Arial, Helvetica, sans-serif`;
+    const ly = y0 + (row + 1.5) * lh;
+    txt(C.lo, x0, ly); ctx.textAlign = 'right'; txt(C.hi, x0 + bwid, ly); ctx.restore();
+    row += 2;
+  }
+  L.items.forEach((it, j) => {
+    const i = j + row, yc = y0 + i * lh + lh / 2;
     ctx.fillStyle = it.color; ctx.fillRect(x0, yc - sw / 2, sw, sw);
     ctx.strokeStyle = 'rgba(128,128,128,.6)'; ctx.lineWidth = Math.max(1, s); ctx.strokeRect(x0, yc - sw / 2, sw, sw);
     ctx.strokeStyle = L.bg; ctx.lineWidth = 3 * s; ctx.strokeText(it.name, x0 + sw + gap, yc);
@@ -15953,7 +16101,7 @@ function undoSnap(includeNames = true) {
     g: {look: $('#look').value, shade, outline: outlineLevel, fog: String(fogV), cartOp, bg: $('#bg').value, leg: clone(legend), cb: $('#colorBy').value,
         // the rest of what a figure looks like, so that a scene brings back the whole figure (older scenes lack these
         // and leave them as they are)
-        cam: $('#cam').value, stk: [stickK, stickC], arrow: sheetArrow, ol: [olGrey, silJump], scale: scaleOn,
+        cam: $('#cam').value, stk: [stickK, stickC], arrow: sheetArrow, putty: puttyOn, ol: [olGrey, silJump], scale: scaleOn,
         lbl: {...lblPref}, lblOff: [...lblOff]},
     st: structs.map(st => ({sid: st.sid, vis: st.visible !== false,
       ...(includeNames ? {name: st.name, aliases: clone(st.aliases || null)} : {}),
@@ -16038,6 +16186,7 @@ async function undoApply(snap) {
     if (g.cam && g.cam !== cg.cam && [...$('#cam').options].some(o => o.value === g.cam)) { $('#cam').value = g.cam; stage.setParameters({cameraType: g.cam}); }
     if (Array.isArray(g.stk)) { if (g.stk[0] !== stickK) setStickK(g.stk[0]); if (g.stk[1] !== stickC) setStickC(g.stk[1]); }
     if (g.arrow !== undefined && g.arrow !== sheetArrow) setSheetArrow(g.arrow);
+    if (g.putty !== undefined && g.putty !== puttyOn) setPutty(g.putty);
     if (Array.isArray(g.ol)) {
       const set = (id, v) => { const el = $(id); el.value = String(v); el.dispatchEvent(new Event('input')); };
       if (isFinite(g.ol[0]) && g.ol[0] !== olGrey) set('#olGrey', g.ol[0]);
@@ -16733,6 +16882,9 @@ function measValue(m) {
   return Math.atan2(vdot(vcross(b1n, v), w), vdot(v, w)) * 180 / Math.PI;
 }
 const measText = m => m.atoms.length === 2 ? `${m.val.toFixed(2)} Å` : `${m.val.toFixed(1)}°`;
+// the value written in the molecule window and the image: distances with the chosen decimals (papers often give 2.8 Å)
+let measDec = (() => { try { return localStorage.getItem('pdv_measdec') === '1' ? 1 : 2; } catch (e) { return 2; } })();
+const measFig = m => m.atoms.length === 2 ? `${m.val.toFixed(measDec)} Å` : measText(m);
 const MEAS_KIND = {2: '距離', 3: '角度', 4: '二面角'};
 function dashTo(shape, a, b, col, r, name) {
   const d = vlen(vsub(b, a)), n = Math.max(1, Math.round(d / 0.35));
@@ -16742,6 +16894,8 @@ function dashTo(shape, a, b, col, r, name) {
                       [a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1, a[2] + (b[2] - a[2]) * t1], col, r, name);
   }
 }
+$('#measDec').value = String(measDec);
+$('#measDec').onchange = e => { measDec = +e.target.value === 1 ? 1 : 2; try { localStorage.setItem('pdv_measdec', String(measDec)); } catch (er) {} measDraw(); };
 function measDraw() {
   if (measShape) { try { stage.removeComponent(measShape); } catch (e) {} measShape = null; }
   ovlClear('meas');
@@ -16759,7 +16913,7 @@ function measDraw() {
       P.forEach(p => sh.addSphere(p, MEAS_COLN, MEAS_R, nm));
       // where the number goes: middle of the line, the middle atom for angles, the middle bond for dihedrals
       const at = P.length === 2 ? P[0].map((x, i) => (x + P[1][i]) / 2) : P.length === 3 ? P[1] : P[1].map((x, i) => (x + P[2][i]) / 2);
-      ovlAdd('meas', at, measText(m), MEAS_COL);
+      ovlAdd('meas', at, measFig(m), MEAS_COL);
     });
     measPend.forEach(a => sh.addSphere(a.pos, MEAS_COLN, MEAS_R, a.tag));
     measShape = stage.addComponentFromObject(sh);
