@@ -1462,7 +1462,6 @@ const EXACT = new Map(Object.entries({
   '取り込めるプリセットがありませんでした': 'No presets to import',
   '↶ 元に戻す': '↶ Undo', '終了 Esc': 'Exit (Esc)', 'このモードを終わります（Esc でも終わります）': 'Leaves this mode (Esc does too)', '閉じる（元に戻せなくなります）': 'Close (the deletion can no longer be undone)',
   '構造を元に戻せませんでした': 'Could not bring the structure back', '元に戻せませんでした': 'Could not undo',
-  '選択を解除して視点を戻しました': 'Selection cleared and view reset', '視点を全体に戻しました': 'View reset to the whole',
   '保存した選択…': 'Saved selection…',
   '空欄＝全体　例 A:100-150': 'Empty = all  e.g. A:100-150',
   '保存した選択を範囲にします': 'Use a saved selection as the range',
@@ -13024,14 +13023,8 @@ function toggleSelMark() {
   try { stage.viewer.requestRender(); } catch (e) {}
 }
 // background double-click: clear the selection and the interface display, and fit everything
+// (no "undo" bar here: on a phone a double tap is common and the bar covered the molecule; the bar is kept for deletions)
 function bgReset() {
-  // a double-click on the background is easily made by chance, so the view and the selection it drops can come back
-  const orient = stage.viewerControls.getOrientation(), sel = Array.isArray(lastFocus) && lastFocus.length ? lastFocus.slice() : null, S0 = structs[active];
-  if (sel) sel.chainSel = lastFocus.chainSel;
-  if (S0) undoOffer(sel ? '選択を解除して視点を戻しました' : '視点を全体に戻しました', () => {
-    if (sel && structs[active] === S0) { focusRef = null; applySelection(sel, null, true); }
-    stage.viewerControls.orient(orient);
-  });
   selMarkHidden = false;
   if (lastFocus || (keepOn && structs.some(S => S.lastFocus))) unfocus();
   ifcHide();
