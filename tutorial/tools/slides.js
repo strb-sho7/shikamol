@@ -124,12 +124,12 @@ section(T('見る','Viewing'));
   steps(s,EN?[{n:1,t:'"Colour of all structures"',d:'Applies to every open structure. Shown: secondary structure (helix red, β strand sky blue).',h:1.3},{n:2,t:'"Colour of this structure"',d:'Inside "Open colours & style". Changes that structure only.',h:1.05}]
    :[{n:1,t:'「すべての構造の色」',d:'開いている構造すべてに効きます。図は「二次構造」（ヘリックス赤・β ストランド水色）。',h:1.3},{n:2,t:'「この構造の色」',d:'「色・表示形式を開く」の中。その構造だけを変えます。',h:1.05}],9.3,IY,3.4,0.15);
   s.addText([{text:T('選べる色分け','Schemes'),options:{bold:true,fontSize:14,color:C.text2,breakLine:true}},{text:T('Chain ごと ／ N 末→C 末 ／ 二次構造 ／ アミノ酸の種類 ／ 電荷 ／ 極性','by chain / N→C / secondary structure / amino-acid type / charge / polarity'),options:{fontSize:13,color:C.text1}}],{x:9.3,y:4.2,w:3.4,h:1.2,valign:'top',margin:0,isTextBox:true,paraSpaceAfter:4});
-  note(s,T('「Chain ごと」に戻すと，自分で決めた Chain の色に戻ります。','Going back to "by chain" brings back the chain colours you chose.'),9.3,5.75,3.4,1.1); }
+  note(s,T('ほかの色分けのあいだ，Chain の色見本は薄くなり，下に今の色分けの帯が出ます。「Chain ごと」に戻すと，その色に戻ります。','While another scheme is on, the chain swatches are faded with a band of that scheme below; "by chain" brings their colours back.'),9.3,5.55,3.4,1.4); }
 // 12 style / surface
 { const s=content(T('表示形式と分子表面','Styles and molecular surfaces')); const r=R('surf');
   shot(s,{img:'surf',crop:FULL,x:IX,y:IY,w:8.4,h:5.4,rects:r,boxes:[{key:'rep'},{key:'surf'},{rect:[23,130,335,103],n:'sc'}],marks:[{n:1,key:'rep',side:'b'},{n:2,key:'surf',side:'r'},{n:3,at:[372,181]}]});
-  steps(s,st3(EN?[['Choose a style','Cartoon, sticks, ball & stick, spheres (CPK) and more.'],['Tick "Surface"','Adds a molecular surface over the current style.'],['Surface type, detail, opacity','The surface can take the chain colour, or be coloured by charge or hydrophobicity.']]
-   :[['表示形式を選ぶ','カートゥーン，スティック，ボール＆スティック，球（CPK）など。'],['「表面」にチェック','今の表示に分子表面を重ねます。'],['表面の種類・細かさ・不透明度','色は Chain の色のほか，電荷や疎水性でも塗れます。']],[1.05,0.8,1.05]),9.3,IY,3.4,0.15);
+  steps(s,st3(EN?[['Choose a style','Cartoon, sticks, ball & stick, spheres (CPK) and more.'],['Tick "Surface"','Adds a molecular surface over the current style.'],['Surface type, detail, opacity','The surface follows the structure\'s colouring at first; it can also take one colour per chain, or be coloured by charge or hydrophobicity.']]
+   :[['表示形式を選ぶ','カートゥーン，スティック，ボール＆スティック，球（CPK）など。'],['「表面」にチェック','今の表示に分子表面を重ねます。'],['表面の種類・細かさ・不透明度','色は初めは「この構造の色」に合わせます。Chain の単色，電荷，疎水性でも塗れます。']],[1.05,0.8,1.05]),9.3,IY,3.4,0.15);
   note(s,T('「一括」の行は全部の Chain，その下は Chain ごと。左端のチェックを外すとその Chain を隠します。','The "All" row sets every chain; the rows below set one chain each. Untick the box at the left to hide a chain.'),9.3,5.55,3.4,1.3); }
 // 13 sequence
 section(T('選ぶ・測る','Selecting and measuring'));

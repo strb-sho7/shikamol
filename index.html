@@ -373,6 +373,9 @@ label{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
 .lv{font-family:ui-monospace,monospace;font-size:12px;width:92px;text-align:right}
 kbd{background:#2b3240;border-radius:3px;padding:0 4px;font-size:11px}
 .sw{width:30px;height:26px;padding:0;border:2px solid #0006;border-radius:5px;box-shadow:inset 0 0 0 1px #fff3;cursor:pointer}
+.sw.swu{position:relative;overflow:hidden}
+.sw.swu::before{content:'';position:absolute;inset:0;background:rgba(20,22,28,.45)}
+.sw .swb{position:absolute;left:0;right:0;bottom:0;height:34%;pointer-events:none}
 .sw:hover{border-color:#fff8}
 #pop{position:fixed;z-index:60;display:none;background:#1c1f26;border:1px solid #3a4352;border-radius:10px;padding:10px;box-shadow:0 10px 30px #000a;width:292px}
 #pop .grid{display:grid;grid-template-columns:repeat(8,30px);gap:4px}
@@ -781,7 +784,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <!-- surfaces are off most of the time, so their settings fold away; the fold opens by itself when a surface is turned on (surfSecSync) -->
   <details id="surfSec"><summary title="下の表で Chain やリガンド・イオンの「表面」にチェックを入れると、表面を重ねて表示します。ここの設定は、この構造の表面すべてに共通です">表面の設定<span id="surfN" data-notr></span></summary>
   <div class="frow"><span class="fl">色</span><select id="surfColor">
-      <option value="chain">Chain・リガンドの色</option>
+      <option value="cart" title="「この構造の色」で選んだ色分けのまま塗ります（Chain ごと・B 因子・N→C・二次構造・保存度、保存した選択で塗った残基の色も）。リガンドの表面はリガンドの色です">この構造の色に合わせる</option>
+      <option value="chain" title="「この構造の色」に関係なく、Chain の色見本の色で Chain ごとに 1 色で塗ります（リガンドはリガンドの色）。例：中のカートゥーンは B 因子、外の表面は Chain の色">Chain の単色（色見本）</option>
       <option value="grey">灰色（外形を見る）</option>
       <option value="white">白</option>
       <option value="charge">電荷をもつ残基（Lys/Arg 青・Asp/Glu/リン酸 赤）</option>
@@ -1694,7 +1698,10 @@ const EXACT = new Map(Object.entries({
   'このリガンドの炭素の色を変える': 'Change the carbon colour of this ligand',
   'このイオンの色を変える': 'Change the colour of this ion',
   '個別の色を解除': 'Reset individual colour',
-  'Chain・リガンドの色': 'Chain or ligand colour',
+  'この構造の色に合わせる': 'Follow this structure’s colouring',
+  '「この構造の色」で選んだ色分けのまま塗ります（Chain ごと・B 因子・N→C・二次構造・保存度、保存した選択で塗った残基の色も）。リガンドの表面はリガンドの色です': 'Coloured as chosen in “Colour of this structure” (by chain, B factor, N→C, secondary structure, conservation, and residues painted by saved selections). Ligand surfaces keep the ligand colour',
+  'Chain の単色（色見本）': 'One colour per chain (swatch)',
+  '「この構造の色」に関係なく、Chain の色見本の色で Chain ごとに 1 色で塗ります（リガンドはリガンドの色）。例：中のカートゥーンは B 因子、外の表面は Chain の色': 'Each chain in its swatch colour, whatever “Colour of this structure” is (ligands in the ligand colour); e.g. a B-factor cartoon inside a surface in chain colours',
   'スティック＋表面': 'Sticks and surface',
   'このリガンド・イオンにズーム': 'Zoom to this ligand or ion',
   'このリガンド・イオンの色を変える…': 'Colour this ligand or ion…',
@@ -2398,6 +2405,7 @@ const PATTERNS = [
   P(/^(?:(\d+) 個を読み込みました（(.+?)）)?。?(?:読み込めなかった ID: (.+?)（登録されていない ID か、通信の失敗の可能性があります）)?。?(?:ID の形式ではないため飛ばしたもの: (.+))?$/, (m, n, ok, f, b) =>
     [n ? `Loaded ${n} structure(s) (${ok.replace(/、/g, ', ')})` : '', f ? `Could not load: ${f.replace(/、/g, ', ')} (not a released ID, or a network problem)` : '', b ? `Skipped (not an ID): ${b.replace(/、/g, ', ')}` : ''].filter(Boolean).join('. ')),
   P(/^選択中　([\s\S]+)$/, (m, detail) => `Selected: ${detail.replace(/（(\d+) 残基）/g, ' ($1 residues)').replace(' ・ 配座 ', ' ・ alt ')}`),
+  P(/^(全 Chain の色|この Chain の色)。今は「(.+)」で塗っているので使われていません（Chain ごとに戻すとこの色になります）$/, (m, w, x) => `${w === 'この Chain の色' ? 'This chain’s colour' : 'The colour of all chains'}: not used now, the structure is coloured by “${tr(x)}” (choosing “by chain” brings it back)`),
   P(/^「(.+?)」を新しい構造として追加しました$/, (m, name) => `Added “${name}” as a new structure`),
   P(/^(.+?) を (.+?) に重ね合わせました（(.+?)）: RMSD (.+?) Å（(\d+) Cα）、TM-score (.+)$/, (m, a, b, me, r, n, tm) => `Superposed ${a} onto ${b} (${SUP_EN[me] || me}): RMSD ${r} Å (${n} Cα), TM-score ${tm}`),
   P(/^(.+?)で対応付け。RMSD (.+?) Å（(\d+) \/ (\d+) Cα、外れ値除外後）。(?:構造的に対応した Cα (\d+) 組（5 Å 以内）全体では (.+?) Å。|全ペアでは (.+?) Å。)TM-score (.+?)（短い方の長さで規格化）。対応ペアの配列一致 (\d+)%。(.*)$/,
@@ -2929,7 +2937,7 @@ let ifcHist = [], ifcShown = null, ifcSeq = 0, ifcN = 0;   // kept interface res
 let ifPick = {A: [], B: []};   // what is on each side of the chain–chain analysis (see fillIfSelects)
 let selMark = null, selMarkHidden = false, selMarkList = null, rimSuspend = 0, imgExporting = false;   // the cyan rim of the clicked selection (see selRimLayers)
 const SYM_INFO = '結晶構造で使えます。色と表示形式は元のChainに合わせ、半透明で表示します。対称分子をクリックすると、解析に加える候補として選べます。';
-const defaultUI = () => ({surfColor: 'chain', surfStyle: 'solid', surfType: 'ms', surfRes: 2, surfOp: 0.6, elecK: 10, apbsR: 5, lig: true, ion: true, wat: false, ligColor: '#ffcc80', symShow: false, symCut: 5, symOp: 0.35, symMode: 'near', symAsu: true, symInfo: SYM_INFO,
+const defaultUI = () => ({surfColor: 'cart', surfStyle: 'solid', surfType: 'ms', surfRes: 2, surfOp: 0.6, elecK: 10, apbsR: 5, lig: true, ion: true, wat: false, ligColor: '#ffcc80', symShow: false, symCut: 5, symOp: 0.35, symMode: 'near', symAsu: true, symInfo: SYM_INFO,
   ifA: '', ifB: '', ifLabels: false, ifDist: false, ifShow: true, ifOn: {hb: true, salt: true, pi: true, catpi: true, metal: true, water: true, halogen: true, hyd: true, cont: false}});
 function uiRead() {
   return {surfColor: $('#surfColor').value, surfStyle: $('#surfStyle').value, surfType: $('#surfType').value, surfRes: +$('#surfRes').value, surfOp: +$('#surfOp').value, elecK: +$('#elecRange').value, apbsR: +$('#apbsRange').value,
@@ -5912,7 +5920,9 @@ function repSpecs(ch) {
   }
   // see-through: a depth-only copy first, so that only the nearest layer of the surfaces is seen (see surfDepthPatch)
   if (ch.surf && surfOpacity() < 0.99) add('surface', {sele: s, color: '#ffffff', opacity: 0.99, ...surfShapeParams(), depthWrite: true, disablePicking: true, name: SURF_DEPTH});
-  if (ch.surf) add('surface', {sele: s, ...((cs && $('#surfColor').value === 'chain') ? {color: CONS_SCHEME} : surfColorParams(ch.color)), opacity: surfOpacity(), ...surfShapeParams()});
+  // 'cart': the surface takes the cartoon's colouring as it is (B factor, N→C, conservation, residues painted by saved selections …)
+  const sc = $('#surfColor').value;
+  if (ch.surf) add('surface', {sele: s, ...(sc === 'cart' ? {color: c} : (cs && sc === 'chain') ? {color: CONS_SCHEME} : surfColorParams(ch.color)), opacity: surfOpacity(), ...surfShapeParams()});
   return out;
 }
 
@@ -6272,8 +6282,10 @@ const EL_COL = {N: 0x3050f8, O: 0xff0d0d, S: 0xffff30, P: 0xff8000, SE: 0xffa100
 const RB_SCHEME = NGL.ColormakerRegistry.addScheme(function () { this.atomColor = rbColor; }, 'nc-rainbow');
 /* cartoon colours with single residues painted by saved selections ("カートゥーンも塗る"): st.__resCol maps residue index
    -> colour; everything else takes the chain's own colouring (st.__ovBase[chain name]) */
+// a surface hands its colour scheme a view of the structure, so the painting is looked up on the structure it views
+const ovSt = s => (s.__resCol || s.__ovBase || !s.structure) ? s : s.structure;
 const OV_SCHEME = NGL.ColormakerRegistry.addScheme(function () {
-  this.atomColor = a => { const st = a.structure, v = st.__resCol && st.__resCol.get(a.residueIndex); if (v !== undefined) return v;
+  this.atomColor = a => { const st = ovSt(a.structure), v = st.__resCol && st.__resCol.get(a.residueIndex); if (v !== undefined) return v;
     const f = st.__ovBase && st.__ovBase[a.chainname]; return f ? f(a) : 0xcccccc; };
 }, 'res-override');
 /* the same for a symmetry copy painted one colour per asymmetric unit: painted residues keep their colour, the rest takes
@@ -6284,7 +6296,7 @@ function ovFixed(hex) {
   if (!id) {
     const v = hexNum(hex);
     id = NGL.ColormakerRegistry.addScheme(function () {
-      this.atomColor = a => { const st = a.structure, r = st.__resCol && st.__resCol.get(a.residueIndex); return r !== undefined ? r : v; };
+      this.atomColor = a => { const st = ovSt(a.structure), r = st.__resCol && st.__resCol.get(a.residueIndex); return r !== undefined ? r : v; };
     }, 'res-override-' + hex);
     OV_FIXED.set(hex, id);
   }
@@ -6644,14 +6656,28 @@ function syncColorUI() {
   const top = $('#colorBy'), one = $('#stColor');
   { const S = structs[active], o = $('#stOp'); if (o) o.value = S && S.cartOp != null && [...o.options].some(x => +x.value === S.cartOp) ? String(S.cartOp) : ''; }
   const vals = [...new Set(structs.filter(S => S.comp).map(stColorValue))];
-  if (vals.length === 1) top.value = vals[0];
-  else if (vals.length > 1) top.value = 'mixed';
-  const S = structs[active];
-  const pl = one.querySelector('option[value=plddt]');
-  if (pl) pl.hidden = !!(S && S.comp && S.comp.structure.__exp && !S.comp.structure.__plddt && cmOf(S) !== 'plddt');   // B factors of an experimental structure are not pLDDT
-  const dv = one.querySelector('option[value=dev]');
-  if (dv) dv.hidden = !(S && S.supDev);          // offered only for a structure that has been superposed
-  if (S) one.value = stColorValue(S);
+  const tv = vals.length === 1 ? vals[0] : vals.length > 1 ? 'mixed' : top.value;
+  // entries that are only a state ("mixed", deviation) stay out of the list unless they are the current one
+  keepOpts(top, v => v === tv || !['mixed', 'dev'].includes(v));
+  top.value = tv;
+  const S = structs[active], cur = S && S.comp ? stColorValue(S) : 'chain';
+  const exp = !!(S && S.comp && S.comp.structure.__exp && !S.comp.structure.__plddt && cmOf(S) !== 'plddt');   // B factors of an experimental structure are not pLDDT
+  // "one colour per structure" is set for all structures together, so a single structure only shows it while it is in use;
+  // the deviation is offered only for a structure that has been superposed
+  keepOpts(one, v => v === cur || (v === 'plddt' ? !exp : v === 'dev' ? !!(S && S.supDev) : v !== 'struct'));
+  if (S) one.value = cur;
+}
+/* show only some entries of a list: they are taken out rather than hidden, as Safari ignores "hidden" on an option */
+function keepOpts(sel, ok) {
+  sel.__all = sel.__all || [...sel.options];
+  const want = sel.__all.filter(o => ok(o.value));
+  if (want.length === sel.options.length && want.every((o, i) => sel.options[i] === o)) return;
+  // the entries left out wait in an unseen list in the page, so that the language switch still translates them
+  if (!sel.__park) { sel.__park = document.createElement('select'); sel.__park.style.display = 'none'; sel.__park.setAttribute('aria-hidden', 'true'); sel.after(sel.__park); }
+  const v = sel.value;
+  sel.__park.replaceChildren(...sel.__all.filter(o => !want.includes(o)));
+  sel.replaceChildren(...want);
+  if (want.some(o => o.value === v)) sel.value = v;
 }
 /* put one structure into the colouring `v` (works on any structure: the caller redraws) */
 function applyColorValue(S, v) {
@@ -6675,7 +6701,7 @@ function redrawColors() {
 }
 /* the Japanese text of an entry of "All structures" (in English mode the page shows a translation of it) */
 const colorLabelJa = v => {
-  const o = [...$('#colorBy').options].find(x => x.value === v); if (!o) return v;
+  const o = ($('#colorBy').__all || [...$('#colorBy').options]).find(x => x.value === v); if (!o) return v;
   const t = o.firstChild, orig = t && TORIG.get(t);
   return orig && t.data === orig.en ? orig.ja : o.textContent;
 };
@@ -6763,6 +6789,39 @@ function chainColorChoice(targets) {
   const color = targets[0]?.color;
   return !comp?.structure.__plddt && targets.every(ch => ch.color === color) ? color : null;
 }
+/* While the structure is coloured some other way than by chain (B factor, N→C, conservation …), the chain colours are
+   not used. The swatches still show them, faded, with a band of the colouring in use along the bottom, so the colour
+   kept for "by chain" stays visible and it is plain that something else paints the structure now. */
+const hexS = c => '#' + (c >>> 0).toString(16).padStart(6, '0');
+const bandRamp = r => `linear-gradient(90deg,${r.map(([t, c]) => `${hexS(c)} ${Math.round(t * 100)}%`).join(',')})`;
+const bandSteps = cols => `linear-gradient(90deg,${cols.map((c, i) => `${typeof c === 'number' ? hexS(c) : c} ${i / cols.length * 100}% ${(i + 1) / cols.length * 100}%`).join(',')})`;
+function swBand(targets) {
+  if (targets.length && targets.every(consActive)) return {band: bandSteps(CONS_HEX.slice(1)), name: '保存度（ConSurf風）'};
+  const st = comp && comp.structure, mode = st ? rbFor(st) : '';
+  if (!mode) return null;
+  const band = mode === 'rainbowcb' ? bandRamp(RAMP_CB) : mode === 'rainbow' ? bandRamp(RAMP_RB)
+    : mode === 'bfac' ? bandRamp(BFAC_RAMP) : mode === 'dev' ? bandRamp(DEV_RAMP)
+    : mode === 'plddt' ? (st.__exp && !st.__plddt ? '#c8c8c8' : bandSteps(PLDDT_BANDS.map(b => b[1]).reverse()))
+    : mode === 'ss' ? bandSteps([SS_COL.helix, SS_COL.strand, SS_COL.coil])
+    : mode === 'aatype' ? bandSteps(Object.values(AA_CLASS_COL))
+    : mode === 'charge' ? bandSteps([CHARGE_COL.pos, CHARGE_COL.his, CHARGE_COL.neu, CHARGE_COL.neg])
+    : mode === 'chargex' ? bandSteps([CHARGE_COL.pos, CHARGE_COL.his, CHARGE_COL.neu, 0xf0d020, CHARGE_COL.neg])
+    : mode === 'hydro' ? bandSteps([HYDRO_COL.np, HYDRO_COL.p]) : '#c8c8c8';
+  return {band, name: colorLabelJa(mode)};
+}
+// the swatch button of the chain table: the chain colour, or that faded with the band of the colouring in use
+function swButton(k, targets, title) {
+  const b = swBand(targets), base = chainColorSolid(targets);
+  if (!b) return `<button class="sw" data-k="${k}" style="background:${chainColorSwatch(targets)}" title="${title}"></button>`;
+  return `<button class="sw swu" data-k="${k}" style="background:${base}" title="${esc(`${k === 'allcol' ? '全 Chain の色' : 'この Chain の色'}。今は「${b.name}」で塗っているので使われていません（Chain ごとに戻すとこの色になります）`)}"><i class="swb" style="background:${b.band}"></i></button>`;
+}
+// the chain colours themselves, never the pLDDT bands (chainColorSwatch shows those while pLDDT paints the structure)
+function chainColorSolid(targets) {
+  const solid = chainColorChoice(targets);
+  if (solid) return solid;
+  const colors = [...new Set(targets.map(ch => ch.color))];
+  return `conic-gradient(${colors.map((color, i) => `${color} ${i / colors.length * 100}% ${(i + 1) / colors.length * 100}%`).join(',')})`;
+}
 function chainColorSwatch(targets) {
   if (comp?.structure.__plddt) return PLDDT_GRAD;
   const solid = chainColorChoice(targets);
@@ -6812,7 +6871,7 @@ function renderChains() {
       <input type="checkbox" data-k="allvis" title="全Chainの表示/非表示">
       <span class="cname">一括</span>
       <span class="desc">全Chainにまとめて適用</span>
-      <button class="sw" data-k="allcol" style="background:${chainColorSwatch(chains)}" title="全Chainを同じ色にする（構造全体を1色で塗ります）"></button>
+      ${swButton('allcol', chains, '全Chainを同じ色にする（構造全体を1色で塗ります）')}
       <select data-k="alltype"><option value="" ${same ? '' : 'selected'}>（混在）</option>${typeOpts(same)}</select>
       <span class="surfc"><input type="checkbox" data-k="allsurf" title="全Chainの表面を表示/非表示"></span>
       <div class="rowActions"><button class="x" data-k="allzoom" title="構造全体にズーム">◎</button>${moreActionsButton}</div>
@@ -6823,7 +6882,7 @@ function renderChains() {
       <input type="checkbox" data-k="vis" ${c.visible ? 'checked' : ''} title="表示/非表示">
       <button class="cname" type="button" title="${esc(chainDisplayName(S, c.name))} — このChainの残基をすべて選択">${esc(c.name)}</button>
       <span class="desc" data-k="desc" title="${esc(chainMoleculeName(S, c))}">${esc(chainMoleculeName(S, c)) || '（分子名なし）'} <span class="small">(${c.nres}${c.nucleic ? ' nt' : ' aa'})</span></span>
-      <button class="sw" data-k="col" style="background:${chainColorSwatch([c])}" title="色を選ぶ"></button>
+      ${swButton('col', [c], '色を選ぶ')}
       <select data-k="type">${typeOpts(c.type)}</select>
       <span class="surfc"><input type="checkbox" data-k="surf" ${c.surf ? 'checked' : ''} title="このChainに表面を重ねて表示"></span>
       <div class="rowActions"><button class="x" data-k="zoom" title="このChainにズーム">◎</button>${moreActionsButton}</div>
@@ -7289,7 +7348,7 @@ function hetSpecs(S) {
     if (!surfaceCopies.length) return;
     const surfaceSele = surfaceCopies.length === g.copies.length ? sel(g) : hetCopiesSelection(S.comp.structure, surfaceCopies) + ' and not hydrogen';
     const color = surfColorParams(col || '#c8c8c8');
-    const appearance = $('#surfColor').value === 'chain' ? withCopies(color, true) : color;
+    const appearance = ['chain', 'cart'].includes($('#surfColor').value) ? withCopies(color, true) : color;
     add('surface', surfaceSele, {...appearance, ...surfShapeParams(), ...hetSurfaceOpacity(), disablePicking: true});
   });
   // covalent links: each kind above is its own drawing, so a bond between two kinds (NAG–BMA in a glycan) or to the
