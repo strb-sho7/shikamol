@@ -186,7 +186,7 @@ In the "Display & export" tab, open "⑤ Save & share" and press "🔗 Share thi
 
 **Convenience**
 - Undo and redo ("↶" and "↷" at the top right of the molecule window, or Ctrl/⌘+Z and Ctrl/⌘+Shift+Z)
-- Undoing a deletion: after deleting a structure, chain or ligand, a map (✕), a saved selection or pin (×), an interface result or a scene, "↶ Undo" appears at the top left of the molecule window for 20 seconds. Only the last one can be undone (a structure comes back without its measurements and its look in scenes)
+- Undoing a deletion: after deleting a structure, chain or ligand, a map (✕), a saved selection or pin (×), an interface result or a scene, "↶ Undo" appears small at the top edge of the molecule window for 7 seconds. Only the last one can be undone (a structure comes back without its measurements and its look in scenes)
 - Current mode: while measuring, lasso selecting or adding to the selection, the top left of the molecule window says so ("📏 Measuring" …). Esc or "Exit" leaves them all
 - Before a session is saved, files over 40 MiB that cannot go into it are named and the save can be cancelled. What is not saved (the superposition plot, map carving) is listed after saving
 - Automatic saving of your work: when you open the viewer again, you can restore the previous session (kept only in your browser)
