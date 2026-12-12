@@ -745,7 +745,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="small" id="dropHint" style="margin:-2px 0 6px">構造（.pdb / .cif）・セッション（.json / .pse）・マップ（.map / .mrc / .ccp4）・MTZ は、画面のどこにでもドラッグ＆ドロップで開けます</div>
   <div class="row" id="globalTools" style="display:none" title="この行の操作は、開いているすべての構造に効きます">
     <span class="small">すべての構造の色</span>
-    <select id="colorBy" style="flex:1;min-width:0" title="開いているすべての構造の色分けをまとめて変えます。構造ごとに変えるときは、下の構造パネルの「色・表示形式」で選びます"><option value="mixed" hidden>構造ごとに異なる</option><option value="chain">Chainごと（標準）</option><option value="chain-okabe" title="色覚の多様性に配慮した Okabe-Ito の8色">Chainごと（Okabe-Ito・色覚配慮）</option><option value="chain-pastel">Chainごと（パステル）</option><option value="chain-gray">全部グレー</option><option value="struct">構造ごとに単色</option><option value="rainbowcb" title="色覚の多様性に配慮した配色（viridis）">N末→C末（紫→緑→黄）</option><option value="aatype" title="アミノ酸を性質の種類ごとに塗ります（疎水性・芳香族・正電荷・負電荷・極性・Cys・Gly・Pro）">アミノ酸の種類</option><option value="charge" title="正電荷（Lys・Arg）を青、負電荷（Asp・Glu）を赤、His を水色（側鎖の pKa が約 6 で、環境によって正電荷をもつため）、それ以外を灰色で塗ります">電荷（＋青・−赤）</option><option value="chargex" title="電荷の色分けに加えて、Cys を黄色で塗ります（Zn フィンガー・Fe-S クラスター・ジスルフィド結合を見つけやすくするため）">電荷＋His・Cys</option><option value="hydro" title="非極性（疎水性）を橙、極性（親水性）を青緑で塗ります">極性（疎水性・親水性）</option><option value="ss" title="ヘリックス（αヘリックス・3₁₀ヘリックス）を赤、βストランドを水色、それ以外を薄い灰色で塗ります。二次構造の判定方法は「表示・出力」タブのカートゥーンの「二次構造の判定」で切り替えられます">二次構造（ヘリックス赤・β水色）</option><option value="bfac" title="B 因子（温度因子）で、低い所を青、高い所を赤で塗ります（PyMOL の spectrum b, blue_white_red と同じ考え方）。範囲は構造の中の最小〜最大です">B 因子（青→白→赤）</option><option value="plddt" title="AlphaFold などの予測構造の信頼度。B 因子の欄に入っている値で、AlphaFold Database と同じ4段階の色で塗ります（ColabFold などで予測した手元のファイルにも使えます）">pLDDT（予測の信頼度）</option><option value="dev" hidden title="重ね合わせたあとの、相手の残基との Cα 間距離で塗ります（結果パネルの「重ね合わせ結果」タブで切り替え）">重ね合わせのずれ（青→白→赤）</option></select>
+    <select id="colorBy" style="flex:1;min-width:0" title="開いているすべての構造の色分けをまとめて変えます。構造ごとに変えるときは、下の構造パネルの「色・表示形式」で選びます"><option value="mixed" hidden>構造ごとに異なる</option><option value="chain">Chainごと（標準）</option><option value="chain-okabe" title="色覚の多様性に配慮した Okabe-Ito の8色">Chainごと（Okabe-Ito・色覚配慮）</option><option value="chain-pastel">Chainごと（パステル）</option><option value="chain-gray">全部グレー</option><option value="struct">構造ごとに単色</option><option value="rainbowcb" title="色覚の多様性に配慮した配色（viridis）">N末→C末（紫→緑→黄）</option><option value="aatype" title="アミノ酸を性質の種類ごとに塗ります（疎水性・芳香族・正電荷・負電荷・極性・Cys・Gly・Pro）">アミノ酸の種類</option><option value="charge" title="正電荷（Lys・Arg）を青、負電荷（Asp・Glu）を赤、His を水色（側鎖の pKa が約 6 で、環境によって正電荷をもつため）、それ以外を灰色で塗ります">電荷（＋青・−赤）</option><option value="chargex" title="電荷の色分けに加えて、Cys を黄色で塗ります（Zn フィンガー・Fe-S クラスター・ジスルフィド結合を見つけやすくするため）">電荷＋His・Cys</option><option value="hydro" title="非極性（疎水性）を橙、極性（親水性）を青緑で塗ります">極性（疎水性・親水性）</option><option value="ss" title="ヘリックス（αヘリックス・3₁₀ヘリックス）を赤、βストランドを水色、それ以外を薄い灰色で塗ります。二次構造の判定方法は「表示・出力」タブのカートゥーンの「二次構造の判定」で切り替えられます">二次構造（ヘリックス赤・β水色）</option><option value="bfac" title="B 因子（温度因子）で、低い所を青、高い所を赤で塗ります（PyMOL の spectrum b, blue_white_red と同じ考え方）。範囲は構造の中の最小〜最大です">B 因子（青→白→赤）</option><option value="plddt" title="AlphaFold などの予測構造の信頼度。B 因子の欄に入っている値で、AlphaFold Database と同じ4段階の色で塗ります（ColabFold などで予測した手元のファイルにも使えます）">pLDDT（予測の信頼度）</option><option value="dev" hidden title="重ね合わせたあとの、相手の残基との Cα 間距離で塗ります（結果パネルの「重ね合わせ結果」タブで切り替え）">重ね合わせのずれ（青→白→赤）</option><option value="bsa" hidden title="界面解析の「オープンブック」で作った構造を、残基ごとの埋没表面積で塗ります（白＝埋もれない、橙＝よく埋もれる）">埋没表面積（白→橙）</option></select>
   </div>
   <div id="structs"></div>
   <div class="row" id="structTools" style="display:none;align-items:flex-start">
@@ -1856,6 +1856,14 @@ const EXACT = new Map(Object.entries({
   '核酸を選ぶと DNA・RNA の模式図に、リガンドを選ぶとその化学構造のまわりに残基を並べた図になります': 'Nucleic acids give a schematic of the DNA or RNA; a ligand gives its chemical structure with the residues around it',
   'どの種類の相互作用でもない残基も、この距離以内なら「その他の接触」として載せます': 'Residues with no typed interaction are listed as "other contacts" when within this distance',
   'ShikaPlot で図にする': 'Draw in ShikaPlot',
+  '📖 オープンブック': '📖 Open book',
+  'オープンブック': 'open book',
+  '両側の界面を本のように開いて並べ、表面を残基ごとの埋没表面積（白→橙）で塗った新しい構造を作ります（元の構造は隠します）': 'Makes a new structure with the two sides opened like a book, each interface facing you, the surface coloured by the buried area of each residue (white → orange); the original structure is hidden',
+  '埋没表面積（白→橙）': 'Buried area (white → orange)',
+  '界面解析の「オープンブック」で作った構造を、残基ごとの埋没表面積で塗ります（白＝埋もれない、橙＝よく埋もれる）': 'Colours a structure made by “Open book” of the interface analysis by the buried area of each residue (white = not buried, orange = much buried)',
+  'この結果には埋没表面積がありません（解析をやり直してください）': 'This result has no buried areas (run the analysis again)',
+  'この結果の構造がありません': 'The structure of this result is gone',
+  'オープンブックを作れませんでした': 'Could not make the open book',
   'タンパク質どうし（Chain 間・対称分子との界面）の図は、結果パネルの表の各行の「ShikaPlot で図にする」から作れます。': 'Protein–protein figures (between chains, or with a symmetry copy) are made with "Draw in ShikaPlot" on each row of the table at the bottom.', '相互作用と界面面積を計算': 'Compute interactions and interface area',
   '相手を選んで「相互作用と界面面積を計算」を押すと、結果が結果パネルの表に出ます。その同じ結果を「ShikaPlot で図にする」で論文用の 2D 図にします。判定は上の「判定条件」と同じです。': 'Choose a partner and press "Compute interactions and interface area": the result appears in the table at the bottom, and "Draw in ShikaPlot" turns that same result into a 2D figure for papers. The criteria are those above.',
   '選んだ相手とそのまわりの相互作用と埋没表面積を計算し、結果パネルの「チェーン間の相互作用と界面面積」の表に載せます': 'Computes the interactions and buried surface area around the chosen partner and lists them in the "Chain interactions and interface area" table at the bottom',
@@ -2406,6 +2414,7 @@ const PATTERNS = [
     [n ? `Loaded ${n} structure(s) (${ok.replace(/、/g, ', ')})` : '', f ? `Could not load: ${f.replace(/、/g, ', ')} (not a released ID, or a network problem)` : '', b ? `Skipped (not an ID): ${b.replace(/、/g, ', ')}` : ''].filter(Boolean).join('. ')),
   P(/^選択中　([\s\S]+)$/, (m, detail) => `Selected: ${detail.replace(/（(\d+) 残基）/g, ' ($1 residues)').replace(' ・ 配座 ', ' ・ alt ')}`),
   P(/^(全 Chain の色|この Chain の色)。今は「(.+)」で塗っているので使われていません（Chain ごとに戻すとこの色になります）$/, (m, w, x) => `${w === 'この Chain の色' ? 'This chain’s colour' : 'The colour of all chains'}: not used now, the structure is coloured by “${tr(x)}” (choosing “by chain” brings it back)`),
+  P(/^「(.+?)」を追加しました：左が (.+)、右が (.+) の界面。表面の色は残基ごとの埋没表面積（白 0 → 橙 (\d+) Å²）。元の構造は隠しました$/, (m, n, a, b, v) => `Added “${n}”: the interface of ${a} on the left, of ${b} on the right. The surface shows the buried area of each residue (white 0 → orange ${v} Å²). The original structure is hidden`),
   P(/^「(.+?)」を新しい構造として追加しました$/, (m, name) => `Added “${name}” as a new structure`),
   P(/^(.+?) を (.+?) に重ね合わせました（(.+?)）: RMSD (.+?) Å（(\d+) Cα）、TM-score (.+)$/, (m, a, b, me, r, n, tm) => `Superposed ${a} onto ${b} (${SUP_EN[me] || me}): RMSD ${r} Å (${n} Cα), TM-score ${tm}`),
   P(/^(.+?)で対応付け。RMSD (.+?) Å（(\d+) \/ (\d+) Cα、外れ値除外後）。(?:構造的に対応した Cα (\d+) 組（5 Å 以内）全体では (.+?) Å。|全ペアでは (.+?) Å。)TM-score (.+?)（短い方の長さで規格化）。対応ペアの配列一致 (\d+)%。(.*)$/,
@@ -6241,6 +6250,7 @@ const rbColor = a => {
   const s = a.structure, mode = cmOf(s);
   if (mode === 'dev') return devColor(a);
   if (mode === 'bfac') return bfacColor(a);
+  if (mode === 'bsa') return bsaColor(a);
   if (stFlag(s, '__plddt')) return plddtColor(a.bfactor);
   if (mode === 'plddt') return stFlag(s, '__exp') ? 0xc8c8c8 : plddtColor(a.bfactor);   // entries opened by PDB ID (experimental) stay grey
   if (mode === 'ss') return ssColor(a);
@@ -6658,13 +6668,13 @@ function syncColorUI() {
   const vals = [...new Set(structs.filter(S => S.comp).map(stColorValue))];
   const tv = vals.length === 1 ? vals[0] : vals.length > 1 ? 'mixed' : top.value;
   // entries that are only a state ("mixed", deviation) stay out of the list unless they are the current one
-  keepOpts(top, v => v === tv || !['mixed', 'dev'].includes(v));
+  keepOpts(top, v => v === tv || !['mixed', 'dev', 'bsa'].includes(v));
   top.value = tv;
   const S = structs[active], cur = S && S.comp ? stColorValue(S) : 'chain';
   const exp = !!(S && S.comp && S.comp.structure.__exp && !S.comp.structure.__plddt && cmOf(S) !== 'plddt');   // B factors of an experimental structure are not pLDDT
   // "one colour per structure" is set for all structures together, so a single structure only shows it while it is in use;
   // the deviation is offered only for a structure that has been superposed
-  keepOpts(one, v => v === cur || (v === 'plddt' ? !exp : v === 'dev' ? !!(S && S.supDev) : v !== 'struct'));
+  keepOpts(one, v => v === cur || (v === 'plddt' ? !exp : v === 'dev' ? !!(S && S.supDev) : v !== 'struct' && v !== 'bsa'));
   if (S) one.value = cur;
 }
 /* show only some entries of a list: they are taken out rather than hidden, as Safari ignores "hidden" on an option */
@@ -6711,7 +6721,7 @@ const colorLabelJa = v => {
   const one = $('#stColor');
   one.innerHTML = [...$('#colorBy').options].filter(o => o.value !== 'mixed').map(o => {
     const t = AORIG.get(o)?.title, title = t && o.getAttribute('title') === t.en ? t.ja : o.getAttribute('title');
-    return `<option value="${o.value}"${o.value === 'struct' || o.value === 'dev' ? ' hidden' : ''}${title ? ` title="${esc(title)}"` : ''}>${esc(colorLabelJa(o.value))}</option>`;
+    return `<option value="${o.value}"${o.value === 'struct' || o.value === 'dev' || o.value === 'bsa' ? ' hidden' : ''}${title ? ` title="${esc(title)}"` : ''}>${esc(colorLabelJa(o.value))}</option>`;
   }).join('');
 })();
 /* `quiet`: called by undo or a scene, which report for themselves */
@@ -6806,7 +6816,7 @@ function swBand(targets) {
     : mode === 'aatype' ? bandSteps(Object.values(AA_CLASS_COL))
     : mode === 'charge' ? bandSteps([CHARGE_COL.pos, CHARGE_COL.his, CHARGE_COL.neu, CHARGE_COL.neg])
     : mode === 'chargex' ? bandSteps([CHARGE_COL.pos, CHARGE_COL.his, CHARGE_COL.neu, 0xf0d020, CHARGE_COL.neg])
-    : mode === 'hydro' ? bandSteps([HYDRO_COL.np, HYDRO_COL.p]) : '#c8c8c8';
+    : mode === 'hydro' ? bandSteps([HYDRO_COL.np, HYDRO_COL.p]) : mode === 'bsa' ? bandRamp(BSA_RAMP) : '#c8c8c8';
   return {band, name: colorLabelJa(mode)};
 }
 // the swatch button of the chain table: the chain colour, or that faded with the band of the colouring in use
@@ -7758,13 +7768,7 @@ const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
 function offset(c1, c2, n) { const d = [c2.x - c1.x, c2.y - c1.y, c2.z - c1.z], p = dot(d, n); return Math.hypot(d[0] - p*n[0], d[1] - p*n[1], d[2] - p*n[2]); }
 
 function analyseInterface(chA, chB, cut, groups) {
-  const Sh = structs.find(x => x.comp === comp);
-  const base = ' and /0 and not water and not hydrogen' + (Sh && Sh.hetHiddenSele ? ' and not ' + Sh.hetHiddenSele : '');
-  const groupSel = names => '(' + names.map(ifTokSel).join(' or ') + ')';
-  const selA = (groups ? groupSel(groups[0]) : `:${chA}`) + base;
-  // side B never holds what side A has, so a domain against its own chain meets the rest of that chain
-  // "(not (…))": NGL misreads a bare "not (…)" whose inside holds a "not" (the nucleic-acid token's selection does)
-  const selB = (groups ? (groups[1][0] === '*' ? `(not ${groupSel(groups[0])})` : `${groupSel(groups[1])} and (not ${groupSel(groups[0])})`) : chB === '*' ? `not :${chA}` : `:${chB}`) + base;
+  const Sh = structs.find(x => x.comp === comp), {selA, selB} = ifSels(chA, chB, groups);
   const r = analyseSel(selA, selB, cut);
   if (!r.all[0].length || !r.all[1].length) throw new Error(`${r.all[0].length ? '相手' : '対象'}に原子がありません（範囲や選択を確かめてください）`);
   let bsa = null;
@@ -7773,6 +7777,17 @@ function analyseInterface(chA, chB, cut, groups) {
   const sym2 = !groups && chB !== '*' && symTwoFold(Sh, chA, chB);
   if (sym2) markTwins(r.pairs);
   return {chA, chB, cut, pairs: r.pairs, resMaps: r.resMaps, bsa, groups, sym2, reps: [], shape: null};
+}
+/* the NGL selections of the two sides of a chain–chain analysis (of the active structure) */
+function ifSels(chA, chB, groups) {
+  const Sh = structs.find(x => x.comp === comp);
+  const base = ' and /0 and not water and not hydrogen' + (Sh && Sh.hetHiddenSele ? ' and not ' + Sh.hetHiddenSele : '');
+  const groupSel = names => '(' + names.map(ifTokSel).join(' or ') + ')';
+  const selA = (groups ? groupSel(groups[0]) : `:${chA}`) + base;
+  // side B never holds what side A has, so a domain against its own chain meets the rest of that chain
+  // "(not (…))": NGL misreads a bare "not (…)" whose inside holds a "not" (the nucleic-acid token's selection does)
+  const selB = (groups ? (groups[1][0] === '*' ? `(not ${groupSel(groups[0])})` : `${groupSel(groups[1])} and (not ${groupSel(groups[0])})`) : chB === '*' ? `not :${chA}` : `:${chB}`) + base;
+  return {selA, selB};
 }
 /* covalent bonds between the two sides of an analysis (see analyseSel) */
 const COV_SLACK = 0.4;
@@ -8307,6 +8322,109 @@ function ifcDelete(e) {
   status(`結果を消しました: ${ifcTitle(e)}`);
   undoOffer(`結果を消しました: ${ifcTitle(e)}`, () => { ifcHist.splice(Math.min(at, ifcHist.length), 0, e); renderIfc(); });
 }
+/* ---------- open book: the two sides of an interface result, opened like the pages of a book ----------
+   A new structure holds both sides, each turned so that its interface faces the viewer (side A on the left, side B on
+   the right, turned about the vertical hinge between them: closing the book would put each face on the other). The
+   per-residue buried area goes into the B-factor column, so the colouring 'bsa' (white → orange) and sessions keep it. */
+const BSA_RAMP = [[0, 0xf2f2f2], [0.25, 0xf8c38a], [1, 0xd9480f]];
+const bsaColor = a => { const [, hi] = bfacRange(a.structure); return rampColor(BSA_RAMP, hi > 0 ? Math.min(1, a.bfactor / hi) : 0); };
+function openBookCif(e) {
+  const S = e.st, st = S.comp.structure, B = e.bsa;
+  const sp = e.sel ? mapSpec(e.sel) : null, {selA, selB} = sp ? {selA: sp.A, selB: sp.B} : ifSels(e.chA, e.chB, e.groups);
+  const per = new Map(B.perRes.map(r => [r.key, r.bsa]));
+  const take = sele => {
+    // like the analysis, the first conformation of each atom only; hydrogens and waters are out of the selections already
+    const out = [], seen = new Set();
+    st.eachAtom(a => {
+      const key = `${a.chainname}|${a.resno}|${a.inscode || ''}|${a.resname}`, id = key + '|' + a.atomname;
+      if (seen.has(id)) return; seen.add(id);
+      out.push({a: {el: a.element, an: a.atomname, rn: a.resname, rs: a.resno, ic: a.inscode || '', ch: a.chainname, het: a.isHetero()},
+        p: [a.x, a.y, a.z], key, b: per.get(key) || 0});
+    }, new NGL.Selection(sele));
+    return out;
+  };
+  const A = take(selA), Bs = take(selB);
+  if (!A.length || !Bs.length) throw new Error('原子がありません');
+  // the face of each side: the atoms of its residues that bury area
+  const face = L => { const f = L.filter(x => x.b > 0); return f.length ? f : L; };
+  const mid = L => L.reduce((c, x) => [c[0] + x.p[0] / L.length, c[1] + x.p[1] / L.length, c[2] + x.p[2] / L.length], [0, 0, 0]);
+  const cA = mid(face(A)), cB = mid(face(Bs));
+  let n = [cB[0] - cA[0], cB[1] - cA[1], cB[2] - cA[2]];
+  const ln = Math.hypot(...n) || 1; n = n.map(v => v / ln);
+  if (ln < 0.5) n = [0, 0, 1];
+  // R turns n onto +z (Rodrigues): side A's face then points along +z, which openBook turns to the viewer
+  const v = [n[1], -n[0], 0], sn = Math.hypot(...v), cs = n[2];
+  const R = sn < 1e-6 ? (cs > 0 ? [[1, 0, 0], [0, 1, 0], [0, 0, 1]] : [[1, 0, 0], [0, -1, 0], [0, 0, -1]]) : (() => {
+    const k = v.map(x => x / sn), K = [[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]];
+    const KK = K.map((r, i) => r.map((_, j) => K[i][0] * K[0][j] + K[i][1] * K[1][j] + K[i][2] * K[2][j]));
+    return K.map((r, i) => r.map((x, j) => (i === j ? 1 : 0) + sn * x + (1 - cs) * KK[i][j]));
+  })();
+  const rot = (p, c, flip) => {
+    const d = [p[0] - c[0], p[1] - c[1], p[2] - c[2]];
+    const q = R.map(r => r[0] * d[0] + r[1] * d[1] + r[2] * d[2]);
+    return flip ? [-q[0], q[1], -q[2]] : q;      // side B: half a turn about the vertical axis, its face now towards the viewer
+  };
+  A.forEach(x => { x.q = rot(x.p, cA, false); });
+  Bs.forEach(x => { x.q = rot(x.p, cB, true); });
+  // the two pages side by side with a gap of 6 Å, each face centred on its own half
+  const gap = 6, aMax = Math.max(...A.map(x => x.q[0])), bMin = Math.min(...Bs.map(x => x.q[0]));
+  A.forEach(x => { x.q[0] -= aMax + gap / 2; });
+  Bs.forEach(x => { x.q[0] += -bMin + gap / 2; });
+  // side B keeps its chain names unless side A uses them too (a domain against the rest of its own chain)
+  const used = new Set(A.map(x => x.a.ch)), rename = new Map();
+  [...new Set(Bs.map(x => x.a.ch))].forEach(c => {
+    if (!used.has(c)) { rename.set(c, c); used.add(c); return; }
+    let k = 2; while (used.has(c + k)) k++;
+    rename.set(c, c + k); used.add(c + k);
+  });
+  Bs.forEach(x => { x.a.ch = rename.get(x.a.ch); });
+  const title = `${S.name} open book ${ifcTitle(e)}`;
+  const L = ['data_open_book', '#', `_struct.entry_id ${cifQ('open_book')}`, `_struct.title ${cifQ(title)}`, '#', 'loop_'];
+  CIF_ATOM_FIELDS.forEach(f => L.push('_atom_site.' + f));
+  let id = 0;
+  A.concat(Bs).forEach(({a, q, b}) => L.push([a.het ? 'HETATM' : 'ATOM', ++id, cifQ(a.el || '?'), cifQ(a.an), '.', cifQ(a.rn), cifQ(a.ch), '1',
+    a.het ? '.' : a.rs, cifQ(a.ic || '?'), q[0].toFixed(3), q[1].toFixed(3), q[2].toFixed(3), '1.00', b.toFixed(2),
+    a.rs, cifQ(a.rn), cifQ(a.ch), cifQ(a.an), 1].join(' ')));
+  L.push('#');
+  const cc = new Map();
+  st.eachResidue(r => { if (!cc.has(r.resname)) cc.set(r.resname, r.isProtein() ? 'L-peptide linking' : r.isDna() ? 'DNA linking' : r.isRna() ? 'RNA linking' : 'non-polymer'); }, new NGL.Selection(`(${selA}) or (${selB})`));
+  L.push('loop_', '_chem_comp.id', '_chem_comp.type');
+  cc.forEach((t, nm) => L.push(`${cifQ(nm)} ${cifQ(t)}`));
+  L.push('#', '');
+  return L.join('\n');
+}
+let openingBook = false;
+async function openBook(e) {
+  if (openingBook) return;
+  if (!e.bsa || !e.bsa.perRes.length) return status('この結果には埋没表面積がありません（解析をやり直してください）', true);
+  if (!structs.includes(e.st) || !e.st.comp) return status('この結果の構造がありません', true);
+  openingBook = true;
+  try {
+    stash();
+    const text = withStruct(e.st, () => openBookCif(e));
+    const base = `${e.st.name} — ${tr2('オープンブック')} ${ifcTitle(e)}`;
+    let name = base, k = 2;
+    while (structs.some(s => s.name === name)) name = `${base} (${k++})`;
+    const file = new File([text], 'shikamol-openbook.cif', {type: 'text/plain'});
+    const src = e.st, si = structs.indexOf(src);
+    const S = await loadStructure(file, {ext: 'cif', name}, {type: 'file', file, name: file.name, ext: 'cif', gz: false}, '');
+    if (!S) return;
+    // surfaces coloured by buried area over a faint cartoon; the source structure is hidden (the eye on its row shows it again)
+    comp.structure.__cmode = 'bsa'; comp.structure.__plddt = false;
+    $('#surfColor').value = 'cart'; renderSurfLegend();   // the surface follows the colouring, i.e. the buried areas
+    chains.forEach(c => { c.surf = true; });
+    redrawColors(); renderChains();
+    if (si >= 0 && src.visible !== false) setStructVisible(si, false);
+    // NGL's camera sits on the −z side, so half a turn about y puts the faces (+z) towards the viewer, side A on the left
+    const m = new NGL.Matrix4().makeRotationY(Math.PI); stage.viewerControls.orient(m); comp.autoView(0);
+    renderAllPanels();
+    const [, hi] = bfacRange(comp.structure);
+    status(`「${name}」を追加しました：左が ${e.chA}、右が ${e.chB === '*' ? e.chA + '以外すべて' : e.chB} の界面。表面の色は残基ごとの埋没表面積（白 0 → 橙 ${Math.round(hi)} Å²）。元の構造は隠しました`);
+  } catch (er) {
+    log(er.message || er);
+    status('オープンブックを作れませんでした', true);
+  } finally { openingBook = false; }
+}
 function ifcCounts(e) {
   const cnt = {}, all = {};
   Object.keys(IT).forEach(t => { cnt[t] = 0; all[t] = 0; });
@@ -8348,7 +8466,7 @@ function ifcBody(e, C) {
   const all = e.pairs.flatMap(p => p.items), nbb = all.filter(isBBBB).length, nOn = rows.filter(x => x.on).length;
   const nCov = cnt.cov || 0, covNote = nCov ? `<span class="sechint" title="共有結合は相互作用に数えず、別に示します（ShikaPlot では実線の結合として描きます）">共有結合 ${nCov} は別</span>` : '';
   const head = `<div class="fh"><b>相互作用 ${rows.length - nCov} 件</b><span>（表示 ${nOn - nCov}）</span>${covNote}<span class="sechint">残基の組 ${shown.length}（関与する残基 ${nRes}）</span>
-<button data-k="ifplot" class="pri" title="この結果をそのまま ShikaPlot で図にします">ShikaPlot で図にする</button><button data-k="ifcopy" title="この結果の表をコピー（TSV）">コピー</button><button data-k="ifopts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button></div>
+<button data-k="ifplot" class="pri" title="この結果をそのまま ShikaPlot で図にします">ShikaPlot で図にする</button><button data-k="ifbook" title="両側の界面を本のように開いて並べ、表面を残基ごとの埋没表面積（白→橙）で塗った新しい構造を作ります（元の構造は隠します）"${e.bsa ? '' : ' disabled'}>📖 オープンブック</button><button data-k="ifcopy" title="この結果の表をコピー（TSV）">コピー</button><button data-k="ifopts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button></div>
     <details class="fdet ifsub" data-sub="flt"${e.ui.flt !== false ? ' open' : ''}><summary>種類で絞り込む</summary><div class="ft">${order.filter(t => t !== 'cov').map(t => `<label><input type="checkbox" data-t="${t}" ${ifOn[t] ? 'checked' : ''}><span class="sw" style="background:${IT[t].c}"></span>${IT[t].n} ${cnt[t]}</label>`).join('')}<span class="fsep"></span><label title="タンパク質の主鎖原子（N・CA・C・O）どうし"><input type="checkbox" data-c="bb" ${ifCat.bb ? 'checked' : ''}>主鎖どうし ${nbb}</label>
       <label title="側鎖・核酸・リガンド・水・金属が関わるもの（主鎖とDNAリン酸の水素結合なども含む）"><input type="checkbox" data-c="other" ${ifCat.other ? 'checked' : ''}>それ以外 ${all.length - nbb}</label>
       <button data-k="ifall">全表示</button><button data-k="ifnone">全非表示</button></div></details>`;
@@ -9281,6 +9399,7 @@ $('#ifList').addEventListener('click', ev => {
   const k = ev.target.dataset.k;
   if (k === 'ifcopy') return ifcCopy(e);
   if (k === 'ifplot') return mapSend(e);
+  if (k === 'ifbook') return openBook(e);
   if (k === 'ifopts') return openDisplayOpts();
   if (k === 'ifall' || k === 'ifnone') {
     const on = k === 'ifall';
@@ -16467,6 +16586,7 @@ function cbarSpec() {
   if (mode === 'rainbowcb') return ramp(RAMP_CB, 'N → C terminus', 'N', 'C');
   if (mode === 'rainbow') return ramp(RAMP_RB, 'N → C terminus', 'N', 'C');
   if (mode === 'dev') return ramp(DEV_RAMP, 'Cα deviation (Å)', '0', `≥ ${devCap}`);
+  if (mode === 'bsa') { const [, hi] = bfacRange(st); return ramp(BSA_RAMP, 'Buried area (Å²)', '0', hi.toFixed(0)); }
   if (mode === 'bfac') { const [lo, hi] = bfacRange(st); return ramp(BFAC_RAMP, 'B-factor (Å²)', lo.toFixed(0), hi.toFixed(0)); }
   if (mode === 'plddt' && !(st.__exp && !st.__plddt)) return {title: 'pLDDT', bands: [['> 90 Very high', PLDDT_BANDS[0][1]], ['70–90 Confident', PLDDT_BANDS[1][1]], ['50–70 Low', PLDDT_BANDS[2][1]], ['< 50 Very low', PLDDT_BANDS[3][1]]].map(([t, c]) => [t, hex6(c)])};
   if (chains.some(c => c.surf && c.visible !== false)) {
