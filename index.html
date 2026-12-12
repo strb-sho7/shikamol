@@ -737,7 +737,9 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
       <select id="supMode" title="Cα の対応付けの方法"><option value="auto">自動（おすすめ）</option><option value="seq">配列アライメント</option><option value="struct">構造ベース（配列に頼らない）</option><option value="num">残基番号</option></select>
       <button class="pri" id="supRun">重ね合わせ</button>
       <button id="supUndo">元の位置に戻す</button>
+      <button id="supGhost" title="基準の構造を薄い灰色・半透明（透明度 60%）にして、動かした構造を引き立てます（重ね合わせの図の定番）。もう一度押すと元の色と透明度に戻ります（↶ 戻す でも戻せます）">基準を薄く</button>
     </div>
+    <div class="row"><span class="small" style="width:3.5em" title="動かす構造のこの残基だけでフィットします（対応付けは全体で行います）">範囲</span><input id="supSub" style="flex:1;min-width:0" placeholder="空欄＝全体　例 A:100-150" title="動かす構造のこの残基の Cα だけで重ね合わせます。「A:100-150」のような範囲、NGL の選択式（:A and 30-80 など）、右の一覧の保存した選択が使えます。対応付けは全体で行い、TM-score と残基ごとのずれのグラフは全体について出します"><select id="supSubSel" style="max-width:7em" title="保存した選択を範囲にします"></select></div>
     <div class="row"><button id="supAll" title="構造の一覧でチェックを入れている（表示している）構造だけを、この基準に重ね合わせます。チェックを外した構造は動かしません">チェックした構造をこの基準に一括で重ね合わせ</button></div>
     <div id="morphBox" style="display:none;border-top:1px solid var(--line, #8884);margin:6px 0 4px;padding-top:4px">
       <div class="row"><b style="font-size:13px">モーフ</b><span class="small" id="morphWho" style="flex:1"></span></div>
@@ -752,6 +754,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div id="chainHolder" style="display:none">
   <div id="chainPanel">
   <!-- one column of names, so every control starts at the same place; the colouring list is filled from #colorBy at start-up -->
+  <div class="frow" title="この構造だけのカートゥーンの透明度。重ね合わせの図で、基準の構造を薄くして動かした構造を引き立てるときなどに使います。「全体と同じ」は「表示・出力」タブのカートゥーンの透明度に従います"><span class="fl">透明度<small>この構造のカートゥーン</small></span><select id="stOp"><option value="">全体と同じ</option><option value="1">0%（不透明）</option><option value="0.7">30%</option><option value="0.5">50%</option><option value="0.4">60%</option><option value="0.25">75%</option></select></div>
   <div class="frow"><span class="fl">この構造の色</span><select id="stColor" title="この構造だけの色分け。全部の構造をまとめて変えるときは、上の「すべての構造の色」で選びます"></select></div>
   <div class="frow" id="hRow" style="display:none" title="ファイルに入っている水素原子の表示です（スティック・線・球の表示に効きます）。極性水素は N・O・S に結合した水素で、水素結合に関わります。相互作用の判定は変わりません"><span class="fl">水素</span><div class="fc nowrap"><select id="hMode"><option value="none">表示しない</option><option value="polar">極性水素のみ</option><option value="all">すべて表示</option></select><span class="small" id="hCount"></span></div></div>
   <!-- surfaces are off most of the time, so their settings fold away; the fold opens by itself when a surface is turned on (surfSecSync) -->
@@ -1034,6 +1037,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <details class="mapmore" id="emManual"><summary>自動で取れないとき（手でダウンロードする）</summary><div class="small" id="emManualBody"></div></details>
   <div class="mapsec"><span>手元のマップ・表示</span></div>
   <div class="frow"><span class="fl">手元のマップ<small>ファイルの種類</small></span><div class="fc nowrap"><select id="mapKind"><option value="normal">通常（2Fo-Fc・EM）</option><option value="diff">差（Fo-Fc、±）</option></select><input type="file" id="mapFile" accept=".ccp4,.map,.mrc,.dsn6,.omap,.brix,.dx,.mtz,.gz" hidden><button id="mapBtn">開く…</button></div></div>
+  <div class="frow" title="選んでいる残基（リガンド・塩基など）の原子から、この距離以内のマップだけを描きます（PyMOL の isomesh … carve、ChimeraX の volume zone と同じ考え方）。リガンドや損傷塩基の電子密度の図に使います。表示範囲（球）の中で切り取ります"><span class="fl">選択の周りだけ<small>すべてのマップ（carve）</small></span><div class="fc"><select id="carveR"><option value="1.6">1.6 Å</option><option value="2" selected>2.0 Å</option><option value="2.5">2.5 Å</option><option value="3">3.0 Å</option></select><button id="carveOn">選択に合わせる</button><button id="carveOff" disabled>切り取りをやめる</button></div></div>
+  <div class="small" id="carveInfo"></div>
   <div class="frow"><span class="fl">メッシュの線<small>すべてのマップ</small></span><select id="meshLW"><option value="1">細い</option><option value="1.5">標準</option><option value="2.5">太い</option></select></div>
   <div class="mapsec" id="mapsHead" style="display:none"><span>読み込んだマップ</span></div>
   <div id="maps"></div>
@@ -1211,6 +1216,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="small">PyMOL の .pse も開けます。読み込んだ表示は ShikaMol の .json に保存できます。</div>
   <div class="row" style="margin-top:10px"><button id="savePymol">PyMOL で開ける .pml を書き出す</button></div>
   <div class="small">座標も .pml に含まれます。PyMOL で開いた後、Save Session で .pse に保存できます。</div>
+  <div class="frow" style="margin-top:10px" title="視点（向き・中心・拡大率・投影）を PyMOL の get_view と同じ 18 個の数でコピーし、貼り付けた数（または PyMOL の set_view(...) の行）からその視点に戻します。図を作り直すときや、別の構造・PyMOL と向きをそろえるときに使います"><span class="fl">視点の数値</span><div class="fc"><button id="viewCopy">コピー</button><button id="viewPaste">貼り付けた視点にする</button></div></div>
+  <textarea id="viewTxt" rows="3" style="width:100%;box-sizing:border-box;font:11px/1.4 ui-monospace,Menlo,Consolas,monospace" placeholder="set_view (…) または 18 個の数を貼り付け"></textarea>
   <div class="row" style="margin-top:10px"><button id="shareBtn">🔗 今の表示をリンクで共有</button></div>
   <input type="text" id="shareUrl" readonly style="display:none;width:100%;margin-top:6px;font-size:12px">
   <div class="small">PDB ID で開いた構造、Chainごとの色と表示形式、リガンド・水の表示、保存した選択、選んでいる残基、視点、見た目、サーバーから読み込んだ電子密度（レベルと色）がリンクに入ります。リンクを開いた人は同じ画面から始められます。手元のファイル（構造・マップ・MTZ）はリンクに入りません（全部渡すときはセッションの .json を送ってください）。</div>
@@ -1401,6 +1408,26 @@ const JPRE = /[　-ヿ㐀-鿿＀-￯]/;
 let LANG = 'ja';
 try { LANG = localStorage.getItem('pdv_lang') || 'ja'; } catch (e) {}
 const EXACT = new Map(Object.entries({
+  '選んでいる残基（リガンド・塩基など）の原子から、この距離以内のマップだけを描きます（PyMOL の isomesh … carve、ChimeraX の volume zone と同じ考え方）。リガンドや損傷塩基の電子密度の図に使います。表示範囲（球）の中で切り取ります': 'Draws only the parts of the maps within this distance of the atoms of the selected residues (ligands, bases …), as PyMOL isomesh … carve or ChimeraX volume zone. For density figures of ligands or damaged bases. Cut inside the display range (sphere)',
+  '選択の周りだけ': 'Around the selection', 'すべてのマップ（carve）': 'all maps (carve)', '選択に合わせる': 'Use selection', '切り取りをやめる': 'Stop carving',
+  '先に残基（リガンド・塩基など）を選んでください。選んだ原子の周りだけマップを描きます': 'Select residues first (a ligand, bases …); the maps are drawn only around their atoms',
+  '選んだ残基に原子が見つかりませんでした': 'No atoms found in the selected residues', 'マップの切り取り（carve）をやめました': 'Map carving stopped',
+  'この構造だけのカートゥーンの透明度。重ね合わせの図で、基準の構造を薄くして動かした構造を引き立てるときなどに使います。「全体と同じ」は「表示・出力」タブのカートゥーンの透明度に従います': 'Cartoon transparency of this structure only, e.g. a pale reference behind a superposed structure. "Same as overall" follows the cartoon transparency in the Display & export tab',
+  'この構造のカートゥーン': 'cartoon of this structure', '全体と同じ': 'Same as overall', '0%（不透明）': '0% (opaque)',
+  '基準を薄く': 'Pale reference',
+  '保存した選択…': 'Saved selection…',
+  '空欄＝全体　例 A:100-150': 'Empty = all  e.g. A:100-150',
+  '保存した選択を範囲にします': 'Use a saved selection as the range',
+  '動かす構造のこの残基だけでフィットします（対応付けは全体で行います）': 'Fit on these residues of the moving structure only (the pairing uses the whole chains)',
+  '範囲の中で対応する Cα が 3 個未満です（範囲や Chain を見直してください）': 'Fewer than 3 paired Cα in the range (check the range or the chains)',
+  '動かす構造のこの残基の Cα だけで重ね合わせます。「A:100-150」のような範囲、NGL の選択式（:A and 30-80 など）、右の一覧の保存した選択が使えます。対応付けは全体で行い、TM-score と残基ごとのずれのグラフは全体について出します': 'Superposes on the Cα of these residues of the moving structure only. Use a range such as “A:100-150”, an NGL selection (:A and 30-80 …) or a saved selection from the list on the right. The pairing uses the whole chains; the TM-score and the per-residue plot cover every pair.',
+  '基準の構造を薄い灰色・半透明（透明度 60%）にして、動かした構造を引き立てます（重ね合わせの図の定番）。もう一度押すと元の色と透明度に戻ります（↶ 戻す でも戻せます）': 'Makes the reference pale grey and see-through (60% transparent) so the moved structure stands out, as in the usual superposition figure. Press again for the original colours and transparency (Undo works too)',
+  '基準の構造がありません': 'No reference structure',
+  '視点（向き・中心・拡大率・投影）を PyMOL の get_view と同じ 18 個の数でコピーし、貼り付けた数（または PyMOL の set_view(...) の行）からその視点に戻します。図を作り直すときや、別の構造・PyMOL と向きをそろえるときに使います': 'Copies the view (orientation, centre, zoom, projection) as the 18 numbers of PyMOL get_view, and goes to the view given by pasted numbers (or a PyMOL set_view(...) line). For remaking a figure, or matching the orientation of another structure or of PyMOL',
+  '視点の数値': 'View numbers', 'コピー': 'Copy', '貼り付けた視点にする': 'Go to pasted view', 'set_view (…) または 18 個の数を貼り付け': 'Paste set_view (…) or 18 numbers',
+  '視点を PyMOL の set_view の形でコピーしました（PyMOL に貼り付けると同じ向きになります）': 'View copied as PyMOL set_view (paste it into PyMOL for the same orientation)',
+  '視点を下の欄に書きました（コピーしてください）': 'View written in the box below (copy it from there)', '貼り付けた視点にしました': 'Went to the pasted view',
+  '視点の数値が読めませんでした（PyMOL の get_view が出す 18 個の数を貼り付けてください）': 'Could not read the view (paste the 18 numbers that PyMOL get_view prints)',
   '相互作用の点線の太さと、種類ごとの色。クリックした残基・Chain 間の解析・📌 で残した表示のすべてに効き、書き出す画像にも入ります。白い背景では、水素結合の黄色を濃い色にすると見やすくなります': 'Thickness of the dashed interaction lines and a colour per type. Applies to clicked residues, chain interface analyses and views kept with 📌, and to exported images. On a white background, a darker colour for hydrogen bonds reads better than yellow',
   '線の太さ': 'Line thickness', '線の色': 'Line colours', 'とても太い': 'Very thick', '元の色': 'Default colours',
   '相互作用の線の色をすべて最初の色に戻します': 'Put all interaction line colours back to the defaults', '相互作用の線の色を元に戻しました': 'Interaction line colours back to the defaults',
@@ -2088,6 +2115,12 @@ const P = (re, f) => [re, f];
 const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベース': 'structure-based', '残基番号': 'residue numbers', '自動': 'auto'};
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
 const PATTERNS = [
+  P(/^マップは (.+) の原子から ([\d.]+) Å 以内だけ描いています$/, (m, a, r) => `Maps drawn only within ${r} Å of the atoms of ${a}`),
+  P(/^マップを (.+) の周り ([\d.]+) Å だけにしました.*$/, (m, a, r) => `Maps cut to ${r} Å around ${a} ("Stop carving" to undo)`),
+  P(/^(.+) のカートゥーンの透明度を全体の設定に戻しました$/, (m, n) => `${n}: cartoon transparency follows the overall setting again`),
+  P(/^(.+) のカートゥーンの透明度を (\d+)% にしました$/, (m, n, v) => `${n}: cartoon transparency set to ${v}%`),
+  P(/^基準の (.+) を薄い灰色・半透明にしました.*$/, (m, n) => `Reference ${n} made pale grey and see-through (press again to undo)`),
+  P(/^基準の (.+) を元の色と透明度に戻しました$/, (m, n) => `Reference ${n} back to its colours and transparency`),
   P(/^(.+)の線の色を変えました$/, (m, t) => `Line colour changed: ${tr(t)}`),
   P(/^文字: (\d+) pt（(\d+) px）$/, (m, a, b) => `Text: ${a} pt (${b} px)`),
   P(/^シーンを PNG に: (\d+) \/ (\d+)「(.+)」…$/, (m, a, b, n) => `Scenes to PNG: ${a} / ${b} "${n}"…`),
@@ -2300,6 +2333,7 @@ const PATTERNS = [
   P(/^(.+?) を (.+?) に重ね合わせました（(.+?)）: RMSD (.+?) Å（(\d+) Cα）、TM-score (.+)$/, (m, a, b, me, r, n, tm) => `Superposed ${a} onto ${b} (${SUP_EN[me] || me}): RMSD ${r} Å (${n} Cα), TM-score ${tm}`),
   P(/^(.+?)で対応付け。RMSD (.+?) Å（(\d+) \/ (\d+) Cα、外れ値除外後）。(?:構造的に対応した Cα (\d+) 組（5 Å 以内）全体では (.+?) Å。|全ペアでは (.+?) Å。)TM-score (.+?)（短い方の長さで規格化）。対応ペアの配列一致 (\d+)%。(.*)$/,
     (m, me, r, n, N, ne, re, ra, tm, id, w) => `Paired by ${SUP_EN[me] || me}. RMSD ${r} Å (${n} / ${N} Cα after outlier rejection). ` + (ne ? `${re} Å over all ${ne} structurally equivalent Cα pairs (within 5 Å). ` : `${ra} Å over all pairs. `) + `TM-score ${tm} (normalised by the shorter length). Sequence identity of the pairs ${id}%.` + (w ? ' Note: the moved structure no longer matches the electron-density maps.' : '')),
+  P(/^範囲 (.+) の Cα だけでフィット（RMSD と Cα の数は範囲の中、TM-score は対応全体）$/, (m, a) => `Fitted on the Cα of ${a} only (RMSD and Cα count within the range; TM-score over all pairs)`),
   P(/^5 Å 以内の対応 Cα\s+移動側 (.+?)／基準側 (.+)$/, (m, a, b) => `Cα pairs within 5 Å · Moving ${a} / Reference ${b}`),
   P(/^対応した Chain\s+移動側 (.+?)／基準側 (.+)$/, (m, a, b) => `Chains with matches · Moving ${a} / Reference ${b}`),
   P(/^Chain の対応\s+(.+)$/, (m, pairs) => `Chain pairs · ${pairs.replace(/、/g, ', ')}`),
@@ -3953,6 +3987,8 @@ function renderSup() {
   const pick = ok(supRefSid) ? supRefSid : auto;
   if (pick != null) refSel.value = String(pick);
   const chOpts = cs => [['*', '全タンパク質Chain'], ...cs.map(c => [c.name, 'Chain ' + c.name])];
+  opts($('#supSubSel'), [['', '保存した選択…'], ...(mov.groups || []).filter(g => g.res && g.res.length).map(g => ['★' + g.name, '★' + g.name])]);
+  $('#supSubSel').value = '';
   const mv = $('#supMovCh').value; opts($('#supMovCh'), chOpts(chains)); if ([...$('#supMovCh').options].some(o => o.value === mv)) $('#supMovCh').value = mv;
   const ref = structs.find(st => st.sid === +refSel.value);
   morphUi();
@@ -4099,7 +4135,21 @@ function superposeStructChains(A, B) {
   best.pairs.sort((p, q) => p[0] - q[0]);
   return structFinish(A, B, best, L, d0);
 }
-function superposeActive(refIdx, mode, chM, chR) {
+/* The residues of the moving structure a fit is limited to: the field #supSub (a saved selection's name chosen from
+   #supSubSel, or a range such as "A:100-150", or any NGL selection); null = everything. */
+function supSubText(t) {
+  t = String(t || '').trim(); if (!t) return '';
+  const m = t.match(/^([A-Za-z0-9]{1,4})\s*:\s*(-?\d+)\s*[-–~]\s*(-?\d+)$/);
+  if (m) return `:${m[1]} and ${m[2]}-${m[3]}`;
+  return t.replace(/[–~]/g, '-');
+}
+function supSubKeys(S = structs[active]) {
+  const el = $('#supSub'), t = el ? el.value.trim() : ''; if (!t || !S) return null;
+  const g = (S.groups || []).find(g => '★' + g.name === t);
+  const res = g ? g.res : seleRes(S, supSubText(t));
+  return new Set(res.map(r => `${r.chainname}|${r.resno}|${r.inscode || ''}`));
+}
+function superposeActive(refIdx, mode, chM, chR, sub = supSubKeys()) {
   morphEnd();                                // a fit has to start from real coordinates, not from interpolated ones
   const ref = structs[refIdx];
   const A = caList(comp.structure, chM), B = caList(ref.comp.structure, chR);
@@ -4137,8 +4187,17 @@ function superposeActive(refIdx, mode, chM, chR) {
   if (!res) res = fitWithRejection(pairs.map(([i]) => A[i].p), pairs.map(([, j]) => B[j].p));
   // structure-based: TM-score and identity over the whole structural alignment
   const aln = method === 'struct' && res.alnPairs ? res.alnPairs : pairs;
+  /* a range: the pairing is made on the whole chains (an alignment of a short piece alone goes astray), then only the
+     pairs whose moving residue is in the range are fitted; TM-score and the plot still cover every pair */
+  let nSub = 0;
+  if (sub) {
+    const kept = pairs.filter(([i]) => sub.has(A[i].key));
+    if (kept.length < 3) return '範囲の中で対応する Cα が 3 個未満です（範囲や Chain を見直してください）';
+    pairs = kept; nSub = sub.size;
+    res = fitWithRejection(kept.map(([i]) => A[i].p), kept.map(([, j]) => B[j].p));
+  }
   const ident = aln.filter(([i, j]) => A[i].one === B[j].one).length;
-  const Lm = Math.min(A.length, B.length), tm = method === 'struct' && res.tm != null ? res.tm : tmScoreOf(res.rt, pairs, A, B, Lm, tmD0(Lm));
+  const Lm = Math.min(A.length, B.length), tm = method === 'struct' && res.tm != null && !sub ? res.tm : tmScoreOf(res.rt, sub ? aln : pairs, A, B, Lm, tmD0(Lm));
   const st = comp.structure, cur = positionsOf(st);
   if (!structs[active].orig) structs[active].orig = cur.slice();
   const out = new Float32Array(cur.length);
@@ -4149,7 +4208,7 @@ function superposeActive(refIdx, mode, chM, chR) {
   const Rm = [0, 1, 2].map(r => [0, 1, 2].map(c => res.rt.R[r][0]*prev.R[0][c] + res.rt.R[r][1]*prev.R[1][c] + res.rt.R[r][2]*prev.R[2][c]));
   structs[active].xf = {R: Rm, t: applyRT(res.rt, prev.t)};
   devSet(structs[active], ref, A, B, aln, method, chM === '*' && chR === '*');
-  return {...res, ident: 100 * ident / aln.length, method, tm, coverage: supCoverage(A, B, aln, res.rt)};
+  return {...res, ident: 100 * ident / aln.length, method, tm, sub: !!sub, coverage: supCoverage(A, B, aln, res.rt)};
 }
 // Count geometrically close pairs under the transform that actually appears in the molecule window.
 function supCoverage(A, B, pairs, rt) {
@@ -4182,6 +4241,7 @@ function showSupCoverage(parent, {moving, reference, matches}) {
 }
 const SUP_NAME = {seq: '配列アライメント', struct: '構造ベース', num: '残基番号', auto: '自動'};
 const mapWarn = () => maps.length ? '　※動かした構造は電子密度マップとは位置が合わなくなります。' : '';
+const supSubMsg = r => r.sub ? `範囲 ${$('#supSub').value.trim()} の Cα だけでフィット（RMSD と Cα の数は範囲の中、TM-score は対応全体）` : '';
 const supMsg = r => `${SUP_NAME[r.method]}で対応付け。RMSD ${r.rmsd.toFixed(3)} Å（${r.n} / ${r.nAll} Cα、外れ値除外後）。` +
   (r.eqOnly ? `構造的に対応した Cα ${r.nAll} 組（5 Å 以内）全体では ${r.rmsdAll.toFixed(3)} Å。` : `全ペアでは ${r.rmsdAll.toFixed(3)} Å。`) +
   `TM-score ${r.tm.toFixed(2)}（短い方の長さで規格化）。対応ペアの配列一致 ${r.ident.toFixed(0)}%。`;
@@ -4193,13 +4253,14 @@ function supPointer(head) {
   appendSupLine(info, '詳しい結果とグラフは、結果パネルの「重ね合わせ結果」タブにあります。');
   if (maps.length) appendSupLine(info, mapWarn().trim());
 }
+$('#supSubSel').onchange = e => { if (e.target.value) $('#supSub').value = e.target.value; e.target.value = ''; };
 $('#supRun').onclick = () => {
   if (structs.length < 2) return;
   const refIdx = supRefIdx(), ref = structs[refIdx]; if (!ref) return;
   const r = superposeActive(refIdx, $('#supMode').value, $('#supMovCh').value, $('#supRefCh').value);
   if (typeof r === 'string') return status(r, true);
   afterMove();
-  structs[active].supDev.info = {msg: supMsg(r), coverage: r.coverage};
+  structs[active].supDev.info = {msg: supMsg(r), sub: supSubMsg(r), coverage: r.coverage};
   supPointer(`${structs[active].name} を ${ref.name} に重ね合わせました：RMSD ${r.rmsd.toFixed(3)} Å（${r.n} Cα）、TM-score ${r.tm.toFixed(2)}。`);
   devShow(structs[active]);
   status(`${structs[active].name} を ${ref.name} に重ね合わせました（${SUP_NAME[r.method]}）: RMSD ${r.rmsd.toFixed(2)} Å（${r.n} Cα）、TM-score ${r.tm.toFixed(2)}`);
@@ -4222,7 +4283,7 @@ $('#supAll').onclick = () => {
     results.push({name: structs[i].name, r});
     if (typeof r === 'string') continue;
     succeeded++;
-    structs[i].supDev.info = {msg: supMsg(r), coverage: r.coverage};
+    structs[i].supDev.info = {msg: supMsg(r), sub: supSubMsg(r), coverage: r.coverage};
     afterMove();
   }
   activate(refIdx);
@@ -5108,7 +5169,7 @@ function devRender() {
   const st = devStats(S), box = $('#devInfo'), d = S.supDev, en = LANG === 'en';
   box.replaceChildren();
   appendSupLine(box, `${S.name} を ${d.refName}（基準）に重ね合わせた結果`, true);
-  if (d.info) { appendSupLine(box, d.info.msg); showSupCoverage(box, d.info.coverage); }
+  if (d.info) { if (d.info.sub) appendSupLine(box, d.info.sub); appendSupLine(box, d.info.msg); showSupCoverage(box, d.info.coverage); }
   if (d.extra) appendSupLine(box, `グラフ用にだけ対応付けた Chain（重ね合わせには不使用）　${d.extra}`);
   {
     const ser = devSeries(S).filter(q => q.pts.length), multi = ser.length > 1, who = multi ? ser.map(q => q.name).join(en ? ', ' : '、') : S.name;
@@ -5369,7 +5430,10 @@ function updateBridges() {
 function spotRefresh() { if (spot.live && lastFocus) { clearTimeout(spot.rt); spot.rt = setTimeout(() => lastFocus && focusOn(lastFocus, false), 0); } }
 /* transparency of cartoons (and nucleic-acid bases); 1 = opaque */
 let cartOp = (() => { try { const v = +localStorage.getItem('pdv_cart_op'); return v > 0 && v <= 1 ? v : 1; } catch (e) { return 1; } })();
-const cartOpParams = () => cartOp < 0.995 ? {opacity: cartOp, depthWrite: true, side: 'front'} : {opacity: 1, depthWrite: true, side: 'double'};
+/* a structure may have its own cartoon transparency (S.cartOp; null = the overall one), e.g. a pale reference behind a
+   superposed structure. The parameters are for the active structure, whose chains are the ones being drawn. */
+const opOf = (S = structs[active]) => S && S.cartOp != null ? S.cartOp : cartOp;
+const cartOpParams = () => { const op = opOf(); return op < 0.995 ? {opacity: op, depthWrite: true, side: 'front'} : {opacity: 1, depthWrite: true, side: 'double'}; };
 /* ShikaMol's own helix/arrow/loop mesh when see-through: one draw call holds every ribbon, so with depth writing on, a
    triangle drawn earlier hides the parts of other ribbons drawn later behind it, in an order that follows the triangles
    (stripes across helices). Without depth writing the see-through faces simply blend; front faces only, so the inside
@@ -5380,8 +5444,16 @@ function setCartOp(v) {
   try { localStorage.setItem('pdv_cart_op', cartOp); } catch (e) {}
   lblOccSchedule();
   const sl = $('#cartOp'); if (sl) { sl.value = Math.round((1 - cartOp) * 100); sl.nextElementSibling.textContent = Math.round((1 - cartOp) * 100) + '%'; }
-  const all = new Set(chains); structs.forEach(S => (S.chains || []).forEach(ch => all.add(ch)));
-  all.forEach(ch => (ch.reps || []).forEach(r => { const t = r.repr && r.repr.type; if (!r.__pickOnly && (r.__arrow || t === 'cartoon' || t === 'base')) r.setParameters(r.__arrow ? meshOpParams(cartOp) : cartOpParams()); }));
+  cartOpRefresh();
+}
+function cartOpRefresh() {
+  const back = active;
+  structs.forEach((S, i) => {
+    if (!S.comp) return;
+    if (i !== active) activate(i, true);       // cartOpParams reads the active structure
+    chains.forEach(ch => (ch.reps || []).forEach(r => { const t = r.repr && r.repr.type; if (!r.__pickOnly && (r.__arrow || t === 'cartoon' || t === 'base')) r.setParameters(r.__arrow ? meshOpParams(opOf()) : cartOpParams()); }));
+  });
+  if (back >= 0 && structs[back] && active !== back) activate(back, true);
 }
 
 /* ---------- β strands drawn as arrows ----------
@@ -5427,7 +5499,7 @@ function addSpec(c, t, p, extra) {
   } catch (e) { pre = null; }
   const buf = new NGL.MeshBuffer({position: p.position, color: p.color, index: p.index, normal: p.normal,
     ...(AP && p.primitiveId ? {primitiveId: p.primitiveId, picking: new AP(undefined, c.structure)} : {})}, {});
-  const r = c.addBufferRepresentation(buf, {...meshOpParams(cartOp), ...(extra || {})});
+  const r = c.addBufferRepresentation(buf, {...meshOpParams(opOf()), ...(extra || {})});
   r.__arrow = true; r.__arrowArgs = {cp: c, ...(p.args || {})}; r.__mesh = p;
   if (pre) {
     r.__pre = pre;
@@ -6461,6 +6533,7 @@ function stColorValue(S) {
 /* show each structure's colouring in its list, and in "All structures" the common one, or "differs" */
 function syncColorUI() {
   const top = $('#colorBy'), one = $('#stColor');
+  { const S = structs[active], o = $('#stOp'); if (o) o.value = S && S.cartOp != null && [...o.options].some(x => +x.value === S.cartOp) ? String(S.cartOp) : ''; }
   const vals = [...new Set(structs.filter(S => S.comp).map(stColorValue))];
   if (vals.length === 1) top.value = vals[0];
   else if (vals.length > 1) top.value = 'mixed';
@@ -6539,6 +6612,34 @@ function setColorBy(v, quiet) {
     : byStruct ? '構造ごとに単色で表示しています（Chainの色パネルで個別に変えることもできます）' : v === 'chain-gray' ? 'すべての構造を灰色で表示しています' : 'Chainごとの色で表示しています');
 }
 $('#colorBy').onchange = e => setColorBy(e.target.value);
+$('#stOp').onchange = e => {
+  const S = structs[active]; if (!S) return;
+  S.cartOp = e.target.value === '' ? null : +e.target.value;
+  cartOpRefresh();
+  status(S.cartOp == null ? `${S.name} のカートゥーンの透明度を全体の設定に戻しました` : `${S.name} のカートゥーンの透明度を ${Math.round((1 - S.cartOp) * 100)}% にしました`);
+};
+/* the classic superposition figure: the reference pale grey and see-through, the moved structure as it is */
+const GHOST_COL = '#c8c8c8', GHOST_OP = 0.4;
+$('#supGhost').onclick = () => {
+  const R = structs.find(x => x.sid === +$('#supRef').value); if (!R || !R.comp) return status('基準の構造がありません', true);
+  const back = active, i = structs.indexOf(R);
+  activate(i, true);
+  // pale only while it still looks so (an undo may have brought the colours back)
+  if (R.ghost && R.cartOp === GHOST_OP && chains.every(c => c.color === GHOST_COL)) {
+    chains.forEach((c, k) => { if (R.ghost.cols[k]) c.color = R.ghost.cols[k]; });
+    comp.structure.__cmode = R.ghost.cm; comp.structure.__plddt = R.ghost.pl; R.cartOp = R.ghost.op; R.ghost = null;
+  } else {
+    R.ghost = {cols: chains.map(c => c.color), cm: comp.structure.__cmode || '', pl: !!comp.structure.__plddt, op: R.cartOp ?? null};
+    comp.structure.__cmode = ''; comp.structure.__plddt = false;
+    chains.forEach(c => { c.color = GHOST_COL; }); R.cartOp = GHOST_OP;
+  }
+  const on = !!R.ghost;
+  chains.forEach(chainReps); refreshChainColored(); drawSym();
+  stash();
+  if (back >= 0 && structs[back]) activate(back, true);
+  renderChains(); renderSeq(); renderStructs();
+  status(on ? `基準の ${R.name} を薄い灰色・半透明にしました（もう一度押すと戻ります）` : `基準の ${R.name} を元の色と透明度に戻しました`);
+};
 /* the colouring of the structure being edited only */
 function setStructColor(v) {
   const S = structs[active]; if (!S || !comp) return;
@@ -7888,7 +7989,7 @@ const ifcZoneOn = () => ifcEmph.zone !== 'off' && !!ifc && $('#ifShow').checked;
 const isCartoonRep = r => { const t = r.repr && r.repr.type; return !r.__pickOnly && (!!r.__arrow || t === 'cartoon' || t === 'base' || t === 'backbone'); };
 function ifcSelfOpacity(ch) {
   const op = 1 - ifcEmph.selfT / 100;
-  ch.reps.forEach(r => { if (isCartoonRep(r)) r.setParameters(r.__arrow ? meshOpParams(op < 0.995 ? op : cartOp) : op < 0.995 ? {opacity: op, depthWrite: true, side: 'front'} : cartOpParams()); });
+  ch.reps.forEach(r => { if (isCartoonRep(r)) r.setParameters(r.__arrow ? meshOpParams(op < 0.995 ? op : opOf()) : op < 0.995 ? {opacity: op, depthWrite: true, side: 'front'} : cartOpParams()); });
 }
 // a faded drawing: see-through, and marked so that the outline pass draws its outline faintly (silPass)
 function ifcFaint(r) {
@@ -7899,7 +8000,7 @@ function ifcFaint(r) {
 const ZONE_CART = new Set(['cartoon', 'base', 'backbone']);
 function zoneOpacity(r) {
   const op = 1 - ifcEmph.selfT / 100;
-  r.setParameters(r.__arrow ? meshOpParams(op < 0.995 ? op : cartOp) : op < 0.995 ? {opacity: op, depthWrite: true, side: 'front'} : cartOpParams());
+  r.setParameters(r.__arrow ? meshOpParams(op < 0.995 ? op : opOf()) : op < 0.995 ? {opacity: op, depthWrite: true, side: 'front'} : cartOpParams());
 }
 function emphChain(ch) {
   if (!ifc || !ifcEmphOn() || !$('#ifShow').checked) return;
@@ -9283,14 +9384,42 @@ function absVal(m) {
 const boxText = m => m.box ? `半径 ${m.box} Å` : (m.srv ? '構造全体' : 'マップ全体');
 /* NGL limits a map surface to a cube (boxSize = edge) around the view centre; drop the parts outside the
    inscribed sphere so the displayed region is a sphere of radius boxSize / 2, like Coot's map radius. */
+/* carve: only the parts of every map within mapCarve.r of the chosen atoms are drawn (a grid of cells of that size,
+   so each vertex looks at 27 cells). Set from the selection; kept until released (not saved in sessions). */
+let mapCarve = null;           // {r, cells: Map, d, n, label}
+function carveBuild(list, r) {
+  const cells = new Map(), d = r; let n = 0;
+  const S = structs[active]; if (!S || !S.comp) return null;
+  const keys = new Set(list.map(focusKey));
+  S.comp.structure.eachAtom(a => {
+    if (a.element === 'H' || a.modelIndex !== 0 || !keys.has(focusKey(a))) return;
+    const k = Math.floor(a.x / d) + ',' + Math.floor(a.y / d) + ',' + Math.floor(a.z / d);
+    let L = cells.get(k); if (!L) cells.set(k, L = []);
+    L.push(a.x, a.y, a.z); n++;
+  });
+  return n ? {r, d, cells, n} : null;
+}
+function carveNear(C, x, y, z) {
+  const i0 = Math.floor(x / C.d), j0 = Math.floor(y / C.d), k0 = Math.floor(z / C.d), r2 = C.r * C.r;
+  for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) for (let k = k0 - 1; k <= k0 + 1; k++) {
+    const L = C.cells.get(i + ',' + j + ',' + k); if (!L) continue;
+    for (let t = 0; t < L.length; t += 3) { const dx = L[t] - x, dy = L[t + 1] - y, dz = L[t + 2] - z; if (dx * dx + dy * dy + dz * dz <= r2) return true; }
+  }
+  return false;
+}
 function sphereClip(vol) {
   const orig = vol.getSurface.bind(vol);
   vol.getSurface = function (isolevel, smooth, center, size, contour, wrap) {
     const sf = orig(isolevel, smooth, center, size, contour, wrap);
-    if (!size || !center || !sf || !sf.index || !sf.position) return sf;
-    const R2 = (size / 2) ** 2, P = sf.position, I = sf.index, el = sf.contour ? 2 : 3, nV = P.length / 3;
+    const C = mapCarve;
+    if ((!C && (!size || !center)) || !sf || !sf.index || !sf.position) return sf;
+    const R2 = size && center ? (size / 2) ** 2 : Infinity, P = sf.position, I = sf.index, el = sf.contour ? 2 : 3, nV = P.length / 3;
     const inside = new Uint8Array(nV);
-    for (let v = 0; v < nV; v++) { const dx = P[3*v] - center.x, dy = P[3*v+1] - center.y, dz = P[3*v+2] - center.z; inside[v] = dx*dx + dy*dy + dz*dz <= R2 ? 1 : 0; }
+    for (let v = 0; v < nV; v++) {
+      const x = P[3*v], y = P[3*v+1], z = P[3*v+2];
+      if (R2 !== Infinity) { const dx = x - center.x, dy = y - center.y, dz = z - center.z; if (dx*dx + dy*dy + dz*dz > R2) continue; }
+      inside[v] = !C || carveNear(C, x, y, z) ? 1 : 0;
+    }
     const keep = new I.constructor(I.length);
     let n = 0;
     for (let i = 0; i < I.length; i += el) {
@@ -9328,6 +9457,22 @@ function mapShortName(m, g) {
 const mapFold = new Map();       // groups the user opened (true) or folded (false), for the structure being edited
 const mapFoldDefault = (g, n) => mapGroupActive(g) || n === 1;
 let mapFoldFor = null;
+function carveSet(on) {
+  if (on) {
+    const list = lastFocus && lastFocus.length ? lastFocus : null;
+    if (!list) return status('先に残基（リガンド・塩基など）を選んでください。選んだ原子の周りだけマップを描きます', true);
+    const C = carveBuild(list, +$('#carveR').value || 2);
+    if (!C) return status('選んだ残基に原子が見つかりませんでした', true);
+    C.label = selLabel(list, 3); mapCarve = C;
+  } else mapCarve = null;
+  maps.forEach(m => { try { mapReps(m); } catch (e) {} });
+  $('#carveOff').disabled = !mapCarve;
+  $('#carveInfo').textContent = mapCarve ? `マップは ${mapCarve.label} の原子から ${mapCarve.r} Å 以内だけ描いています` : '';
+  status(mapCarve ? `マップを ${mapCarve.label} の周り ${mapCarve.r} Å だけにしました（「切り取りをやめる」で元に戻ります）` : 'マップの切り取り（carve）をやめました');
+}
+$('#carveOn').onclick = () => carveSet(true);
+$('#carveOff').onclick = () => carveSet(false);
+$('#carveR').onchange = () => { if (mapCarve && lastFocus && lastFocus.length) carveSet(true); };
 function renderMaps() {
   const sid = structs[active] ? structs[active].sid : null;
   if (sid !== mapFoldFor) { mapFold.clear(); mapFoldFor = sid; }
@@ -10235,7 +10380,7 @@ async function structToJSON(st) {
     ...(st.lastFocus?.chainSel ? {focusChain: true} : {}), ...(st.lastFocus?.chainSur ? {focusSur: true} : {}),
     groups: (st.groups || []).map(g => ({name: g.name, res: g.res, on: !!g.on, color: g.color, style: g.style, w: g.w || 1, ...(g.cart ? {cart: 1} : {}), ...(g.sele ? {sele: g.sele} : {}), ...(g.full ? {full: 1} : {})})),
     ...(st.pins && st.pins.length ? {pins: pinToJSON(st)} : {}),
-    cons: st.cons || null, plddt: !!(st.comp && st.comp.structure.__plddt), cmode: cmOf(st), pal: palOf(st),
+    cons: st.cons || null, plddt: !!(st.comp && st.comp.structure.__plddt), cmode: cmOf(st), pal: palOf(st), ...(st.cartOp != null ? {cartOp: st.cartOp} : {}),
     mutHist: (st.mutHist || []).slice(0, 10),
     ...(st.mmHist && st.mmHist.length ? {mmHist: st.mmHist, ...(mm && mm.S === st ? {mmOn: mm.key.split('|').slice(1).join('|')} : {})} : {}),
     hetKinds: st.het || null, hetKeys: hetCopyKeysJSON(st),
@@ -10468,6 +10613,7 @@ async function restoreStruct(j, prepared) {
   // sessions from before each structure had its own colouring leave the one of the whole session (given at loading)
   if (typeof j.cmode === 'string' && j.cmode !== 'dev' && !S.comp.structure.__plddt) S.comp.structure.__cmode = j.cmode === 'rainbow' ? 'rainbowcb' : j.cmode;
   if (j.pal && PALETTES[j.pal]) S.palette = j.pal;
+  if (j.cartOp > 0 && j.cartOp <= 1) S.cartOp = +j.cartOp;
   if (j.pymolImport) {
     chains.forEach(c => { c.type = 'none'; chainReps(c); });
     $('#showWat').checked = false;
@@ -12070,7 +12216,7 @@ function spotMesh(c, p, innerAtoms, own) {
     const bg = bgHex(), br = ((bg >> 16) & 255) / 255, bgG = ((bg >> 8) & 255) / 255, bb = (bg & 255) / 255;
     col = new Float32Array(p.color.length);
     for (let i = 0; i < col.length; i += 3) { col[i] = p.color[i] * a + br * (1 - a); col[i + 1] = p.color[i + 1] * a + bgG * (1 - a); col[i + 2] = p.color[i + 2] * a + bb * (1 - a); }
-  } else extra = meshOpParams(cartOp * a);
+  } else extra = meshOpParams(opOf() * a);
   spot.ghosts.push({c, r: addSpec(c, '__arrow', {...base, color: col, index: new Uint32Array(outI)}, extra)});
 }
 function spotGhost(c, type, p, col, inner) {
@@ -15126,6 +15272,38 @@ function openSec(k) {
   d.scrollIntoView({block: 'start'});
 }
 $('#qPng').onclick = exportImage;
+/* the view as PyMOL's 18 numbers (get_view / set_view), both ways. pymolView (pymol-export.js) writes them; this reads
+   them: the 3×3 rotation (model to camera, column-major), the camera's offset from the origin of rotation, the origin,
+   the clipping planes and the orthoscopic flag (positive = orthographic, as pymolView writes it). An offset in x and y
+   (a view panned in PyMOL) moves the centre by that much in the camera's axes. */
+function viewText() {
+  const v = pymolView(stage);
+  return 'set_view (\\\n' + [0, 3, 6, 9, 12, 15].map(i => '    ' + v.slice(i, i + 3).map(x => x.toFixed(9).padStart(14)).join(',')).join(',\\\n') + ' )';
+}
+function viewFromText(t) {
+  const nums = (String(t).replace(/set_view/i, '').match(/-?\d+(?:\.\d+)?(?:e[-+]?\d+)?/gi) || []).map(Number);
+  if (nums.length !== 18 || !nums.every(Number.isFinite)) return false;
+  const R = nums.slice(0, 9), d = -nums[11];
+  if (!(d > 0)) return false;
+  // the centre: the origin, moved back by the camera's x and y offset (R rows are the camera axes in model space)
+  const c = [0, 1, 2].map(k => nums[12 + k] - (R[k * 3] * nums[9] + R[k * 3 + 1] * nums[10]));
+  const m = new NGL.Matrix4(), a = m.elements;
+  [0, 1, 2, 4, 5, 6, 8, 9, 10].forEach((i, j) => { a[i] = R[j] * d; });
+  a[3] = a[7] = a[11] = 0; a[12] = -c[0]; a[13] = -c[1]; a[14] = -c[2]; a[15] = 1;
+  const cam = nums[17] > 0 ? 'orthographic' : 'perspective';
+  if ($('#cam').value !== cam) { $('#cam').value = cam; stage.setParameters({cameraType: cam}); }
+  stage.viewerControls.orient(m);
+  return true;
+}
+$('#viewCopy').onclick = async () => {
+  const t = viewText(); $('#viewTxt').value = t;
+  try { await navigator.clipboard.writeText(t); status('視点を PyMOL の set_view の形でコピーしました（PyMOL に貼り付けると同じ向きになります）'); }
+  catch (e) { $('#viewTxt').select(); status('視点を下の欄に書きました（コピーしてください）'); }
+};
+$('#viewPaste').onclick = () => {
+  const ok = viewFromText($('#viewTxt').value);
+  status(ok ? '貼り付けた視点にしました' : '視点の数値が読めませんでした（PyMOL の get_view が出す 18 個の数を貼り付けてください）', !ok);
+};
 $('#qPngSet').onclick = () => openSec('img');
 $('#qSesSet').onclick = () => openSec('ses');
 $('#scSet').onclick = () => openSec('focus');
@@ -16106,7 +16284,7 @@ function undoSnap(includeNames = true) {
     st: structs.map(st => ({sid: st.sid, vis: st.visible !== false,
       ...(includeNames ? {name: st.name, aliases: clone(st.aliases || null)} : {}),
       chains: st.chains.map(c => ({name: c.name, color: c.color, type: c.type, surf: !!c.surf, visible: c.visible})),
-      cm: cmOf(st), pl: !!(st.comp && st.comp.structure.__plddt), pp: palOf(st), hm: st.comp ? hModeOf(st.comp.structure) : 'none',
+      cm: cmOf(st), pl: !!(st.comp && st.comp.structure.__plddt), pp: palOf(st), hm: st.comp ? hModeOf(st.comp.structure) : 'none', op: st.cartOp ?? null,
       het: st.ui ? {lig: st.ui.lig, ion: st.ui.ion, wat: st.ui.wat, ligColor: st.ui.ligColor} : null,
       hetKinds: clone(st.het || null), hetHidden: [...(st.hetHidden || [])],
       surface: surfaceToJSON(st.ui),
@@ -16146,6 +16324,7 @@ function undoApplyStruct(t) {
   if (typeof t.cm === 'string') comp.structure.__cmode = t.cm === 'dev' && !structs[active].supDev ? '' : t.cm;
   if (t.pl !== undefined) comp.structure.__plddt = !!t.pl;
   if (t.pp && PALETTES[t.pp]) structs[active].palette = t.pp;
+  if (t.op !== undefined) structs[active].cartOp = t.op;
   if (t.hm && t.hm !== hModeOf(comp.structure)) { hApply(structs[active], t.hm); hUiSync(); }
   t.chains.forEach(sc => { const c = chains.find(x => x.name === sc.name); if (c) { Object.assign(c, sc); chainReps(c); } });
   const S = structs[active];
@@ -16205,7 +16384,7 @@ async function undoApply(snap) {
         if (JSON.stringify(t.aliases) !== JSON.stringify(c.aliases)) S.aliases = t.aliases ? clone(t.aliases) : undefined;
       }
       if (t.vis !== c.vis) setStructVisible(i, t.vis);
-      const diff = ['chains', 'cm', 'pl', 'pp', 'het', 'hetKinds', 'hetHidden', 'surface', 'extras', 'groups'].some(k => JSON.stringify(t[k]) !== JSON.stringify(c[k]));
+      const diff = ['chains', 'cm', 'pl', 'pp', 'op', 'het', 'hetKinds', 'hetHidden', 'surface', 'extras', 'groups'].some(k => JSON.stringify(t[k]) !== JSON.stringify(c[k]));
       if (!diff) continue;
       if (i !== active) activate(i, true);
       undoApplyStruct(t);
