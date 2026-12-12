@@ -781,7 +781,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <!-- surfaces are off most of the time, so their settings fold away; the fold opens by itself when a surface is turned on (surfSecSync) -->
   <details id="surfSec"><summary title="下の表で Chain やリガンド・イオンの「表面」にチェックを入れると、表面を重ねて表示します。ここの設定は、この構造の表面すべてに共通です">表面の設定<span id="surfN" data-notr></span></summary>
   <div class="frow"><span class="fl">色</span><select id="surfColor">
-      <option value="chain">Chain・リガンドの色</option>
+      <option value="chain" title="Chain の色見本の色、リガンドはリガンドの色で、それぞれ単色に塗ります（カートゥーンの色分けや保存した選択の色は表面には出ません）">色見本の単色（Chain・リガンド）</option>
+      <option value="cart" title="カートゥーンと同じ色分けで塗ります：B 因子・N→C・二次構造・アミノ酸の種類・保存度・保存した選択の色なども表面に出ます。リガンドの表面はリガンドの色です">カートゥーンと同じ（色分け・選択の色も）</option>
       <option value="grey">灰色（外形を見る）</option>
       <option value="white">白</option>
       <option value="charge">電荷をもつ残基（Lys/Arg 青・Asp/Glu/リン酸 赤）</option>
@@ -1694,7 +1695,10 @@ const EXACT = new Map(Object.entries({
   'このリガンドの炭素の色を変える': 'Change the carbon colour of this ligand',
   'このイオンの色を変える': 'Change the colour of this ion',
   '個別の色を解除': 'Reset individual colour',
-  'Chain・リガンドの色': 'Chain or ligand colour',
+  '色見本の単色（Chain・リガンド）': 'Swatch colours, one per chain or ligand',
+  'Chain の色見本の色、リガンドはリガンドの色で、それぞれ単色に塗ります（カートゥーンの色分けや保存した選択の色は表面には出ません）': 'Each chain in its swatch colour and each ligand in the ligand colour, one colour each (the cartoon colouring and the colours of saved selections do not reach the surface)',
+  'カートゥーンと同じ（色分け・選択の色も）': 'Same as the cartoon (colouring and selection colours)',
+  'カートゥーンと同じ色分けで塗ります：B 因子・N→C・二次構造・アミノ酸の種類・保存度・保存した選択の色なども表面に出ます。リガンドの表面はリガンドの色です': 'Coloured like the cartoon: B factor, N→C, secondary structure, residue type, conservation and the colours of saved selections show on the surface too. Ligand surfaces keep the ligand colour',
   'スティック＋表面': 'Sticks and surface',
   'このリガンド・イオンにズーム': 'Zoom to this ligand or ion',
   'このリガンド・イオンの色を変える…': 'Colour this ligand or ion…',
@@ -5912,7 +5916,9 @@ function repSpecs(ch) {
   }
   // see-through: a depth-only copy first, so that only the nearest layer of the surfaces is seen (see surfDepthPatch)
   if (ch.surf && surfOpacity() < 0.99) add('surface', {sele: s, color: '#ffffff', opacity: 0.99, ...surfShapeParams(), depthWrite: true, disablePicking: true, name: SURF_DEPTH});
-  if (ch.surf) add('surface', {sele: s, ...((cs && $('#surfColor').value === 'chain') ? {color: CONS_SCHEME} : surfColorParams(ch.color)), opacity: surfOpacity(), ...surfShapeParams()});
+  // 'cart': the surface takes the cartoon's colouring as it is (B factor, N→C, conservation, residues painted by saved selections …)
+  const sc = $('#surfColor').value;
+  if (ch.surf) add('surface', {sele: s, ...(sc === 'cart' ? {color: c} : (cs && sc === 'chain') ? {color: CONS_SCHEME} : surfColorParams(ch.color)), opacity: surfOpacity(), ...surfShapeParams()});
   return out;
 }
 
@@ -6272,8 +6278,10 @@ const EL_COL = {N: 0x3050f8, O: 0xff0d0d, S: 0xffff30, P: 0xff8000, SE: 0xffa100
 const RB_SCHEME = NGL.ColormakerRegistry.addScheme(function () { this.atomColor = rbColor; }, 'nc-rainbow');
 /* cartoon colours with single residues painted by saved selections ("カートゥーンも塗る"): st.__resCol maps residue index
    -> colour; everything else takes the chain's own colouring (st.__ovBase[chain name]) */
+// a surface hands its colour scheme a view of the structure, so the painting is looked up on the structure it views
+const ovSt = s => (s.__resCol || s.__ovBase || !s.structure) ? s : s.structure;
 const OV_SCHEME = NGL.ColormakerRegistry.addScheme(function () {
-  this.atomColor = a => { const st = a.structure, v = st.__resCol && st.__resCol.get(a.residueIndex); if (v !== undefined) return v;
+  this.atomColor = a => { const st = ovSt(a.structure), v = st.__resCol && st.__resCol.get(a.residueIndex); if (v !== undefined) return v;
     const f = st.__ovBase && st.__ovBase[a.chainname]; return f ? f(a) : 0xcccccc; };
 }, 'res-override');
 /* the same for a symmetry copy painted one colour per asymmetric unit: painted residues keep their colour, the rest takes
@@ -6284,7 +6292,7 @@ function ovFixed(hex) {
   if (!id) {
     const v = hexNum(hex);
     id = NGL.ColormakerRegistry.addScheme(function () {
-      this.atomColor = a => { const st = a.structure, r = st.__resCol && st.__resCol.get(a.residueIndex); return r !== undefined ? r : v; };
+      this.atomColor = a => { const st = ovSt(a.structure), r = st.__resCol && st.__resCol.get(a.residueIndex); return r !== undefined ? r : v; };
     }, 'res-override-' + hex);
     OV_FIXED.set(hex, id);
   }
@@ -7289,7 +7297,7 @@ function hetSpecs(S) {
     if (!surfaceCopies.length) return;
     const surfaceSele = surfaceCopies.length === g.copies.length ? sel(g) : hetCopiesSelection(S.comp.structure, surfaceCopies) + ' and not hydrogen';
     const color = surfColorParams(col || '#c8c8c8');
-    const appearance = $('#surfColor').value === 'chain' ? withCopies(color, true) : color;
+    const appearance = ['chain', 'cart'].includes($('#surfColor').value) ? withCopies(color, true) : color;
     add('surface', surfaceSele, {...appearance, ...surfShapeParams(), ...hetSurfaceOpacity(), disablePicking: true});
   });
   // covalent links: each kind above is its own drawing, so a bond between two kinds (NAG–BMA in a glycan) or to the
