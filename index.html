@@ -1185,6 +1185,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="frow"><span class="fl">解像度</span><div class="fc"><input type="number" id="imgDpi" value="600" min="72" max="2400" step="50" style="width:70px"><span class="small">dpi</span></div></div>
   <div class="frow"><span class="fl">解像度の目安</span><div class="fc btns"><button class="imgDpiPre" data-d="300">300</button><button class="imgDpiPre" data-d="600">600</button><button class="imgDpiPre" data-d="900">900</button></div></div>
   <div class="frow"><span class="fl">縦横比</span><select id="imgAspect"><option value="view">画面と同じ</option><option value="1">1:1</option><option value="1.3333">4:3</option><option value="0.75">3:4</option><option value="1.7778">16:9</option></select></div>
+  <div class="frow" title="ラベル・測定値・スケールバー・凡例の文字を、仕上がりの幅で印刷したときのポイント数にそろえます。「画面に合わせる」は画面で見ている大きさの比率のまま拡大します"><span class="fl">文字の大きさ<small>印刷したとき</small></span><select id="imgPt"><option value="0">画面に合わせる</option><option value="6">6 pt</option><option value="7">7 pt</option><option value="8">8 pt</option><option value="9">9 pt</option><option value="10">10 pt</option><option value="12">12 pt</option></select></div>
     <div class="small" id="imgInfo"></div>
     <div class="row"><button class="pri" id="snap">PNGを書き出す</button><label class="small"><input type="checkbox" id="transp"> 透過背景</label></div>
     <div class="row"><button id="figInfoBtn" title="いま表示している図の作り方（構造・Chain の色・マップのレベル・なめらか・色の塗り方・視点・使ったソフト）を英語の文にまとめてコピーします。図の説明文（legend）や Methods の下書きに使えます">図の情報をコピー</button><label class="small" title="PNG を書き出すとき、同じ名前の .txt に図の情報も保存します"><input type="checkbox" id="figInfoSave"> PNG と一緒に .txt も保存</label></div>
@@ -1273,7 +1274,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <label><input type="checkbox" id="mutShow" checked> 3D表示</label>
     <button id="mutSelAll" title="変異の位置をまとめて選択し、それぞれの相互作用を分子表示画面に出します">まとめて選択</button>
     <button id="mutCopy">表をコピー（TSV）</button>
-  </div><div id="mutList"></div></div></div><div id="spane"><div class="oph"><button id="scnAdd">＋ 今の表示を追加</button><button id="scnSpin" title="その場で回転するだけのシーンを追加します（角度・秒数・向きは行の中で変えられます）">＋ 回転を追加</button><button id="scnMorph" title="重ね合わせた構造を、基準の構造の形まで動かすシーンを追加します（表示と向きは前のシーンのまま。向きと秒数は行の中で変えられます）">＋ モーフを追加</button><button id="scnClear">すべて消す</button><span class="small" title="PgUp／PgDn で前後のシーンに移れます">名前を押すとその表示に移動（選択を示す青いハイライトは動画・画像には表示されません）</span></div><div id="vidBar"><b>🎥 動画</b><span class="small">チェックしたシーンを上から順に</span><label title="次のシーンへ移るのにかける時間">移動 <input type="number" id="vidMove" value="2" min="0.2" max="20" step="0.5"> 秒</label><label title="各シーンで止まっている時間">停止 <input type="number" id="vidHold" value="1.5" min="0" max="30" step="0.5"> 秒</label><label title="動画の大きさ。16:9 は分子表示画面の中に横長の枠をとって録画します">サイズ <select id="vidSize"><option value="1920x1080">1920×1080（16:9）</option><option value="1280x720">1280×720（16:9）</option><option value="view">画面のまま</option></select></label><label title="図用ラベル・測定値・スケールバーを動画に入れます"><input type="checkbox" id="vidLbl" checked> ラベルも入れる</label><span class="small" id="vidTotal" title="移動・停止・回転の時間の合計（表面などの計算を待つと少し長くなります）"></span><button id="vidPlay" title="録画せずに、動画と同じ流れで再生します">▶ 通して再生</button><button id="vidRec" class="pri" title="チェックしたシーンを順に再生しながら録画し、動画ファイルとして保存します（Esc で中止）">● 動画に書き出す</button></div><div id="scnList"></div></div><div id="mpane"><div class="oph"><button id="measCopy">一覧をコピー</button><button id="measAll">すべて隠す</button><button id="measClear">すべて消す</button><span class="small">分子表示画面右上の「📏 測定」を押して原子をタップすると、ここに並びます</span></div><div id="measList"></div></div><div id="dpane"><div class="oph"><select id="devSel" title="どの重ね合わせを見るか（動かした構造 → 基準）"></select><select id="devKind" title="Cα 距離：対応する残基の Cα 原子どうしの距離。主鎖 RMSD：対応する残基の N・Cα・C・O の 4 原子（両方にあるもの）の RMSD"><option value="ca">Cα 距離</option><option value="bb">主鎖 RMSD</option></select><select id="devScope" title="重ね合わせを一部の Chain だけで行ったときに、グラフと集計に入れる範囲。ほかの Chain は、配列が最もよく合う基準側の Chain（一致 30% 以上）と対応付けます"><option value="all">すべての Chain を比べる</option><option value="fit">重ね合わせに使った Chain だけ</option></select><select id="devLay" title="Chain が多くて 1 つずつが小さくなるときは、Chain ごとに段を分けて縦に並べられます（縦軸の目盛りは共通。下へスクロールして見ます）"><option value="row">Chain を横に並べる</option><option value="col">Chain ごとに縦に並べる</option></select><select id="devXs" title="縦に並べたときの横軸。全幅：どの段も同じ幅に広げます。残基の間隔をそろえる：1 残基の幅をどの段も同じにするので、短い Chain の段は短くなり、長さを比べられます"><option value="fit">各段を全幅に</option><option value="same">残基の間隔をそろえる</option></select><label id="devOverL" class="small" title="同じ基準に重ね合わせた構造を、1 つのグラフに色を変えて重ねます。横軸は基準の構造の残基になります"><input type="checkbox" id="devOver"> 同じ基準の構造を重ねる</label><label class="small" title="この値に線を引き、超える残基の数を Chain ごとに数えます（0 で線なし）">しきい値 <input type="number" id="devThr" min="0" max="50" step="0.1" value="1.5" style="width:52px"> Å</label><label class="small" title="縦軸の上限。空欄で自動（いちばん大きい値に合わせます）。上限を超える残基は、グラフの上端に ▲ で描きます">縦軸の上限 <input type="number" id="devYmax" min="0.5" max="100" step="0.5" placeholder="自動" style="width:52px"> Å</label><button id="devColor" title="動かした構造を Cα 距離で塗ります（青 0 Å → 白 → 赤。対応のない残基は灰色）。もう一度押すと元の色に戻ります">ずれで色分け</button><span class="devBar" title="色分けの目盛り：0 Å＝青、右の値以上＝赤"><span>0</span><i></i><span id="devCapV">4 Å 以上</span></span><input type="range" id="devCap" min="1" max="10" step="0.5" value="4" title="赤にする距離（1〜10 Å）"><button id="devCopy" title="残基ごとの値を、表計算ソフトに貼れる形でコピーします">表をコピー</button><button id="devSave" title="グラフを SVG ファイルに保存します（Illustrator や Inkscape で手直しできます）">SVG を保存</button><button id="devPng" title="グラフを PNG 画像に保存します（600 dpi）">PNG を保存</button><span class="small">点を押すとその残基へ移動</span></div><div id="devBody"><div id="devText"><div id="devInfo" class="small"></div><div id="devDesc" class="small" data-notr></div></div><div id="devFig"><div id="devSum" class="small"></div><div id="devRow"><div id="devPlot" data-notr></div><div id="devWbar" title="ドラッグでグラフの幅を変更（ダブルクリックで自動の幅）"></div></div></div></div></div><div id="tpane"><div class="oph"><select id="txtSrc" title="何についての文か：表示中の図、または「チェーン間の相互作用と界面面積」の表の解析"></select><select id="txtDoc"><option value="leg">図の説明文（Legend）</option><option value="res">本文（Results）</option><option value="met">Methods と引用文献</option></select><select id="txtLang"><option value="en">English</option><option value="ja">日本語</option></select><button data-k="txtcopy">コピー</button><button data-k="txtall" title="説明文・本文・Methods・引用文献をまとめてコピーします">全部コピー</button><span class="small" id="txtNote"></span></div><textarea id="txtBox" spellcheck="false" data-notr title="下書きです。ここで書き直してからコピーできます（書き直した文は保存されません）"></textarea></div><div id="npane" data-notr></div><div id="opane"><div class="oph"><button data-k="opcopy">コピー</button><button data-k="opclear">消去</button><label class="small" title="エラー（赤）とお知らせ（黄）だけを表示します"><input type="checkbox" id="opErr"> エラーとお知らせだけ</label><span class="small">このページを開いてからの操作の記録です（新しいものが下）</span></div><div id="oplog" data-notr></div></div></div>
+  </div><div id="mutList"></div></div></div><div id="spane"><div class="oph"><button id="scnAdd">＋ 今の表示を追加</button><button id="scnSpin" title="その場で回転するだけのシーンを追加します（角度・秒数・向きは行の中で変えられます）">＋ 回転を追加</button><button id="scnMorph" title="重ね合わせた構造を、基準の構造の形まで動かすシーンを追加します（表示と向きは前のシーンのまま。向きと秒数は行の中で変えられます）">＋ モーフを追加</button><button id="scnPng" title="チェックしたシーン（今の表示のシーン。回転・モーフは除く）を 1 枚ずつ PNG に書き出します。大きさ・解像度・文字の大きさは「表示・出力」タブ ④ の設定で、どのシーンも同じです">⬇ シーンを PNG に</button><button id="scnClear">すべて消す</button><span class="small" title="PgUp／PgDn で前後のシーンに移れます">名前を押すとその表示に移動（選択を示す青いハイライトは動画・画像には表示されません）</span></div><div id="vidBar"><b>🎥 動画</b><span class="small">チェックしたシーンを上から順に</span><label title="次のシーンへ移るのにかける時間">移動 <input type="number" id="vidMove" value="2" min="0.2" max="20" step="0.5"> 秒</label><label title="各シーンで止まっている時間">停止 <input type="number" id="vidHold" value="1.5" min="0" max="30" step="0.5"> 秒</label><label title="動画の大きさ。16:9 は分子表示画面の中に横長の枠をとって録画します">サイズ <select id="vidSize"><option value="1920x1080">1920×1080（16:9）</option><option value="1280x720">1280×720（16:9）</option><option value="view">画面のまま</option></select></label><label title="図用ラベル・測定値・スケールバーを動画に入れます"><input type="checkbox" id="vidLbl" checked> ラベルも入れる</label><span class="small" id="vidTotal" title="移動・停止・回転の時間の合計（表面などの計算を待つと少し長くなります）"></span><button id="vidPlay" title="録画せずに、動画と同じ流れで再生します">▶ 通して再生</button><button id="vidRec" class="pri" title="チェックしたシーンを順に再生しながら録画し、動画ファイルとして保存します（Esc で中止）">● 動画に書き出す</button></div><div id="scnList"></div></div><div id="mpane"><div class="oph"><button id="measCopy">一覧をコピー</button><button id="measAll">すべて隠す</button><button id="measClear">すべて消す</button><span class="small">分子表示画面右上の「📏 測定」を押して原子をタップすると、ここに並びます</span></div><div id="measList"></div></div><div id="dpane"><div class="oph"><select id="devSel" title="どの重ね合わせを見るか（動かした構造 → 基準）"></select><select id="devKind" title="Cα 距離：対応する残基の Cα 原子どうしの距離。主鎖 RMSD：対応する残基の N・Cα・C・O の 4 原子（両方にあるもの）の RMSD"><option value="ca">Cα 距離</option><option value="bb">主鎖 RMSD</option></select><select id="devScope" title="重ね合わせを一部の Chain だけで行ったときに、グラフと集計に入れる範囲。ほかの Chain は、配列が最もよく合う基準側の Chain（一致 30% 以上）と対応付けます"><option value="all">すべての Chain を比べる</option><option value="fit">重ね合わせに使った Chain だけ</option></select><select id="devLay" title="Chain が多くて 1 つずつが小さくなるときは、Chain ごとに段を分けて縦に並べられます（縦軸の目盛りは共通。下へスクロールして見ます）"><option value="row">Chain を横に並べる</option><option value="col">Chain ごとに縦に並べる</option></select><select id="devXs" title="縦に並べたときの横軸。全幅：どの段も同じ幅に広げます。残基の間隔をそろえる：1 残基の幅をどの段も同じにするので、短い Chain の段は短くなり、長さを比べられます"><option value="fit">各段を全幅に</option><option value="same">残基の間隔をそろえる</option></select><label id="devOverL" class="small" title="同じ基準に重ね合わせた構造を、1 つのグラフに色を変えて重ねます。横軸は基準の構造の残基になります"><input type="checkbox" id="devOver"> 同じ基準の構造を重ねる</label><label class="small" title="この値に線を引き、超える残基の数を Chain ごとに数えます（0 で線なし）">しきい値 <input type="number" id="devThr" min="0" max="50" step="0.1" value="1.5" style="width:52px"> Å</label><label class="small" title="縦軸の上限。空欄で自動（いちばん大きい値に合わせます）。上限を超える残基は、グラフの上端に ▲ で描きます">縦軸の上限 <input type="number" id="devYmax" min="0.5" max="100" step="0.5" placeholder="自動" style="width:52px"> Å</label><button id="devColor" title="動かした構造を Cα 距離で塗ります（青 0 Å → 白 → 赤。対応のない残基は灰色）。もう一度押すと元の色に戻ります">ずれで色分け</button><span class="devBar" title="色分けの目盛り：0 Å＝青、右の値以上＝赤"><span>0</span><i></i><span id="devCapV">4 Å 以上</span></span><input type="range" id="devCap" min="1" max="10" step="0.5" value="4" title="赤にする距離（1〜10 Å）"><button id="devCopy" title="残基ごとの値を、表計算ソフトに貼れる形でコピーします">表をコピー</button><button id="devSave" title="グラフを SVG ファイルに保存します（Illustrator や Inkscape で手直しできます）">SVG を保存</button><button id="devPng" title="グラフを PNG 画像に保存します（600 dpi）">PNG を保存</button><span class="small">点を押すとその残基へ移動</span></div><div id="devBody"><div id="devText"><div id="devInfo" class="small"></div><div id="devDesc" class="small" data-notr></div></div><div id="devFig"><div id="devSum" class="small"></div><div id="devRow"><div id="devPlot" data-notr></div><div id="devWbar" title="ドラッグでグラフの幅を変更（ダブルクリックで自動の幅）"></div></div></div></div></div><div id="tpane"><div class="oph"><select id="txtSrc" title="何についての文か：表示中の図、または「チェーン間の相互作用と界面面積」の表の解析"></select><select id="txtDoc"><option value="leg">図の説明文（Legend）</option><option value="res">本文（Results）</option><option value="met">Methods と引用文献</option></select><select id="txtLang"><option value="en">English</option><option value="ja">日本語</option></select><button data-k="txtcopy">コピー</button><button data-k="txtall" title="説明文・本文・Methods・引用文献をまとめてコピーします">全部コピー</button><span class="small" id="txtNote"></span></div><textarea id="txtBox" spellcheck="false" data-notr title="下書きです。ここで書き直してからコピーできます（書き直した文は保存されません）"></textarea></div><div id="npane" data-notr></div><div id="opane"><div class="oph"><button data-k="opcopy">コピー</button><button data-k="opclear">消去</button><label class="small" title="エラー（赤）とお知らせ（黄）だけを表示します"><input type="checkbox" id="opErr"> エラーとお知らせだけ</label><span class="small">このページを開いてからの操作の記録です（新しいものが下）</span></div><div id="oplog" data-notr></div></div></div>
 </main>
 </div>
 <div id="pop"></div>
@@ -1394,6 +1395,10 @@ const JPRE = /[　-ヿ㐀-鿿＀-￯]/;
 let LANG = 'ja';
 try { LANG = localStorage.getItem('pdv_lang') || 'ja'; } catch (e) {}
 const EXACT = new Map(Object.entries({
+  'ラベル・測定値・スケールバー・凡例の文字を、仕上がりの幅で印刷したときのポイント数にそろえます。「画面に合わせる」は画面で見ている大きさの比率のまま拡大します': 'Sets the text of labels, measurement values, the scale bar and the legend to this point size when the figure is printed at the finished width. "Match the screen" enlarges them in proportion to how they look on screen',
+  '印刷したとき': 'when printed', '画面に合わせる': 'Match the screen', '⬇ シーンを PNG に': '⬇ Scenes to PNG',
+  'チェックしたシーン（今の表示のシーン。回転・モーフは除く）を 1 枚ずつ PNG に書き出します。大きさ・解像度・文字の大きさは「表示・出力」タブ ④ の設定で、どのシーンも同じです': 'Exports each checked scene (view scenes; rotations and morphs are left out) as a PNG. Size, resolution and text size follow ④ in the Display & export tab and are the same for every scene',
+  'PNG にできるシーンがありません（チェックした「今の表示」のシーンが対象です）': 'No scenes to export as PNG (checked view scenes are exported)',
   '共有結合は相互作用に数えず、別に示します（ShikaPlot では実線の結合として描きます）': 'Covalent bonds are not counted as interactions and are listed apart (ShikaPlot draws them as solid bonds)',
   '目印': 'Marks', '置き換えた側鎖を描き直しています。少し待ってから選んでください': 'The new side chains are being redrawn. Wait a moment and pick again', '置き換えた残基に、変異の名前のラベルと Cα の位置の半透明の球を付けます（引いて見ても場所が分かるように）。配列の帯でもピンクの枠で示します': 'Mark the replaced residues with a label naming the change and a see-through ball at the Cα, so they are found when zoomed out; the sequence strip frames them in pink',
   'この変異を、選んだロタマーのまま構造上にもう一度作ります': 'Build this change on the structure again, with the rotamers chosen', '履歴から消します（表示中の変異はそのまま残ります）': 'Remove from the history (a change on show stays)',
@@ -2065,6 +2070,10 @@ const P = (re, f) => [re, f];
 const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベース': 'structure-based', '残基番号': 'residue numbers', '自動': 'auto'};
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
 const PATTERNS = [
+  P(/^文字: (\d+) pt（(\d+) px）$/, (m, a, b) => `Text: ${a} pt (${b} px)`),
+  P(/^シーンを PNG に: (\d+) \/ (\d+)「(.+)」…$/, (m, a, b, n) => `Scenes to PNG: ${a} / ${b} "${n}"…`),
+  P(/^シーン (\d+) 枚の PNG ができました。.*$/, (m, n) => `${n} scene PNGs are ready. Press "Save…" to choose where each one goes`),
+  P(/^シーン (\d+) 枚の PNG を書き出しました$/, (m, n) => `Exported ${n} scene PNGs`),
   P(/^クリックした点の座標が数でないので、中心を動かしませんでした（(.*)）$/, (m, x) => `The clicked point has no valid coordinates, so the view was not centred on it (${x})`),
   P(/^描画が GPU に打ち切られました（部品 (\d+)・表示 (\d+)・対称コピー (\d+)）。復帰を待っています…$/, (m, n, r, c) => `The GPU took the drawing away (${n} components, ${r} representations, ${c} symmetry copies). Waiting for it to come back…`),
   P(/^描画が戻りました（([\d.]+) 秒）$/, (m, t) => `Drawing is back (${t} s)`),
@@ -10166,7 +10175,7 @@ async function buildSession(saved = new Date().toISOString()) {
               spot: {on: $('#spotOn').checked, r: +$('#spotR').value, op: +$('#spotOp').value, mode: $('#spotMode').value},
               focusList: $('#focusListOn').checked, focusTypes: {...focusTypeOn}};
     // the image settings belong to the figure being prepared, so they travel with the session
-    s.view.img = {w: +$('#imgW').value || 0, unit: $('#imgUnit').value, dpi: +$('#imgDpi').value || 0, aspect: $('#imgAspect').value, transp: $('#transp').checked, info: $('#figInfoSave').checked};
+    s.view.img = {w: +$('#imgW').value || 0, unit: $('#imgUnit').value, dpi: +$('#imgDpi').value || 0, aspect: $('#imgAspect').value, transp: $('#transp').checked, pt: +$('#imgPt').value || 0, info: $('#figInfoSave').checked};
     s.colors = recent;
     if (nScenes()) s.scenes = scenesToJSON();
     return {s, skipped};
@@ -10566,6 +10575,7 @@ async function restoreSession(s, auto) {
     if (g.dpi > 0) $('#imgDpi').value = String(g.dpi);
     if (typeof g.transp === 'boolean') $('#transp').checked = g.transp;
     if (typeof g.info === 'boolean') $('#figInfoSave').checked = g.info;
+    if (g.pt !== undefined && [...$('#imgPt').options].some(o => +o.value === +g.pt)) { $('#imgPt').value = String(+g.pt); try { localStorage.setItem('pdv_imgpt', $('#imgPt').value); } catch (e) {} }
     if (has('#imgAspect', g.aspect)) $('#imgAspect').value = g.aspect;
     $('#imgAspect').dispatchEvent(new Event('change', {bubbles: true}));   // redraws the size note, the crop frame and the ratio buttons
   }
@@ -14286,23 +14296,25 @@ function lblAutoArrange() {
   status(`ラベル ${P.length} 個を重ならないように配置しました。気になるものはドラッグで直せます`);
 }
 /* draw the labels into an exported image: (W, H) image size, the molecule window was vw × vh when the labels were placed */
-function lblDraw(ctx, W, H, snap) {
+// tp: the text height in image pixels for a size set in points at print size (0 = as on screen, scaled with the image)
+function lblDraw(ctx, W, H, snap, tp = 0) {
   if (!snap.length) return;
   const s = H / snap.vh, ox = (W - snap.vw * s) / 2, {fg, bg} = snap.col;
+  const base = (+lblPref.size || 14) * s, k = tp ? tp / base : 1;   // the boxes and the halo go with the text
   ctx.save();
-  ctx.font = `${lblPref.bold ? 'bold ' : ''}${(+lblPref.size || 14) * s}px Arial, Helvetica, sans-serif`;
+  ctx.font = `${lblPref.bold ? 'bold ' : ''}${base * k}px Arial, Helvetica, sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   snap.forEach(l => {
     const ax = ox + l.a[0] * s, ay = l.a[1] * s, cx = ox + l.c[0] * s, cy = l.c[1] * s;
     if (l.line) {
-      const e = lblEdge([ax, ay], [cx, cy], l.w * s, l.h * s);
+      const e = lblEdge([ax, ay], [cx, cy], l.w * s * k, l.h * s * k);
       ctx.globalAlpha = 0.8; ctx.strokeStyle = fg; ctx.lineWidth = Math.max(1, s);
       ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(e[0], e[1]); ctx.stroke(); ctx.globalAlpha = 1;
     }
     ctx.globalAlpha = l.alpha ?? 1;
     const ink = snap.ink || {fg, bg}, bx = snap.box;
-    if (l.box && bx) { ctx.fillStyle = bx.fill; ctx.globalAlpha *= bx.a; ctx.fillRect(cx - l.w * s / 2, cy - l.h * s / 2, l.w * s, l.h * s); ctx.globalAlpha = l.alpha ?? 1; }
-    if (lblPref.halo) { ctx.strokeStyle = ink.bg; ctx.lineWidth = 3 * s; ctx.strokeText(l.text, cx, cy); }
+    if (l.box && bx) { const bw = l.w * s * k, bh = l.h * s * k; ctx.fillStyle = bx.fill; ctx.globalAlpha *= bx.a; ctx.fillRect(cx - bw / 2, cy - bh / 2, bw, bh); ctx.globalAlpha = l.alpha ?? 1; }
+    if (lblPref.halo) { ctx.strokeStyle = ink.bg; ctx.lineWidth = 3 * s * k; ctx.strokeText(l.text, cx, cy); }
     ctx.fillStyle = l.col || ink.fg; ctx.fillText(l.text, cx, cy);
     ctx.globalAlpha = 1;
   });
@@ -14769,6 +14781,7 @@ function renderImgInfo() {
   const {W, H, dpi} = imgTarget(), mm = x => (x / dpi * 25.4).toFixed(1);
   const big = W > 16000 || H > 16000 || W * H > 200e6 || (IOS && W * H > 16.7e6);
   $('#imgInfo').innerHTML = `出力: <b>${W.toLocaleString()} × ${H.toLocaleString()} px</b>（${dpi} dpi で ${mm(W)} × ${mm(H)} mm）` +
+    (+$('#imgPt').value ? `<br><span>文字: ${$('#imgPt').value} pt（${Math.round(imgTextPx(dpi))} px）</span>` : '') +
     (big ? `<br><span style="color:var(--warn)">大きすぎます（${IOS ? 'iPad・iPhone では約 1,670 万画素まで' : '一辺 16,000 px まで'}）。幅か dpi を下げてください</span>` : W * H > 60e6 ? '<br>大きい画像なので、書き出しに時間がかかります' : '');
 }
 ['imgW', 'imgUnit', 'imgDpi', 'imgAspect'].forEach(k => $('#' + k).addEventListener('input', renderImgInfo));
@@ -14940,9 +14953,29 @@ async function fineRibbons() {
   if (done.length) { await new Promise(r => setTimeout(r, 30)); for (let t = 0; t < 600 && busy(); t++) await new Promise(r => setTimeout(r, 50)); }
   return () => done.forEach(([el, old]) => { try { el.setParameters(old); } catch (e) {} });
 }
+const imgTooBig = ({W, H}) => W > 16000 || H > 16000 || W * H > 200e6 || (IOS && W * H > 16.7e6);
+const imgTooBigMsg = () => `画像が大きすぎます（${IOS ? 'iPad・iPhone では約 1,670 万画素まで' : '一辺 16,000 px まで'}）。幅か dpi を下げてください`;
+// the text height in image pixels for the chosen print size (0: as on screen)
+const imgTextPx = dpi => { const pt = +$('#imgPt').value || 0; return pt ? pt / 72 * dpi : 0; };
+$('#imgPt').value = (() => { try { return localStorage.getItem('pdv_imgpt') || '0'; } catch (e) { return '0'; } })();
+if (!$('#imgPt').value) $('#imgPt').value = '0';
+$('#imgPt').addEventListener('change', e => { try { localStorage.setItem('pdv_imgpt', e.target.value); } catch (er) {} renderImgInfo(); });
 async function exportImage() {
-  const {W, H, dpi, asp} = imgTarget();
-  if (W > 16000 || H > 16000 || W * H > 200e6 || (IOS && W * H > 16.7e6)) return status(`画像が大きすぎます（${IOS ? 'iPad・iPhone では約 1,670 万画素まで' : '一辺 16,000 px まで'}）。幅か dpi を下げてください`, true);
+  if (imgTooBig(imgTarget())) return status(imgTooBigMsg(), true);
+  try {
+    const {blob, W, H, dpi} = await pngMake();
+    const nm = (structs[active] && structs[active].name) || pdbId || 'structure', base = `${nm}_${fileStamp()}`;
+    const files = [{blob, name: base + '.png', label: 'PNG', desc: 'PNG image', accept: {'image/png': ['.png']}}];
+    if ($('#figInfoSave').checked) files.push({blob: new Blob([figInfo({W, H, dpi})], {type: 'text/plain'}), name: base + '.txt', label: '図の情報', desc: 'Figure information', accept: {'text/plain': ['.txt']}});
+    const size = `${W.toLocaleString()} × ${H.toLocaleString()} px（${dpi} dpi、${(W / dpi * 25.4).toFixed(1)} × ${(H / dpi * 25.4).toFixed(1)} mm）`;
+    if (typeof window.showSaveFilePicker === 'function') status(`PNGができました: ${size}。「保存…」で保存先を選んでください`);
+    const r = await offerSave(files);
+    status(r === 'cancel' ? 'PNGの保存をやめました' : r === 'download' ? `PNGを書き出しました: ${size}` : `PNGを保存しました: ${size}`);
+  } catch (e) { status('画像の書き出しに失敗: ' + (e.message || e), true); }
+}
+// renders the framed view with its overlays at the export size: {blob, W, H, dpi}
+async function pngMake() {
+  const {W, H, dpi, asp} = imgTarget(), tp = imgTextPx(dpi);
   try { clearHL(); } catch (e) {}
   const lblSnap = lblSnapshot(), ovSnap = ovlSnapshot(), sbSnap = scaleSnapshot(), lgSnap = legSnapshot();
   ovSnap.vw = stage.viewer.width; ovSnap.vh = stage.viewer.height;
@@ -14958,29 +14991,21 @@ async function exportImage() {
     finally { rimSuspend--; coarse(); stage.viewer.requestRender(); }
     const ctx = cv.getContext('2d');
     // labels and measurement values are placed for the whole view: shift them by the crop
-    ctx.save(); ctx.translate(-crop.x * sc, -crop.y * sc); lblDraw(ctx, crop.vw * sc, crop.vh * sc, lblSnap); ctx.restore();
+    ctx.save(); ctx.translate(-crop.x * sc, -crop.y * sc); lblDraw(ctx, crop.vw * sc, crop.vh * sc, lblSnap, tp); ctx.restore();
     if (ovSnap.length) {                // measurement and dimension values
-      const s = sc, ox = -crop.x * sc, oy = -crop.y * sc, bgc = lblColors().bg;
-      ctx.save(); ctx.font = `bold ${13 * s}px Arial, Helvetica, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-      ovSnap.forEach(o => { const x = ox + o.c[0] * s, y = oy + o.c[1] * s; ctx.strokeStyle = bgc; ctx.lineWidth = 3 * s; ctx.strokeText(o.text, x, y); ctx.fillStyle = o.col; ctx.fillText(o.text, x, y); });
+      const s = sc, ox = -crop.x * sc, oy = -crop.y * sc, bgc = lblColors().bg, fs = tp || 13 * s;
+      ctx.save(); ctx.font = `bold ${fs}px Arial, Helvetica, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+      ovSnap.forEach(o => { const x = ox + o.c[0] * s, y = oy + o.c[1] * s; ctx.strokeStyle = bgc; ctx.lineWidth = 3 * fs / 13; ctx.strokeText(o.text, x, y); ctx.fillStyle = o.col; ctx.fillText(o.text, x, y); });
       ctx.restore();
     }
     // the scale bar and the legend keep their corner of the image, at the molecule's scale
-    scaleDraw(ctx, W, H, sbSnap && {...sbSnap, vh: H / sc});
-    legDraw(ctx, W, H, lgSnap && {...lgSnap, vh: H / sc});
+    scaleDraw(ctx, W, H, sbSnap && {...sbSnap, vh: H / sc, tp});
+    legDraw(ctx, W, H, lgSnap && {...lgSnap, vh: H / sc, tp});
     const png = await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('PNGを作れませんでした（メモリ不足の可能性）')), 'image/png'));
     const u8 = pngSetDpi(new Uint8Array(await png.arrayBuffer()), dpi);
-    const nm = (structs[active] && structs[active].name) || pdbId || 'structure', base = `${nm}_${fileStamp()}`;
-    const files = [{blob: new Blob([u8], {type: 'image/png'}), name: base + '.png', label: 'PNG', desc: 'PNG image', accept: {'image/png': ['.png']}}];
-    if ($('#figInfoSave').checked) files.push({blob: new Blob([figInfo({W, H, dpi})], {type: 'text/plain'}), name: base + '.txt', label: '図の情報', desc: 'Figure information', accept: {'text/plain': ['.txt']}});
+    return {blob: new Blob([u8], {type: 'image/png'}), W, H, dpi};
+  } finally {
     imgExporting = false; uncover(); stage.viewer.requestRender();
-    const size = `${W.toLocaleString()} × ${H.toLocaleString()} px（${dpi} dpi、${(W / dpi * 25.4).toFixed(1)} × ${(H / dpi * 25.4).toFixed(1)} mm）`;
-    if (typeof window.showSaveFilePicker === 'function') status(`PNGができました: ${size}。「保存…」で保存先を選んでください`);
-    const r = await offerSave(files);
-    status(r === 'cancel' ? 'PNGの保存をやめました' : r === 'download' ? `PNGを書き出しました: ${size}` : `PNGを保存しました: ${size}`);
-  } catch (e) { status('画像の書き出しに失敗: ' + (e.message || e), true); }
-  finally {
-    if (imgExporting) { imgExporting = false; uncover(); stage.viewer.requestRender(); }
   }
 }
 $('#snap').onclick = exportImage;
@@ -15908,7 +15933,7 @@ function legSnapshot() {
 }
 function legDraw(ctx, W, H, L) {
   if (!L) return;
-  const s = H / L.vh, f = L.size * s, lh = f * 1.35, sw = f * 0.9, gap = f * 0.45;
+  const s = H / L.vh, f = L.tp || L.size * s, lh = f * 1.35, sw = f * 0.9, gap = f * 0.45;
   ctx.save(); ctx.font = `bold ${f}px Arial, Helvetica, sans-serif`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
   const tw = Math.max(...L.items.map(it => ctx.measureText(it.name).width)), bw = sw + gap + tw, bh = lh * L.items.length;
   const x0 = L.pos.ax === 'l' ? L.pos.x * s : W - L.pos.x * s - bw, y0 = L.pos.ay === 't' ? L.pos.y * s : H - L.pos.y * s - bh;
@@ -15925,7 +15950,11 @@ function undoSnap(includeNames = true) {
   stash();
   return {
     active: structs[active] ? structs[active].sid : null,
-    g: {look: $('#look').value, shade, outline: outlineLevel, fog: String(fogV), cartOp, bg: $('#bg').value, leg: clone(legend), cb: $('#colorBy').value},
+    g: {look: $('#look').value, shade, outline: outlineLevel, fog: String(fogV), cartOp, bg: $('#bg').value, leg: clone(legend), cb: $('#colorBy').value,
+        // the rest of what a figure looks like, so that a scene brings back the whole figure (older scenes lack these
+        // and leave them as they are)
+        cam: $('#cam').value, stk: [stickK, stickC], arrow: sheetArrow, ol: [olGrey, silJump], scale: scaleOn,
+        lbl: {...lblPref}, lblOff: [...lblOff]},
     st: structs.map(st => ({sid: st.sid, vis: st.visible !== false,
       ...(includeNames ? {name: st.name, aliases: clone(st.aliases || null)} : {}),
       chains: st.chains.map(c => ({name: c.name, color: c.color, type: c.type, surf: !!c.surf, visible: c.visible})),
@@ -16006,6 +16035,17 @@ async function undoApply(snap) {
     if (g.cartOp !== cg.cartOp) setCartOp(g.cartOp);
     if (g.bg !== cg.bg) { $('#bg').value = g.bg; $('#bg').dispatchEvent(new Event('change')); }
     if (g.leg && JSON.stringify(g.leg) !== JSON.stringify(cg.leg)) { Object.assign(legend, legSanitize(g.leg)); legSyncUI(); legRender(); }
+    if (g.cam && g.cam !== cg.cam && [...$('#cam').options].some(o => o.value === g.cam)) { $('#cam').value = g.cam; stage.setParameters({cameraType: g.cam}); }
+    if (Array.isArray(g.stk)) { if (g.stk[0] !== stickK) setStickK(g.stk[0]); if (g.stk[1] !== stickC) setStickC(g.stk[1]); }
+    if (g.arrow !== undefined && g.arrow !== sheetArrow) setSheetArrow(g.arrow);
+    if (Array.isArray(g.ol)) {
+      const set = (id, v) => { const el = $(id); el.value = String(v); el.dispatchEvent(new Event('input')); };
+      if (isFinite(g.ol[0]) && g.ol[0] !== olGrey) set('#olGrey', g.ol[0]);
+      if (isFinite(g.ol[1]) && g.ol[1] !== silJump) set('#silJump', g.ol[1]);
+    }
+    if (typeof g.scale === 'boolean' && g.scale !== scaleOn) { scaleOn = g.scale; $('#scaleOn').checked = scaleOn; ovlFrame(); }
+    if (g.lbl && JSON.stringify(g.lbl) !== JSON.stringify(cg.lbl)) { Object.assign(lblPref, g.lbl); lblWriteUI(); lblSavePref(); lblRetext(); lblStyle(); lblFrame(); }
+    if (Array.isArray(g.lblOff) && JSON.stringify(g.lblOff) !== JSON.stringify(cg.lblOff)) { lblOff.clear(); g.lblOff.forEach(([k, o]) => lblOff.set(k, o)); lblFrame(); }
     // structures
     for (const t of snap.st) {
       const i = structs.findIndex(x => x.sid === t.sid), c = cur.st.find(x => x.sid === t.sid);
@@ -16321,7 +16361,7 @@ function vidUI() {
   const p = $('#vidPlay'), r = $('#vidRec');
   p.textContent = vid.on && !vid.rec ? '■ 止める' : '▶ 通して再生'; p.disabled = vid.on && vid.rec;
   r.textContent = vid.on && vid.rec ? '■ 録画を止める' : '● 動画に書き出す'; r.disabled = vid.on && !vid.rec; r.classList.toggle('rec', vid.on && vid.rec);
-  ['#vidMove', '#vidHold', '#vidSize', '#vidLbl', '#scnAdd', '#scnSpin', '#scnMorph', '#scnClear', '#sceneBtn'].forEach(q => { const e = $(q); if (e) e.disabled = vid.on; });
+  ['#vidMove', '#vidHold', '#vidSize', '#vidLbl', '#scnAdd', '#scnSpin', '#scnMorph', '#scnPng', '#scnClear', '#sceneBtn'].forEach(q => { const e = $(q); if (e) e.disabled = vid.on; });
   $('#scnList').style.pointerEvents = vid.on ? 'none' : ''; $('#scnList').style.opacity = vid.on ? '.6' : '';
 }
 /* surfaces and other displays are built in the background (NGL counts them in stage.tasks); the video waits for
@@ -16337,6 +16377,36 @@ const vidBuilt = () => new Promise(res => {
   };
   setTimeout(f, 60);
 });
+/* Every checked scene as a PNG of the same size, dpi and text size, for panels of one figure. Rotation and morph
+   scenes are left out (they are motions, not views). The files are numbered in the order of the list. */
+let scnPngBusy = false;
+async function scenePngAll() {
+  if (scnPngBusy || vid.on) return;
+  const list = vidList().filter(i => !scenes[i].spin && !scenes[i].morph);
+  if (!list.length) return status('PNG にできるシーンがありません（チェックした「今の表示」のシーンが対象です）', true);
+  if (imgTooBig(imgTarget())) return status(imgTooBigMsg(), true);
+  const nm = (structs[active] && structs[active].name) || pdbId || 'structure', base = `${nm}_${fileStamp()}`;
+  const safe = t => String(t).replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40);
+  const files = [];
+  scnPngBusy = true; $('#scnPng').disabled = true;
+  try {
+    for (let n = 0; n < list.length; n++) {
+      const sc = scenes[list[n]];
+      status(`シーンを PNG に: ${n + 1} / ${list.length}「${sc.name}」…`);
+      await sceneGo(list[n], {dur: 0, quiet: true, wait: vidBuilt});
+      await vidBuilt(); await new Promise(r => setTimeout(r, 250));   // labels are placed once the view has stopped
+      const {blob, W, H, dpi} = await pngMake();
+      const f = `${base}_${String(n + 1).padStart(2, '0')}_${safe(sc.name)}`;
+      files.push({blob, name: f + '.png', label: 'PNG', desc: 'PNG image', accept: {'image/png': ['.png']}});
+      if ($('#figInfoSave').checked) files.push({blob: new Blob([figInfo({W, H, dpi})], {type: 'text/plain'}), name: f + '.txt', label: '図の情報', desc: 'Figure information', accept: {'text/plain': ['.txt']}});
+    }
+  } catch (e) { scnPngBusy = false; $('#scnPng').disabled = false; return status('画像の書き出しに失敗: ' + (e.message || e), true); }
+  scnPngBusy = false; $('#scnPng').disabled = false;
+  if (typeof window.showSaveFilePicker === 'function') status(`シーン ${list.length} 枚の PNG ができました。「保存…」で 1 枚ずつ保存先を選んでください`);
+  const r = await offerSave(files);
+  status(r === 'cancel' ? 'PNGの保存をやめました' : `シーン ${list.length} 枚の PNG を書き出しました`);
+}
+$('#scnPng').onclick = scenePngAll;
 const vidWait = ms => new Promise(res => { const t0 = performance.now(); const f = () => (vid.abort || performance.now() - t0 >= ms) ? res() : setTimeout(f, 30); f(); });
 /* The recorder shared by the scene video and the morph video: sizes the molecule window, copies each frame NGL draws
    and paints the overlays on top. start() begins recording, stop() resolves to the video, cleanup() puts the window back. */
@@ -16899,8 +16969,10 @@ function scaleDraw(ctx, W, H, sb) {
   const s = H / sb.vh, w = sb.px * s, x1 = W - 16 * s, x0 = x1 - w, y = H - 14 * s;
   ctx.save();
   ctx.fillStyle = sb.col; ctx.fillRect(x0, y - 4 * s, w, 4 * s);
-  ctx.font = `bold ${13 * s}px Arial, Helvetica, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-  ctx.fillText(`${sb.L} Å`, (x0 + x1) / 2, y - 7 * s);
+  ctx.font = `bold ${sb.tp || 13 * s}px Arial, Helvetica, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  // text wider than the bar (large print sizes) stays inside the image
+  const t = `${sb.L} Å`, tw = ctx.measureText(t).width;
+  ctx.fillText(t, Math.min((x0 + x1) / 2, W - 4 * s - tw / 2), y - 7 * s);
   ctx.restore();
 }
 
