@@ -183,10 +183,13 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 #chkBar #chkX{padding:0 7px;background:none;border:none;color:#000}
 #imgInfo .chk{color:#ffd27a}
 #modeChip button{padding:1px 9px;font-size:12px;border-radius:999px}
-#undoBar{display:flex;align-items:center;gap:8px;font-size:13px;color:#eee;background:#000c;padding:4px 6px 4px 10px;border-radius:6px}
+/* the undo bar sits small at the top edge of the molecule window, apart from the message stack, which on a phone
+   wraps to several lines and pushed it into the middle of the molecule */
+#undoBar{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:6;max-width:calc(100% - 130px);display:flex;align-items:center;gap:6px;font-size:12px;color:#eee;background:#000d;padding:2px 4px 2px 8px;border-radius:6px;box-shadow:0 1px 4px #0008}
+#undoMsg{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 #undoBar[hidden]{display:none}
-#undoBar button{padding:2px 10px;font-size:13px}
-#undoBar #undoX{padding:2px 7px;background:none;border:none;color:#aaa}
+#undoBar button{padding:1px 8px;font-size:12px;flex:none}
+#undoBar #undoX{padding:1px 5px;background:none;border:none;color:#aaa}
 #infoT{white-space:pre-line}
 #seq .sqlig{position:sticky;left:0;display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px;padding:4px 6px 5px;margin:2px 0 4px;border-top:1px dashed #2c313b;font-size:11px;width:var(--sqvw,100%);max-width:var(--sqvw,100%);box-sizing:border-box}
 #seq .sqlig.per{border-bottom:1px solid #2c313b}
@@ -1275,7 +1278,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div id="vtools"><div class="vrow"><span class="vgrp"><button id="qPng" title="PNG を書き出します。大きさと解像度は「表示・出力」タブの「④ 画像の書き出し」の設定に従います（初期値は幅 85 mm・600 dpi・縦横比は画面と同じ）">⬇ PNG</button><button id="qPngSet" class="gear" title="画像の設定を開く（「表示・出力」タブ ④：幅・解像度・縦横比・透過背景）" aria-label="画像の設定を開く">⚙</button></span><span class="vgrp"><button id="qSes" title="今の表示をセッション（.json）に保存します。あとで開くと続きから作業できます">⬇ セッション</button><button id="qSesSet" class="gear" title="保存と共有を開く（「表示・出力」タブ ⑤：PyMOL への書き出し・リンクで共有）" aria-label="保存と共有を開く">⚙</button></span><button id="vMenu" aria-expanded="true" title="ボタンを出す／しまう（押すたびに切り替え。使っている最中のボタンはしまっても残ります）" aria-label="ボタンを出す／しまう">☰</button></div><div class="vrow"><button id="undoBtn" disabled title="1つ前の表示に戻す（Ctrl／⌘＋Z）">↶ 戻す</button><button id="redoBtn" disabled title="戻した操作をやり直す（Ctrl／⌘＋Shift＋Z）">↷</button><button id="boxBtn" title="オンの間は、分子表示画面上をドラッグしてなぞって囲んだ残基をまとめて選択します（Alt／Option を押しながらドラッグでも同じ）。Ctrl／⌘／Shift を押しながら、または「＋ 追加選択」がオンのときは選択に追加します">✎ 範囲選択</button></div><div class="vrow"><select id="measKind" style="display:none" title="測るもの"><option value="2">距離（2原子）</option><option value="3">角度（3原子）</option><option value="4">二面角（4原子）</option></select><button id="measBtn" title="オンの間は、タップ（クリック）した原子どうしの距離・角度・二面角を測ります（Esc でオフ）">📏 測定</button><button id="fullBtn" title="分子表示画面だけを画面いっぱいに表示します（F キー。もう一度押すか Esc で戻る）">⛶ 全画面</button></div><div class="vrow"><button id="sceneBtn" title="今の表示（視点・色・表示形式・選択・ラベル）に名前を付けてシーンとして残します。結果パネルの「シーン」タブから切り替えられます">🎬 シーンを追加</button></div><div class="vrow"><div id="turnPad" title="矢印の向きに、真ん中の角度だけ分子を回します（真ん中を押すと 30°・45°・90°・180° を切り替え）"><button data-t="u" title="上へ回す">▲</button><button data-t="l" title="左へ回す">◀</button><button id="turnDeg" title="回す角度（押すたびに 30° → 45° → 90° → 180°）">90°</button><button data-t="r" title="右へ回す">▶</button><button data-t="d" title="下へ回す">▼</button></div></div><div class="vrow"><span class="vgrp"><button id="spinBtn" title="分子を回し続けます。もう一度押すと止まります">⟳ 回転</button><button id="spinSet" class="gear" title="回転の速さを開く（「表示・出力」タブ ①）" aria-label="回転の速さを開く">⚙</button></span></div><div id="measPanel"></div></div>
     <div id="info"><span id="infoT"></span><button id="selSave" title="いまの選択に名前を付けて保存します（結果パネルの「選択の履歴と保存」に入ります）">★ 選択を保存</button><button id="pinBtn" title="いまの表示（スティック・相互作用の点線・ラベル）と場所（向き・ズーム）を固定して、選択だけを解除します。固定中は残基を選んでも画面が動かず、背景のダブルクリックでこの場所に戻ります。もう一度押すか「解除」で終わります（固定した表示は消えます）">🔒 画面固定</button><button id="scBtn" title="選んだ残基の周囲もスティック表示するかどうか（「表示・出力」タブの「③ クリックしたときの表示」と同じ設定）">周囲 5 Å</button><button id="scSet" class="gear" title="クリックしたときの表示の設定を開く（「表示・出力」タブ ③：周囲の範囲・スティックの形式と太さ・相互作用・周りを薄くする）" aria-label="クリックしたときの表示の設定を開く">⚙</button><button id="flBtn" title="選んだ残基とその周囲に付く残基名のラベルを、出すか消すかを切り替えます（PNG にも反映されます）">ラベル ON</button><button id="ifSelection" style="display:none" title="選んだチェーン全体と、表示中の相互作用の相手チェーンとの界面を計算します">界面面積を計算</button><button id="ixOpen" style="display:none" title="結果パネルの「相互作用」タブを開いて、選んだ残基の相互作用の一覧を表示します"><span>⇄ 相互作用</span><span id="ixOpenN"></span></button><button id="ctxBtn" title="右クリックと同じメニューを開きます（タブレットでは分子表示画面の長押しでも開けます）">⋯ メニュー</button><button id="addMode" title="オンの間は、タップ（クリック）した残基を選択に追加します。キーボードの Ctrl／⌘ と同じ働きです。タブレット向け">＋ 追加選択</button><button id="keepBtn" style="display:none" title="別の構造の残基をクリックしても、前の構造の選択（スティックと相互作用）を消さずに残します。構造ごとに別々の残基を選んで見比べるときに使います（同じ構造の中で残基を足すのは Ctrl／⌘＋クリック）。背景のダブルクリックで全部消えます">📌 他構造も残す</button><button id="linkBtn" style="display:none" title="選んだ残基と Chain 名・残基番号が同じ残基を、ほかの構造にも自動でスティック表示します（相互作用も構造ごとに計算）。Chain 名や番号がずれている構造どうしでは「他構造も残す」を使ってください">🔗 他構造と連動</button></div>
     <div id="status" class="show">PDB IDを入力して「読込」</div>
-    <div id="topStack"><div id="undoBar" hidden><span id="undoMsg"></span><button id="undoDo">↶ 元に戻す</button><button id="undoX" title="閉じる（元に戻せなくなります）" aria-label="閉じる">×</button></div>
+    <div id="undoBar" hidden><span id="undoMsg"></span><button id="undoDo">↶ 元に戻す</button><button id="undoX" title="閉じる（元に戻せなくなります）" aria-label="閉じる">×</button></div>
+    <div id="topStack">
     <div id="chkBar" hidden><div id="chkList"></div><button id="chkX" aria-label="閉じる" title="閉じる">×</button></div>
     <div id="modeChip" hidden><span id="modeTxt"></span><button id="modeX" title="このモードを終わります（Esc でも終わります）">終了 Esc</button></div></div>
     <div id="cropBox"><div id="cropFrame"><span></span></div></div>
@@ -3592,15 +3596,16 @@ let delUndo = null, delUndoT = 0;
 function undoOffer(msg, run, drop) {
   undoSettle();
   delUndo = {run, drop};
-  $('#undoMsg').textContent = msg; $('#undoBar').hidden = false;
-  clearTimeout(delUndoT); delUndoT = setTimeout(undoSettle, 20000);
+  // the bar says what was done, so the message line under it steps aside while it shows (they share the top edge)
+  $('#undoMsg').textContent = msg; $('#undoBar').hidden = false; $('#status').style.visibility = 'hidden';
+  clearTimeout(delUndoT); delUndoT = setTimeout(undoSettle, 7000);
 }
 function undoSettle() {
-  const u = delUndo; delUndo = null; clearTimeout(delUndoT); $('#undoBar').hidden = true;
+  const u = delUndo; delUndo = null; clearTimeout(delUndoT); $('#undoBar').hidden = true; $('#status').style.visibility = '';
   if (u && u.drop) try { u.drop(); } catch (e) { log(e.message || e); }
 }
 $('#undoDo').onclick = async () => {
-  const u = delUndo; delUndo = null; clearTimeout(delUndoT); $('#undoBar').hidden = true;
+  const u = delUndo; delUndo = null; clearTimeout(delUndoT); $('#undoBar').hidden = true; $('#status').style.visibility = '';
   if (u) try { await u.run(); } catch (e) { log(e.message || e); status('元に戻せませんでした', true); }
 };
 $('#undoX').onclick = undoSettle;
