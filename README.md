@@ -126,7 +126,7 @@ In the "Display & export" tab, open "⑤ Save & share" and press "🔗 Share thi
 - Map display: mesh, transparent surface or solid surface; one colour, or "Chain colours" (each point of the surface takes the chain colour of the nearest atom within 4 Å, the idea of ChimeraX's color zone; points with no atom nearby are grey; distance adjustable from 2 to 8 Å)
 
 **Analysis**
-- Interaction list for the clicked residue: hydrogen bonds, salt bridges, hydrophobic contacts, π-stacking, cation–π, metal coordination, halogen bonds, and water-mediated hydrogen bonds
+- Interaction list for the clicked residue: hydrogen bonds, salt bridges, hydrophobic contacts, π-stacking, cation–π, metal coordination, halogen bonds, and water-mediated hydrogen bonds. Hydrophobic contacts are judged by distance alone and drawn as the shortest one per residue pair, as a line above their rows says (in the chain interaction table too)
   - Show or hide each interaction type, and backbone–backbone interactions
   - Line thickness (thin to very thick) and a colour per interaction type can be set (Display & export → ③ When you click a residue; also for chain interface analyses, views kept with 📌, and images; on a white background a darker colour for hydrogen bonds reads better)
   - Hydrophobic contacts are drawn as grey dashed lines, like the other interactions
