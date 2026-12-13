@@ -1341,6 +1341,11 @@ const EMBED = (() => {
   catch (e) { return false; }
 })();
 if (EMBED) { window.__noAutosave = true; window.__noDemo = true; }
+/* Trial of the colour panel (?try=color): the owner and the students try it before it is adopted or dropped. The panel
+   (banner "colour panel trial") only drives the existing lists, so it keeps no state of its own; without the mark the page is unchanged. */
+const TRY_COLOR = (() => { try { return new URLSearchParams(location.search).get('try') === 'color'; } catch (e) { return false; } })();
+const CP = {el: null, tgt: 'all', raf: 0};
+function cpSoon() { if (!TRY_COLOR || !CP.el || CP.raf) return; CP.raf = requestAnimationFrame(() => { CP.raf = 0; try { cpSync(); } catch (e) {} }); }
 
 /* ---------- error log ---------- */
 let nlog = 0;
@@ -2166,6 +2171,15 @@ const EXACT = new Map(Object.entries({
   'ページを離れないように止めました。ページを離れるには、もう一度「戻る」を押してください（作業は自動保存されています）': 'Stopped so that you do not leave the page. To leave, press Back once more (your work is saved automatically)',
   'キャンセル': 'Cancel', '配列アライメント': 'Sequence alignment', '構造ベース': 'Structure-based', '残基番号': 'Residue numbers', '最大': 'Largest',
   '保存度（ConSurf風）': 'Conservation (ConSurf-like)',
+  // colour panel trial (?try=color)
+  '🎨 色': '🎨 Colour', 'すべての構造': 'All structures', 'この構造': 'This structure', 'すべて': 'All:', '変える…': 'Change…', '今の色：': 'In use: ',
+  '開いているすべての構造をまとめて塗ります': 'Colours every open structure together', '編集中の構造だけを塗ります': 'Colours only the structure being edited',
+  '表面の色は構造ごとの設定です。「すべての構造」のときは、すべての構造の表面をまとめて変えます': 'The surface colour is set per structure. With "All structures" it changes the surfaces of every structure together',
+  '色をまとめて変えるパネルを開きます（お試し）': 'Opens the panel that sets the colours in one place (trial)',
+  '保存度のデータ：': 'Conservation data: ', '保存度のデータはまだありません': 'No conservation data yet', '解析タブで読み込む →': 'Load it in the Analysis tab →',
+  '編集中の構造を保存度で塗ります（読み込んだ Chain だけ。ほかは灰色）': 'Colours the structure being edited by conservation (the chains loaded; others grey)',
+  '保存度のデータがまだありません。押すと解析タブの読み込み場所へ移ります': 'No conservation data yet. Press to go to where it is loaded in the Analysis tab',
+  '保存度は、解析タブの「保存度（ConSurf風）」で MSA か ConSurf の結果を読み込むと使えます': 'Conservation can be used once an MSA or a ConSurf result is loaded under "Conservation (ConSurf-like)" in the Analysis tab',
   'ドラッグで結果パネルの高さを変更（ダブルクリックで元の高さ）': 'Drag to change the height of the results panel (double-click for the default height)',
   'タンパク質の主鎖原子（N・CA・C・O）どうし': 'Between protein backbone atoms (N, CA, C, O)',
   'タンパク質の主鎖原子（N・CA・C・O）どうし。ヘリックスやβシートの水素結合など': 'Between protein backbone atoms (N, CA, C, O), such as the hydrogen bonds of helices and β-sheets',
@@ -2368,6 +2382,7 @@ const PATTERNS = [
   P(/^開いている構造 (\d+) 個(?:とマップ (\d+) 個)?をすべて閉じます。色・選択・解析などの設定も消えます（必要ならセッションを保存してから閉じてください）。閉じてよいですか？$/, (m, n, k) => `Close all ${n} structure(s)${k ? ` and ${k} map(s)` : ''}? Colours, selections and analysis settings will be lost too (save a session first if you need them).`),
   P(/^(.+) を予測の信頼度（pLDDT）で色分けしました：(.+)$/, (m, n, b) => `${n} coloured by prediction confidence (pLDDT): ${b.replace(/ 以上（非常に高い）/, ' and above (very high)').replace(/（高い）/, ' (high)').replace(/（低い）/, ' (low)').replace(/ 未満（非常に低い）/, ' and below (very low)').replace(/・/g, ', ')}`),
   P(/^(.+) を Chain ごとの色に戻しました$/, (m, n) => `${n}: back to chain colours`),
+  P(/^(.+) だけを「(.+)」で塗りました$/, (m, n, c) => `Coloured ${n} only: ${tr('色: ' + c).replace(/^Colour: /, '')}`),   // colour panel trial
   P(/^(.+) だけを「(.+)」で塗りました（全部の構造をまとめて変えるときは上の「すべての構造の色」）$/, (m, n, c) => `Coloured ${n} only: ${tr('色: ' + c).replace(/^Colour: /, '')} (to change every structure, use "Colour of all structures" above)`),
   P(/^AlphaFold の予測構造 (.+?)(?:（(.+)）)?を読み込みました。予測の信頼度（pLDDT）で色分けしています（Chain の色に戻すには、Chain の表の「一括」の色ボタンを押します）$/, (m, n, d) => `Loaded the AlphaFold model ${n}${d ? ' (' + d + ')' : ''}, coloured by prediction confidence (pLDDT). To return to chain colours, use the colour button in the "All" row of the chain table`),
   P(/^AlphaFold の予測構造 (.+) を探しています…$/, (m, a) => `Looking for the AlphaFold model of ${a}…`),
@@ -3814,6 +3829,7 @@ document.addEventListener('scroll', placeRowActions, true);
 addEventListener('resize', placeRowActions);
 
 function renderStructs() {
+  cpSoon();
   hideRowActions();
   legSoon();
   try { idHelpSync(); } catch (e) {}
@@ -6478,6 +6494,7 @@ function fillConsChain() {
   if (names.some(n => n[0] === v)) sel.value = v;
 }
 function renderCons() {
+  cpSoon();
   const S = structs[active], C = S && S.cons;
   $('#consOn').checked = !!(C && C.on);
   const keys = C ? Object.keys(C.chains) : [];
@@ -6799,6 +6816,165 @@ function setStructColor(v) {
 }
 $('#stColor').onchange = e => setStructColor(e.target.value);
 
+/* ---------- colour panel trial (?try=color) ----------
+   One place for the colouring: 🎨 in the molecule window (or 変える… in the structure tab) opens a panel over the molecule
+   window with the colourings as buttons with a band of their colours, for every structure or the active one, the surface
+   colour and conservation. It sets the existing lists (#colorBy, #stColor, #surfColor, #consOn) and sends their 'change',
+   so sessions, undo, scenes, look presets and the PyMOL export see the same state as before. Remove this section, the
+   TRY_COLOR lines and the cpSoon() calls to drop the trial. */
+// the Japanese text of an entry (in English mode the page shows a translation; the new nodes are translated as they appear)
+const cpJa = o => { const t = o.firstChild, g = t && TORIG.get(t); return g && t.data === g.en ? g.ja : o.textContent; };
+function cpBand(v) {
+  if (v === 'cons') return bandSteps(CONS_HEX.slice(1));
+  if (v === 'chain-gray') return '#c8c8c8';
+  if (v === 'struct') return bandSteps(PALETTES[topPal || 'default'].slice(0, 6));
+  if (/^chain/.test(v)) return bandSteps(PALETTES[palOfValue(v)].slice(0, 6));
+  return ({rainbowcb: bandRamp(RAMP_CB), rainbow: bandRamp(RAMP_RB), bfac: bandRamp(BFAC_RAMP), dev: bandRamp(DEV_RAMP), bsa: bandRamp(BSA_RAMP),
+    plddt: bandSteps(PLDDT_BANDS.map(b => b[1]).reverse()), ss: bandSteps([SS_COL.helix, SS_COL.strand, SS_COL.coil]),
+    aatype: bandSteps(Object.values(AA_CLASS_COL)), charge: bandSteps([CHARGE_COL.pos, CHARGE_COL.his, CHARGE_COL.neu, CHARGE_COL.neg]),
+    chargex: bandSteps([CHARGE_COL.pos, CHARGE_COL.his, CHARGE_COL.neu, 0xf0d020, CHARGE_COL.neg]), hydro: bandSteps([HYDRO_COL.np, HYDRO_COL.p])})[v] || '#888';
+}
+const cpConsOn = S => !!(S && S.cons && S.cons.on && Object.keys(S.cons.chains).length);
+const cpHasCons = S => !!(S && S.cons && Object.keys(S.cons.chains).length);
+// what paints a structure now: conservation lies over the colouring of the list
+const cpValueOf = S => cpConsOn(S) ? 'cons' : stColorValue(S);
+const cpLabel = v => v === 'cons' ? '保存度（ConSurf風）' : colorLabelJa(v);
+function cpInit() {
+  if (!TRY_COLOR || CP.el) return;
+  const css = document.createElement('style');
+  css.textContent = `#cpPop{position:absolute;top:46px;right:10px;z-index:20;width:330px;max-width:calc(100% - 20px);max-height:calc(100% - 60px);overflow:auto;box-sizing:border-box;
+  color:#eee;background:#1c1f24f2;border:1px solid #ffffff40;border-radius:8px;padding:6px 8px;font-size:12px;display:none}
+#cpPop.open{display:block}
+#cpPop h3{margin:0 0 4px;font-size:14px;display:flex;align-items:center;gap:6px}
+#cpPop .cpx{margin-left:auto;background:none;border:0;color:#eee;font-size:14px;cursor:pointer;padding:0 4px}
+#cpPop .seg{display:inline-flex;border:1px solid #ffffff40;border-radius:6px;overflow:hidden;margin:2px 0 4px;max-width:100%}
+#cpPop .seg button{padding:2px 8px;font-size:12px;background:none;color:#eee;border:0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cpPop .seg button.on{background:#2f6fe0;color:#fff}
+#cpPop .grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 6px;margin:3px 0 6px}
+#cpPop .chip{border:1px solid #ffffff30;border-radius:6px;padding:2px 4px 3px;font-size:11.5px;line-height:1.25;text-align:left;background:#0006;color:#eee;cursor:pointer}
+#cpPop .chip i{display:block;height:6px;border-radius:2px;margin-top:2px}
+#cpPop .chip.on{outline:2px solid #4f8fff;font-weight:700}
+#cpPop .chip.off{opacity:.5}
+#cpPop .rw{display:flex;align-items:center;gap:6px;margin:3px 0}
+#cpPop select{flex:1;min-width:0;font-size:12px;background:#000a;color:#eee;border:1px solid #ffffff40;border-radius:6px;padding:2px 4px}
+#cpPop .lnk{background:none;border:0;color:#8cf;text-decoration:underline;cursor:pointer;padding:0;font-size:12px}
+#cpPop .now>span:first-child{margin-right:4px}
+#cpPop .now{border-top:1px dashed #ffffff40;padding-top:3px;margin-top:5px;opacity:.9}
+#cpSum{flex:1;min-width:0;font-size:12px}#cpSum i{display:block;height:6px;border-radius:2px;margin-top:2px}`;
+  document.head.appendChild(css);
+  const el = CP.el = document.createElement('div');
+  el.id = 'cpPop';
+  el.innerHTML = `<h3><span>🎨 色</span><button class="cpx" title="閉じる" aria-label="閉じる">✕</button></h3>
+<div class="seg" id="cpTgt"><button data-t="all" title="開いているすべての構造をまとめて塗ります">すべての構造</button><button data-t="one" title="編集中の構造だけを塗ります"><span>この構造</span><span id="cpName" data-notr></span></button></div>
+<div class="grid" id="cpGrid"></div>
+<div class="rw" title="表面の色は構造ごとの設定です。「すべての構造」のときは、すべての構造の表面をまとめて変えます"><span>表面</span><select id="cpSurf"></select></div>
+<div id="cpCons"></div>
+<div class="now"><span>今の色：</span><span id="cpNow"></span></div>`;
+  $('#vwrap').appendChild(el);
+  const b = document.createElement('button');
+  b.id = 'cpBtn'; b.textContent = '🎨 色'; b.title = '色をまとめて変えるパネルを開きます（お試し）';
+  $('#vtools .vrow').prepend(b);
+  b.onclick = () => cpOpen(!el.classList.contains('open'));
+  el.querySelector('.cpx').onclick = () => cpOpen(false);
+  // the structure tab keeps one line, the colour in use and a button to the panel; the list itself waits hidden for the panel
+  const g = $('#globalTools');
+  [...g.children].forEach(c => { c.style.display = 'none'; });
+  g.insertAdjacentHTML('beforeend', '<span class="small" style="flex:none">🎨 色</span><span id="cpSum"><span></span><i></i></span><button id="cpOpen2" title="色をまとめて変えるパネルを開きます（お試し）">変える…</button>');
+  $('#cpOpen2').onclick = () => cpOpen(true);
+  const row = $('#stColor').closest('.frow'); if (row) row.style.display = 'none';
+  $('#cpTgt').onclick = e => { const t = e.target.closest('button[data-t]'); if (t) { CP.tgt = t.dataset.t; cpSync(); } };
+  $('#cpGrid').onclick = e => { const c = e.target.closest('button[data-v]'); if (c) cpPick(c.dataset.v); };
+  $('#cpSurf').onchange = e => cpSurf(e.target.value);
+  $('#cpCons').onclick = e => { if (e.target.closest('.lnk')) cpToCons(); };
+  window.addEventListener('resize', cpPlace);
+  cpSync();
+}
+// beside the buttons of the molecule window when there is room, else over them
+function cpPlace() {
+  const el = CP.el; if (!el || !el.classList.contains('open')) return;
+  const W = $('#vwrap').clientWidth, vt = $('#vtools').offsetWidth;
+  el.style.right = (W >= 330 + vt + 40 ? vt + 18 : 10) + 'px';
+}
+function cpOpen(on) {
+  if (!CP.el) return;
+  CP.el.classList.toggle('open', on);
+  $('#cpBtn').classList.toggle('on', on);
+  if (on) { cpSync(); cpPlace(); }
+}
+function cpSync() {
+  const el = CP.el; if (!el) return;
+  const live = structs.filter(S => S.comp), S = structs[active], one = live.length > 1 && CP.tgt === 'one';
+  if (live.length < 2) CP.tgt = 'all';
+  // what is in use, for the side line and the last line of the panel
+  const vals = [...new Set(live.map(cpValueOf))];
+  const sum = $('#cpSum');
+  sum.firstChild.textContent = !vals.length ? '—' : vals.length === 1 ? cpLabel(vals[0]) : '構造ごとに異なる';
+  sum.lastChild.style.background = vals.length === 1 ? cpBand(vals[0]) : 'transparent';
+  $('#cpNow').innerHTML = !live.length ? '—' : vals.length === 1
+    ? (live.length > 1 ? '<span>すべて</span> ' : '') + `<span>${esc(cpLabel(vals[0]))}</span>`
+    : live.map(T => `<span data-notr>${esc(T.name)}</span>：<span>${esc(cpLabel(cpValueOf(T)))}</span>`).join(' ／ ');
+  if (!el.classList.contains('open')) return;
+  const seg = $('#cpTgt');
+  seg.style.display = live.length > 1 ? '' : 'none';
+  seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === (one ? 'one' : 'all')));
+  $('#cpName').textContent = !S ? '' : LANG === 'en' ? ` (${S.name})` : `（${S.name}）`;
+  // the entries the list of the target offers now (keepOpts keeps them right: pLDDT, deviation, one colour per structure …)
+  const sel = one ? $('#stColor') : $('#colorBy');
+  const cur = one ? cpValueOf(S) : vals.length === 1 ? vals[0] : '';
+  const opts = [...sel.options].filter(o => o.value !== 'mixed' && (!o.hidden || o.value === cur));
+  const has = cpHasCons(S);
+  $('#cpGrid').innerHTML = opts.map(o => `<button class="chip${o.value === cur ? ' on' : ''}" data-v="${o.value}"${o.title ? ` title="${esc(o.title)}"` : ''}><span>${esc(cpJa(o))}</span><i style="background:${cpBand(o.value)}"></i></button>`).join('')
+    + `<button class="chip${cur === 'cons' ? ' on' : ''}${has ? '' : ' off'}" data-v="cons" title="${has ? '編集中の構造を保存度で塗ります（読み込んだ Chain だけ。ほかは灰色）' : '保存度のデータがまだありません。押すと解析タブの読み込み場所へ移ります'}"><span>保存度（ConSurf風）</span><i style="background:${cpBand('cons')}"></i></button>`;
+  // the surface list: the same entries as the structure's own list, from the Japanese text
+  const sf = $('#surfColor'), cs = $('#cpSurf');
+  if (!cs.options.length) cs.innerHTML = [...sf.options].map(o => `<option value="${o.value}">${esc(cpJa(o))}</option>`).join('');
+  cs.value = sf.value;
+  const keys = has ? Object.keys(S.cons.chains) : [];
+  $('#cpCons').innerHTML = has
+    ? `<span>保存度のデータ：</span><span data-notr>${keys.map(k => 'Chain ' + esc(k)).join(', ')}</span>`
+    : '<span>保存度のデータはまだありません</span> · <button class="lnk">解析タブで読み込む →</button>';
+}
+// turn conservation off on the structures given (it lies over every other colouring, so a new choice takes it away)
+function cpConsOff(list) {
+  const back = active;
+  list.filter(cpConsOn).forEach(T => {
+    const i = structs.indexOf(T);
+    if (i !== active) activate(i, true);
+    T.cons.on = false; applyCons();
+  });
+  if (active !== back) activate(back, true);
+}
+function cpPick(v) {
+  const S = structs[active]; if (!S) return;
+  if (v === 'cons') {
+    if (!cpHasCons(S)) return cpToCons();
+    const c = $('#consOn'); c.checked = true; c.dispatchEvent(new Event('change', {bubbles: true}));
+    return cpSync();
+  }
+  const one = CP.tgt === 'one' && structs.filter(T => T.comp).length > 1;
+  cpConsOff(one ? [S] : structs.filter(T => T.comp));
+  const sel = one ? $('#stColor') : $('#colorBy');
+  sel.value = v; sel.dispatchEvent(new Event('change', {bubbles: true}));
+  // the list's own message points at the old "All structures" list, which the trial hides
+  if (one) status(`${S.name} だけを「${colorLabelJa(v).replace(/^色: /, '')}」で塗りました`);
+  cpSync();
+}
+function cpSurf(v) {
+  const sf = $('#surfColor');
+  if (CP.tgt === 'one' || structs.length < 2) { sf.value = v; sf.dispatchEvent(new Event('change', {bubbles: true})); return cpSync(); }
+  const back = active;
+  structs.forEach((T, i) => { if (!T.comp) return; if (i !== active) activate(i, true); sf.value = v; sf.dispatchEvent(new Event('change', {bubbles: true})); });
+  if (active !== back) activate(back, true);
+  cpSync();
+}
+function cpToCons() {
+  showTab('ana');
+  const d = $('details.sec[data-sec=acons]'); if (!d) return;
+  d.open = true; d.scrollIntoView({block: 'start'});
+  status('保存度は、解析タブの「保存度（ConSurf風）」で MSA か ConSurf の結果を読み込むと使えます');
+}
+cpInit();
+
 function chainColorChoice(targets) {
   const color = targets[0]?.color;
   return !comp?.structure.__plddt && targets.every(ch => ch.color === color) ? color : null;
@@ -6867,6 +7043,7 @@ function applyChainColor(targets, color) {
   refreshChainColored(); drawSym(); renderSeq(); renderChains();
 }
 function renderChains() {
+  cpSoon();
   hideRowActions();
   clearHL();
   refreshPanelHoverSoon();

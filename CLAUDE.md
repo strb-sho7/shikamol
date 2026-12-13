@@ -95,6 +95,12 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   - Drag and drop goes through `routeFiles` → `handleFile`.
   - A dropped `emd_N.map(.gz)` is shown whole at the EMDB recommended level.
 - **Chains and colours.** `setupChains`, `chainReps`, `renderChains`, `PALETTES`. Chain display types are `TYPES`; `ball+stick` is drawn as thin licorice plus small spacefill (as in `drawGroups`), which `figInfo` counts as sticks.
+- **Colour panel trial (`?try=color`).** Only with that mark (`TRY_COLOR`; banner "colour panel trial"): 🎨 `#cpBtn` in `#vtools`
+  and 変える… in `#globalTools` open `#cpPop` over the molecule window (target all | this structure, `CP.tgt`; colourings as buttons with
+  bands, `cpBand`; surface `#cpSurf`; conservation as an entry, `cpConsOn`; choosing another colouring turns conservation off). It keeps
+  no state: it sets `#colorBy` / `#stColor` / `#surfColor` / `#consOn` and sends their `change`. `#globalTools`' own items and the
+  この構造の色 row are hidden in the trial. `cpSoon()` (from `renderChains`, `renderCons`, `renderStructs`) refreshes it. Not in the
+  READMEs or the tutorial while it is a trial; to drop it, remove that section, the `TRY_COLOR` lines and the `cpSoon()` calls.
 - **Typed selections are saved selections.** `#gAdd` at the top of `#gpane` (`addSeleGroup`): a group with `g.sele` (the NGL expression,
   drawn as typed, no side-chain trim; `g.res` from `seleRes` for the count, zoom and analysis), styles `cartoon` / `trace` (`STYLE_BACKBONE`,
   `styleOpts(cur, surf, true)`), `g.full` (every atom in the colour; ⋯ menu). `drawGroups` leaves out the polymer of hidden chains
