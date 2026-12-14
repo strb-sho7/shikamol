@@ -7822,6 +7822,8 @@ function itApply(st, quiet) {
   const w = $('#itW'); if (w) w.value = [...w.options].some(o => +o.value === itStyle.w) ? String(itStyle.w) : '0.075';
   const box = $('#itCols');
   if (box) box.innerHTML = IT_PICK.map(t => `<label title="${IT[t].n}"><button class="sw itsw" data-t="${t}" style="background:${IT[t].c}"></button><span>${IT[t].n}</span></label>`).join('');
+  // the dots of the criteria rows show the same colours (made once by critTypesInit, so kept in step here)
+  document.querySelectorAll('#critBox input.ift').forEach(cb => { const d = cb.parentElement.querySelector('.dot'); if (d && IT[cb.dataset.t]) d.style.background = IT[cb.dataset.t].c; });
   if (quiet) return;
   // every place that draws interaction lines draws them anew
   try { if (lastFocus && lastFocus.length) focusOn(lastFocus, false); else drawFocusShape(); } catch (e) {}
