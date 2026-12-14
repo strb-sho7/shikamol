@@ -12974,6 +12974,8 @@ function ghostParams(p, col, inner) {
   } else { q.opacity = (p.opacity ?? 1) * a; q.depthWrite = true; q.side = 'front'; }   // front faces only + depth: no see-through seams inside a tube
   return q;
 }
+// the outline pass draws the outline of a faded copy at the same strength as its colour (silPass)
+function spotFaint(r) { const a = Math.max(+$('#spotOp').value, 0.05); r.__faint = a; if (r.__pre) r.__pre.__faint = a; return r; }
 function spotHide(r) { if (r && r.visible !== false) { r.setVisibility(false); spot.hidden.push(r); } }
 /* ShikaMol's own helix/arrow/loop mesh under "fade surroundings": triangles of residues inside the bright region are
    drawn as they are, the rest as a ghost (translucent, or coloured towards the background like the other ghosts) */
@@ -12989,20 +12991,21 @@ function spotMesh(c, p, innerAtoms, own) {
   if (!(a > 0) || !outI.length) return;
   let col = p.color, extra = {};
   if ($('#spotMode').value === 'fade') {
-    const bg = bgHex(), br = ((bg >> 16) & 255) / 255, bgG = ((bg >> 8) & 255) / 255, bb = (bg & 255) / 255;
+    // bgHex gives '#rrggbb'; shifted as a string it read as 0, so this mesh faded to black whatever the background
+    const bg = parseInt(bgHex().slice(1), 16), br = ((bg >> 16) & 255) / 255, bgG = ((bg >> 8) & 255) / 255, bb = (bg & 255) / 255;
     col = new Float32Array(p.color.length);
     for (let i = 0; i < col.length; i += 3) { col[i] = p.color[i] * a + br * (1 - a); col[i + 1] = p.color[i + 1] * a + bgG * (1 - a); col[i + 2] = p.color[i + 2] * a + bb * (1 - a); }
   } else extra = meshOpParams(opOf() * a);
-  spot.ghosts.push({c, r: addSpec(c, '__arrow', {...base, color: col, index: new Uint32Array(outI)}, extra)});
+  spot.ghosts.push({c, r: spotFaint(addSpec(c, '__arrow', {...base, color: col, index: new Uint32Array(outI)}, extra))});
 }
 function spotGhost(c, type, p, col, inner) {
   if (!(+$('#spotOp').value > 0)) return;
-  spot.ghosts.push({c, r: c.addRepresentation(type, ghostParams(p, col, inner))});
+  spot.ghosts.push({c, r: spotFaint(c.addRepresentation(type, ghostParams(p, col, inner)))});
 }
 function spotRestore() {
   spot.ghosts.forEach(g => { try { g.c.removeRepresentation(g.r); } catch (e) {} });
   spot.hidden.forEach(r => { try { r.setVisibility(true); } catch (e) {} });
-  spot.sym.forEach(([r, op, hid]) => { try { r.setParameters({opacity: op}); if (hid) r.setVisibility(true); } catch (e) {} });
+  spot.sym.forEach(([r, op, hid, fnt]) => { try { r.setParameters({opacity: op}); if (hid) r.setVisibility(true); r.__faint = fnt; } catch (e) {} });
   spot.ghosts = []; spot.hidden = []; spot.sym = []; spot.live = false;
 }
 /* residues within R Å of the focused residues (plus one neighbour on each side so cartoons stay continuous) */
@@ -13050,8 +13053,8 @@ function applySpot(list) {
     const symc = own ? sym : S.sym, fa = +$('#spotOp').value;
     if (symc) symc.comps.forEach(sc => sc.eachRepresentation(r => {
       const op = r.getParameters().opacity ?? 1, hid = fa === 0 && r.visible !== false;
-      spot.sym.push([r, op, hid]);
-      if (hid) r.setVisibility(false); else r.setParameters({opacity: op * Math.max(fa, 0.05)});
+      spot.sym.push([r, op, hid, r.__faint]);
+      if (hid) r.setVisibility(false); else { r.setParameters({opacity: op * Math.max(fa, 0.05)}); r.__faint = Math.max(fa, 0.05); }
     }));
     (chs || []).forEach(ch => {
       if (!ch.visible) return;
@@ -15458,13 +15461,17 @@ function silSetup(V) {
       return rt;
     };
     sil.mat = new Mat({
-      uniforms: {tDepth: {value: null}, uRes: {value: [1, 1]}, uW: {value: 2}, uNear: {value: 1}, uFar: {value: 100}, uOrtho: {value: 0}, uJump: {value: 2}, uColor: {value: [0.07, 0.07, 0.07]}, uAlpha: {value: 1}, uN: {value: 16}},
+      uniforms: {tDepth: {value: null}, tOcc: {value: null}, uOcc: {value: 0}, uRes: {value: [1, 1]}, uW: {value: 2}, uNear: {value: 1}, uFar: {value: 100}, uOrtho: {value: 0}, uJump: {value: 2}, uColor: {value: [0.07, 0.07, 0.07]}, uAlpha: {value: 1}, uN: {value: 16}},
       vertexShader: 'varying vec2 vUv;\nvoid main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-      fragmentShader: `uniform sampler2D tDepth; uniform vec2 uRes; uniform float uW, uNear, uFar, uOrtho, uJump, uAlpha, uN; uniform vec3 uColor; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D tDepth, tOcc; uniform vec2 uRes; uniform float uOcc, uW, uNear, uFar, uOrtho, uJump, uAlpha, uN; uniform vec3 uColor; varying vec2 vUv;
 float lin(float d){ if (uOrtho > 0.5) return uNear + d * (uFar - uNear); float z = d * 2.0 - 1.0; return 2.0 * uNear * uFar / (uFar + uNear - z * (uFar - uNear)); }
 void main(){
   vec2 px = 1.0 / uRes; float d0 = texture2D(tDepth, vUv).x;
   // the line goes on the far side of a step (around the nearer shape), so thin sticks keep their own colour
+  // with faded drawings each pass sees only some of the shapes; the far side of the step is then read from the depth of
+  // everything that hides what lies behind it, so a line is not drawn over a faded copy in front, nor where the bright
+  // part and its faded continuation meet
+  if (uOcc > 0.5) d0 = min(d0, texture2D(tOcc, vUv).x);     // the pass's own shapes count too (see-through ones are not in tOcc)
   float l0 = d0 >= 1.0 ? 1e9 : lin(d0), e = 0.0;
   // uN directions: 16 on screen; more for an exported image, where the line is many pixels wide and 16 directions
   // would leave its outer edge scalloped
@@ -15501,16 +15508,27 @@ function silPass() {
   const off = [];
   try {
     V.backgroundGroup.visible = false; V.pickingGroup.visible = false; V.helperGroup.visible = false; V.modelGroup.visible = true;
-    // faded drawings (interface emphasis) get their own, faint outline in a second pass
+    // faded drawings (interface emphasis, the surroundings of a clicked residue) get their own, fainter outline in later
+    // passes: __faint is the line strength (true = 0.2)
     const faint = [], mats = new Set();
     stage.eachRepresentation(layer => { if (layer.__faint && layer.visible) faint.push(layer); });
     const groupsOf = layer => (layer.repr.bufferList || []).flatMap(b => [b.group, b.wireframeGroup]).filter(Boolean);
+    const strength = l => l.__faint === true ? 0.2 : +l.__faint;
+    const seeThrough = l => { try { return (l.getParameters().opacity ?? 1) < 0.5 && !l.__depthPre; } catch (e) { return true; } };
+    const cam = V.camera, U = sil.mat.uniforms;
+    if (faint.length) {
+      if (!sil.rtO || sil.wO !== w || sil.hO !== h) { if (sil.rtO) try { sil.rtO.dispose(); } catch (e) {} sil.rtO = sil.mkRT(w, h); sil.wO = w; sil.hO = h; }
+      // depth of everything that hides what is behind it (see-through faded copies do not)
+      faint.forEach(layer => { if (seeThrough(layer)) groupsOf(layer).forEach(g => { if (g.visible) { g.visible = false; off.push(g); } }); });
+      R.setRenderTarget(sil.rtO); R.clear(); R.render(V.scene, V.camera);
+      off.forEach(g => { g.visible = true; }); off.length = 0;
+    }
     faint.forEach(layer => groupsOf(layer).forEach(g => { if (g.visible) { g.visible = false; off.push(g); } }));
     R.setRenderTarget(sil.rt); R.clear(); R.render(V.scene, V.camera);
     R.setRenderTarget(null);
-    const cam = V.camera, U = sil.mat.uniforms;
     U.uAlpha.value = 1;
     U.tDepth.value = sil.rt.depthTexture; U.uRes.value = [w, h];
+    U.tOcc.value = faint.length ? sil.rtO.depthTexture : sil.rt.depthTexture; U.uOcc.value = faint.length ? 1 : 0;
     U.uW.value = outlineLevel * (window.devicePixelRatio || 1) * silScale;
     U.uN.value = Math.min(32, Math.max(16, Math.ceil(U.uW.value * 4.2)));     // 32 is enough for exports (64 looked the same and took twice as long)
     { const g = olGrey / 100; U.uColor.value = [g, g, g]; }
@@ -15518,17 +15536,25 @@ function silPass() {
     R.render(sil.scene, sil.cam);
     off.forEach(g => { g.visible = true; });
     if (faint.length) {
-      const keep = [];
+      const keep = [], byA = new Map();
+      faint.forEach(l => { const a = strength(l); if (!byA.has(a)) byA.set(a, []); byA.get(a).push(l); });
       stage.eachRepresentation(layer => { if (!layer.__faint) groupsOf(layer).forEach(g => { if (g.visible) { g.visible = false; keep.push(g); } }); });
       faint.forEach(layer => groupsOf(layer).forEach(g => g.traverse(m => { if (m.material && m.material.depthWrite === false) { mats.add(m.material); m.material.depthWrite = true; } })));
+      const hid = [];
       try {
-        R.setRenderTarget(sil.rt); R.clear(); R.render(V.scene, V.camera); R.setRenderTarget(null);
-        U.uAlpha.value = 0.2;
-        R.render(sil.scene, sil.cam);
+        byA.forEach((ls, a) => {
+          // one pass per strength, with only that strength's drawings in the depth picture
+          hid.forEach(g => { g.visible = true; }); hid.length = 0;
+          faint.forEach(l => { if (!ls.includes(l)) groupsOf(l).forEach(g => { if (g.visible) { g.visible = false; hid.push(g); } }); });
+          R.setRenderTarget(sil.rt); R.clear(); R.render(V.scene, V.camera); R.setRenderTarget(null);
+          U.uAlpha.value = a;
+          R.render(sil.scene, sil.cam);
+        });
       } finally {
+        hid.forEach(g => { g.visible = true; });
         keep.forEach(g => { g.visible = true; });
         mats.forEach(m => { m.depthWrite = false; });
-        U.uAlpha.value = 1;
+        U.uAlpha.value = 1; U.uOcc.value = 0;
       }
     }
   } catch (e) { silFallback('このブラウザでは輪郭線を描けません: ' + (e.message || e)); }
