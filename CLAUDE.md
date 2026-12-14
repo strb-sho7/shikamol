@@ -130,7 +130,10 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   the acceptor's side as in HBPLUS (`accOk`: D···A–AA ≥ 90°). Finer kinds in brackets (`CHPI`, `chPi`, `chDirs`, end of `analyseSel`):
   the `hyd` item's `sub`, or `p.csub` for a pair with only a plain contact, is CH–π / S–π / π–アルキル / アルキル (joined by `/`); a pair with
   other items but no `hyd` gets a `cont` item (carbon or sulfur to the ring centroid, `ring: true`) in `p.items`, so `cont` can now sit
-  beside other types (the mutation analysis skips it). A note, not a type: ShikaPlot's data format is unchanged (the owner's choice). π–anion and amide–π are not done.
+  beside other types (the mutation analysis skips it); a pair with nothing else gets them too. The lists name such a row by its kind (`itName`;
+  `IT.cont` is "CH–π・S–π", on at first in `ifOn`, with a note row `CONT_NOTE` like `HYD_NOTE`). Only interactions of a type are listed: close pairs of
+  no type (`p.mp`, within `contCut()`; criterion 近接（種類なし）) are not rows of the interface table or its copy, and ShikaPlot drops them, though the
+  payloads still carry them (data format unchanged). Adding more types (C–H···O, π–anion, amide–π) is planned (the owner's wish).
   Covalent bonds between the two sides (`analyseSel`: atoms within `COV_R` + `COV_SLACK` 0.4 Å, no metals) go in `p.links` ({t: 'cov'}),
   not in `p.items`: atom pairs within four bonds through the bond (`bondSteps`) are skipped and the pair gets no plain contact (`p.mp` null).
   The table lists them as 共有結合 rows (`IT.cov`, `data-link`, not counted, no filter box); payloads put them first among the contacts as `t: 'cov'`
