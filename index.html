@@ -81,13 +81,13 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 #lblLayer.hold{opacity:0;transition:none}
 #scaleBar{position:absolute;right:16px;bottom:14px;display:none;text-align:center;font:700 13px Arial,Helvetica,sans-serif;pointer-events:none}
 #scaleBar .bar{height:4px;margin-top:3px;border-radius:1px}
-#chainLegend{position:absolute;z-index:3;display:none;font-family:Arial,Helvetica,sans-serif;font-weight:700;line-height:1.35;white-space:nowrap;pointer-events:none;user-select:none;-webkit-user-select:none}
-#chainLegend .lgr{display:flex;align-items:center;gap:.45em;height:1.35em}
-#chainLegend .lgb{width:8em;height:.8em;border-radius:2px;box-shadow:0 0 0 1px rgba(128,128,128,.6);margin:.15em 0}
-#chainLegend .lgl{display:flex;justify-content:space-between;width:8em;font-size:.85em}
-#chainLegend .lgs{width:.9em;height:.9em;border-radius:2px;flex:none;box-shadow:0 0 0 1px rgba(128,128,128,.6)}
-#chainLegend.mv{pointer-events:auto;cursor:move;touch-action:none;outline:1px dashed #4da3ffaa;outline-offset:3px}
-#chainLegend.drag{outline-style:solid}
+#chainLegend,#surfLeg{position:absolute;z-index:3;display:none;font-family:Arial,Helvetica,sans-serif;font-weight:700;line-height:1.35;white-space:nowrap;pointer-events:none;user-select:none;-webkit-user-select:none}
+#chainLegend .lgr,#surfLeg .lgr{display:flex;align-items:center;gap:.45em;height:1.35em}
+#chainLegend .lgb,#surfLeg .lgb{width:8em;height:.8em;border-radius:2px;box-shadow:0 0 0 1px rgba(128,128,128,.6);margin:.15em 0}
+#chainLegend .lgl,#surfLeg .lgl{display:flex;justify-content:space-between;width:8em;font-size:.85em}
+#chainLegend .lgs,#surfLeg .lgs{width:.9em;height:.9em;border-radius:2px;flex:none;box-shadow:0 0 0 1px rgba(128,128,128,.6)}
+#chainLegend.mv,#surfLeg.mv{pointer-events:auto;cursor:move;touch-action:none;outline:1px dashed #4da3ffaa;outline-offset:3px}
+#chainLegend.drag,#surfLeg.drag{outline-style:solid}
 #legList .lgrow{display:flex;align-items:center;gap:6px;padding:2px 0}
 #legList .lgrow .lgs{width:14px;height:14px;border-radius:2px;flex:none;box-shadow:0 0 0 1px #0006}
 #legList .lgrow input[type=text]{flex:1;min-width:0}
@@ -812,6 +812,8 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
       <option value="apbs">APBSの静電ポテンシャル（.dx を読み込み）</option>
       <option value="cons">保存度（ConSurf風・解析タブで読み込み）</option>
     </select></div>
+  <div class="frow" id="slegRow" title="表面の色（静電ポテンシャル・疎水性・電荷・保存度）の凡例を、分子表示画面に出します（はじめは右下）。Chain の凡例とは別に出せます。書き出す画像・動画にも入ります。Chain の色や単色で塗っているときは使いません"><span class="fl">凡例</span><div class="fc nowrap"><label><input type="checkbox" id="slegOn"> 表示する</label><label title="オンのあいだ、凡例をドラッグ（タブレットでは指でなぞる）して好きな場所に動かせます"><input type="checkbox" id="slegMove"> ドラッグで動かす</label></div></div>
+  <div class="frow" id="slegOpt" style="display:none"><span class="fl">文字の大きさ</span><div class="fc nowrap"><select id="slegSize"><option value="12">小</option><option value="14">中</option><option value="18" selected>大</option><option value="24">特大</option><option value="32">最大</option></select><button id="slegReset" title="動かした凡例を、元の場所（右下）に戻します">元の場所に戻す</button></div></div>
   <input type="hidden" id="surfStyle" value="solid">
   <div class="frow"><span class="fl">種類</span><select id="surfType" title="分子表面：溶媒（半径 1.4 Å の球）が触れる境界（もっとも一般的）。外形：大きめの球（半径 2.5 Å）で作り、さらに面をならした分子表面（細かい凹凸を省き、形だけを見る図向け）。ファンデルワールス面：原子の球をそのまま重ねた面"><option value="ms">分子表面</option><option value="soft">外形</option><option value="vws">ファンデルワールス</option></select></div>
   <div class="frow"><span class="fl">細かさ</span><div class="fc"><input type="range" id="surfRes" min="1" max="4" step="0.5" value="2" title="大きくするほど細かくなめらかになりますが、計算に時間がかかります（大きな構造では注意）"><span class="lv" id="surfResV">2.0</span></div></div>
@@ -1287,6 +1289,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div id="viewport"></div>
     <div id="lblLayer"><svg id="lblLines"></svg></div>
     <div id="chainLegend"></div>
+    <div id="surfLeg"></div>
     <div id="vnote"></div>
     <div id="vbook" data-notr></div>
     <div id="pinBar"><span>🔒 画面固定中：背景のダブルクリックでこの場所に戻ります</span><button id="pinOff" title="画面固定を終えます（固定した表示は消えます）">解除</button></div>
@@ -1700,6 +1703,13 @@ const EXACT = new Map(Object.entries({
   "マップをガウス関数でぼかして、表面をなめらかにします（ChimeraX の volume gaussian と同じ考え方。数字はぼかす幅 σ）。ぼかすと値が低くなるので、レベルは囲まれる体積が変わらないように合わせ直します。元のマップは残るので「なし」で戻せます": "Blurs the map with a Gaussian for a smoother surface (the idea of ChimeraX's volume gaussian; the number is the width σ). Blurring lowers the values, so the level is reset to enclose the same volume. The original map is kept, so \"None\" brings it back", "Chain の凡例（色と名前）": "Chain legend (colours and names)", "ドラッグで動かす": "Move by dragging", "元の場所に戻す": "Back to its place",
   "分子表示画面に、Chain の色とその名前の一覧を出します（はじめは左下）。書き出す画像・動画にも入ります": "Shows a list of chain colours and their names in the molecule window (bottom left at first); it goes into exported images and videos too",
   "オンのあいだ、凡例をドラッグ（タブレットでは指でなぞる）して好きな場所に動かせます。オフにすると、分子の操作のじゃまになりません": "While on, drag the legend (on a tablet, slide a finger) to put it anywhere; turn it off so it does not get in the way of moving the molecule",
+  "凡例": "Legend",
+  "表面の色（静電ポテンシャル・疎水性・電荷・保存度）の凡例を、分子表示画面に出します（はじめは右下）。Chain の凡例とは別に出せます。書き出す画像・動画にも入ります。Chain の色や単色で塗っているときは使いません": "Shows a legend of the surface colouring (electrostatic potential, hydrophobicity, charge, conservation) in the molecule window (bottom right at first), apart from the chain legend. It goes into exported images and videos. Not used for surfaces in chain colours or one plain colour",
+  "オンのあいだ、凡例をドラッグ（タブレットでは指でなぞる）して好きな場所に動かせます": "While on, drag the legend (on a tablet, slide a finger) to put it anywhere",
+  "動かした凡例を、元の場所（右下）に戻します": "Puts the legend back in its place (bottom right)",
+  "表面の凡例を元の場所（右下）に戻しました": "The surface legend is back in its place (bottom right)",
+  "表面の凡例は、APBS の .dx を読み込むと出ます": "The surface legend appears once an APBS .dx is loaded",
+  "表面の凡例は、表面を表示すると出ます（表の「表面」にチェック）": "The surface legend appears when a surface is shown (tick \"Surface\" in the table)",
   "動かした凡例を、元の場所（左下）に戻します": "Puts the legend back in its place (bottom left)", "凡例に出す": "Show in the legend", "構造を開くと、ここに Chain が並びます": "The chains are listed here once a structure is open",
   "凡例名は構造パネルの Chain 名に追従します。": "Legend names follow the Structure panel.", "欄を編集すると凡例だけに反映され、「リセット」で追従に戻ります。チェックを外した Chain や非表示の Chain は凡例に出ません。位置・名前はシーンとセッションに保存されます。": "Edit a field to name the chain in the legend, or Reset to follow the Structure panel again. Unticked and hidden chains are omitted. Position and names are saved in scenes and sessions.",
   "構造パネルの Chain 名に戻す": "Use the chain name from the Structure panel",
@@ -11037,7 +11047,7 @@ async function buildSession(saved = new Date().toISOString()) {
       }
     }
     for (const st of s.structs) if (st.apbs && !st.apbs.data) skipped.push(st.apbs.name);
-    s.view = {meas: measToJSON(), scale: scaleOn, leg: clone(legend), orientation: stage.viewerControls.getOrientation().toArray(), bg: $('#bg').value, cam: $('#cam').value, look: $('#look').value, alt: altMode, shade, outline: outlineLevel, fog: +String(fogV), cartOp, sheetArrow, putty: puttyOn, it: {w: itStyle.w, cols: {...itStyle.cols}}, measDec, stickK, stickC, gap: gapOn, meshLW, olGrey, silJump, lbl: {...lblPref}, lblOff: [...lblOff],
+    s.view = {meas: measToJSON(), scale: scaleOn, leg: clone(legend), sleg: clone(sleg), orientation: stage.viewerControls.getOrientation().toArray(), bg: $('#bg').value, cam: $('#cam').value, look: $('#look').value, alt: altMode, shade, outline: outlineLevel, fog: +String(fogV), cartOp, sheetArrow, putty: puttyOn, it: {w: itStyle.w, cols: {...itStyle.cols}}, measDec, stickK, stickC, gap: gapOn, meshLW, olGrey, silJump, lbl: {...lblPref}, lblOff: [...lblOff],
               focusSc: $('#focusSc').checked, focusR, focusSurf: $('#focusSurf').checked, focusZoom: $('#focusZoom').checked, spin: $('#spin').checked, spinSpeed: +$('#spinV').value,
               focusIx: $('#focusIx').checked, focusScope, focusDist: $('#focusDist').checked, seq: $('#seqOn').checked,
               hb: {...HBSET}, ifCat: {...ifCat}, focusCat: {...focusCat}, stick: {...stickPref},
@@ -11546,6 +11556,7 @@ function applyViewLook(v) {
   if (v.lbl) { Object.assign(lblPref, v.lbl); lblWriteUI(); lblSavePref(); lblRetext(); lblStyle(); lblFrame(); }
   if (typeof v.scale === 'boolean') { scaleOn = v.scale; $('#scaleOn').checked = scaleOn; ovlFrame(); }
   if (v.leg && typeof v.leg === 'object') { Object.assign(legend, legSanitize(v.leg)); legSyncUI(); legRender(); }
+  if (v.sleg && typeof v.sleg === 'object') { Object.assign(sleg, slegSanitize(v.sleg)); slegRender(); }
   if (Array.isArray(v.lblOff)) { lblOff.clear(); v.lblOff.forEach(([k, o]) => lblOff.set(k, o)); }
   if (v.fog !== undefined) setFog(v.fog);
 }
@@ -13769,6 +13780,7 @@ function layoutBottom() {
     const b = Math.max(52, h + 8) + 'px';
     if (mp.style.bottom !== b) mp.style.bottom = b;
   } else if (mp && mp.style.bottom) mp.style.bottom = '';
+  try { slegPlace(); } catch (e) {}
 }
 if (typeof ResizeObserver !== 'undefined') {
   { const sq = $('#seq'); if (sq) new ResizeObserver(() => { if (sq.clientWidth) sq.style.setProperty('--sqvw', sq.clientWidth + 'px'); }).observe(sq); }
@@ -16007,7 +16019,7 @@ async function exportImage() {
 async function pngMake() {
   const {W, H, dpi, asp} = imgTarget(), tp = imgTextPx(dpi);
   try { clearHL(); } catch (e) {}
-  const lblSnap = lblSnapshot(), ovSnap = ovlSnapshot(), sbSnap = scaleSnapshot(), lgSnap = legSnapshot();
+  const lblSnap = lblSnapshot(), ovSnap = ovlSnapshot(), sbSnap = scaleSnapshot(), lgSnap = legSnapshot(), slSnap = slegSnapshot();
   ovSnap.vw = stage.viewer.width; ovSnap.vh = stage.viewer.height;
   // the image is exactly the framed part of the current view (imgCrop); the window is not resized
   const crop = imgCrop(asp), sc = W / crop.w;
@@ -16031,6 +16043,7 @@ async function pngMake() {
     // the scale bar and the legend keep their corner of the image, at the molecule's scale
     scaleDraw(ctx, W, H, sbSnap && {...sbSnap, vh: H / sc, tp});
     legDraw(ctx, W, H, lgSnap && {...lgSnap, vh: H / sc, tp});
+    legDraw(ctx, W, H, slSnap && {...slSnap, vh: H / sc, tp});
     const png = await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('PNGを作れませんでした（メモリ不足の可能性）')), 'image/png'));
     const u8 = pngSetDpi(new Uint8Array(await png.arrayBuffer()), dpi);
     return {blob: new Blob([u8], {type: 'image/png'}), W, H, dpi};
@@ -16891,8 +16904,7 @@ function legItems(all) {
   });
   return out;
 }
-/* When the active structure is coloured along a scale (N→C, B factor, pLDDT, deviation, conservation, or a surface
-   by electrostatic potential), the chain colours would not match the picture, so the legend becomes a colour bar.
+/* When the active structure is coloured along a scale (N→C, B factor, pLDDT, deviation, conservation), the chain colours would not match the picture, so the legend becomes a colour bar.
    The text is English, as it goes into figures. Returns null for colouring by chain. */
 const hex6 = c => '#' + (c >>> 0).toString(16).padStart(6, '0');
 function cbarSpec() {
@@ -16905,11 +16917,6 @@ function cbarSpec() {
   if (mode === 'bsa') { const [, hi] = bfacRange(st); return ramp(BSA_RAMP, 'Buried area (Å²)', '0', hi.toFixed(0)); }
   if (mode === 'bfac') { const [lo, hi] = bfacRange(st); return ramp(BFAC_RAMP, 'B-factor (Å²)', lo.toFixed(0), hi.toFixed(0)); }
   if (mode === 'plddt' && !(st.__exp && !st.__plddt)) return {title: 'pLDDT', bands: [['> 90 Very high', PLDDT_BANDS[0][1]], ['70–90 Confident', PLDDT_BANDS[1][1]], ['50–70 Low', PLDDT_BANDS[2][1]], ['< 50 Very low', PLDDT_BANDS[3][1]]].map(([t, c]) => [t, hex6(c)])};
-  if (chains.some(c => c.surf && c.visible !== false)) {
-    const sc = $('#surfColor').value;
-    if (sc === 'elec') { const r = $('#elecRange').value; return {title: 'Coulombic potential (kcal/mol·e)', stops: [[0, '#ff0000'], [0.5, '#ffffff'], [1, '#0000ff']], lo: `−${r}`, hi: `+${r}`}; }
-    if (sc === 'apbs' && S.apbs) { const r = $('#apbsRange').value; return {title: 'Electrostatic potential (kT/e)', stops: [[0, '#ff0000'], [0.5, '#ffffff'], [1, '#0000ff']], lo: `−${r}`, hi: `+${r}`}; }
-  }
   return null;
 }
 /* a short default name from the entity description: nucleic-acid descriptions are often the whole sequence
@@ -16937,15 +16944,17 @@ function legRender() {
   else {
     el.style.display = 'block'; el.style.fontSize = legend.size + 'px'; el.style.color = fg;
     el.style.textShadow = `0 0 2px ${bg}, 0 0 2px ${bg}, 0 0 3px ${bg}`;
-    el.innerHTML = cb ? `<div class="lgt" data-notr>${esc(cb.title)}</div>` + (cb.bands
-        ? cb.bands.map(([t, c]) => `<div class="lgr"><span class="lgs" style="background:${c}"></span><span data-notr>${esc(t)}</span></div>`).join('')
-        : `<div class="lgb" style="background:linear-gradient(90deg,${cb.stops.map(([t, c]) => `${c} ${(t * 100).toFixed(1)}%`).join(',')})"></div><div class="lgl" data-notr><span>${esc(cb.lo)}</span><span>${esc(cb.hi)}</span></div>`)
+    el.innerHTML = cb ? cbarHTML(cb)
       : items.map(it => `<div class="lgr"><span class="lgs" style="background:${esc(it.color)}"></span><span>${esc(it.name)}</span></div>`).join('');
     el.classList.toggle('mv', legend.move);
     legPlace();
   }
   legList();
+  slegRender();
 }
+const cbarHTML = cb => `<div class="lgt" data-notr>${esc(cb.title)}</div>` + (cb.bands
+  ? cb.bands.map(([t, c]) => `<div class="lgr"><span class="lgs" style="background:${c}"></span><span data-notr>${esc(t)}</span></div>`).join('')
+  : `<div class="lgb" style="background:linear-gradient(90deg,${cb.stops.map(([t, c]) => `${c} ${(t * 100).toFixed(1)}%`).join(',')})"></div><div class="lgl" data-notr><span>${esc(cb.lo)}</span><span>${esc(cb.hi)}</span></div>`);
 function legPlace() {
   const el = $('#chainLegend'); if (!el || el.style.display === 'none') return;
   const p = legend.pos || LEG_DEF, lift = legLift();
@@ -16990,10 +16999,10 @@ $('#legMove').onchange = e => { legend.move = e.target.checked; if (legend.move 
 $('#legSize').onchange = e => { legend.size = +e.target.value || 18; legRender(); };
 $('#legReset').onclick = () => { legend.pos = null; legRender(); status('凡例を元の場所（左下）に戻しました'); };
 /* dragging: the legend keeps the distance to the nearest corner of the window */
-(function () {
-  const el = $('#chainLegend'); let dr = null;
+function legDragOn(el, st, place) {
+  let dr = null;
   el.addEventListener('pointerdown', e => {
-    if (!legend.move) return;
+    if (!st.move) return;
     e.preventDefault(); e.stopPropagation();
     const w = $('#vwrap').getBoundingClientRect(), r = el.getBoundingClientRect();
     dr = {dx: e.clientX - r.left, dy: e.clientY - r.top, w, bw: r.width, bh: r.height};
@@ -17004,12 +17013,13 @@ $('#legReset').onclick = () => { legend.pos = null; legRender(); status('凡例�
     const W = dr.w.width, H = dr.w.height;
     const x = Math.min(Math.max(0, e.clientX - dr.w.left - dr.dx), Math.max(0, W - dr.bw)), y = Math.min(Math.max(0, e.clientY - dr.w.top - dr.dy), Math.max(0, H - dr.bh));
     const ax = x + dr.bw / 2 < W / 2 ? 'l' : 'r', ay = y + dr.bh / 2 < H / 2 ? 't' : 'b';
-    legend.pos = {ax, ay, x: Math.round(ax === 'l' ? x : W - x - dr.bw), y: Math.round(ay === 't' ? y : H - y - dr.bh)};
-    legPlace();
+    st.pos = {ax, ay, x: Math.round(ax === 'l' ? x : W - x - dr.bw), y: Math.round(ay === 't' ? y : H - y - dr.bh)};
+    place();
   });
   const end = () => { if (!dr) return; dr = null; el.classList.remove('drag'); };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
-})();
+}
+legDragOn($('#chainLegend'), legend, () => legPlace());
 /* for exported images and videos: the same layout, scaled from the window to the image */
 function legSnapshot() {
   if (!legend.on) return null;
@@ -17027,7 +17037,9 @@ function legDraw(ctx, W, H, L) {
   const C = L.cbar, rows = L.items.length + (L.title ? 1 : 0) + (C ? 2 : 0);
   const tw = Math.max(L.title ? ctx.measureText(L.title).width : 0, ...L.items.map(it => sw + gap + ctx.measureText(it.name).width), C ? f * 8 : 0);
   const bw = tw, bh = lh * rows;
-  const x0 = L.pos.ax === 'l' ? L.pos.x * s : W - L.pos.x * s - bw, y0 = L.pos.ay === 't' ? L.pos.y * s : H - L.pos.y * s - bh;
+  const x0 = L.pos.ax === 'l' ? L.pos.x * s : W - L.pos.x * s - bw;
+  // the surface legend's default place is above the scale bar, which scaleDraw puts at the bottom right with its own text size
+  const y0 = L.pos.ay === 't' ? L.pos.y * s : H - L.pos.y * s - bh - (L.sbLift ? 31 * s + (L.tp || 13 * s) * 1.2 : 0);
   let row = 0;
   if (L.title) txt(L.title, x0, y0 + lh / 2), row++;
   if (C) {
@@ -17050,11 +17062,72 @@ function legDraw(ctx, W, H, L) {
   });
   ctx.restore();
 }
+/* ---------- surface legend ----------
+   The colour scale of the surface colouring (electrostatic potential, hydrophobicity, charged residues, conservation) of the
+   active structure, apart from the chain legend, so a figure can show both: cartoons by chain and the surface by potential.
+   It starts at the bottom right, above the scale bar. Surfaces in the chain colours or one plain colour have nothing to explain
+   here, so the switch is off for them. The text is English, as it goes into figures. */
+const SLEG_DEF = {ax: 'r', ay: 'b', x: 12, y: 12};
+const SLEG_KINDS = new Set(['elec', 'apbs', 'hydro', 'charge', 'cons']);
+const sleg = {on: false, move: false, size: 18, pos: null};
+function slegSanitize(o) { const L = legSanitize(o); return {on: L.on, move: L.move, size: L.size, pos: L.pos}; }
+function surfSpec() {
+  const S = structs[active]; if (!S || !S.comp || S.visible === false) return null;
+  if (!chains.some(c => c.surf && c.visible !== false) && !hetReps.some(isSurf)) return null;
+  const sc = $('#surfColor').value, rwb = [[0, '#ff0000'], [0.5, '#ffffff'], [1, '#0000ff']];
+  if (sc === 'elec') { const r = $('#elecRange').value; return {title: 'Coulombic potential (kcal/mol·e)', stops: rwb, lo: `−${r}`, hi: `+${r}`}; }
+  if (sc === 'apbs') { if (!S.apbs) return null; const r = $('#apbsRange').value; return {title: 'Electrostatic potential (kT/e)', stops: rwb, lo: `−${r}`, hi: `+${r}`}; }
+  if (sc === 'hydro') return {title: 'Hydrophobicity (Kyte–Doolittle)', stops: HYD_COL.map((c, i) => [i / 2, c]), lo: '−4.5', hi: '+4.5'};
+  if (sc === 'charge') return {title: 'Charged residues', bands: [['Lys, Arg (+)', '#3b5fd9'], ['His', '#9fb2ef'], ['Asp, Glu, phosphate (−)', '#d9413b'], ['Other', '#ffffff']]};
+  if (sc === 'cons') return {title: 'Conservation (ConSurf grade)', stops: CONS_HEX.slice(1).flatMap((c, i) => [[i / 9, c], [(i + 1) / 9, c]]), lo: '1 variable', hi: '9 conserved'};
+  return null;
+}
+const slegLift = () => { if (sleg.pos) return 0; const sb = $('#scaleBar'); return sb && sb.style.display === 'block' ? sb.offsetHeight + 20 : 0; };
+function slegRender() {
+  const el = $('#surfLeg'); if (!el) return;
+  const cb = sleg.on && surfSpec();
+  if (!cb) el.style.display = 'none';
+  else {
+    const {fg, bg} = lblColors();
+    el.style.display = 'block'; el.style.fontSize = sleg.size + 'px'; el.style.color = fg;
+    el.style.textShadow = `0 0 2px ${bg}, 0 0 2px ${bg}, 0 0 3px ${bg}`;
+    el.innerHTML = cbarHTML(cb);
+    el.classList.toggle('mv', sleg.move);
+    slegPlace();
+  }
+  slegUI();
+}
+function slegPlace() {
+  const el = $('#surfLeg'); if (!el || el.style.display === 'none') return;
+  const p = sleg.pos || SLEG_DEF, lift = slegLift();
+  el.style.left = p.ax === 'l' ? p.x + 'px' : ''; el.style.right = p.ax === 'r' ? p.x + 'px' : '';
+  el.style.top = p.ay === 't' ? p.y + 'px' : ''; el.style.bottom = p.ay === 'b' ? (p.y + lift) + 'px' : '';
+}
+function slegUI() {
+  const ok = SLEG_KINDS.has($('#surfColor').value);
+  $('#slegOn').checked = sleg.on; $('#slegMove').checked = sleg.move; $('#slegSize').value = String(sleg.size);
+  $('#slegOn').disabled = $('#slegMove').disabled = !ok;
+  $('#slegRow').style.opacity = ok ? '' : '0.5';
+  $('#slegOpt').style.display = ok && sleg.on ? '' : 'none';
+}
+$('#slegOn').onchange = e => { sleg.on = e.target.checked; slegRender();
+  if (sleg.on && !surfSpec()) status($('#surfColor').value === 'apbs' ? '表面の凡例は、APBS の .dx を読み込むと出ます' : '表面の凡例は、表面を表示すると出ます（表の「表面」にチェック）'); };
+$('#slegMove').onchange = e => { sleg.move = e.target.checked; if (sleg.move) sleg.on = true; slegRender();
+  if (sleg.move) status('凡例をドラッグして好きな場所に動かせます（終わったら「ドラッグで動かす」をオフにすると、分子の操作のじゃまになりません）'); };
+$('#slegSize').onchange = e => { sleg.size = +e.target.value || 18; slegRender(); };
+$('#slegReset').onclick = () => { sleg.pos = null; slegRender(); status('表面の凡例を元の場所（右下）に戻しました'); };
+legDragOn($('#surfLeg'), sleg, () => slegPlace());
+function slegSnapshot() {
+  const cb = sleg.on && surfSpec(); if (!cb) return null;
+  const {fg, bg} = lblColors();
+  return {items: (cb.bands || []).map(([name, color]) => ({name, color})), cbar: cb.bands ? null : cb, title: cb.title,
+    size: sleg.size, pos: {...(sleg.pos || SLEG_DEF)}, sbLift: !sleg.pos && !!scaleSnapshot(), vh: stage.viewer.height, fg, bg};
+}
 function undoSnap(includeNames = true) {
   stash();
   return {
     active: structs[active] ? structs[active].sid : null,
-    g: {look: $('#look').value, shade, outline: outlineLevel, fog: String(fogV), cartOp, bg: $('#bg').value, leg: clone(legend), cb: $('#colorBy').value,
+    g: {look: $('#look').value, shade, outline: outlineLevel, fog: String(fogV), cartOp, bg: $('#bg').value, leg: clone(legend), sleg: clone(sleg), cb: $('#colorBy').value,
         // the rest of what a figure looks like, so that a scene brings back the whole figure (older scenes lack these
         // and leave them as they are)
         cam: $('#cam').value, stk: [stickK, stickC], arrow: sheetArrow, putty: puttyOn, ol: [olGrey, silJump], scale: scaleOn,
@@ -17140,6 +17213,7 @@ async function undoApply(snap) {
     if (g.cartOp !== cg.cartOp) setCartOp(g.cartOp);
     if (g.bg !== cg.bg) { $('#bg').value = g.bg; $('#bg').dispatchEvent(new Event('change')); }
     if (g.leg && JSON.stringify(g.leg) !== JSON.stringify(cg.leg)) { Object.assign(legend, legSanitize(g.leg)); legSyncUI(); legRender(); }
+    if (g.sleg && JSON.stringify(g.sleg) !== JSON.stringify(cg.sleg)) { Object.assign(sleg, slegSanitize(g.sleg)); slegRender(); }
     if (g.cam && g.cam !== cg.cam && [...$('#cam').options].some(o => o.value === g.cam)) { $('#cam').value = g.cam; stage.setParameters({cameraType: g.cam}); }
     if (Array.isArray(g.stk)) { if (g.stk[0] !== stickK) setStickK(g.stk[0]); if (g.stk[1] !== stickC) setStickC(g.stk[1]); }
     if (g.arrow !== undefined && g.arrow !== sheetArrow) setSheetArrow(g.arrow);
@@ -17560,7 +17634,7 @@ async function vidRecorder() {
       } catch (e) {}
       try { scaleDraw(ctx, W, H, scaleSnapshot()); } catch (e) {}
     }
-    try { legDraw(ctx, W, H, legSnapshot()); } catch (e) {}
+    try { legDraw(ctx, W, H, legSnapshot()); legDraw(ctx, W, H, slegSnapshot()); } catch (e) {}
     raf = requestAnimationFrame(paint);
   };
   V.requestRender();
