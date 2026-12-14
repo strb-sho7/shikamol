@@ -6685,17 +6685,11 @@ function paintPalette(S, pal) {
    its entities (mmCIF, or a PDB file's COMPND), or when their sequences are ≥ ENT_ID identical over ≥ ENT_COV of the
    shorter one (files from refinement or prediction often have no entities; a construct shorter by a tag still matches).
    Every open structure is grouped together, so the same protein has the same hue in an apo and a holo structure. */
-const ENT_ID = 0.95, ENT_COV = 0.8, ENT_DARK = -0.2;
+const ENT_ID = 0.95, ENT_COV = 0.8, ENT_DARK = 0.55;
+/* the darker shade: the colour scaled towards black, which keeps hue and saturation (lowering HSL lightness turned
+   pink into magenta and pale red into full red, brighter-looking rather than darker); 0.55 stays visible on black */
+const darkHex = hex => '#' + [16, 8, 0].map(k => Math.round((parseInt(hex.slice(1), 16) >> k & 255) * ENT_DARK).toString(16).padStart(2, '0')).join('');
 const entPal = () => topPal === 'gray' || !PALETTES[topPal] ? 'default' : topPal;
-function shadeHex(hex, d) {   // d > 0 lighter, d < 0 darker, in the HSL lightness of the sRGB values
-  const v = parseInt(hex.slice(1), 16), r = (v >> 16 & 255) / 255, g = (v >> 8 & 255) / 255, b = (v & 255) / 255;
-  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dd = mx - mn;
-  const s = dd ? dd / (1 - Math.abs(2 * l - 1)) : 0;
-  const h = !dd ? 0 : mx === r ? ((g - b) / dd + 6) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4;
-  const L = Math.min(0.9, Math.max(0.18, l + d)), C = (1 - Math.abs(2 * L - 1)) * s, X = C * (1 - Math.abs(h % 2 - 1)), m = L - C / 2;
-  const [R, G, B] = h < 1 ? [C, X, 0] : h < 2 ? [X, C, 0] : h < 3 ? [0, C, X] : h < 4 ? [0, X, C] : h < 5 ? [X, 0, C] : [C, 0, X];
-  return '#' + [R, G, B].map(x => Math.round((x + m) * 255).toString(16).padStart(2, '0')).join('');
-}
 function entityColors() {
   const items = [];
   structs.forEach(S => {
@@ -6739,7 +6733,7 @@ function entityColors() {
   items.forEach((x, i) => {
     const g = find(i); if (!hue.has(g)) hue.set(g, pal[hue.size % pal.length]);
     const k = g + '|' + x.sid, j = count.get(k) || 0; count.set(k, j + 1);
-    out.set(x.key, j % 2 ? shadeHex(hue.get(g), ENT_DARK) : hue.get(g));
+    out.set(x.key, j % 2 ? darkHex(hue.get(g)) : hue.get(g));
   });
   entityColors.n = hue.size;
   return out;
@@ -6911,7 +6905,7 @@ function cpBand(v) {
   if (v === 'cons') return bandSteps(CONS_HEX.slice(1));
   if (v === 'chain-gray') return '#c8c8c8';
   if (v === 'struct') return bandSteps(PALETTES[topPal || 'default'].slice(0, 6));
-  if (v === 'entity') return bandSteps(PALETTES[entPal()].slice(0, 3).flatMap(c => [c, shadeHex(c, ENT_DARK)]));
+  if (v === 'entity') return bandSteps(PALETTES[entPal()].slice(0, 3).flatMap(c => [c, darkHex(c)]));
   if (/^chain/.test(v)) return bandSteps(PALETTES[palOfValue(v)].slice(0, 6));
   return ({rainbowcb: bandRamp(RAMP_CB), rainbow: bandRamp(RAMP_RB), bfac: bandRamp(BFAC_RAMP), dev: bandRamp(DEV_RAMP), bsa: bandRamp(BSA_RAMP),
     plddt: bandSteps(PLDDT_BANDS.map(b => b[1]).reverse()), ss: bandSteps([SS_COL.helix, SS_COL.strand, SS_COL.coil]),
