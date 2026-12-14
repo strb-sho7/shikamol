@@ -133,7 +133,7 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   beside other types (the mutation analysis skips it); a pair with nothing else gets them too. The lists name such a row by its kind (`itName`;
   `IT.cont` is "CH–π・S–π", on at first in `ifOn`, with a note row `CONT_NOTE` like `HYD_NOTE`). Only interactions of a type are listed: close pairs of
   no type (`p.mp`, within `contCut()`; criterion 近接（種類なし）) are not rows of the interface table or its copy, and ShikaPlot drops them, though the
-  payloads still carry them (data format unchanged). Adding more types (C–H···O, π–anion, amide–π) is planned (the owner's wish).
+  payloads still carry them (data format unchanged). Weak hydrogen bonds C–H···O are type `cho` (`IT.cho` 弱い水素結合; `CHO`, `choHO`: hydrogens placed by `chDirs`, H···O ≤ `HBSET.cho` (2.7 Å, criteria row `data-crit=cho`), C···O ≤ 3.7 Å, C–H···O ≥ 120°, `accOk`; one item per carbon and oxygen with `h` = H···O; thinner lines; left out of the mutation analysis; `TX_REFS.cho` Derewenda 1995; ShikaPlot `TYPES.cho`). Amide–π may follow (the owner's wish; π–anion is not wanted).
   Covalent bonds between the two sides (`analyseSel`: atoms within `COV_R` + `COV_SLACK` 0.4 Å, no metals) go in `p.links` ({t: 'cov'}),
   not in `p.items`: atom pairs within four bonds through the bond (`bondSteps`) are skipped and the pair gets no plain contact (`p.mp` null).
   The table lists them as 共有結合 rows (`IT.cov`, `data-link`, not counted, no filter box); payloads put them first among the contacts as `t: 'cov'`
