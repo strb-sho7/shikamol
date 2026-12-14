@@ -943,6 +943,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     </select></div>
   <div class="frow"><span class="fl"></span><label title="硫黄は原子が大きく、S が関わる水素結合は長めになるため（Mol* は 4.1 Å まで）"><input type="checkbox" id="hbS"> S が関わるときは +0.6 Å</label></div>
   <div class="frow"><span class="fl"></span><label title="受容体の裏側（受容体に結合した原子の側）から近づいている組を除きます。供与体···受容体–受容体に結合した原子 の角度が、どの結合についても 90° 以上のときだけ水素結合とします（HBPLUS の D···A–AA ≥ 90° と同じ。水素の位置は使いません）"><input type="checkbox" id="hbAcc"> 受容体側の角度も見る（≥ 90°）</label></div>
+  <div class="frow"><span class="fl">弱い水素結合<small>C–H···O（H···O）</small></span><select data-crit="cho" title="推定した水素と酸素の距離の上限。2.7 Å は H と O のファンデルワールス半径の和で、タンパク質の C–H···O は 2.45 Å 付近に多い（Derewenda ら 1995）。ほかに C···O ≤ 3.7 Å、C–H···O ≥ 120° が条件"><option value="2.5">2.5 Å</option><option value="2.7">2.7 Å</option><option value="3">3.0 Å</option></select></div>
   <div class="frow"><span class="fl">塩橋<small>電荷をもつ基どうし</small></span><select data-crit="salt" title="Mol*: 電荷をもつ原子間 &lt; 5.0 Å／Barlow &amp; Thornton 1983: 電荷をもつ N–O 原子間 &lt; 4.0 Å／Kumar &amp; Nussinov 2002: 電荷中心 ≤ 4.0 Å かつ N–O ≤ 4.0 Å／PLIP: 電荷中心 ≤ 5.5 Å">
       <option value="molstar">原子間 &lt; 5.0 Å（Mol*）</option>
       <option value="bt">N–O &lt; 4.0 Å（Barlow）</option>
@@ -955,7 +956,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="frow"><span class="fl">金属配位</span><select data-crit="metal"><option value="2.6">2.6 Å</option><option value="2.8">2.8 Å</option><option value="3">3.0 Å（PLIP・Mol*）</option></select></div>
   <div class="frow"><span class="fl">ハロゲン結合</span><select data-crit="hal"><option value="3.5">3.5 Å</option><option value="4">4.0 Å（PLIP・Mol*）</option></select></div>
   <div class="frow"><span class="fl">水を介した水素結合</span><span class="small">水素結合と同じ上限</span></div>
-  <div class="frow"><span class="fl">近接（種類なし）<small>範囲（水素以外の原子間）</small></span><div class="fc" style="white-space:nowrap;flex-wrap:nowrap;align-items:center;gap:4px" title="水素以外の原子どうしがこの距離以内にある残基の組を「近接」とします。上のどの種類にも当たらない近接（ファンデルワールス接触や、C–H···O のような弱い水素結合など）は一覧には載せず、ShikaPlot の図で「近接（種類なし）」として出せます。Chain 間の解析・2D 相互作用図・クリックした残基・変異の解析・ShikaPlot のすべてでこの値を使います"><input type="number" id="ifCut" value="4.0" step="0.1" min="3" max="6" style="width:64px"> <span class="small">Å 以内</span></div></div>
+  <div class="frow"><span class="fl">近接（種類なし）<small>範囲（水素以外の原子間）</small></span><div class="fc" style="white-space:nowrap;flex-wrap:nowrap;align-items:center;gap:4px" title="水素以外の原子どうしがこの距離以内にある残基の組を「近接」とします。上のどの種類にも当たらない近接（ファンデルワールス接触など）は、一覧にも ShikaPlot の図にも載せません。Chain 間の解析・2D 相互作用図・クリックした残基・変異の解析・ShikaPlot のすべてでこの値を使います"><input type="number" id="ifCut" value="4.0" step="0.1" min="3" max="6" style="width:64px"> <span class="small">Å 以内</span></div></div>
   <div class="small" style="margin:-2px 0 6px 34px">この距離は、Chain 間の解析・クリックした残基・変異の解析・2D 相互作用図・ShikaPlot のすべてで共通です</div>
     <div class="row small"><label title="Lys・Arg・His と Asp・Glu・リン酸のように、電荷をもつ基どうしの水素結合は塩橋と同じ相互作用です。オフにすると「水素結合」と「塩橋」の2行で表示します"><input type="checkbox" id="critMerge"> 塩橋と重なる水素結合は「塩橋（水素結合あり）」の1行にまとめる</label></div>
     <div class="row small"><button id="critReset">初期値に戻す</button><span>水を介した水素結合は水素結合と同じ上限です。設定はセッションにも保存されます。</span></div>
@@ -970,10 +971,11 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
       塩橋: 上の「判定条件」で選んだ方法。電荷をもつ基どうしの水素結合は塩橋と同じ相互作用なので、「塩橋（水素結合あり）」として1回だけ数え、水素結合の本数には入れません（判定条件で切り替え可）。電荷をもつ原子は、正が Arg（NE・NH1・NH2）・Lys（NZ）・His（ND1・NE2）、負が Asp（OD1・OD2）・Glu（OE1・OE2）と核酸のリン酸の O（OP1・OP2）。電荷中心はそれらの重心（核酸はリン）。His は常に正電荷として扱います。<br>
       πスタッキング: 芳香環の重心間 ≤ 上で選んだ値、ずれ &lt; 2.0 Å。平行（面の角度 &lt; 30°）またはT字（60–90°）。<br>
       カチオン-π: 正電荷中心と芳香環重心 &lt; 上で選んだ値、ずれ &lt; 2.0 Å。<br>
+      弱い水素結合（C–H···O）: 水素をもつ炭素と相手の酸素で、推定した水素と酸素 ≤ 上で選んだ値（初期値 2.7 Å）、C···O ≤ 3.7 Å、C–H···O ≥ 120°。受容体側の角度は水素結合と同じ。水素の位置は炭素に結合した重原子から推定し、メチル基は酸素に向く向きを取ります（Derewenda ら 1995 を参考）。分子表示画面では細い線で描きます。変異の解析には使いません。<br>
       ハロゲン結合: ハロゲン–受容体（O/N/S） ≤ 上で選んだ値、C–X···A 165 ± 30°、X···A–Y 120 ± 30°。<br>
       金属配位: 金属イオンと N/O/S ≤ 上で選んだ値（水分子は対象外）。<br>
       疎水性: 炭素とだけ結合している炭素どうし ≤ 上で選んだ値（残基の組ごとに最短の1本）。<br>
-      近接（種類なし）: 上のどれにも当たらないが、水素以外の原子間が設定距離以内の残基の組（ファンデルワールス接触や、C–H···O のような弱い水素結合など）。一覧には載せず、ShikaPlot の図に出せます。<br>
+      近接（種類なし）: 上のどれにも当たらないが、水素以外の原子間が設定距離以内の残基の組（ファンデルワールス接触など）。一覧にも ShikaPlot の図にも載せません。<br>
       CH–π・S–π: 炭素・硫黄と相手の芳香環の重心が下の条件を満たすときに 1 行出します（疎水性の行がある組では、そのかっこ書きに入ります）。<br>
       CH–π・S–π と、かっこ書きの細かい種類（疎水性の行に付く目安で、本数の数え方は変わりません）の条件: CH–π は、水素をもつ炭素が相手の芳香環の重心から 4.5 Å 以内にあり、推定した水素が環の上（環の軸から 1.2 Å 以内）で C–H···重心 ≥ 120° のとき（糖と芳香環の接触など）。S–π は、硫黄が相手の芳香環の重心から 6.0 Å 以内のとき。π–アルキル は線の一方が芳香環の炭素、アルキル はどちらも環の外の炭素のとき。<br>
       埋没表面積: Shrake–Rupley 法（プローブ 1.4 Å、球面 300 点、Bondi 型の原子半径）で、単独と複合体の溶媒露出表面積の差。界面面積は PISA と同じく合計の 1/2。PISA とは原子半径や手法が違うため、数 % 程度ずれます。<br>
@@ -1790,7 +1792,7 @@ const EXACT = new Map(Object.entries({
   "表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）": "Style (sticks, CPK), thickness, side chain only and so on are set in the display settings of the Display & export tab (shared with clicked residues)", 
   "2Dマップの軸方向の図と同じ向きにしました（DNA の軸を手前から奥へ、0° を上）": "Turned to match the axial view of the 2D map (DNA axis pointing away, 0° up)", "Å 以内": "Å or closer", "核酸の Chain がありません": "No nucleic-acid chain", "2Dマップにデータを渡せませんでした（ブラウザの保存領域）": "Could not pass the data to the 2D map (browser storage)", "ポップアップがブロックされました。許可してからもう一度押してください": "The pop-up was blocked. Allow it and press again",
   "チェーン間の相互作用と界面面積の解析結果": "Chain interaction and interface area results", "結果は結果パネルの「チェーン間の相互作用と界面面積」タブに出ます。": "Results appear in the \"Chain interactions and interface area\" tab of the results panel.",
-  "Å（共通）": "Å (shared)", "Å 以内": "Å or less", "上記以外の接触": "Contacts other than the above", "載せる範囲（水素以外の原子間）": "listing range (non-hydrogen atoms)", "この距離は、Chain 間の解析・クリックした残基・変異の解析・2D 相互作用図・ShikaPlot のすべてで共通です": "This distance is shared by the chain–chain analysis, clicked residues, mutations, 2D diagrams and ShikaPlot", "水素以外の原子どうしがこの距離以内にある残基の組を「近接」とします。上のどの種類にも当たらない近接（ファンデルワールス接触や、C–H···O のような弱い水素結合など）は一覧には載せず、ShikaPlot の図で「近接（種類なし）」として出せます。Chain 間の解析・2D 相互作用図・クリックした残基・変異の解析・ShikaPlot のすべてでこの値を使います": "Residue pairs with non-hydrogen atoms within this distance count as close. Close pairs of none of the types above (van der Waals contacts, weak hydrogen bonds such as C–H···O, and so on) are not listed; ShikaPlot can draw them as \"close contact (no type)\". The chain–chain analysis, 2D diagrams, clicked residues, mutations and ShikaPlot all use this value", "距離は「判定条件」の「近接（種類なし）」で変えられます。すべての解析で同じ値を使います": "Change the distance under \"Close contact (no type)\" in the criteria; every analysis uses the same value",
+  "Å（共通）": "Å (shared)", "Å 以内": "Å or less", "上記以外の接触": "Contacts other than the above", "載せる範囲（水素以外の原子間）": "listing range (non-hydrogen atoms)", "この距離は、Chain 間の解析・クリックした残基・変異の解析・2D 相互作用図・ShikaPlot のすべてで共通です": "This distance is shared by the chain–chain analysis, clicked residues, mutations, 2D diagrams and ShikaPlot", "水素以外の原子どうしがこの距離以内にある残基の組を「近接」とします。上のどの種類にも当たらない近接（ファンデルワールス接触など）は、一覧にも ShikaPlot の図にも載せません。Chain 間の解析・2D 相互作用図・クリックした残基・変異の解析・ShikaPlot のすべてでこの値を使います": "Residue pairs with non-hydrogen atoms within this distance count as close. Close pairs of none of the types above (van der Waals contacts and so on) are left out of the lists and of ShikaPlot's figures. The chain–chain analysis, 2D diagrams, clicked residues, mutations and ShikaPlot all use this value", "距離は「判定条件」の「近接（種類なし）」で変えられます。すべての解析で同じ値を使います": "Change the distance under \"Close contact (no type)\" in the criteria; every analysis uses the same value",
   "3D表示に付ける:": "Show in 3D:", "水を介した水素結合": "Water bridge", "水素結合と同じ上限": "same limit as H-bonds", "重原子間": "heavy atoms", "Å（Chain間の解析だけ）": "Å (chain–chain analysis only)", "左の ☑ は Chain 間の解析で表示する種類、右の数字は見つかった数です。": "☑ on the left: types shown in the chain–chain analysis; the number on the right: how many were found.", "Chain間の解析で表示する": "Show in the chain–chain analysis", 
   "図の説明文": "Figure text", "解析の結果と表示中の図から、図の説明文（Figure legend）・本文（Results）・Methods の下書きを作ります": "Drafts a figure legend, a Results paragraph and Methods from an analysis or the figure on screen",
   "何についての文か：表示中の図、または「チェーン間の相互作用と界面面積」の表の解析": "What the text is about: the figure on screen, or an analysis in the \"Chain interactions and interface area\" table",
@@ -1922,7 +1924,7 @@ const EXACT = new Map(Object.entries({
   '表をコピー（TSV）': 'Copy table (TSV)',
   'リセット': 'Reset',
   '判定基準': 'Criteria',
-  '近接（種類なし）: 上のどれにも当たらないが、水素以外の原子間が設定距離以内の残基の組（ファンデルワールス接触や、C–H···O のような弱い水素結合など）。一覧には載せず、ShikaPlot の図に出せます。': 'Close contact (no type): residue pairs within the distance set above (non-hydrogen atoms) but of none of the types above (van der Waals contacts, weak hydrogen bonds such as C–H···O, and so on). Not listed; ShikaPlot can draw them.',
+  '近接（種類なし）: 上のどれにも当たらないが、水素以外の原子間が設定距離以内の残基の組（ファンデルワールス接触など）。一覧にも ShikaPlot の図にも載せません。': 'Close contact (no type): residue pairs within the distance set above (non-hydrogen atoms) but of none of the types above (van der Waals contacts and so on). Left out of the lists and of ShikaPlot figures.',
   'CH–π・S–π: 炭素・硫黄と相手の芳香環の重心が下の条件を満たすときに 1 行出します（疎水性の行がある組では、そのかっこ書きに入ります）。': 'CH–π, S–π: one row when a carbon or sulfur and the partner’s aromatic ring centroid meet the conditions below (for a pair with a hydrophobic row they go in its brackets instead).',
   '対称分子（結晶）': 'Symmetry mates (crystal)',
   
@@ -2140,6 +2142,8 @@ const EXACT = new Map(Object.entries({
   '塩橋: 電荷中心どうし ≤ 5.5 Å（正: Arg・Lys・His 側鎖の N の重心、負: Asp・Glu 側鎖の O の重心、核酸のリン）。': 'Salt bridge: charge centres ≤ 5.5 Å apart (positive: centroid of Arg/Lys/His side-chain N; negative: centroid of Asp/Glu side-chain O, nucleotide P).',
   'πスタッキング: 芳香環の重心間 ≤ 上で選んだ値、ずれ < 2.0 Å。平行（面の角度 < 30°）またはT字（60–90°）。': 'π-stacking: ring centroids ≤ the value chosen above, offset < 2.0 Å; parallel (planes < 30°) or T-shaped (60–90°).',
   'カチオン-π: 正電荷中心と芳香環重心 < 上で選んだ値、ずれ < 2.0 Å。': 'Cation–π: positive charge centre to ring centroid < the value chosen above, offset < 2.0 Å.',
+  '弱い水素結合（C–H···O）: 水素をもつ炭素と相手の酸素で、推定した水素と酸素 ≤ 上で選んだ値（初期値 2.7 Å）、C···O ≤ 3.7 Å、C–H···O ≥ 120°。受容体側の角度は水素結合と同じ。水素の位置は炭素に結合した重原子から推定し、メチル基は酸素に向く向きを取ります（Derewenda ら 1995 を参考）。分子表示画面では細い線で描きます。変異の解析には使いません。': 'Weak hydrogen bond (C–H···O): a carbon that carries a hydrogen and an oxygen on the other side, the estimated hydrogen ≤ the value chosen above from the oxygen (2.7 Å at first), C···O ≤ 3.7 Å, C–H···O ≥ 120°. The acceptor-side angle as for hydrogen bonds. Hydrogens are placed from the heavy atoms bonded to the carbon; a methyl group takes the turn that points at the oxygen (after Derewenda et al., 1995). Drawn as thinner lines in the molecule window. Not used in the mutation analysis.',
+  '推定した水素と酸素の距離の上限。2.7 Å は H と O のファンデルワールス半径の和で、タンパク質の C–H···O は 2.45 Å 付近に多い（Derewenda ら 1995）。ほかに C···O ≤ 3.7 Å、C–H···O ≥ 120° が条件': 'Upper limit of the distance between the estimated hydrogen and the oxygen. 2.7 Å is the sum of the van der Waals radii of H and O; C–H···O contacts in proteins cluster near 2.45 Å (Derewenda et al., 1995). Also required: C···O ≤ 3.7 Å and C–H···O ≥ 120°',
   'ハロゲン結合: ハロゲン–受容体（O/N/S） ≤ 上で選んだ値、C–X···A 165 ± 30°、X···A–Y 120 ± 30°。': 'Halogen bond: halogen–acceptor (O/N/S) ≤ the value chosen above, C–X···A 165 ± 30°, X···A–Y 120 ± 30°.',
   '金属配位: 金属イオンと N/O/S ≤ 上で選んだ値（水分子は対象外）。': 'Metal coordination: metal ion to N/O/S ≤ the value chosen above (water not included).',
   '受容体側の角度も見る（≥ 90°）': 'Also test the angle at the acceptor (≥ 90°)',
@@ -2637,7 +2641,7 @@ const FRAGS = Object.entries({
   "表面（露出 ": "surface (exposed ", "保存度 データ不足": "conservation: insufficient data", "保存度 ": "conservation ", "相互作用: ": "Interactions: ", "（主鎖）": " (main chain)", "（核酸）": " (nucleic acid)", "（リガンド・イオン）": " (ligand/ion)", "埋もれている": "buried", "一部露出": "partly exposed", "（露出 ": " (exposed ", "、Chain 単独では ": ", chain alone ", "αヘリックス": "α-helix", "3₁₀ヘリックス": "3₁₀-helix", "πヘリックス": "π-helix", "βストランド": "β-strand", "βブリッジ": "β-bridge", "ループ": "loop", "；": "; ", " ・ ": " · ",
   '（重ね合わせ済み）': ' (superposed)', '（非表示）': ' (hidden)', '（PDBeファイル）': ' (PDBe file)', '（RCSBファイル）': ' (RCSB file)',
   '共有結合': 'Covalent bond',
-  '水を介した水素結合': 'Water bridge', 'ハロゲン結合': 'Halogen bond', '金属配位': 'Metal coordination', 'πスタッキング': 'π-stacking', 'カチオン-π': 'Cation–π', 'その他の接触': 'Other contact', 'CH–π・S–π': 'CH–π, S–π', '近接（種類なし）': 'Close contact (no type)', '範囲（水素以外の原子間）': 'range (non-hydrogen atoms)', '水素結合': 'H-bond', '塩橋': 'Salt bridge',
+  '水を介した水素結合': 'Water bridge', 'ハロゲン結合': 'Halogen bond', '金属配位': 'Metal coordination', 'πスタッキング': 'π-stacking', 'カチオン-π': 'Cation–π', 'その他の接触': 'Other contact', 'CH–π・S–π': 'CH–π, S–π', '近接（種類なし）': 'Close contact (no type)', '弱い水素結合': 'Weak H-bond', 'C–H···O（H···O）': 'C–H···O (H···O)', '淡い黄（細い線）': 'pale yellow (thin)', '範囲（水素以外の原子間）': 'range (non-hydrogen atoms)', '水素結合': 'H-bond', '塩橋': 'Salt bridge',
   '疎水性': 'Hydrophobic', '環の重心': 'ring centroid', '平行': 'parallel', 'T字': 'T-shaped', 'π–アルキル': 'π–alkyl', 'アルキル': 'alkyl', '接触': 'contact', '最短': 'closest',
   '半径': 'radius', '密度': 'density', '構造全体': 'whole model', 'マップ全体': 'whole map', '周囲表示': 'Neighbourhood', '図の読み取り': 'Reading the figure',
   '対応するチャンネルが応答にありません': 'channel missing in the response', 'サーバーエラー': 'server error', '原子がありません': 'no atoms',
@@ -2989,7 +2993,7 @@ let ifPick = {A: [], B: []};   // what is on each side of the chain–chain anal
 let selMark = null, selMarkHidden = false, selMarkList = null, rimSuspend = 0, imgExporting = false;   // the cyan rim of the clicked selection (see selRimLayers)
 const SYM_INFO = '結晶構造で使えます。色と表示形式は元のChainに合わせ、半透明で表示します。対称分子をクリックすると、解析に加える候補として選べます。';
 const defaultUI = () => ({surfColor: 'cart', surfStyle: 'solid', surfType: 'ms', surfRes: 2, surfOp: 0.6, elecK: 10, apbsR: 5, lig: true, ion: true, wat: false, ligColor: '#ffcc80', symShow: false, symCut: 5, symOp: 0.35, symMode: 'near', symAsu: true, symInfo: SYM_INFO,
-  ifA: '', ifB: '', ifLabels: false, ifDist: false, ifShow: true, ifOn: {hb: true, salt: true, pi: true, catpi: true, metal: true, water: true, halogen: true, hyd: true, cont: true}});
+  ifA: '', ifB: '', ifLabels: false, ifDist: false, ifShow: true, ifOn: {hb: true, salt: true, pi: true, catpi: true, metal: true, water: true, halogen: true, hyd: true, cont: true, cho: true}});
 function uiRead() {
   return {surfColor: $('#surfColor').value, surfStyle: $('#surfStyle').value, surfType: $('#surfType').value, surfRes: +$('#surfRes').value, surfOp: +$('#surfOp').value, elecK: +$('#elecRange').value, apbsR: +$('#apbsRange').value,
     lig: $('#showLig').checked, ion: $('#showIon').checked, wat: $('#showWat').checked, ligColor: $('#ligColor').dataset.v,
@@ -7794,6 +7798,7 @@ $('#extras').addEventListener('click', e => {
 const IT = {
   cov:   {n: '共有結合',     c: '#f2f2f2'},     // not an interaction: listed apart (analyseSel's links), always shown
   hb:    {n: '水素結合',     c: '#ffd84d'},
+  cho:   {n: '弱い水素結合', c: '#e8c97a'},
   salt:  {n: '塩橋',         c: '#ff5cf0'},
   pi:    {n: 'πスタッキング', c: '#3dff8a'},
   catpi: {n: 'カチオン-π',   c: '#ff9a3d'},
@@ -7803,11 +7808,11 @@ const IT = {
   hyd:   {n: '疎水性',       c: '#b8b8b8'},
   cont:  {n: 'CH–π・S–π', c: '#7aa7ff'}
 };
-const ifOn = {hb: true, salt: true, pi: true, catpi: true, metal: true, water: true, halogen: true, hyd: true, cont: true};
+const ifOn = {hb: true, salt: true, pi: true, catpi: true, metal: true, water: true, halogen: true, hyd: true, cont: true, cho: true};
 /* how the interaction lines look: the dash radius and a colour per type (IT[t].c, changed in place so that the lists'
    swatches follow); kept per browser and in sessions */
 const IT_DEF = Object.fromEntries(Object.entries(IT).map(([k, v]) => [k, v.c]));
-const IT_PICK = ['hb', 'salt', 'pi', 'catpi', 'metal', 'water', 'halogen', 'hyd', 'cont'];
+const IT_PICK = ['hb', 'cho', 'salt', 'pi', 'catpi', 'metal', 'water', 'halogen', 'hyd', 'cont'];
 const itStyle = {w: 0.075, cols: {}};
 try { const j = JSON.parse(localStorage.getItem('pdv_itstyle') || '{}'); if (j.w > 0 && j.w < 0.3) itStyle.w = +j.w; if (j.cols && typeof j.cols === 'object') itStyle.cols = j.cols; } catch (e) {}
 function itApply(st, quiet) {
@@ -7937,6 +7942,23 @@ function chDirs(C, u, sp2) {            // unit directions of the hydrogens C ca
   const c = Math.cos(54.75 * Math.PI / 180), s = Math.sin(54.75 * Math.PI / 180);
   return [1, -1].map(g => h.map((q, k) => c * q + g * s * n[k]));       // CH2: the two hydrogens of a tetrahedral carbon
 }
+/* Weak hydrogen bonds C–H···O (Derewenda et al. 1995: H···O mostly near 2.45 Å, shorter than the 2.7 Å van der Waals
+   distance, with the hydrogens aimed at the oxygen's lone pairs; Horowitz & Trievel 2012). Crystal structures have no
+   hydrogens, so they are placed from the heavy neighbours as for CH–π (chDirs; a methyl takes its best turn):
+   H···O ≤ HBSET.cho (2.7 Å, the van der Waals distance), C···O ≤ 3.7 Å, C–H···O ≥ 120°, and the oxygen's side as for
+   the hydrogen bonds (accOk). Only oxygen acceptors: C–H···N is rare across interfaces and would need its own wording */
+const CHO = {CO: 3.7, ANG: 120};
+function choHO(C, O, sp2) {             // H···O of the best-placed hydrogen of C, or 0 when none meets the criteria
+  const d = d3(C, O);
+  if (d > CHO.CO || d < 1e-6 || !accOk(C, O)) return 0;
+  const u = [(O.x - C.x) / d, (O.y - C.y) / d, (O.z - C.z) / d];
+  let best = 0;
+  for (const h of chDirs(C, u, sp2)) {
+    const H = {x: C.x + CHPI.CH * h[0], y: C.y + CHPI.CH * h[1], z: C.z + CHPI.CH * h[2]}, dh = d3(H, O);
+    if (dh <= +HBSET.cho && angDeg(C, H, O) >= CHO.ANG && (!best || dh < best)) best = dh;
+  }
+  return best;
+}
 function chPi(C, ring, sp2) {
   const X = ring.c, d = d3(C, X);
   if (d > CHPI.D || d < 1e-6) return false;
@@ -7949,7 +7971,7 @@ function chPi(C, ring, sp2) {
 /* donor–acceptor distance limit, user-selectable (PLIP 4.1 Å is generous; 3.5 Å as in Mol* / WHAT IF by default).
    Optionally +0.6 Å when S is involved (Mol* uses 4.1 Å for sulfur). Water bridges use the same limit. */
 const HB_KEY = 'pdv_crit2';
-const CRIT_DEFAULT = {max: 3.5, sExtra: true, acc: true, merge: true, salt: 'molstar', hyd: 4.0, pi: 5.5, catpi: 6.0, metal: 3.0, hal: 4.0, cont: 4.0};
+const CRIT_DEFAULT = {max: 3.5, sExtra: true, acc: true, merge: true, salt: 'molstar', hyd: 4.0, pi: 5.5, catpi: 6.0, metal: 3.0, hal: 4.0, cont: 4.0, cho: 2.7};
 // the distance for "other contacts" is one criterion for every analysis (chain interfaces, the 2D section, clicked residues,
 // mutations, ShikaPlot), so a table and a figure made from the same structure always count the same contacts
 const contCut = () => Math.min(6, Math.max(3, +HBSET.cont || 4));
@@ -7957,7 +7979,7 @@ const HBSET = (() => { const d = {...CRIT_DEFAULT}; try { Object.assign(d, JSON.
 // every criterion goes with a 2D-map analysis, so ShikaPlot can state under the figure what was counted
 // (older ShikaPlot versions read only hb, salt and merge)
 const mapCrit = () => ({hb: HBSET.max, salt: HBSET.salt, merge: HBSET.merge, sExtra: !!HBSET.sExtra, acc: !!HBSET.acc, hyd: +HBSET.hyd, pi: +HBSET.pi,
-  catpi: +HBSET.catpi, metal: +HBSET.metal, hal: +HBSET.hal});
+  catpi: +HBSET.catpi, metal: +HBSET.metal, hal: +HBSET.hal, cho: +HBSET.cho});
 const hbLimit = (a, b) => HBSET.max + (HBSET.sExtra && (a.el === 'S' || b.el === 'S') ? 0.6 : 0);
 
 function collectAtoms(seleStr) {
@@ -8264,6 +8286,15 @@ function analyseSel(selA, selB, cut) {
   };
   mark(RA, B, false);
   mark(RB, A, true);
+  // weak hydrogen bonds C–H···O (see CHO), in both directions; one row per carbon and oxygen, as for the hydrogen bonds
+  for (const a of A) for (const b of B) {
+    const [C, O] = a.el === 'C' && b.el === 'O' ? [a, b] : a.el === 'O' && b.el === 'C' ? [b, a] : [];
+    if (!C || Math.abs(a.x - b.x) > CHO.CO) continue;
+    const p = pairs.get(a.key + '##' + b.key);
+    if (!p || tooClose(p, a, b)) continue;
+    const h = choHO(C, O, inRing(C));
+    if (h) p.items.push({t: 'cho', d: d3(a, b), h, a, b});
+  }
   for (const p of pairs.values()) {
     const k = kinds.get(p) || new Map(), h = p.items.find(it => it.t === 'hyd');
     if (!h && (p.items.length || k.size)) {
@@ -8445,14 +8476,14 @@ function ifcZoneDraw(idx, only) {
 function lineShape(items, showD) {
   if (!items.length) return null;
   const shape = new NGL.Shape('interactions');
-  const dash = (P, Q, col, name) => {
+  const dash = (P, Q, col, name, thin) => {
     // always from the smaller end to the larger: two interactions over the same pair (e.g. an H-bond to a water and a
     // water bridge through it) then put their dashes in the same places instead of filling each other's gaps
     if (P[0] > Q[0] || (P[0] === Q[0] && (P[1] > Q[1] || (P[1] === Q[1] && P[2] > Q[2])))) [P, Q] = [Q, P];
     const n = Math.max(2, Math.round(Math.hypot(Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]) / 0.3));
     for (let k = 0; k < n; k += 2) {
       const t0 = k / n, t1 = Math.min(1, (k + 1) / n);
-      shape.addCylinder(P.map((v, j) => v + (Q[j] - v) * t0), P.map((v, j) => v + (Q[j] - v) * t1), col, itStyle.w, name);
+      shape.addCylinder(P.map((v, j) => v + (Q[j] - v) * t0), P.map((v, j) => v + (Q[j] - v) * t1), col, itStyle.w * (thin ? 0.6 : 1), name);
     }
   };
   items.forEach(it => {
@@ -8465,8 +8496,9 @@ function lineShape(items, showD) {
       if (showD) { shape.addText(P.map((v, j) => (v + W[j]) / 2), col, 1.3, it.d1.toFixed(1)); shape.addText(W.map((v, j) => (v + Q[j]) / 2), col, 1.3, it.d2.toFixed(1)); }
       return;
     }
-    const name = `${itName(it)} ${it.d.toFixed(2)} Å  ${atomLabel(it.a)} – ${atomLabel(it.b)}`;
-    dash(P, Q, col, name);
+    // weak hydrogen bonds are drawn thinner, so the classical ones stay the ones the eye goes to
+    const name = `${itName(it)} ${it.d.toFixed(2)} Å${it.h ? ` (H···O ${it.h.toFixed(2)} Å)` : ''}  ${atomLabel(it.a)} – ${atomLabel(it.b)}`;
+    dash(P, Q, col, name, it.t === 'cho');
     if (!it.a.an) shape.addSphere(P, col, 0.3, '環の重心');
     if (!it.b.an) shape.addSphere(Q, col, 0.3, '環の重心');
     if (showD) shape.addText(P.map((v, j) => (v + Q[j]) / 2), col, 1.3, it.d.toFixed(1));
@@ -8540,7 +8572,7 @@ function zoneSoon(ch) {
 }
 /* Interface results are kept as a history (newest first) so several interfaces can be compared. Only one result is
    drawn in the molecule window at a time (`ifcShown`); every structure's `ifc` is the result drawn on it, or null. */
-const IFC_TYPES = ['hb', 'salt', 'pi', 'catpi', 'metal', 'water', 'halogen', 'hyd'];
+const IFC_TYPES = ['hb', 'cho', 'salt', 'pi', 'catpi', 'metal', 'water', 'halogen', 'hyd'];
 // one side of an interface as text: 'A + B' (or ShikaPlot's 'A+B') → 'Chain A + B' / 'chains A + B'
 const ifIsCh = p => /^[A-Za-z0-9]+$/.test(p);     // range and selection labels always hold a space or ★
 const chainsJa = v => { const l = ifSplit(v); return l.every(ifIsCh) ? 'Chain ' + l.join(' + ') : l.map(p => ifIsCh(p) ? 'Chain ' + p : p).join(' + '); };
@@ -9606,7 +9638,7 @@ $('#ifClear').onclick = () => {
   const old = ifcHist;
   if (old.length) undoOffer(`界面解析の結果 ${old.length} 件を消しました`, () => { ifcHist = old.concat(ifcHist); renderIfc(); });
   ifcHist = [];
-  Object.assign(ifOn, {hb: true, salt: true, pi: true, catpi: true, metal: true, water: true, halogen: true, hyd: true, cont: true});
+  Object.assign(ifOn, {hb: true, salt: true, pi: true, catpi: true, metal: true, water: true, halogen: true, hyd: true, cont: true, cho: true});
   ifCat.bb = false; ifCat.other = true; saveIfCat();
   $('#ifLabels').checked = false; $('#ifDist').checked = false; $('#ifShow').checked = true;
   fillIfSelects(); renderIfc();
@@ -9615,7 +9647,7 @@ $('#ifClear').onclick = () => {
 };
 /* the type check boxes sit in the rows of the criteria box: ☑ = shown in the chain–chain analysis, the number = found */
 const CRIT_ROWS = {hb: () => $('#hbMax'), salt: () => $('[data-crit=salt]'), hyd: () => $('[data-crit=hyd]'), pi: () => $('[data-crit=pi]'),
-  catpi: () => $('[data-crit=catpi]'), metal: () => $('[data-crit=metal]'), halogen: () => $('[data-crit=hal]'),
+  catpi: () => $('[data-crit=catpi]'), metal: () => $('[data-crit=metal]'), halogen: () => $('[data-crit=hal]'), cho: () => $('[data-crit=cho]'),
   water: () => [...document.querySelectorAll('#critBox .frow .fl')].find(x => x.textContent.startsWith('水を介した')), cont: () => $('#ifCut')};
 (function critTypesInit() {
   for (const [t, f] of Object.entries(CRIT_ROWS)) {
@@ -13037,7 +13069,7 @@ function applySpot(list) {
 /* ---------- list of the focus interactions, with per-type show / hide ---------- */
 let focusItems = [];
 const FT_KEY = 'pdv_focus_types';
-const focusTypeOn = (() => { const d = {hb: true, salt: true, pi: true, catpi: true, metal: true, water: true, halogen: true, hyd: true, cont: true};
+const focusTypeOn = (() => { const d = {hb: true, salt: true, pi: true, catpi: true, metal: true, water: true, halogen: true, hyd: true, cont: true, cho: true};
   try { Object.assign(d, JSON.parse(localStorage.getItem(FT_KEY) || '{}')); } catch (e) {} return d; })();
 var focusR = (() => { try { const v = +localStorage.getItem('pdv_focus_r'); return v >= 3 && v <= 6 ? v : 5; } catch (e) { return 5; } })();
 let focusScope = (() => { try { return localStorage.getItem('pdv_focus_scope') || 'all'; } catch (e) { return 'all'; } })();
@@ -16108,7 +16140,7 @@ $('#qPng').addEventListener('pointerenter', () => {
 const FR_KIND = {cartoon: 'cartoon', backbone: 'cartoon', tube: 'cartoon', ribbon: 'cartoon', rope: 'cartoon', trace: 'cartoon', base: 'cartoon',
   licorice: 'stick', 'ball+stick': 'stick', line: 'stick', hyperball: 'stick', spacefill: 'sphere', surface: 'surface'};
 const FR_ITCOL = {hb: ['黄', 'yellow'], salt: ['マゼンタ', 'magenta'], pi: ['緑', 'green'], catpi: ['オレンジ', 'orange'], metal: ['紫', 'purple'],
-  water: ['水色', 'light blue'], halogen: ['青緑', 'aquamarine'], hyd: ['灰色', 'grey'], cont: ['青', 'blue']};
+  water: ['水色', 'light blue'], halogen: ['青緑', 'aquamarine'], hyd: ['灰色', 'grey'], cont: ['青', 'blue'], cho: ['淡い黄（細い線）', 'pale yellow (thin)']};
 const FR_COL_JA = {red: '赤', orange: 'オレンジ', yellow: '黄', olive: 'オリーブ', green: '緑', cyan: 'シアン', blue: '青', purple: '紫', magenta: 'マゼンタ',
   pink: 'ピンク', brown: '茶', white: '白', black: '黒', grey: '灰色'};
 // a plain colour word for a hex colour (the legend wants "green", not "#33ff33")
@@ -16510,11 +16542,11 @@ $('#figInfoBtn').onclick = async () => {
 let txtSrc = 'fig', txtDoc = 'leg', txtLang = 'en';
 try { txtLang = localStorage.getItem('shikamol_txtLang') || 'en'; txtDoc = localStorage.getItem('shikamol_txtDoc') || 'leg'; } catch (e) {}
 const TX_EN = {cov: 'covalent bonds', salt: 'salt bridges', hb: 'hydrogen bonds', water: 'water-mediated hydrogen bonds', metal: 'metal coordination', pi: 'π-stacking',
-  catpi: 'cation–π interactions', halogen: 'halogen bonds', hyd: 'hydrophobic contacts'};
+  catpi: 'cation–π interactions', halogen: 'halogen bonds', hyd: 'hydrophobic contacts', cho: 'weak C–H···O hydrogen bonds'};
 const TX_EN1 = {cov: 'a covalent bond', salt: 'a salt bridge', hb: 'a hydrogen bond', water: 'a water-mediated hydrogen bond', metal: 'metal coordination', pi: 'π-stacking',
-  catpi: 'a cation–π interaction', halogen: 'a halogen bond', hyd: 'hydrophobic contacts'};
-const TX_JA = {cov: '共有結合', salt: '塩橋', hb: '水素結合', water: '水を介した水素結合', metal: '金属配位', pi: 'πスタッキング', catpi: 'カチオン–π 相互作用', halogen: 'ハロゲン結合', hyd: '疎水性相互作用'};
-const TX_ORDER = ['cov', 'salt', 'hb', 'water', 'metal', 'pi', 'catpi', 'halogen', 'hyd'];
+  catpi: 'a cation–π interaction', halogen: 'a halogen bond', hyd: 'hydrophobic contacts', cho: 'a weak C–H···O hydrogen bond'};
+const TX_JA = {cov: '共有結合', salt: '塩橋', hb: '水素結合', water: '水を介した水素結合', metal: '金属配位', pi: 'πスタッキング', catpi: 'カチオン–π 相互作用', halogen: 'ハロゲン結合', hyd: '疎水性相互作用', cho: '弱い水素結合（C–H···O）'};
+const TX_ORDER = ['cov', 'salt', 'hb', 'cho', 'water', 'metal', 'pi', 'catpi', 'halogen', 'hyd'];
 const TX_SALT = {molstar: ['電荷をもつ原子間 < 5.0 Å（Mol*）', 'charged atoms < 5.0 Å apart (as in Mol*)'],
   bt: ['電荷をもつ N–O < 4.0 Å（Barlow & Thornton 1983）', 'charged N–O < 4.0 Å (Barlow & Thornton, 1983)'],
   kn: ['電荷中心 ≤ 4.0 Å かつ N–O ≤ 4.0 Å（Kumar & Nussinov 2002）', 'charge centres ≤ 4.0 Å and N–O ≤ 4.0 Å (Kumar & Nussinov, 2002)'],
@@ -16523,6 +16555,7 @@ const TX_REFS = {
   plip: 'Salentin S, Schreiber S, Haupt VJ, Adasme MF, Schroeder M (2015) PLIP: fully automated protein–ligand interaction profiler. Nucleic Acids Res 43:W443–W447. doi:10.1093/nar/gkv315',
   sr: 'Shrake A, Rupley JA (1973) Environment and exposure to solvent of protein atoms. Lysozyme and insulin. J Mol Biol 79:351–371. doi:10.1016/0022-2836(73)90011-9',
   hbplus: 'McDonald IK, Thornton JM (1994) Satisfying hydrogen bonding potential in proteins. J Mol Biol 238:777–793. PMID:8182748',
+  cho: 'Derewenda ZS, Lee L, Derewenda U (1995) The occurrence of C–H···O hydrogen bonds in proteins. J Mol Biol 252:248–262. doi:10.1006/jmbi.1995.0492',
   cov: 'Cordero B, Gómez V, Platero-Prats AE, Revés M, Echeverría J, Cremades E, Barragán F, Alvarez S (2008) Covalent radii revisited. Dalton Trans 2008:2832–2838. doi:10.1039/b801115j',
   ngl: 'Rose AS, Bradley AR, Valasatava Y, Duarte JM, Prlić A, Rose PW (2018) NGL viewer: web-based molecular graphics for large complexes. Bioinformatics 34:3755–3758. doi:10.1093/bioinformatics/bty419'};
 // every condition the analysis applies, angles and offsets too: a Methods text with the distances alone reads looser than it was
@@ -16536,6 +16569,7 @@ function txCrit(c, t, en) {
     case 'pi': return num(c.pi) && X(`環の重心間 ≤ ${num(c.pi)} Å、ずれ < 2.0 Å、環の面の角度 < 30°（平行）または 60–90°（T字）`, `ring centroids ≤ ${num(c.pi)} Å, offset < 2.0 Å, angle between the ring planes < 30° (parallel) or 60–90° (T-shaped)`);
     case 'catpi': return num(c.catpi) && X(`正電荷中心–環の重心 ≤ ${num(c.catpi)} Å、ずれ < 2.0 Å`, `cation–ring centroid ≤ ${num(c.catpi)} Å, offset < 2.0 Å`);
     case 'halogen': return num(c.hal) && X(`ハロゲン–受容体 ≤ ${num(c.hal)} Å、C–X···A 165 ± 30°、X···A–Y 120 ± 30°`, `halogen–acceptor ≤ ${num(c.hal)} Å, C–X···A 165 ± 30° and X···A–Y 120 ± 30°`);
+    case 'cho': return num(c.cho) && X(`H···O ≤ ${num(c.cho)} Å、C···O ≤ ${CHO.CO} Å、C–H···O ≥ ${CHO.ANG}°（水素の位置は炭素に結合した重原子から推定；Derewenda ら 1995）${c.acc ? '、受容体側の角度 ≥ 90°' : ''}`, `H···O ≤ ${num(c.cho)} Å, C···O ≤ ${CHO.CO} Å, C–H···O ≥ ${CHO.ANG}° (hydrogens placed from the heavy atoms bonded to the carbon; Derewenda et al., 1995)${c.acc ? ', acceptor-side angle ≥ 90°' : ''}`);
     case 'hyd': return num(c.hyd) && X(`炭素どうし ≤ ${num(c.hyd)} Å`, `carbon–carbon ≤ ${num(c.hyd)} Å`);
     case 'cov': return X(`共有結合半径（Cordero ら 2008）の和 + ${COV_SLACK} Å 以内（相互作用には数えない）`, `within the sum of the covalent radii (Cordero et al., 2008) + ${COV_SLACK} Å (not counted as interactions)`);
   }
@@ -16617,7 +16651,7 @@ function anaText(e, en) {
       + (a.iface != null ? '埋没表面積は Shrake–Rupley 法（プローブ半径 1.4 Å；Shrake & Rupley, 1973）で求め、界面面積はその合計の 1/2 とした。' : ''),
     `Interactions were identified with ShikaMol (https://strb-sho7.github.io/shikamol/) using criteria adapted from PLIP (Salentin et al., 2015)${crit.length ? ': ' + crit.map(([t, c]) => `${TX_EN[t]}, ${c}`).join('; ') : ''}. Contacts were defined as heavy atoms within ${cut} Å.`
       + (a.iface != null ? ' Buried surface area was calculated by the Shrake–Rupley method (probe radius 1.4 Å; Shrake & Rupley, 1973), and the interface area was taken as half of the total buried surface area.' : ''));
-  return {legend, results: results.join(en ? ' ' : ''), methods, refs: [TX_REFS.plip].concat(types.includes('cov') ? [TX_REFS.cov] : [], (d.crit || {}).acc && types.includes('hb') ? [TX_REFS.hbplus] : [], a.iface != null ? [TX_REFS.sr] : [])};
+  return {legend, results: results.join(en ? ' ' : ''), methods, refs: [TX_REFS.plip].concat(types.includes('cov') ? [TX_REFS.cov] : [], (d.crit || {}).acc && types.includes('hb') ? [TX_REFS.hbplus] : [], types.includes('cho') ? [TX_REFS.cho] : [], a.iface != null ? [TX_REFS.sr] : [])};
 }
 // the figure on screen: the legend read from the picture, the interactions and measurements drawn in it, and Methods
 function figTexts(en = true) {
@@ -16630,7 +16664,7 @@ function figTexts(en = true) {
       'Figures were prepared with ShikaMol (https://strb-sho7.github.io/shikamol/), which renders with NGL Viewer (Rose et al., 2018, Bioinformatics 34:3755-3758).')
     + (lines.length ? X(`相互作用は PLIP（Salentin et al., 2015）に準じた基準で判定した${crit.length ? '（' + crit.map(([t, c]) => `${TX_JA[t]}：${c}`).join('、') + '）' : ''}。`,
       ` Interactions were identified using criteria adapted from PLIP (Salentin et al., 2015)${crit.length ? ': ' + crit.map(([t, c]) => `${TX_EN[t]}, ${c}`).join('; ') : ''}.`) : '');
-  return {legend: figLegend(en, F), results: figResults(F, en), methods, refs: [TX_REFS.ngl].concat(lines.length ? [TX_REFS.plip] : [], HBSET.acc && crit.some(x => x[0] === 'hb') ? [TX_REFS.hbplus] : [])};
+  return {legend: figLegend(en, F), results: figResults(F, en), methods, refs: [TX_REFS.ngl].concat(lines.length ? [TX_REFS.plip] : [], HBSET.acc && crit.some(x => x[0] === 'hb') ? [TX_REFS.hbplus] : [], crit.some(x => x[0] === 'cho') ? [TX_REFS.cho] : [])};
 }
 let txtKey = '', txtGen = '', txtViewT = 0;
 function txtRender(force) {
@@ -18331,7 +18365,7 @@ function mutAnalyse(st, r) {
       const b = p.rb, who = mutPartnerName(b, r.ch);
       if (b.ch !== r.ch || b.kind !== 'prot') info.contacts.add(b.kind === 'nuc' ? `Chain ${b.ch}（核酸）` : b.kind === 'lig' ? `${b.rn}（リガンド・イオン）` : `Chain ${b.ch}`);
       for (const it of p.items) {
-        if (it.t === 'hyd' || it.t === 'cont') continue;
+        if (it.t === 'hyd' || it.t === 'cont' || it.t === 'cho') continue;     // weak contacts: not what a mutation is judged by
         const sc = !(it.a && it.a.an && (PROT_BB.has(it.a.an) || it.a.an === 'CA'));
         info.ix.push({t: it.t, who, sc, sub: it.sub || '', d: it.d, pch: b.kind === 'prot' ? (AA_CHG[ONE[b.rn]] || 0) : b.kind === 'nuc' ? -1 : 0});
       }
