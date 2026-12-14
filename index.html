@@ -19084,7 +19084,16 @@ function ctxAct(e) {
     const c = {x: 0, y: 0, z: 0}; list.forEach(f => { c.x += f.x / list.length; c.y += f.y / list.length; c.z += f.z / list.length; });
     return stage.animationControls.move(new NGL.Vector3(c.x, c.y, c.z), 400);
   }
-  if (a === 'zoom') return comp.autoView(ctxSele(list), 600);
+  if (a === 'zoom') {
+    // a residue that is not selected yet (e.g. from the sequence strip) is selected first, as a click on it would be,
+    // so the sticks, interactions and labels come with the zoom; then the view goes in closer than the click's own zoom
+    if (!T.sel && list.length) {
+      applySelection(list);
+      if (list.length === 1) revealStructureSelection(list[0], T.ri);
+      try { stage.animationControls.clear(); } catch (e) {}
+    }
+    return comp.autoView(ctxSele(list), 600);
+  }
   if (a === 'around') return applySelection(aroundList(S, list));
   if (a === 'select') {
     applySelection(list);
