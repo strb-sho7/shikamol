@@ -104,6 +104,16 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 #pinBar.on{display:flex}
 #pinBar button{font-size:11px;padding:1px 8px}
 #vnote button{font-size:11px;padding:0 5px;background:none;border:none;color:#ff9a9a;cursor:pointer}
+#vbook{position:absolute;left:10px;top:44px;z-index:4;display:none;max-width:min(440px,60%);font-size:12px;color:#e8e8e8;background:#000b;padding:6px 10px;border-radius:6px;line-height:1.45}
+#vbook .bk-s{display:flex;justify-content:space-between;gap:16px;font-weight:700;margin:2px 0}
+#vbook .bk-c{display:flex;align-items:center;gap:6px}
+#vbook .bk-c i{display:inline-block;width:90px;height:9px;border-radius:2px;border:1px solid #fff3}
+#vbook .bk-b{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+#vbook .bk-b button{font-size:11px;padding:1px 7px}
+#vbook .bk-b button.on{border-color:#5b8cff;color:#9cc0ff}
+#vbook .bk-x{position:absolute;right:4px;top:2px;background:none;border:none;color:#aaa;cursor:pointer;font-size:12px;padding:0 3px}
+#ifList .ifbookrow{display:flex;align-items:center;gap:8px;margin:4px 0 6px;flex-wrap:wrap}
+#ifList .ifbookrow .small{flex:1;min-width:180px}
 #measList .mrow{cursor:pointer}
 #measList .mrow:hover{background:#ffffff12}
 #measList .mrow span{flex:1}
@@ -1278,6 +1288,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
     <div id="lblLayer"><svg id="lblLines"></svg></div>
     <div id="chainLegend"></div>
     <div id="vnote"></div>
+    <div id="vbook" data-notr></div>
     <div id="pinBar"><span>🔒 画面固定中：背景のダブルクリックでこの場所に戻ります</span><button id="pinOff" title="画面固定を終えます（固定した表示は消えます）">解除</button></div>
     <div id="boxLayer"><svg id="boxPath"><polygon/></svg></div>
     <div id="vtools"><div class="vrow"><span class="vgrp"><button id="qPng" title="PNG を書き出します。大きさと解像度は「表示・出力」タブの「④ 画像の書き出し」の設定に従います（初期値は幅 85 mm・600 dpi・縦横比は画面と同じ）">⬇ PNG</button><button id="qPngSet" class="gear" title="画像の設定を開く（「表示・出力」タブ ④：幅・解像度・縦横比・透過背景）" aria-label="画像の設定を開く">⚙</button></span><span class="vgrp"><button id="qSes" title="今の表示をセッション（.json）に保存します。あとで開くと続きから作業できます">⬇ セッション</button><button id="qSesSet" class="gear" title="保存と共有を開く（「表示・出力」タブ ⑤：PyMOL への書き出し・リンクで共有）" aria-label="保存と共有を開く">⚙</button></span><button id="vMenu" aria-expanded="true" title="ボタンを出す／しまう（押すたびに切り替え。使っている最中のボタンはしまっても残ります）" aria-label="ボタンを出す／しまう">☰</button></div><div class="vrow"><button id="undoBtn" disabled title="1つ前の表示に戻す（Ctrl／⌘＋Z）">↶ 戻す</button><button id="redoBtn" disabled title="戻した操作をやり直す（Ctrl／⌘＋Shift＋Z）">↷</button><button id="boxBtn" title="オンの間は、分子表示画面上をドラッグしてなぞって囲んだ残基をまとめて選択します（Alt／Option を押しながらドラッグでも同じ）。Ctrl／⌘／Shift を押しながら、または「＋ 追加選択」がオンのときは選択に追加します">✎ 範囲選択</button></div><div class="vrow"><select id="measKind" style="display:none" title="測るもの"><option value="2">距離（2原子）</option><option value="3">角度（3原子）</option><option value="4">二面角（4原子）</option></select><button id="measBtn" title="オンの間は、タップ（クリック）した原子どうしの距離・角度・二面角を測ります（Esc でオフ）">📏 測定</button><button id="fullBtn" title="分子表示画面だけを画面いっぱいに表示します（F キー。もう一度押すか Esc で戻る）">⛶ 全画面</button></div><div class="vrow"><button id="sceneBtn" title="今の表示（視点・色・表示形式・選択・ラベル）に名前を付けてシーンとして残します。結果パネルの「シーン」タブから切り替えられます">🎬 シーンを追加</button></div><div class="vrow"><div id="turnPad" title="矢印の向きに、真ん中の角度だけ分子を回します（真ん中を押すと 30°・45°・90°・180° を切り替え）"><button data-t="u" title="上へ回す">▲</button><button data-t="l" title="左へ回す">◀</button><button id="turnDeg" title="回す角度（押すたびに 30° → 45° → 90° → 180°）">90°</button><button data-t="r" title="右へ回す">▶</button><button data-t="d" title="下へ回す">▼</button></div></div><div class="vrow"><span class="vgrp"><button id="spinBtn" title="分子を回し続けます。もう一度押すと止まります">⟳ 回転</button><button id="spinSet" class="gear" title="回転の速さを開く（「表示・出力」タブ ①）" aria-label="回転の速さを開く">⚙</button></span></div><div id="measPanel"></div></div>
@@ -1869,7 +1880,9 @@ const EXACT = new Map(Object.entries({
   '核酸を選ぶと DNA・RNA の模式図に、リガンドを選ぶとその化学構造のまわりに残基を並べた図になります': 'Nucleic acids give a schematic of the DNA or RNA; a ligand gives its chemical structure with the residues around it',
   'どの種類の相互作用でもない残基も、この距離以内なら「その他の接触」として載せます': 'Residues with no typed interaction are listed as "other contacts" when within this distance',
   'ShikaPlot で図にする': 'Draw in ShikaPlot',
-  '📖 オープンブック': '📖 Open book',
+  '界面を開いて見る（オープンブック）': 'Open the interface (open book)',
+  '両側の界面をこちらに向けて左右に並べ、埋もれる所を橙で塗った図を、新しい構造として作ります': 'Makes a new structure with the two interfaces side by side facing you, the buried parts in orange',
+  '元の構造が見つかりません（閉じられたようです）': 'The original structure is not open any more',
   'オープンブック': 'open book',
   '両側の界面を本のように開いて並べ、表面を残基ごとの埋没表面積（白→橙）で塗った新しい構造を作ります（元の構造は隠します）': 'Makes a new structure with the two sides opened like a book, each interface facing you, the surface coloured by the buried area of each residue (white → orange); the original structure is hidden',
   '埋没表面積（白→橙）': 'Buried area (white → orange)',
@@ -2197,6 +2210,7 @@ const P = (re, f) => [re, f];
 const SUP_EN = {'配列アライメント': 'sequence alignment', '構造ベース': 'structure-based', '残基番号': 'residue numbers', '自動': 'auto'};
 const coefFilesEn = A => { const a = A.toLowerCase(); return `on the RCSB PDB page of ${A} open "Download Files", download "Validation 2fo-fc coefficients" and "Validation fo-fc coefficients" (${a}_validation_2fo-fc_map_coef.cif.gz and ${a}_validation_fo-fc_map_coef.cif.gz), and drag and drop both onto the page (or choose both at once with "From MTZ or map coefficients (2Fo-Fc + Fo-Fc)…" in the Density tab)`; };
 const PATTERNS = [
+  P(/^元の構造「(.+)」に戻りました（オープンブックは隠しました。構造の一覧のチェックでまた表示できます）$/, (m, n) => `Back to “${n}” (the open book is hidden; tick it in the structure list to show it again)`),
   P(/^マップは (.+) の原子から ([\d.]+) Å 以内だけ描いています$/, (m, a, r) => `Maps drawn only within ${r} Å of the atoms of ${a}`),
   P(/^マップを (.+) の周り ([\d.]+) Å だけにしました.*$/, (m, a, r) => `Maps cut to ${r} Å around ${a} ("Stop carving" to undo)`),
   P(/^(.+) のカートゥーンの透明度を全体の設定に戻しました$/, (m, n) => `${n}: cartoon transparency follows the overall setting again`),
@@ -3034,8 +3048,47 @@ function vnoteUpdate() {
   const el = $('#vnote'), S = structs[active], L = S && !S.noteOff && S.notes || [];
   el.innerHTML = L.map(n => `<div><span title="${esc((n.d ? n.d + '\n' : '') + tr('押すと結果パネルの「構造の注意」に、場所と影響を出します'))}">${esc(n.t)}</span><button data-k="x" title="この注意を閉じる">✕</button></div>`).join('');
   el.style.display = L.length && !EMBED ? 'block' : 'none';
+  try { bookGuide(); } catch (e) {}
   try { bottomUpdate(); } catch (e) {}
 }
+/* ---------- guide over an open book ----------
+   While the active structure is an open book, a box under the red notes says which side is which, what the colours
+   mean (the buried-area scale of this structure), and offers: the face-on view again, the colour bar in the figure
+   (the chain legend shows it for this colouring), and the way back to the structure it was made from, which the open
+   book hid. Not drawn into exported images; the legend is. Written in both languages here (data-notr). */
+const bookSide = (bk, k, en) => k === 'b' && bk.b === '*' ? (en ? `all but ${bk.a}` : `${bk.a}以外すべて`) : bk[k];
+function bookGuide() {
+  const el = $('#vbook'), S = structs[active], bk = S && S.book;
+  if (!bk || S.bookOff || S.visible === false || !S.comp || EMBED) { el.style.display = 'none'; return; }
+  const en = LANG === 'en', A = esc(bookSide(bk, 'a', en)), B = esc(bookSide(bk, 'b', en));
+  const [, hi] = bfacRange(S.comp.structure), bsa = (S.comp.structure.__cmode || '') === 'bsa';
+  el.innerHTML = `<button class="bk-x" data-k="x" title="${en ? 'Close this guide' : 'この案内を閉じる'}">✕</button>`
+    + `<div>${en ? `Open book of the interface ${A} ⇄ ${B}` : `オープンブック：${A} ⇄ ${B} の界面を開いた図`}</div>`
+    + `<div class="bk-s"><span>◀ ${en ? 'left' : '左'}：${A}</span><span>${en ? 'right' : '右'}：${B} ▶</span></div>`
+    + (bsa ? `<div class="bk-c">${en ? 'Buried area' : '埋没表面積'} <span>0</span><i style="background:${bandRamp(BSA_RAMP)}"></i><span>${Math.round(hi)} Å²</span></div>`
+      : `<div class="small">${en ? 'The colouring was changed: choose "Buried area" again to see it' : '色分けが変わっています。埋没表面積に戻すには「この構造の色」で「埋没表面積」を選びます'}</div>`)
+    + `<div class="bk-b"><button data-k="face" title="${en ? 'Turn the view back so both faces look at you' : '両側の面がこちらを向く向きに戻します'}">${en ? 'Face on' : '正面に戻す'}</button>`
+    + `<button data-k="leg" class="${legend.on ? 'on' : ''}" title="${en ? 'Show the colour bar of the buried area in the molecule window; it goes into exported images' : '埋没表面積の色の凡例を分子表示画面に出します。書き出す画像にも入ります'}">${en ? 'Colour bar in the figure' : '凡例を図に入れる'}</button>`
+    + `<button data-k="back" title="${en ? 'Hide the open book and show the structure it was made from' : 'オープンブックを隠し、元の構造を表示して編集対象にします'}">${en ? 'Back to the original structure' : '元の構造に戻る'}</button></div>`;
+  el.style.display = 'block';
+  const vn = $('#vnote');   // below the red notes when there are any
+  el.style.top = (vn.style.display === 'block' ? vn.offsetTop + vn.offsetHeight + 6 : 44) + 'px';
+}
+$('#vbook').addEventListener('click', e => {
+  const k = e.target.closest('button')?.dataset.k, S = structs[active]; if (!k || !S || !S.book) return;
+  if (k === 'x') { S.bookOff = true; return bookGuide(); }
+  if (k === 'face') { stage.viewerControls.orient(new NGL.Matrix4().makeRotationY(Math.PI)); comp.autoView(0); return; }
+  if (k === 'leg') { legend.on = !legend.on; legSyncUI(); legRender(); return bookGuide(); }
+  if (k === 'back') {
+    const i = structs.findIndex(x => x.sid === S.book.src), j = i >= 0 ? i : structs.findIndex(x => x !== S && x.name === S.book.srcName);
+    if (j < 0) return status('元の構造が見つかりません（閉じられたようです）', true);
+    const book = structs.indexOf(S);
+    setStructVisible(j, true); activate(j); setStructVisible(book, false);
+    renderAllPanels();
+    try { comp.autoView(300); } catch (er) {}
+    status(`元の構造「${structs[j].name}」に戻りました（オープンブックは隠しました。構造の一覧のチェックでまた表示できます）`);
+  }
+});
 /* ---------- structure notes (results panel tab "構造の注意") ----------
    The red lines over the molecule window only name a problem; this tab says where it is (rows that select the residues),
    what it means and what it changes in ShikaMol, for every loaded structure. Written in both languages here (data-notr). */
@@ -3688,6 +3741,7 @@ function setStructVisible(i, on) {
   renderSeq();
   spotRefresh();
   renderSup();     // the superposition lists mark hidden structures; the checkbox alone does not redraw them
+  try { bookGuide(); } catch (e) {}
 }
 let stOpen = false;  // is the colour/style panel open under the active structure? (only the ▸/▾ button opens it)
 const entryLinks = id => {
@@ -7049,6 +7103,7 @@ function applyChainColor(targets, color) {
   refreshChainColored(); drawSym(); renderSeq(); renderChains();
 }
 function renderChains() {
+  try { bookGuide(); } catch (e) {}   // the guide's colour bar follows the colouring
   cpSoon();
   hideRowActions();
   clearHL();
@@ -8596,6 +8651,7 @@ async function openBook(e) {
     const src = e.st, si = structs.indexOf(src);
     const S = await loadStructure(file, {ext: 'cif', name}, {type: 'file', file, name: file.name, ext: 'cif', gz: false}, '');
     if (!S) return;
+    S.book = {a: e.chA, b: e.chB, src: src.sid, srcName: src.name};   // for the guide over the molecule window
     // surfaces coloured by buried area over a faint cartoon; the source structure is hidden (the eye on its row shows it again)
     comp.structure.__cmode = 'bsa'; comp.structure.__plddt = false;
     $('#surfColor').value = 'cart'; renderSurfLegend();   // the surface follows the colouring, i.e. the buried areas
@@ -8653,7 +8709,7 @@ function ifcBody(e, C) {
   const all = e.pairs.flatMap(p => p.items), nbb = all.filter(isBBBB).length, nOn = rows.filter(x => x.on).length;
   const nCov = cnt.cov || 0, covNote = nCov ? `<span class="sechint" title="共有結合は相互作用に数えず、別に示します（ShikaPlot では実線の結合として描きます）">共有結合 ${nCov} は別</span>` : '';
   const head = `<div class="fh"><b>相互作用 ${rows.length - nCov} 件</b><span>（表示 ${nOn - nCov}）</span>${covNote}<span class="sechint">残基の組 ${shown.length}（関与する残基 ${nRes}）</span>
-<button data-k="ifplot" class="pri" title="この結果をそのまま ShikaPlot で図にします">ShikaPlot で図にする</button><button data-k="ifbook" title="両側の界面を本のように開いて並べ、表面を残基ごとの埋没表面積（白→橙）で塗った新しい構造を作ります（元の構造は隠します）"${e.bsa ? '' : ' disabled'}>📖 オープンブック</button><button data-k="ifcopy" title="この結果の表をコピー（TSV）">コピー</button><button data-k="ifopts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button></div>
+<button data-k="ifplot" class="pri" title="この結果をそのまま ShikaPlot で図にします">ShikaPlot で図にする</button><button data-k="ifcopy" title="この結果の表をコピー（TSV）">コピー</button><button data-k="ifopts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button></div>
     <details class="fdet ifsub" data-sub="flt"${e.ui.flt !== false ? ' open' : ''}><summary>種類で絞り込む</summary><div class="ft">${order.filter(t => t !== 'cov').map(t => `<label><input type="checkbox" data-t="${t}" ${ifOn[t] ? 'checked' : ''}><span class="sw" style="background:${IT[t].c}"></span>${IT[t].n} ${cnt[t]}</label>`).join('')}<span class="fsep"></span><label title="タンパク質の主鎖原子（N・CA・C・O）どうし"><input type="checkbox" data-c="bb" ${ifCat.bb ? 'checked' : ''}>主鎖どうし ${nbb}</label>
       <label title="側鎖・核酸・リガンド・水・金属が関わるもの（主鎖とDNAリン酸の水素結合なども含む）"><input type="checkbox" data-c="other" ${ifCat.other ? 'checked' : ''}>それ以外 ${all.length - nbb}</label>
       <button data-k="ifall">全表示</button><button data-k="ifnone">全非表示</button></div></details>`;
@@ -8663,7 +8719,9 @@ function ifcBody(e, C) {
   const hint = !e.sel && (e.groups ? ifcChainsOf(e).some(isNuc) : isNuc(e.chA) || isNuc(e.chB))
     ? '<div class="small ifhint">核酸を含みますが、対象も相手も核酸だけではないので、ShikaPlot では2列の図になります。核酸の模式図にするには、対象か相手を核酸の Chain（または「核酸」）だけにして解析してください</div>' : '';
   const sn = ifcSymNote(e), symHtml = sn ? `<div class="small ifhint">対称分子：${esc(sn)}${e.sym2 ? `。2 回軸の関係なので、同じ残基の組が向きを変えて 2 回出ます（どちらも実在する接触です）　<label title="論文の表などで、組の種類を 1 回ずつ並べたいときに"><input type="checkbox" data-fold="1"${e.ui.fold2 ? ' checked' : ''}> 1 回だけ表示</label>` : ''}</div>` : '';
-  return hint + symHtml + bsaHtml + `<details class="ifsub" data-sub="ix"${e.ui.ix ? ' open' : ''}><summary><b>相互作用の詳細</b></summary><div class="ifix">${head}${table}</div></details>`;
+  // the open book has its own row at the top of the result: in the header of the folded interaction details it was not found
+  const bookHtml = B ? `<div class="ifbookrow"><button data-k="ifbook" title="両側の界面を本のように開いて並べ、表面を残基ごとの埋没表面積（白→橙）で塗った新しい構造を作ります（元の構造は隠します）">界面を開いて見る（オープンブック）</button><span class="small">両側の界面をこちらに向けて左右に並べ、埋もれる所を橙で塗った図を、新しい構造として作ります</span></div>` : '';
+  return hint + symHtml + bookHtml + bsaHtml + `<details class="ifsub" data-sub="ix"${e.ui.ix ? ' open' : ''}><summary><b>相互作用の詳細</b></summary><div class="ifix">${head}${table}</div></details>`;
 }
 function renderIfc() {
   const listEl = $('#ifList');
@@ -10861,7 +10919,7 @@ async function structToJSON(st) {
     name: st.name, defaultName: st.defaultName || st.name, aliases: st.aliases, pdbId: st.pdbId, visible: st.visible, structure, ssMode: st.ssMode, hMode: hModeOf(st.comp.structure), xf: st.xf, symBuilt: st.symBuilt || null, symFromName: st.symFromName || null,
     chains: st.chains.map(c => ({name: c.name, color: c.color, type: c.type, surf: !!c.surf, visible: c.visible, desc: c.desc})),
     het: {lig: u.lig, ion: u.ion, wat: u.wat, ligColor: u.ligColor},
-    surface: surfaceToJSON(u), prevColors: st.prevColors || null,
+    surface: surfaceToJSON(u), prevColors: st.prevColors || null, book: st.book ? {a: st.book.a, b: st.book.b, srcName: st.book.srcName} : null,
     apbs: st.apbs ? {name: st.apbs.name, data: st.apbs.file.size <= MAX_EMBED ? await fileToDataURL(st.apbs.file) : null} : null,
     extras: st.extras.map(extraToJSON),
     ifc: {on: {...u.ifOn}, labels: u.ifLabels, dist: u.ifDist, show: u.ifShow, ...(st.ifRanges && st.ifRanges.length ? {ranges: st.ifRanges} : {}), ...(st.ifLigs && st.ifLigs.length ? {ligs: st.ifLigs} : {})},
@@ -11120,6 +11178,7 @@ async function restoreStruct(j, prepared) {
   if (j.symBuilt) { S.symBuilt = j.symBuilt; S.symFromName = j.symFromName || ''; }
   if (j.surface) writeSurfaceUI(j.surface, 1);
   if (j.prevColors) S.prevColors = j.prevColors;
+  if (j.book && j.book.a) S.book = {a: String(j.book.a), b: String(j.book.b || ''), src: -1, srcName: String(j.book.srcName || '')};
   if (j.cons) { S.cons = j.cons; consRebuild(S); renderCons(); }
   if (j.plddt !== undefined && !!j.plddt !== !!S.comp.structure.__plddt) setPlddt(!!j.plddt, true);
   // sessions from before each structure had its own colouring leave the one of the whole session (given at loading)
@@ -16852,7 +16911,7 @@ function legList() {
   });
 }
 function legSyncUI() { $('#legOn').checked = legend.on; $('#legMove').checked = legend.move; $('#legSize').value = String(legend.size); }
-$('#legOn').onchange = e => { legend.on = e.target.checked; legRender();
+$('#legOn').onchange = e => { legend.on = e.target.checked; legRender(); try { bookGuide(); } catch (er) {}
   if (legend.on && !legItems(false).length) status('凡例に出す Chain がありません（構造を開くか、表示する Chain にチェックを入れてください）', true); };
 $('#legMove').onchange = e => { legend.move = e.target.checked; if (legend.move && !legend.on) { legend.on = true; legSyncUI(); } legRender();
   if (legend.move) status('凡例をドラッグして好きな場所に動かせます（終わったら「ドラッグで動かす」をオフにすると、分子の操作のじゃまになりません）'); };
