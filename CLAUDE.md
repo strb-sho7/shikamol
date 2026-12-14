@@ -156,6 +156,7 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
 - **Overlays.**
   - Scale bar: `scaleFrame`, `scaleSnapshot`, `scaleDraw`.
   - Chain legend: `legend`, `legItems`, `legRender`, `legSnapshot`, `legDraw`.
+  - Surface legend (`#surfLeg`, switch `#slegRow` under the surface colour in `#surfSec`): `sleg` {on, move, size, pos}, `surfSpec` (elec | apbs | hydro | charge | cons, active structure, only while a surface is shown), `slegRender` (called from `legRender`), `slegPlace` (default bottom right, lifted above the scale bar; `layoutBottom` calls it), `slegSnapshot` → `legDraw` (`sbLift`); `cbarHTML` and `legDragOn` are shared with the chain legend, which no longer shows surface colourings. Saved as `g.sleg` (undo, scenes) and `view.sleg` (sessions).
   - Measurement texts: `ovlSnapshot`.
   - `layoutBottom()` places the status line between the deer and the scale bar.
 - **Export.**
