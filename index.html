@@ -970,7 +970,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
       水素結合: 供与体–受容体 2.2 Å〜上で選んだ上限（初期値 3.5 Å。PLIP の既定は 4.1 Å）。供与体・受容体は残基と原子名から判定。角度は PLIP と同じ D–H···A ≥ 100°。水素の位置は、供与体の隣の重原子の配置から決めています（2個なら sp2 の固定位置、1個なら結合のまわりで最も良い向き）。Lys の NZ は −NH3⁺ として供与体のみ扱います。<br>
       受容体側の角度（上のチェックがオンのとき）: 供与体···受容体–受容体に結合した原子 の角度が、どの結合についても 90° 以上（HBPLUS の D···A–AA ≥ 90° と同じ）。<br>
       水を介した水素結合: 水の酸素と両側の極性原子が 2.5 Å〜水素結合の上限（PLIP は 4.1 Å）、極性原子–水–極性原子の角度 71–140°（PLIPの ω 角の近似）。<br>
-      塩橋: 上の「判定条件」で選んだ方法。電荷をもつ基どうしの水素結合は塩橋と同じ相互作用なので、「塩橋（水素結合あり）」として1回だけ数え、水素結合の本数には入れません（判定条件で切り替え可）。電荷をもつ原子は、正が Arg（NE・NH1・NH2）・Lys（NZ）・His（ND1・NE2）、負が Asp（OD1・OD2）・Glu（OE1・OE2）と核酸のリン酸の O（OP1・OP2）。電荷中心はそれらの重心（核酸はリン）。His は常に正電荷として扱います。<br>
+      塩橋: 上の「判定条件」で選んだ方法。電荷をもつ基どうしの水素結合は塩橋と同じ相互作用なので、「塩橋（水素結合あり）」として1回だけ数え、水素結合の本数には入れません（判定条件で切り替え可）。水素結合のない塩橋（離れているか向きが合わない組）は「静電的引力（水素結合なし）」と呼びます（Donald et al., 2011 の定義では、塩橋は水素結合距離で接する組）。電荷をもつ原子は、正が Arg（NE・NH1・NH2）・Lys（NZ）・His（ND1・NE2）、負が Asp（OD1・OD2）・Glu（OE1・OE2）と核酸のリン酸の O（OP1・OP2）。電荷中心はそれらの重心（核酸はリン）。His は常に正電荷として扱います。<br>
       πスタッキング: 芳香環の重心間 ≤ 上で選んだ値、ずれ &lt; 2.0 Å。平行（面の角度 &lt; 30°）またはT字（60–90°）。<br>
       カチオン-π: 正電荷中心と芳香環重心 &lt; 上で選んだ値、ずれ &lt; 2.0 Å。<br>
       弱い水素結合（C–H···O）: 水素をもつ炭素と相手の酸素で、推定した水素と酸素 ≤ 上で選んだ値（初期値 2.7 Å）、C···O ≤ 3.7 Å、C–H···O ≥ 120°。受容体側の角度は水素結合と同じ。水素の位置は炭素に結合した重原子から推定し、メチル基は酸素に向く向きを取ります（Derewenda ら 1995 を参考）。分子表示画面では細い線で描きます。変異の解析には使いません。<br>
@@ -2165,13 +2165,13 @@ const EXACT = new Map(Object.entries({
   'CH–π・S–π と、かっこ書きの細かい種類（疎水性の行に付く目安で、本数の数え方は変わりません）の条件: CH–π は、水素をもつ炭素が相手の芳香環の重心から 4.5 Å 以内にあり、推定した水素が環の上（環の軸から 1.2 Å 以内）で C–H···重心 ≥ 120° のとき（糖と芳香環の接触など）。S–π は、硫黄が相手の芳香環の重心から 6.0 Å 以内のとき。π–アルキル は線の一方が芳香環の炭素、アルキル はどちらも環の外の炭素のとき。': 'Conditions of CH–π and S–π, and of the finer kinds in brackets (a guide on hydrophobic rows; counts are unchanged): CH–π when a carbon carrying a hydrogen is within 4.5 Å of the centroid of an aromatic ring of the partner, with the estimated hydrogen over the ring (within 1.2 Å of its axis) and C–H···centroid ≥ 120° (e.g. a sugar on an aromatic ring). S–π when a sulfur is within 6.0 Å of the centroid of an aromatic ring of the partner. π–alkyl when one end of the line is a carbon of an aromatic ring, alkyl when both are carbons outside rings.',
   '疎水性: 炭素とだけ結合している炭素どうし ≤ 上で選んだ値（残基の組ごとに最短の1本）。': 'Hydrophobic: carbons bonded only to carbons, ≤ the value chosen above (the closest one per residue pair).',
   '埋没表面積: Shrake–Rupley 法（プローブ 1.4 Å、球面 300 点、Bondi 型の原子半径）で、単独と複合体の溶媒露出表面積の差。界面面積は PISA と同じく合計の 1/2。PISA とは原子半径や手法が違うため、数 % 程度ずれます。': 'Buried surface area: Shrake–Rupley (probe 1.4 Å, 300 points, Bondi-type radii), solvent-accessible area alone minus in the complex. Interface area = half the total, as in PISA. Radii and method differ from PISA, so values can differ by a few %.',
-  '塩橋: 上の「判定条件」で選んだ方法。電荷をもつ基どうしの水素結合は塩橋と同じ相互作用なので、「塩橋（水素結合あり）」として1回だけ数え、水素結合の本数には入れません（判定条件で切り替え可）。電荷をもつ原子は、正が Arg（NE・NH1・NH2）・Lys（NZ）・His（ND1・NE2）、負が Asp（OD1・OD2）・Glu（OE1・OE2）と核酸のリン酸の O（OP1・OP2）。電荷中心はそれらの重心（核酸はリン）。His は常に正電荷として扱います。': 'Salt bridge: the method chosen under Criteria above. An H-bond between two charged groups is the same contact as their salt bridge, so it is counted once as "Salt bridge (with H-bond)" and not as an H-bond (switchable). Charged atoms: Arg (NE, NH1, NH2), Lys (NZ), His (ND1, NE2) positive; Asp (OD1, OD2), Glu (OE1, OE2) and nucleic-acid phosphate O (OP1, OP2) negative. Charge centres are their centroids (P for nucleic acids). His is always treated as positive.',
+  '塩橋: 上の「判定条件」で選んだ方法。電荷をもつ基どうしの水素結合は塩橋と同じ相互作用なので、「塩橋（水素結合あり）」として1回だけ数え、水素結合の本数には入れません（判定条件で切り替え可）。水素結合のない塩橋（離れているか向きが合わない組）は「静電的引力（水素結合なし）」と呼びます（Donald et al., 2011 の定義では、塩橋は水素結合距離で接する組）。電荷をもつ原子は、正が Arg（NE・NH1・NH2）・Lys（NZ）・His（ND1・NE2）、負が Asp（OD1・OD2）・Glu（OE1・OE2）と核酸のリン酸の O（OP1・OP2）。電荷中心はそれらの重心（核酸はリン）。His は常に正電荷として扱います。': 'Salt bridge: the method chosen under Criteria above. An H-bond between two charged groups is the same contact as their salt bridge, so it is counted once as "Salt bridge (with H-bond)" and not as an H-bond (switchable). A salt bridge without one (further apart or turned the wrong way) is called "Electrostatic attraction (no H-bond)" (by the definition of Donald et al., 2011, a salt bridge has its atoms within hydrogen-bonding distance). Charged atoms: Arg (NE, NH1, NH2), Lys (NZ), His (ND1, NE2) positive; Asp (OD1, OD2), Glu (OE1, OE2) and nucleic-acid phosphate O (OP1, OP2) negative. Charge centres are their centroids (P for nucleic acids). His is always treated as positive.',
   '水素原子は付加せず、位置を重原子から推定しています。プロトン化状態は扱いません（His は常に正電荷）。論文に使うときは基準を明記し、結論に関わる相互作用は電子密度や PLIP・PISA などでも確認してください。': 'Hydrogen atoms are not built; their positions are estimated from the heavy atoms. Protonation states are not modelled (His is always taken as charged). In a paper, state the criteria, and check the interactions your conclusions rest on against the density and with PLIP, PISA etc.',
   '代替配座（altloc）がある原子は、ファイルで最初に書かれている配座だけを使います（PLIP と同じ）。NMR 構造などモデルが複数あるときは、最初のモデル（クリックしたときはクリックしたモデル）だけを対象にします。': 'For atoms with alternate conformations (altloc), only the first one listed in the file is used (as in PLIP). With several models (e.g. NMR), only the first model is analysed (for a click, the clicked model).',
   '界面面積を計算': 'Calculate interface area',
   '選んだチェーン全体と、表示中の相互作用の相手チェーンとの界面を計算します': 'Calculate the interface between the selected chains and their displayed interaction partners',
   '埋没表面積': 'Buried surface area', '残基': 'Residue', '埋没 Å²': 'Buried Å²', '埋没率': 'Buried %',
-  '相互作用の詳細': 'Interaction details', '右端の ☑ で、その残基のラベルを付ける・外す（上の「ラベル」がオンのとき表示）。行を押すとその残基へ移動': 'Tick the box at the right to label that residue or not (shown while "Labels" above is on). Click a row to move to the residue', 'ラベル': 'Labels', 'ラベルを付ける Chain（押すと切り替え）': 'Chains whose residues are labelled (click to switch)',
+  '相互作用の詳細': 'Interaction details', '右端の ☑ で、その残基のラベルを付ける・外す（上の「ラベル」がオンのとき表示。表示中の種類の相互作用がある残基だけ）。行を押すとその残基へ移動': 'Tick the box at the right to label that residue or not (shown while "Labels" above is on; only residues with a shown interaction). Click a row to move to the residue', '表示中の種類の相互作用がない残基は描かれないので、ラベルは付けられません': 'Residues without an interaction of a shown type are not drawn, so they cannot be labelled', 'ラベル': 'Labels', 'ラベルを付ける Chain（押すと切り替え）': 'Chains whose residues are labelled (click to switch)',
   '界面の残基にラベル（残基名）を付けます。表記・大きさ・Chain名を付けるかは「表示・出力」タブのラベル設定で変えます': 'Label the interface residues. Style, size and whether the chain name is added are set under Labels in the Display & export tab',
   'この残基にラベルを付ける（上の「ラベル」がオンのとき表示されます）': 'Label this residue (shown while "Labels" above is on)', '保存…': 'Save…', 'やめる': 'Cancel', 'PNGの保存をやめました': 'PNG not saved', '種類で絞り込む': 'Filter by type', '表示範囲': 'Shown', '薄く': 'Fade', '隠す': 'Hide', 'ほかは': 'The rest', '解析した Chain だけ': 'Analysed chains only', '界面の周りだけ': 'Around the interface only', '相互作用する残基だけ': 'Interacting residues only',
   'だんだん絞り込む4段階：全体／解析した2つの側の Chain だけ／その中で界面から決めた距離の範囲だけ／表示中の相互作用に関わる残基だけ。範囲の外は「ほかは」で薄くするか隠します（リガンド・イオン・水も同じ）': 'Four steps, each narrower: everything / the chains of the two analysed sides / within a set distance of the interface on them / the residues of the shown interactions. "The rest" fades or hides what lies outside (ligands, ions and waters too)',
@@ -2616,7 +2616,9 @@ const PATTERNS = [
   P(/^界面 (\d+) Å²$/, (m, x) => `Interface ${x} Å²`),
   P(/^残基の組 (\d+)$/, (m, n) => `Residue pairs ${n}`),
   P(/^残基の組 (\d+)（関与する残基 (\d+)）$/, (m, n, r) => `${n} residue pairs (${r} residues)`),
-  P(/^(水素結合|塩橋) (\d+)$/, (m, t, n) => `${t === '塩橋' ? 'Salt bridges' : 'H-bonds'} ${n}`),
+  P(/^(水素結合|塩橋|静電的引力) (\d+)$/, (m, t, n) => `${t === '塩橋' ? 'Salt bridges' : t === '静電的引力' ? 'Electrostatic attractions' : 'H-bonds'} ${n}`),
+  P(/^塩橋・静電的引力 (\d+)$/, (m, n) => `Salt bridges & electrostatic attractions ${n}`), P(/^塩橋・静電的引力$/, () => 'Salt bridges & electrostatic attractions'),
+  P(/^静電的引力（水素結合なし）$/, () => 'Electrostatic attraction (no H-bond)'),
   P(/^(\d+) Å²（(.+?)側 (\d+) ／ (.+?)側 (\d+)）$/, (m, t, a, x, b, y) => `${t} Å² (${a} side ${x} / ${b === 'それ以外' ? 'others' : b} side ${y})`),
   P(/^(.+?) ⇄ (.+?)以外すべて$/, (m, a, b) => `${a} ⇄ everything but ${b}`),
   P(/^表示中: (.+?)（残基の組 (\d+)）$/, (m, x, n) => `Showing ${x.replace(/以外すべて$/, ' – everything else')} (${n} residue pairs)`),
@@ -8403,6 +8405,9 @@ const visibleItems = p => p.items.filter(it => ifOn[it.t] && (isBBBB(it) ? ifCat
 const pairShown = (p, e = ifc) => !(p.twin && e && e.sym2 && e.ui && e.ui.fold2) && (visibleItems(p).length > 0 || !!p.links);
 
 function ifcLblOn(e, key, atoms, resKeys) {
+  // a residue without a shown interaction is not drawn, so a label on it would point at nothing (a tick kept from
+  // before a type was filtered out comes back with the type)
+  if (!resKeys.has(key)) return false;
   const o = e.lblRes && e.lblRes.get(key);
   if (o !== undefined) return o;
   return resKeys.has(key) && !(e.lblOffCh && atoms && atoms[0] && e.lblOffCh.has(atoms[0].ch));
@@ -8812,7 +8817,9 @@ function ifcCounts(e) {
   e.pairs.forEach(p => { p.items.forEach(it => all[it.t]++); (p.links || []).forEach(() => all.cov++); });
   const shown = e.pairs.filter(p => pairShown(p, e));
   shown.forEach(p => visibleItems(p).forEach(it => cnt[it.t]++));
-  return {cnt, all, shown, nRes: new Set(shown.flatMap(p => [p.ra.key, p.rb.key])).size};
+  // salt bridges with a hydrogen bond, and electrostatic attractions without one (see itName)
+  const saltHb = shown.reduce((n, p) => n + visibleItems(p).filter(it => it.t === 'salt' && it.sub).length, 0);
+  return {cnt, all, shown, saltHb, nRes: new Set(shown.flatMap(p => [p.ra.key, p.rb.key])).size};
 }
 function ifcBody(e, C) {
   const {shown, nRes} = C, B = e.bsa, bName = e.chB === '*' ? 'それ以外' : e.chB;
@@ -8827,10 +8834,10 @@ function ifcBody(e, C) {
   const bsaHtml = B ? `<details class="ifsub" data-sub="bsa"${e.ui.bsa ? ' open' : ''}><summary><b>埋没表面積</b> <span>${Math.round(B.total)} Å²（${e.chA}側 ${Math.round(B.totA)} ／ ${bName}側 ${Math.round(B.totB)}）</span></summary>
       <div class="small">界面面積（PISAと同じ定義：埋没表面積の合計の1/2） ${Math.round(B.iface)} Å²</div>${chHtml}
       <details class="ifsub" data-sub="res"${e.ui.res ? ' open' : ''}><summary>残基ごとの埋没表面積とラベル（${B.perRes.length} 残基）</summary>
-        <div class="small ifhint">右端の ☑ で、その残基のラベルを付ける・外す（上の「ラベル」がオンのとき表示）。行を押すとその残基へ移動</div>
+        <div class="small ifhint">右端の ☑ で、その残基のラベルを付ける・外す（上の「ラベル」がオンのとき表示。表示中の種類の相互作用がある残基だけ）。行を押すとその残基へ移動</div>
         <table class="bsa"><tr><th>残基</th><th>埋没 Å²</th><th>埋没率</th><th title="この残基が関わる相互作用（表示中の種類）">相互作用</th><th title="この残基にラベルを付ける（上の「ラベル」がオンのとき表示されます）">ラベル</th></tr>${B.perRes.map(r => {
           const atoms = e.resMaps.map(m => m.get(r.key)).find(Boolean);
-          return `<tr data-k="${r.key}"><td>${r.ch}:${r.rn}${r.rs}${r.ic}</td><td>${r.bsa.toFixed(1)}</td><td>${r.sasa > 0 ? Math.round(100 * r.bsa / r.sasa) + '%' : '–'}</td><td class="ifdots">${dots(r.key)}</td><td class="iflb"><input type="checkbox" data-lbl="${r.key}"${ifcLblOn(e, r.key, atoms, lblKeys) ? ' checked' : ''}></td></tr>`;
+          return `<tr data-k="${r.key}"><td>${r.ch}:${r.rn}${r.rs}${r.ic}</td><td>${r.bsa.toFixed(1)}</td><td>${r.sasa > 0 ? Math.round(100 * r.bsa / r.sasa) + '%' : '–'}</td><td class="ifdots">${dots(r.key)}</td><td class="iflb"><input type="checkbox" data-lbl="${r.key}"${ifcLblOn(e, r.key, atoms, lblKeys) ? ' checked' : ''}${lblKeys.has(r.key) ? '' : ' disabled title="表示中の種類の相互作用がない残基は描かれないので、ラベルは付けられません"'}></td></tr>`;
         }).join('')}</table>
       </details></details>` : '';
   // the same layout as the interaction tab of clicked residues: header, a folding filter row, rows by type then distance
@@ -8847,7 +8854,7 @@ function ifcBody(e, C) {
   const nCov = cnt.cov || 0, covNote = nCov ? `<span class="sechint" title="共有結合は相互作用に数えず、別に示します（ShikaPlot では実線の結合として描きます）">共有結合 ${nCov} は別</span>` : '';
   const head = `<div class="fh"><b>相互作用 ${rows.length - nCov} 件</b><span>（表示 ${nOn - nCov}）</span>${covNote}<span class="sechint">残基の組 ${shown.length}（関与する残基 ${nRes}）</span>
 <button data-k="ifplot" class="pri" title="この結果をそのまま ShikaPlot で図にします">ShikaPlot で図にする</button><button data-k="ifcopy" title="この結果の表をコピー（TSV）">コピー</button><button data-k="ifopts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button></div>
-    <details class="fdet ifsub" data-sub="flt"${e.ui.flt !== false ? ' open' : ''}><summary>種類で絞り込む</summary><div class="ft">${order.filter(t => t !== 'cov').map(t => `<label><input type="checkbox" data-t="${t}" ${ifOn[t] ? 'checked' : ''}><span class="sw" style="background:${IT[t].c}"></span>${IT[t].n} ${cnt[t]}</label>`).join('')}<span class="fsep"></span><label title="タンパク質の主鎖原子（N・CA・C・O）どうし"><input type="checkbox" data-c="bb" ${ifCat.bb ? 'checked' : ''}>主鎖どうし ${nbb}</label>
+    <details class="fdet ifsub" data-sub="flt"${e.ui.flt !== false ? ' open' : ''}><summary>種類で絞り込む</summary><div class="ft">${order.filter(t => t !== 'cov').map(t => `<label><input type="checkbox" data-t="${t}" ${ifOn[t] ? 'checked' : ''}><span class="sw" style="background:${IT[t].c}"></span>${itTypeName(t)} ${cnt[t]}</label>`).join('')}<span class="fsep"></span><label title="タンパク質の主鎖原子（N・CA・C・O）どうし"><input type="checkbox" data-c="bb" ${ifCat.bb ? 'checked' : ''}>主鎖どうし ${nbb}</label>
       <label title="側鎖・核酸・リガンド・水・金属が関わるもの（主鎖とDNAリン酸の水素結合なども含む）"><input type="checkbox" data-c="other" ${ifCat.other ? 'checked' : ''}>それ以外 ${all.length - nbb}</label>
       <button data-k="ifall">全表示</button><button data-k="ifnone">全非表示</button></div></details>`;
   const table = rows.length ? `<table class="interaction-table">${rows.map((x, k) => `${hydNoteRow(rows[k - 1]?.it.t, x.it.t)}<tr data-pair="${x.pi}"${x.ii >= 0 ? ` data-item="${x.ii}"` : ''}${x.li != null ? ` data-link="${x.li}"` : ''} style="${x.on ? '' : 'opacity:.35'}">${interactionCells(x.it)}</tr>`).join('')}</table>`
@@ -8880,7 +8887,7 @@ function renderIfc() {
   const multi = structs.length > 1;
   listEl.innerHTML = (ifcShown ? '' : '<div class="small ifhint">見出しを押すと、その結果を分子表示画面に表示して界面に視点を合わせます</div>') + ifcHist.map(e => {
     const on = e === ifcShown, C = ifcCounts(e), B = e.bsa;
-    const sum = [B ? `界面 ${Math.round(B.iface)} Å²` : '', ...['hb', 'salt'].filter(t => ifOn[t]).map(t => `${IT[t].n} ${C.cnt[t]}`), `残基の組 ${C.shown.length}`]
+    const sum = [B ? `界面 ${Math.round(B.iface)} Å²` : '', ...['hb', 'salt'].filter(t => ifOn[t]).flatMap(t => t === 'salt' && saltSplit() ? [`塩橋 ${C.saltHb}`, `静電的引力 ${C.cnt.salt - C.saltHb}`] : [`${IT[t].n} ${C.cnt[t]}`]), `残基の組 ${C.shown.length}`]
       .filter(Boolean).map(s => `<span>${s}</span>`).join('');
     return `<details class="sec ifcard${on ? ' on' : ''}" data-id="${e.id}"${on ? ' open' : ''}>
       <summary title="${on ? '押すと、分子表示画面での表示をやめます（結果は残ります）' : '押すと、この結果を分子表示画面に表示して界面に視点を合わせます'}"><b>${esc(ifcTitle(e))}</b>${multi ? `<span class="sechint">${esc(e.st.name || '')}</span>` : ''}<span class="ifsum">${sum}</span>${e.stale ? '<span class="sechint">開くと再計算</span>' : ''}<span class="ifbtns"><button data-act="copy" title="この結果の表をコピー（TSV）">📋</button><button data-act="del" title="この結果を消す">✕</button></span></summary>
@@ -13156,7 +13163,17 @@ const hydNoteRow = (prev, t) => {
 };
 /* a 'cont' row in the lists is a CH–π or S–π contact of a pair with other interactions (close pairs of no type are not listed),
    so it is named by that kind alone */
-const itName = (it, op = '（', cl = '）') => it.t === 'cont' && it.sub ? it.sub : IT[it.t].n + (it.sub ? op + it.sub + cl : '');
+/* With hydrogen bonds folded into salt bridges (HBSET.merge), a salt bridge that has one is a salt bridge in the usual
+   sense (oppositely charged groups with heavy atoms within hydrogen-bonding distance; Donald et al. 2011), and one
+   without is only an electrostatic attraction: further apart (Mol*'s < 5.0 Å reaches well beyond) or turned the wrong
+   way. They stay one type ('salt') in the data and the filters; only their names differ. ShikaPlot draws them apart. */
+const SALT_NOHB = '静電的引力（水素結合なし）';
+const saltSplit = () => HBSET.merge !== false;
+const itName = (it, op = '（', cl = '）') => it.t === 'cont' && it.sub ? it.sub
+  : it.t === 'salt' && saltSplit() ? (it.sub ? '塩橋' + op + it.sub + cl : op === '（' ? SALT_NOHB : 'Electrostatic attraction (no H-bond)')
+  : IT[it.t].n + (it.sub ? op + it.sub + cl : '');
+// a type's name in the filters: the salt type then holds both kinds
+const itTypeName = t => t === 'salt' && saltSplit() ? '塩橋・静電的引力' : IT[t].n;
 function interactionCells(it) {
   return `<td><span class="sw" style="background:${IT[it.t].c}"></span> ${itName(it)}${isBBBB(it) ? ' <span style="opacity:.7">主鎖</span>' : ''}</td>
       <td>${atomLabel(it.a)}</td><td>${it.w ? '⇄ ' + ixPartner(it) + ' ⇄' : '⇄'}</td><td>${atomLabel(it.b)}</td>
@@ -13181,7 +13198,7 @@ function renderFlist() {
   el.innerHTML = `<div class="fh"><b>相互作用 ${focusItems.length} 件</b><span>（表示 ${nShown}）</span>
       ${lastFocus?.chainSel ? '' : `<label><input type="checkbox" data-k="spot" ${$('#spotOn').checked ? 'checked' : ''}> 周りを薄く</label>`}
       <button data-k="copy">コピー</button><button data-k="opts" title="表示形式（スティック・CPK）・太さ・周りを薄くする範囲などは「表示・出力」タブで変えられます">⚙ 表示設定</button></div>
-    <details class="fdet"${fOpen() ? ' open' : ''}><summary>種類・範囲で絞り込む</summary><div class="ft">${order.map(t => `<label><input type="checkbox" data-t="${t}" ${focusTypeOn[t] ? 'checked' : ''}><span class="sw" style="background:${IT[t].c}"></span>${IT[t].n} ${cnt[t]}</label>`).join('')}<span class="fsep"></span><label title="タンパク質の主鎖原子（N・CA・C・O）どうし。ヘリックスやβシートの水素結合など"><input type="checkbox" data-c="bb" ${focusCat.bb ? 'checked' : ''}>主鎖どうし ${nbb}</label>
+    <details class="fdet"${fOpen() ? ' open' : ''}><summary>種類・範囲で絞り込む</summary><div class="ft">${order.map(t => `<label><input type="checkbox" data-t="${t}" ${focusTypeOn[t] ? 'checked' : ''}><span class="sw" style="background:${IT[t].c}"></span>${itTypeName(t)} ${cnt[t]}</label>`).join('')}<span class="fsep"></span><label title="タンパク質の主鎖原子（N・CA・C・O）どうし。ヘリックスやβシートの水素結合など"><input type="checkbox" data-c="bb" ${focusCat.bb ? 'checked' : ''}>主鎖どうし ${nbb}</label>
       <label title="側鎖・核酸・リガンド・水・金属が関わるもの（主鎖とDNAリン酸の水素結合なども含む）"><input type="checkbox" data-c="other" ${focusCat.other ? 'checked' : ''}>それ以外 ${focusItems.length - nbb}</label>
       <button data-k="all">全表示</button><button data-k="none">全非表示</button>
     ${!lastFocus?.chainSel && $('#focusSc').checked ? `<span class="fsep"></span><span class="small">範囲</span><label title="スティックで表示している残基（クリックした残基と周囲5Å）どうしの相互作用をすべて表示します"><input type="radio" name="fscope" data-s="all" ${focusScope === 'all' ? 'checked' : ''}>表示中の残基すべて</label>
@@ -16606,12 +16623,12 @@ $('#figInfoBtn').onclick = async () => {
    These are drafts the owner rewrites: they list what was found and how, and leave the interpretation out. */
 let txtSrc = 'fig', txtDoc = 'leg', txtLang = 'en';
 try { txtLang = localStorage.getItem('shikamol_txtLang') || 'en'; txtDoc = localStorage.getItem('shikamol_txtDoc') || 'leg'; } catch (e) {}
-const TX_EN = {cov: 'covalent bonds', salt: 'salt bridges', hb: 'hydrogen bonds', water: 'water-mediated hydrogen bonds', metal: 'metal coordination', pi: 'π-stacking',
+const TX_EN = {cov: 'covalent bonds', salt: 'salt bridges', att: 'electrostatic attractions without a hydrogen bond', hb: 'hydrogen bonds', water: 'water-mediated hydrogen bonds', metal: 'metal coordination', pi: 'π-stacking',
   catpi: 'cation–π interactions', halogen: 'halogen bonds', hyd: 'hydrophobic contacts', cho: 'weak C–H···O hydrogen bonds'};
-const TX_EN1 = {cov: 'a covalent bond', salt: 'a salt bridge', hb: 'a hydrogen bond', water: 'a water-mediated hydrogen bond', metal: 'metal coordination', pi: 'π-stacking',
+const TX_EN1 = {cov: 'a covalent bond', salt: 'a salt bridge', att: 'an electrostatic attraction without a hydrogen bond', hb: 'a hydrogen bond', water: 'a water-mediated hydrogen bond', metal: 'metal coordination', pi: 'π-stacking',
   catpi: 'a cation–π interaction', halogen: 'a halogen bond', hyd: 'hydrophobic contacts', cho: 'a weak C–H···O hydrogen bond'};
-const TX_JA = {cov: '共有結合', salt: '塩橋', hb: '水素結合', water: '水を介した水素結合', metal: '金属配位', pi: 'πスタッキング', catpi: 'カチオン–π 相互作用', halogen: 'ハロゲン結合', hyd: '疎水性相互作用', cho: '弱い水素結合（C–H···O）'};
-const TX_ORDER = ['cov', 'salt', 'hb', 'cho', 'water', 'metal', 'pi', 'catpi', 'halogen', 'hyd'];
+const TX_JA = {cov: '共有結合', salt: '塩橋', att: '静電的引力（水素結合なし）', hb: '水素結合', water: '水を介した水素結合', metal: '金属配位', pi: 'πスタッキング', catpi: 'カチオン–π 相互作用', halogen: 'ハロゲン結合', hyd: '疎水性相互作用', cho: '弱い水素結合（C–H···O）'};
+const TX_ORDER = ['cov', 'salt', 'att', 'hb', 'cho', 'water', 'metal', 'pi', 'catpi', 'halogen', 'hyd'];
 const TX_SALT = {molstar: ['電荷をもつ原子間 < 5.0 Å（Mol*）', 'charged atoms < 5.0 Å apart (as in Mol*)'],
   bt: ['電荷をもつ N–O < 4.0 Å（Barlow & Thornton 1983）', 'charged N–O < 4.0 Å (Barlow & Thornton, 1983)'],
   kn: ['電荷中心 ≤ 4.0 Å かつ N–O ≤ 4.0 Å（Kumar & Nussinov 2002）', 'charge centres ≤ 4.0 Å and N–O ≤ 4.0 Å (Kumar & Nussinov, 2002)'],
@@ -16621,6 +16638,7 @@ const TX_REFS = {
   sr: 'Shrake A, Rupley JA (1973) Environment and exposure to solvent of protein atoms. Lysozyme and insulin. J Mol Biol 79:351–371. doi:10.1016/0022-2836(73)90011-9',
   hbplus: 'McDonald IK, Thornton JM (1994) Satisfying hydrogen bonding potential in proteins. J Mol Biol 238:777–793. PMID:8182748',
   cho: 'Derewenda ZS, Lee L, Derewenda U (1995) The occurrence of C–H···O hydrogen bonds in proteins. J Mol Biol 252:248–262. doi:10.1006/jmbi.1995.0492',
+  donald: 'Donald JE, Kulp DW, DeGrado WF (2011) Salt bridges: geometrically specific, designable interactions. Proteins 79:898–915. doi:10.1002/prot.22927',
   cov: 'Cordero B, Gómez V, Platero-Prats AE, Revés M, Echeverría J, Cremades E, Barragán F, Alvarez S (2008) Covalent radii revisited. Dalton Trans 2008:2832–2838. doi:10.1039/b801115j',
   ngl: 'Rose AS, Bradley AR, Valasatava Y, Duarte JM, Prlić A, Rose PW (2018) NGL viewer: web-based molecular graphics for large complexes. Bioinformatics 34:3755–3758. doi:10.1093/bioinformatics/bty419'};
 // every condition the analysis applies, angles and offsets too: a Methods text with the distances alone reads looser than it was
@@ -16629,7 +16647,8 @@ function txCrit(c, t, en) {
   switch (t) {
     case 'hb': return num(c.hb) && X(`供与体–受容体 ≤ ${num(c.hb)} Å${c.sExtra ? '（S は +0.6 Å）' : ''}、D–H···A ≥ 100°（水素の位置は供与体に結合した重原子から推定）${c.acc ? '、受容体側の角度 ≥ 90°（HBPLUS；McDonald & Thornton, 1994）' : ''}`, `donor–acceptor ≤ ${num(c.hb)} Å${c.sExtra ? ' (+0.6 Å with S)' : ''}, D–H···A ≥ 100° with the hydrogen position estimated from the heavy atoms bonded to the donor${c.acc ? ', angle at the acceptor ≥ 90° (as in HBPLUS; McDonald & Thornton, 1994)' : ''}`);
     case 'water': return num(c.hb) && X(`水の O と両側の極性原子 2.5–${num(c.hb)} Å、極性原子–水–極性原子の角度 71–140°`, `water O to the polar atoms on both sides 2.5–${num(c.hb)} Å, polar atom–water–polar atom angle 71–140°`);
-    case 'salt': return TX_SALT[c.salt] && TX_SALT[c.salt][en ? 1 : 0];
+    case 'salt': return TX_SALT[c.salt] && TX_SALT[c.salt][en ? 1 : 0] + (c.merge ? X('、うち水素結合の条件も満たすもの（反対の電荷をもつ基の原子が水素結合距離にある、通常の意味の塩橋；Donald et al., 2011）', ', also meeting the hydrogen-bond criteria (oppositely charged groups with atoms within hydrogen-bonding distance, a salt bridge in the usual sense; Donald et al., 2011)') : '');
+    case 'att': return TX_SALT[c.salt] && TX_SALT[c.salt][en ? 1 : 0] + X('、水素結合の条件は満たさないもの', ', not meeting the hydrogen-bond criteria');
     case 'metal': return num(c.metal) && X(`金属–N/O/S ≤ ${num(c.metal)} Å`, `metal–N/O/S ≤ ${num(c.metal)} Å`);
     case 'pi': return num(c.pi) && X(`環の重心間 ≤ ${num(c.pi)} Å、ずれ < 2.0 Å、環の面の角度 < 30°（平行）または 60–90°（T字）`, `ring centroids ≤ ${num(c.pi)} Å, offset < 2.0 Å, angle between the ring planes < 30° (parallel) or 60–90° (T-shaped)`);
     case 'catpi': return num(c.catpi) && X(`正電荷中心–環の重心 ≤ ${num(c.catpi)} Å、ずれ < 2.0 Å`, `cation–ring centroid ≤ ${num(c.catpi)} Å, offset < 2.0 Å`);
@@ -16642,7 +16661,11 @@ function txCrit(c, t, en) {
 }
 // the three texts for one interface-table row
 function anaText(e, en) {
-  const d = mapPayload(e), a = d.ana, X = (ja, s) => en ? s : ja, R = new Map(d.res.map(r => [r.key, r]));
+  const d = {...mapPayload(e)};
+  // as ShikaPlot draws them: salt bridges without a hydrogen bond are electrostatic attractions (see itName)
+  if ((d.crit || {}).merge) { d.contacts = d.contacts.map(c => c.t === 'salt' && !c.sub ? {...c, t: 'att'} : c); TX_JA.salt = '塩橋（水素結合あり）'; TX_EN.salt = 'salt bridges with a hydrogen bond'; TX_EN1.salt = 'a salt bridge with a hydrogen bond'; }
+  else { TX_JA.salt = '塩橋'; TX_EN.salt = 'salt bridges'; TX_EN1.salt = 'a salt bridge'; }
+  const a = d.ana, X = (ja, s) => en ? s : ja, R = new Map(d.res.map(r => [r.key, r]));
   const uniq = l => [...new Set(l)], cap = t => /^[a-z]/.test(t) ? t[0].toUpperCase() + t.slice(1) : t;
   const and = l => !l.length ? '' : en ? (l.length < 3 ? l.join(' and ') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1]) : l.join('、');
   const tn = (t, many) => en ? (many ? TX_EN[t] : TX_EN1[t]) : TX_JA[t];
@@ -16716,7 +16739,7 @@ function anaText(e, en) {
       + (a.iface != null ? '埋没表面積は Shrake–Rupley 法（プローブ半径 1.4 Å；Shrake & Rupley, 1973）で求め、界面面積はその合計の 1/2 とした。' : ''),
     `Interactions were identified with ShikaMol (https://strb-sho7.github.io/shikamol/) using criteria adapted from PLIP (Salentin et al., 2015)${crit.length ? ': ' + crit.map(([t, c]) => `${TX_EN[t]}, ${c}`).join('; ') : ''}. Contacts were defined as heavy atoms within ${cut} Å.`
       + (a.iface != null ? ' Buried surface area was calculated by the Shrake–Rupley method (probe radius 1.4 Å; Shrake & Rupley, 1973), and the interface area was taken as half of the total buried surface area.' : ''));
-  return {legend, results: results.join(en ? ' ' : ''), methods, refs: [TX_REFS.plip].concat(types.includes('cov') ? [TX_REFS.cov] : [], (d.crit || {}).acc && types.includes('hb') ? [TX_REFS.hbplus] : [], types.includes('cho') ? [TX_REFS.cho] : [], a.iface != null ? [TX_REFS.sr] : [])};
+  return {legend, results: results.join(en ? ' ' : ''), methods, refs: [TX_REFS.plip].concat(types.includes('cov') ? [TX_REFS.cov] : [], (d.crit || {}).acc && types.includes('hb') ? [TX_REFS.hbplus] : [], types.includes('cho') ? [TX_REFS.cho] : [], (d.crit || {}).merge && (types.includes('salt') || types.includes('att')) ? [TX_REFS.donald] : [], a.iface != null ? [TX_REFS.sr] : [])};
 }
 // the figure on screen: the legend read from the picture, the interactions and measurements drawn in it, and Methods
 function figTexts(en = true) {
