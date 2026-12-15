@@ -1356,6 +1356,9 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
 <script>
 {
 const $ = s => document.querySelector(s);
+// Esc read by the physical key too: with a Japanese IME switched on, Chrome on Windows reports it as key 'Process', so
+// key === 'Escape' never matched and Esc ended no mode. While text is being converted, Esc belongs to the IME.
+const isEsc = e => (e.key === 'Escape' || e.code === 'Escape') && !e.isComposing;
 /* Opened by ShikaPlot in a hidden frame (?embed=shikaplot) to read a structure and run the 2D-diagram analysis for it.
    That copy must leave the user's own ShikaMol work alone: no auto-save, no restore banner, no history entries. */
 const EMBED = (() => {
@@ -2989,7 +2992,7 @@ pop.addEventListener('mouseover', e => { if (e.target.dataset.n) $('#popName').t
 pop.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'popHex') $('#popOk').click(); });
 // the colour items of the right-click menu open the palette themselves, so their own click must not close it
 document.addEventListener('click', e => { if (!e.target.closest('.sw, [data-dc]') && !e.target.closest('#pop') && !e.target.closest('#ctxMenu button[data-a=color], #ctxMenu button[data-a=colorc], #ctxMenu button[data-a=chcolor], #ctxMenu button[data-a=hetcolor]')) closePicker(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closePicker(); });
+document.addEventListener('keydown', e => { if (isEsc(e)) closePicker(); });
 document.querySelectorAll('.sw[data-v]').forEach(b => b.style.background = b.dataset.v);
 $('#ligColor').addEventListener('click', e => openPicker(e.currentTarget, e.currentTarget.dataset.v, () => { applyHet(); refreshChainColored(); drawSym(); }));
 $('#seleColor').addEventListener('click', e => openPicker(e.currentTarget, e.currentTarget.dataset.v, () => {}));
@@ -3902,7 +3905,7 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('focusin', e => {
   if (rowActions && !rowActions.anchor.contains(e.target) && !$('#structureActions').contains(e.target)) hideRowActions();
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && rowActions) hideRowActions(true); });
+document.addEventListener('keydown', e => { if (isEsc(e) && rowActions) hideRowActions(true); });
 document.addEventListener('scroll', placeRowActions, true);
 addEventListener('resize', placeRowActions);
 
@@ -10956,7 +10959,7 @@ async function openEmFile(n) {
     let buf;
     // read the download piece by piece to show how far it has got; Esc stops it
     // Esc stops it; a download that receives nothing for 30 s is given up and the next place is tried
-    const ctrl = new AbortController(), esc = ev => { if (ev.key === 'Escape') { ctrl.stalled = false; ctrl.abort(); } };
+    const ctrl = new AbortController(), esc = ev => { if (isEsc(ev)) { ctrl.stalled = false; ctrl.abort(); } };
     const STALL = 30000; let stallT = 0;
     const watch = () => { clearTimeout(stallT); stallT = setTimeout(() => { ctrl.stalled = true; ctrl.abort(); }, STALL); };
     addEventListener('keydown', esc); watch();
@@ -13874,7 +13877,7 @@ function modesOff() {
 }
 $('#modeX').onclick = modesOff;
 addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || !addMode || e.defaultPrevented) return;
+  if (!isEsc(e) || !addMode || e.defaultPrevented) return;
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   $('#addMode').click();
 });
@@ -13963,7 +13966,7 @@ function boxSelect(poly, add) {
   applySelection(list, null);
   status(`範囲選択: ${picked.size} 残基を${add ? '追加しました' : '選択しました'}（奥にある残基も含みます）。「★ 選択を保存」でグループにできます`);
 }
-addEventListener('keydown', e => { if (e.key === 'Escape' && boxMode) setBoxMode(false); });
+addEventListener('keydown', e => { if (isEsc(e) && boxMode) setBoxMode(false); });
 $('#addMode').onclick = () => {
   addMode = !addMode; $('#addMode').classList.toggle('on', addMode); modeSync();
   status(addMode ? '追加選択: オン。タップした残基を選択に追加します（もう一度押すとオフ）' : '追加選択: オフ');
@@ -14219,7 +14222,7 @@ function groupRename(inp, keep) {
 $('#groups').addEventListener('keydown', e => {
   if (e.target.dataset.k !== 'gname') return;
   if (e.key === 'Enter') { e.preventDefault(); groupRename(e.target, true); }
-  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); groupRename(e.target, false); }
+  else if (isEsc(e)) { e.preventDefault(); e.stopPropagation(); groupRename(e.target, false); }
 });
 $('#groups').addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.k === 'gname' && groupEdit) groupRename(e.target, true); });
 $('#selSave').onclick = () => {
@@ -14696,7 +14699,7 @@ $('#sfQ').addEventListener('input', () => { sf.cur = -1; sfSearch(); sfMark(true
 // Esc closes from the buttons too (after "select all" the focus is on a button)
 $('#seqFind').addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'sfQ') { e.preventDefault(); sfStep(e.shiftKey ? -1 : 1); }
-  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); sfShow(false); }
+  else if (isEsc(e)) { e.preventDefault(); e.stopPropagation(); sfShow(false); }
 });
 // every match of one structure becomes the selection (to save it, colour it …): the structure of the current match
 $('#sfAll').onclick = () => {
@@ -17604,7 +17607,7 @@ $('#scnList').addEventListener('click', e => {
 $('#scnList').addEventListener('keydown', e => {
   if (e.target.dataset.k !== 'name') return;
   if (e.key === 'Enter') { e.preventDefault(); sceneRename(e.target, true); }
-  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); sceneRename(e.target, false); }
+  else if (isEsc(e)) { e.preventDefault(); e.stopPropagation(); sceneRename(e.target, false); }
 });
 $('#scnList').addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.k === 'name' && sceneEdit >= 0) sceneRename(e.target, true); });
 addEventListener('keydown', e => {
@@ -17795,7 +17798,7 @@ async function vidRun(record) {
 }
 $('#vidPlay').onclick = () => vidRun(false);
 $('#vidRec').onclick = () => vidRun(true);
-addEventListener('keydown', e => { if (e.key === 'Escape' && vid.on) { vid.abort = true; } });
+addEventListener('keydown', e => { if (isEsc(e) && vid.on) { vid.abort = true; } });
 /* for the session file: structures by their order, maps by name and kind */
 const mapKey = m => `${m.name}|${m.kind}`;
 function scenesToJSON() {
@@ -18086,7 +18089,7 @@ function setMeasMode(on) {
 $('#measBtn').onclick = () => setMeasMode(!measOn);
 $('#measKind').onchange = () => { measPend = []; measDraw(); };
 $('#measKind').addEventListener('change', renderMeasList);
-addEventListener('keydown', e => { if (e.key === 'Escape' && measOn) setMeasMode(false); });
+addEventListener('keydown', e => { if (isEsc(e) && measOn) setMeasMode(false); });
 /* short atom name for the compact panel: residue + atom (A:Cys3 SG) */
 const shortTag = a => a.tag.replace(/^.+? (?=[^ ]+:)/, '');
 let measPanelOpen = true, measSeen = 0;
@@ -18923,7 +18926,7 @@ var lastPtrBtn = 0;
 /* ---------- the menu ---------- */
 function ctxClose() { const m = $('#ctxMenu'); if (m) m.style.display = 'none'; }
 document.addEventListener('pointerdown', e => { const m = $('#ctxMenu'); if (m && m.style.display === 'block' && !m.contains(e.target) && !(pop && pop.contains(e.target))) ctxClose(); }, true);
-addEventListener('keydown', e => { if (e.key === 'Escape') ctxClose(); });
+addEventListener('keydown', e => { if (isEsc(e)) ctxClose(); });
 let ctxT = null;
 function ctxTargetAt(cx, cy, noPick) {
   const cv = stage.viewer.renderer.domElement, r = cv.getBoundingClientRect();
@@ -19196,7 +19199,7 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, textarea, select, [contenteditable]')) return;
   if (e.key === 'f' || e.key === 'F') { e.preventDefault(); setMolOnly(!molOnly); }
-  else if (e.key === 'Escape' && molOnly && !document.fullscreenElement) setMolOnly(false);
+  else if (isEsc(e) && molOnly && !document.fullscreenElement) setMolOnly(false);
 });
 /* =====================================================================
    Building a mutation on the structure (like PyMOL's mutagenesis wizard): the side chain of the new amino acid is
