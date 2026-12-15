@@ -1344,7 +1344,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   </div>
   <div id="seqbar" title="ドラッグで結果パネルの高さを変更（ダブルクリックで元の高さ）"></div>
   <div id="btabRow"><div id="btabs" role="tablist"><button data-b="p-struct" class="pb">構造</button><button data-b="p-ana" class="pb">解析</button><button data-b="p-map" class="pb">電子密度</button><button data-b="p-view" class="pb pl">表示・出力</button><button data-b="seq">配列</button><button data-b="ix">相互作用<span id="btIxN"></span></button><button data-b="ifc" title="チェーン間の相互作用と界面面積の解析結果">チェーン間の相互作用と界面面積</button><button data-b="grp" title="最近の選択と保存した選択の一覧（すべての構造）">選択の履歴と保存<span id="btGrN"></span></button><button data-b="scn" title="保存したシーンの一覧（押すとその表示に移ります）">シーン<span id="btScN"></span></button><button data-b="mut" title="「解析」タブの「変異の位置」と「構造上で置き換えてみる」の結果">変異</button><button data-b="meas" title="測った距離・角度・二面角の一覧">測定<span id="btMeN"></span></button><button data-b="dev" title="重ね合わせの結果（RMSD、対応した Chain）と、残基ごとの Cα 間距離・主鎖 RMSD のグラフ">重ね合わせ結果</button><button data-b="txt" title="解析の結果と表示中の図から、図の説明文（Figure legend）・本文（Results）・Methods の下書きを作ります">図の説明文</button><button data-b="note" title="読み込んだ構造について気をつけること（交互配座、描かなかった結合など）：どこか、どういうことか、何に影響するか">構造の注意<span id="btNoN"></span></button><button data-b="log" title="これまでの操作とその結果の記録（新しいものが下）">操作の記録<span id="btLgN" title="エラーの数（「エラーとお知らせだけ」で絞り込めます。黄色のお知らせは数えません）"></span></button></div><div id="seqFind"><span class="sfI" title="Ctrl／⌘＋F でここにカーソルが入ります">🔍</span><input type="text" id="sfQ" placeholder="配列を検索" spellcheck="false" autocomplete="off" autocapitalize="characters" title="1文字表記の配列で探します（すべての構造・Chain）。X または . は任意の1残基、[ST] は S か T、[^P] または {P} は P 以外、x(2,4) は 2〜4 残基。未モデルの区間をまたぐ一致は数えません。Enter で次、Shift＋Enter で前の一致を選択してズーム"><span id="sfN"></span><button id="sfPrev" title="前の一致を選択してズーム（Shift＋Enter）">▲</button><button id="sfNext" title="次の一致を選択してズーム（Enter）">▼</button><button id="sfAll" title="一致した残基をすべて選択します（保存した選択にできます）">すべて選択</button><button id="sfX" title="検索を消す（Esc）">✕</button></div></div>
-  <div id="bpane"><div id="seq"></div><div id="flist"></div><div id="ipane"><div class="row" id="ifTools" style="display:none">    <label><input type="checkbox" id="ifShow" checked> 3D表示</label><label class="small" title="界面の残基にラベル（残基名）を付けます。表記・大きさ・Chain名を付けるかは「表示・出力」タブのラベル設定で変えます"><input type="checkbox" id="ifLabels"> ラベル</label><span id="ifLblCh" title="ラベルを付ける Chain（押すと切り替え）"></span><label class="small"><input type="checkbox" id="ifDist"> 距離</label><label class="small" id="ifOth" title="解析した2つの側の Chain だけを見るとき、ほかの Chain（とそのリガンド・イオン・水）を薄くするか隠します。表示範囲と組み合わせると、解析した Chain にだけ表示範囲が効きます">ほかのChain <select data-emph="other"><option value="show">表示</option><option value="fade">薄く</option><option value="hide">隠す</option></select></label><label class="small" title="界面の残基から決めた距離の範囲だけをふつうに描き、ほかを薄くするか隠します。「相互作用する残基だけ」は、表示中の相互作用に関わる残基の部分だけカートゥーンをふつうに描き、ほかを薄くします（広い範囲にわたる相互作用を見渡すとき）">表示範囲 <select data-emph="zone"><option value="off">全体</option><option value="fade">界面の周りだけ（ほかは薄く）</option><option value="hide">界面の周りだけ（ほかは隠す）</option><option value="res">相互作用する残基だけ（ほかは薄く）</option></select></label><label class="small" id="ifZr">半径 <select data-emph="zr"><option value="6">6 Å</option><option value="8">8 Å</option><option value="10">10 Å</option><option value="12">12 Å</option><option value="15">15 Å</option></select></label><button id="ifOpts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button>        <button id="ifCopy" title="残した結果を1行ずつ並べた比較表（界面面積・埋没表面積・相互作用の数）をコピー（TSV）">比較表をコピー</button>    <button id="ifClear" title="残した結果をすべて消し、種類のチェックなどを初期値に戻します">すべて消す</button>  </div><div id="ifList"></div></div><div id="gpane"><div id="gAdd"><span class="small">選択式で追加</span><input type="text" id="seleTxt" placeholder="例 45-60:A ／ ARG and :B ／ 10:C" title="NGL形式の選択式: :A Chain、10-20 残基番号、LYS 残基名、.CA 原子名、and / or / not。追加すると保存した選択になり、常に表示されます"><select id="seleType" title="表示形式"></select><button class="sw" id="seleColor" data-v="#ff80ff" title="色"></button><label class="small" title="外すと、選んだ原子をすべてこの色で塗ります"><input type="checkbox" id="seleElem" checked> 炭素だけこの色</label><button id="addSele">追加</button></div><div class="small" id="gdesc">残基を選んで分子表示画面左上の「★ 選択を保存」を押すと、名前を付けてここに残せます。左のチェックを入れると、その残基を選んだ色で常に表示します。セッションにも入ります。</div><div id="groups"></div></div><div id="upane"><div id="upMm" style="display:none"><div class="uph">構造上で置き換えた結果</div><div id="mmHist"></div><div id="mmRes"></div></div><div id="upMut" style="display:none"><div class="uph">変異の位置</div><div id="mutHist"></div><div class="row" id="mutTools" style="display:none">
+  <div id="bpane"><div id="seq"></div><div id="flist"></div><div id="ipane"><div class="row" id="ifTools" style="display:none">    <label><input type="checkbox" id="ifShow" checked> 3D表示</label><label class="small" title="界面の残基にラベル（残基名）を付けます。表記・大きさ・Chain名を付けるかは「表示・出力」タブのラベル設定で変えます"><input type="checkbox" id="ifLabels"> ラベル</label><span id="ifLblCh" title="ラベルを付ける Chain（押すと切り替え）"></span><label class="small"><input type="checkbox" id="ifDist"> 距離</label><label class="small" title="だんだん絞り込む4段階：全体／解析した2つの側の Chain だけ／その中で界面から決めた距離の範囲だけ／表示中の相互作用に関わる残基だけ。範囲の外は「ほかは」で薄くするか隠します（リガンド・イオン・水も同じ）">表示範囲 <select data-emph="zone"><option value="off">全体</option><option value="ch">解析した Chain だけ</option><option value="near">界面の周りだけ</option><option value="res">相互作用する残基だけ</option></select></label><label class="small" id="ifZr">半径 <select data-emph="zr"><option value="6">6 Å</option><option value="8">8 Å</option><option value="10">10 Å</option><option value="12">12 Å</option><option value="15">15 Å</option></select></label><label class="small" id="ifRest" title="表示範囲の外（ほかの Chain も、解析した Chain の遠い部分も）を薄くするか隠します">ほかは <select data-emph="rest"><option value="fade">薄く</option><option value="hide">隠す</option></select></label><button id="ifOpts" title="表示形式（スティック・CPK）・太さ・側鎖のみなどは「表示・出力」タブの表示設定で変えます（クリックしたときの表示と共通）">⚙ 表示設定</button>        <button id="ifCopy" title="残した結果を1行ずつ並べた比較表（界面面積・埋没表面積・相互作用の数）をコピー（TSV）">比較表をコピー</button>    <button id="ifClear" title="残した結果をすべて消し、種類のチェックなどを初期値に戻します">すべて消す</button>  </div><div id="ifList"></div></div><div id="gpane"><div id="gAdd"><span class="small">選択式で追加</span><input type="text" id="seleTxt" placeholder="例 45-60:A ／ ARG and :B ／ 10:C" title="NGL形式の選択式: :A Chain、10-20 残基番号、LYS 残基名、.CA 原子名、and / or / not。追加すると保存した選択になり、常に表示されます"><select id="seleType" title="表示形式"></select><button class="sw" id="seleColor" data-v="#ff80ff" title="色"></button><label class="small" title="外すと、選んだ原子をすべてこの色で塗ります"><input type="checkbox" id="seleElem" checked> 炭素だけこの色</label><button id="addSele">追加</button></div><div class="small" id="gdesc">残基を選んで分子表示画面左上の「★ 選択を保存」を押すと、名前を付けてここに残せます。左のチェックを入れると、その残基を選んだ色で常に表示します。セッションにも入ります。</div><div id="groups"></div></div><div id="upane"><div id="upMm" style="display:none"><div class="uph">構造上で置き換えた結果</div><div id="mmHist"></div><div id="mmRes"></div></div><div id="upMut" style="display:none"><div class="uph">変異の位置</div><div id="mutHist"></div><div class="row" id="mutTools" style="display:none">
     <label><input type="checkbox" id="mutShow" checked> 3D表示</label>
     <button id="mutSelAll" title="変異の位置をまとめて選択し、それぞれの相互作用を分子表示画面に出します">まとめて選択</button>
     <button id="mutCopy">表をコピー（TSV）</button>
@@ -2173,7 +2173,9 @@ const EXACT = new Map(Object.entries({
   '埋没表面積': 'Buried surface area', '残基': 'Residue', '埋没 Å²': 'Buried Å²', '埋没率': 'Buried %',
   '相互作用の詳細': 'Interaction details', '右端の ☑ で、その残基のラベルを付ける・外す（上の「ラベル」がオンのとき表示。表示中の種類の相互作用がある残基だけ）。行を押すとその残基へ移動': 'Tick the box at the right to label that residue or not (shown while "Labels" above is on; only residues with a shown interaction). Click a row to move to the residue', '表示中の種類の相互作用がない残基は描かれないので、ラベルは付けられません': 'Residues without an interaction of a shown type are not drawn, so they cannot be labelled', 'ラベル': 'Labels', 'ラベルを付ける Chain（押すと切り替え）': 'Chains whose residues are labelled (click to switch)',
   '界面の残基にラベル（残基名）を付けます。表記・大きさ・Chain名を付けるかは「表示・出力」タブのラベル設定で変えます': 'Label the interface residues. Style, size and whether the chain name is added are set under Labels in the Display & export tab',
-  'この残基にラベルを付ける（上の「ラベル」がオンのとき表示されます）': 'Label this residue (shown while "Labels" above is on)', '保存…': 'Save…', 'やめる': 'Cancel', 'PNGの保存をやめました': 'PNG not saved', '種類で絞り込む': 'Filter by type', '表示範囲': 'Shown', 'ほかのChain': 'Other chains', '薄く': 'Fade', '隠す': 'Hide', '解析した2つの側の Chain だけを見るとき、ほかの Chain（とそのリガンド・イオン・水）を薄くするか隠します。表示範囲と組み合わせると、解析した Chain にだけ表示範囲が効きます': 'To look at the chains of the two analysed sides only, fades or hides the other chains (and their ligands, ions and waters). With "Shown", the range applies to the analysed chains only', 'この結果は「ほかすべて」が相手なので、ほかの Chain はありません': 'This result is against everything else, so there are no other chains', '全体': 'Whole', '半径': 'Radius',
+  'この残基にラベルを付ける（上の「ラベル」がオンのとき表示されます）': 'Label this residue (shown while "Labels" above is on)', '保存…': 'Save…', 'やめる': 'Cancel', 'PNGの保存をやめました': 'PNG not saved', '種類で絞り込む': 'Filter by type', '表示範囲': 'Shown', '薄く': 'Fade', '隠す': 'Hide', 'ほかは': 'The rest', '解析した Chain だけ': 'Analysed chains only', '界面の周りだけ': 'Around the interface only', '相互作用する残基だけ': 'Interacting residues only',
+  'だんだん絞り込む4段階：全体／解析した2つの側の Chain だけ／その中で界面から決めた距離の範囲だけ／表示中の相互作用に関わる残基だけ。範囲の外は「ほかは」で薄くするか隠します（リガンド・イオン・水も同じ）': 'Four steps, each narrower: everything / the chains of the two analysed sides / within a set distance of the interface on them / the residues of the shown interactions. "The rest" fades or hides what lies outside (ligands, ions and waters too)',
+  '表示範囲の外（ほかの Chain も、解析した Chain の遠い部分も）を薄くするか隠します': 'Fades or hides what lies outside the shown range (other chains and the far parts of the analysed chains alike)', 'この結果は「ほかすべて」が相手なので、ほかの Chain はありません': 'This result is against everything else, so there are no other chains', '全体': 'Whole', '半径': 'Radius',
   '界面の周りだけ（ほかは薄く）': 'Around the interface only (fade the rest)', '界面の周りだけ（ほかは隠す）': 'Around the interface only (hide the rest)', '相互作用する残基だけ（ほかは薄く）': 'Interacting residues only (fade the rest)',
   '界面の残基から決めた距離の範囲だけをふつうに描き、ほかを薄くするか隠します。「相互作用する残基だけ」は、表示中の相互作用に関わる残基の部分だけカートゥーンをふつうに描き、ほかを薄くします（広い範囲にわたる相互作用を見渡すとき）': 'Draw only what lies within the chosen distance of the interface residues normally; fade or hide the rest. "Interacting residues only" draws the cartoon normally only at the residues taking part in the shown interactions and fades the rest (to overview interactions spread over a wide area)',
   '「表示範囲」が界面の周りだけのときは使いません': 'Not used while "Shown" is set to around the interface only', '比較表をコピー': 'Copy comparison table', 'すべて消す': 'Clear all', '開くと再計算': 'recalculated when opened',
@@ -7723,15 +7725,13 @@ function applyHet() {
   hetReps.forEach(r => comp.removeRepresentation(r)); hetReps = [];
   refreshHetCopyColors(structs[active]);
   bridgesSoon();
-  // during a chain–chain analysis with "other chains: fade / hide", ligands, ions and waters of the other chains follow suit
+  // during a chain–chain analysis with a shown range, ligands, ions and waters outside it follow suit
   let keep = null, mode = '';
   try {
     const own = ifcOthersOff(), ownSele = own && own.size ? '(' + [...own].map(name => ':' + name).join(' or ') + ')' : null;
     if (ifcZoneOn() && ifc.zoneSele) {
-      // with "other chains" set as well, the other chains' groups take that setting and the zone keeps to the analysed chains
-      keep = ownSele ? `((${ifc.zoneSele}) and ${ownSele})` : `(${ifc.zoneSele})`;
-      mode = ifcEmph.zone === 'hide' || (ownSele && ifcEmph.other === 'hide') ? 'hide' : 'fade';
-    } else if (ownSele) { keep = ownSele; mode = ifcEmph.other; }
+      keep = ownSele ? `((${ifc.zoneSele}) and ${ownSele})` : `(${ifc.zoneSele})`; mode = ifcEmph.rest;
+    } else if (ownSele && ifcEmph.zone === 'ch') { keep = ownSele; mode = ifcEmph.rest; }
   } catch (e) {}
   const S0 = structs[active];
   const add = (type, sele0, p) => {
@@ -8538,16 +8538,27 @@ function lineShape(items, showD) {
    cartoons normal or see-through (their interface sticks keep their colours). Chain settings themselves are not changed:
    the chains are simply redrawn when the analysis is cleared or hidden. */
 const IFE_KEY = 'pdv_ifc_emph';
-const ifcEmph = (() => { const d = {other: 'show', selfT: 0, zone: 'off', zr: 8}; try { Object.assign(d, JSON.parse(localStorage.getItem(IFE_KEY) || '{}')); } catch (e) {}
+/* The shown range narrows step by step (zone): off (everything) > ch (the analysed chains) > near (their part within zr Å of
+   the interface) > res (the residues of the shown interactions), and everything outside it is faded or hidden (rest).
+   Two separate choices ("other chains" and the range, each with its own fade / hide) were tried before: their two "rest"s
+   meant different things, and some pairs read backwards (unrelated chains faint while the analysed chains' far parts were
+   gone). */
+const ifcEmph = (() => { const d = {selfT: 0, zone: 'off', rest: 'fade', zr: 8}; try { Object.assign(d, JSON.parse(localStorage.getItem(IFE_KEY) || '{}')); } catch (e) {}
+  // settings of earlier versions: zone fade | hide was "around the interface" with its own rest; "other" alone was ch
+  if (d.zone === 'fade' || d.zone === 'hide') { d.rest = d.zone; d.zone = 'near'; }
+  else if (d.zone === 'off' && (d.other === 'fade' || d.other === 'hide')) { d.rest = d.other; d.zone = 'ch'; }
+  if (!['off', 'ch', 'near', 'res'].includes(d.zone)) d.zone = 'off';
+  if (d.rest !== 'hide') d.rest = 'fade';
   // the cartoon transparency is no longer offered: a value stored by earlier versions is reset, or cartoons could stay
-  // see-through with no control to bring them back. "other chains" has its control again (#ifOth)
-  delete d.self; d.selfT = 0; if (!['show', 'fade', 'hide'].includes(d.other)) d.other = 'show'; return d; })();
-const ifcEmphOn = () => ifcEmph.other !== 'show' || ifcEmph.selfT > 0 || ifcEmph.zone !== 'off';
-const ifcZoneOn = () => ifcEmph.zone !== 'off' && !!ifc && $('#ifShow').checked;
-// the chains of the analysed sides, or null when one side is "everything else" (then no chain is "other")
+  // see-through with no control to bring them back
+  delete d.self; delete d.other; d.selfT = 0; return d; })();
+const ifcEmphOn = () => ifcEmph.selfT > 0 || ifcEmph.zone !== 'off';
+const ifcZoneOn = () => (ifcEmph.zone === 'near' || ifcEmph.zone === 'res') && !!ifc && $('#ifShow').checked;
+// the chains of the analysed sides, or null when one side is "everything else" (then every chain is the analysed one's)
 const ifcOwnChains = e => !e || e.chB === '*' || (e.groups && e.groups.some(g => g.includes('*'))) ? null : new Set(ifcChainsOf(e));
-// the chains "other chains: fade / hide" applies to are left out of the zone; null = no such setting in force
-const ifcOthersOff = () => ifcEmph.other !== 'show' && ifc && $('#ifShow').checked ? ifcOwnChains(ifc) : null;
+// the chains the range is cut from (null = all): every range from "the analysed chains" down keeps to them
+const ifcOthersOff = () => ifcEmph.zone !== 'off' && ifc && $('#ifShow').checked ? ifcOwnChains(ifc) : null;
+const ifcRestOff = r => { if (r.__pickOnly) return; if (ifcEmph.rest === 'hide') r.setVisibility(false); else ifcFaint(r); };
 const isCartoonRep = r => { const t = r.repr && r.repr.type; return !r.__pickOnly && (!!r.__arrow || t === 'cartoon' || t === 'base' || t === 'backbone'); };
 function ifcSelfOpacity(ch) {
   const op = 1 - ifcEmph.selfT / 100;
@@ -8566,18 +8577,11 @@ function zoneOpacity(r) {
 }
 function emphChain(ch) {
   if (!ifc || !ifcEmphOn() || !$('#ifShow').checked) return;
+  // "around the interface" and "interacting residues": every chain is the rest; drawIfc redraws the range on top
+  if (ifcZoneOn()) { ch.reps.forEach(ifcRestOff); return; }
   const T = ifcOwnChains(ifc);
-  // other chains follow "other chains" alone; the zone is for the analysed chains then
-  const other = T && !T.has(ch.name) && ifcEmph.other !== 'show';
-  // "around the interface only": every chain fades or hides; drawIfc redraws the part near the interface on top
-  if (ifcZoneOn() && !other) {
-    ch.reps.forEach(r => { if (r.__pickOnly) return; if (ifcEmph.zone === 'hide') r.setVisibility(false); else ifcFaint(r); });
-    return;
-  }
-  if (!T || T.has(ch.name)) {
-    if (ifcEmph.selfT > 0) ifcSelfOpacity(ch);
-  } else if (ifcEmph.other === 'fade') ch.reps.forEach(r => { if (!r.__pickOnly) ifcFaint(r); });
-  else if (ifcEmph.other === 'hide') ch.reps.forEach(r => r.setVisibility(false));
+  if (ifcEmph.zone === 'ch' && T && !T.has(ch.name)) ch.reps.forEach(ifcRestOff);
+  else if (ifcEmph.selfT > 0) ifcSelfOpacity(ch);
 }
 function ifcEmphRedraw() { if (comp) { chains.forEach(chainReps); applyHet(); drawSym(); } }
 /* A chain's own drawing was rebuilt (cartoon style, colours, display type …): its copy drawn by "around the interface
@@ -8870,9 +8874,11 @@ function renderIfc() {
   const has = ifcHist.length > 0;
   $('#ifTools').style.display = has ? 'flex' : 'none';
   document.querySelectorAll('#ifTools select[data-emph]').forEach(x => { x.value = String(ifcEmph[x.dataset.emph]); });
-  $('#ifZr').style.display = ifcEmph.zone === 'fade' || ifcEmph.zone === 'hide' ? '' : 'none';
-  { const os = $('#ifOth select'), none = !!ifcShown && !ifcOwnChains(ifcShown); os.disabled = none; $('#ifOth').style.opacity = none ? 0.5 : '';
-    $('#ifOth').title = none ? 'この結果は「ほかすべて」が相手なので、ほかの Chain はありません' : '解析した2つの側の Chain だけを見るとき、ほかの Chain（とそのリガンド・イオン・水）を薄くするか隠します。表示範囲と組み合わせると、解析した Chain にだけ表示範囲が効きます'; }
+  $('#ifZr').style.display = ifcEmph.zone === 'near' ? '' : 'none';
+  $('#ifRest').style.display = ifcEmph.zone !== 'off' ? '' : 'none';
+  // against "everything else" every chain is an analysed one, so that step would show nothing new
+  { const o = $('#ifTools option[value=ch]'), none = !!ifcShown && !ifcOwnChains(ifcShown); o.disabled = none;
+    o.title = none ? 'この結果は「ほかすべて」が相手なので、ほかの Chain はありません' : ''; }
   const lc = $('#ifLblCh');
   lc.innerHTML = ifcShown && $('#ifLabels').checked ? ifcChains(ifcShown).map(ch => `<button data-lch="${esc(ch)}" class="${ifcShown.lblOffCh && ifcShown.lblOffCh.has(ch) ? '' : 'on'}" title="Chain ${esc(ch)} の残基にラベルを付ける／付けない">${esc(ch)}</button>`).join('') : '';
   critTypesSync(ifcShown ? ifcCounts(ifcShown).all : null);
@@ -9767,7 +9773,7 @@ $('#ifShow').oninput = e => { setIfcVisible(e.target.checked); if (ifcEmphOn()) 
 $('#ipane').addEventListener('change', e => {
   const k = e.target.dataset.emph; if (!k) return;
   ifcEmph[k] = k === 'zr' ? +e.target.value : e.target.value; try { localStorage.setItem(IFE_KEY, JSON.stringify(ifcEmph)); } catch (er) {}
-  if ((k === 'zone' || k === 'zr' || k === 'other') && ifc) drawIfc();
+  if ((k === 'zone' || k === 'zr' || k === 'rest') && ifc) drawIfc();
   ifcEmphRedraw(); renderIfc();
 });
 $('#ifDist').oninput = drawIfc;
