@@ -2171,7 +2171,7 @@ const EXACT = new Map(Object.entries({
   '界面面積を計算': 'Calculate interface area',
   '選んだチェーン全体と、表示中の相互作用の相手チェーンとの界面を計算します': 'Calculate the interface between the selected chains and their displayed interaction partners',
   '埋没表面積': 'Buried surface area', '残基': 'Residue', '埋没 Å²': 'Buried Å²', '埋没率': 'Buried %',
-  '相互作用の詳細': 'Interaction details', '右端の ☑ で、その残基のラベルを付ける・外す（上の「ラベル」がオンのとき表示）。行を押すとその残基へ移動': 'Tick the box at the right to label that residue or not (shown while "Labels" above is on). Click a row to move to the residue', 'ラベル': 'Labels', 'ラベルを付ける Chain（押すと切り替え）': 'Chains whose residues are labelled (click to switch)',
+  '相互作用の詳細': 'Interaction details', '右端の ☑ で、その残基のラベルを付ける・外す（上の「ラベル」がオンのとき表示。表示中の種類の相互作用がある残基だけ）。行を押すとその残基へ移動': 'Tick the box at the right to label that residue or not (shown while "Labels" above is on; only residues with a shown interaction). Click a row to move to the residue', '表示中の種類の相互作用がない残基は描かれないので、ラベルは付けられません': 'Residues without an interaction of a shown type are not drawn, so they cannot be labelled', 'ラベル': 'Labels', 'ラベルを付ける Chain（押すと切り替え）': 'Chains whose residues are labelled (click to switch)',
   '界面の残基にラベル（残基名）を付けます。表記・大きさ・Chain名を付けるかは「表示・出力」タブのラベル設定で変えます': 'Label the interface residues. Style, size and whether the chain name is added are set under Labels in the Display & export tab',
   'この残基にラベルを付ける（上の「ラベル」がオンのとき表示されます）': 'Label this residue (shown while "Labels" above is on)', '保存…': 'Save…', 'やめる': 'Cancel', 'PNGの保存をやめました': 'PNG not saved', '種類で絞り込む': 'Filter by type', '表示範囲': 'Shown', 'ほかのChain': 'Other chains', '薄く': 'Fade', '隠す': 'Hide', '解析した2つの側の Chain だけを見るとき、ほかの Chain（とそのリガンド・イオン・水）を薄くするか隠します。表示範囲と組み合わせると、解析した Chain にだけ表示範囲が効きます': 'To look at the chains of the two analysed sides only, fades or hides the other chains (and their ligands, ions and waters). With "Shown", the range applies to the analysed chains only', 'この結果は「ほかすべて」が相手なので、ほかの Chain はありません': 'This result is against everything else, so there are no other chains', '全体': 'Whole', '半径': 'Radius',
   '界面の周りだけ（ほかは薄く）': 'Around the interface only (fade the rest)', '界面の周りだけ（ほかは隠す）': 'Around the interface only (hide the rest)', '相互作用する残基だけ（ほかは薄く）': 'Interacting residues only (fade the rest)',
@@ -8403,6 +8403,9 @@ const visibleItems = p => p.items.filter(it => ifOn[it.t] && (isBBBB(it) ? ifCat
 const pairShown = (p, e = ifc) => !(p.twin && e && e.sym2 && e.ui && e.ui.fold2) && (visibleItems(p).length > 0 || !!p.links);
 
 function ifcLblOn(e, key, atoms, resKeys) {
+  // a residue without a shown interaction is not drawn, so a label on it would point at nothing (a tick kept from
+  // before a type was filtered out comes back with the type)
+  if (!resKeys.has(key)) return false;
   const o = e.lblRes && e.lblRes.get(key);
   if (o !== undefined) return o;
   return resKeys.has(key) && !(e.lblOffCh && atoms && atoms[0] && e.lblOffCh.has(atoms[0].ch));
@@ -8823,10 +8826,10 @@ function ifcBody(e, C) {
   const bsaHtml = B ? `<details class="ifsub" data-sub="bsa"${e.ui.bsa ? ' open' : ''}><summary><b>埋没表面積</b> <span>${Math.round(B.total)} Å²（${e.chA}側 ${Math.round(B.totA)} ／ ${bName}側 ${Math.round(B.totB)}）</span></summary>
       <div class="small">界面面積（PISAと同じ定義：埋没表面積の合計の1/2） ${Math.round(B.iface)} Å²</div>${chHtml}
       <details class="ifsub" data-sub="res"${e.ui.res ? ' open' : ''}><summary>残基ごとの埋没表面積とラベル（${B.perRes.length} 残基）</summary>
-        <div class="small ifhint">右端の ☑ で、その残基のラベルを付ける・外す（上の「ラベル」がオンのとき表示）。行を押すとその残基へ移動</div>
+        <div class="small ifhint">右端の ☑ で、その残基のラベルを付ける・外す（上の「ラベル」がオンのとき表示。表示中の種類の相互作用がある残基だけ）。行を押すとその残基へ移動</div>
         <table class="bsa"><tr><th>残基</th><th>埋没 Å²</th><th>埋没率</th><th title="この残基が関わる相互作用（表示中の種類）">相互作用</th><th title="この残基にラベルを付ける（上の「ラベル」がオンのとき表示されます）">ラベル</th></tr>${B.perRes.map(r => {
           const atoms = e.resMaps.map(m => m.get(r.key)).find(Boolean);
-          return `<tr data-k="${r.key}"><td>${r.ch}:${r.rn}${r.rs}${r.ic}</td><td>${r.bsa.toFixed(1)}</td><td>${r.sasa > 0 ? Math.round(100 * r.bsa / r.sasa) + '%' : '–'}</td><td class="ifdots">${dots(r.key)}</td><td class="iflb"><input type="checkbox" data-lbl="${r.key}"${ifcLblOn(e, r.key, atoms, lblKeys) ? ' checked' : ''}></td></tr>`;
+          return `<tr data-k="${r.key}"><td>${r.ch}:${r.rn}${r.rs}${r.ic}</td><td>${r.bsa.toFixed(1)}</td><td>${r.sasa > 0 ? Math.round(100 * r.bsa / r.sasa) + '%' : '–'}</td><td class="ifdots">${dots(r.key)}</td><td class="iflb"><input type="checkbox" data-lbl="${r.key}"${ifcLblOn(e, r.key, atoms, lblKeys) ? ' checked' : ''}${lblKeys.has(r.key) ? '' : ' disabled title="表示中の種類の相互作用がない残基は描かれないので、ラベルは付けられません"'}></td></tr>`;
         }).join('')}</table>
       </details></details>` : '';
   // the same layout as the interaction tab of clicked residues: header, a folding filter row, rows by type then distance
