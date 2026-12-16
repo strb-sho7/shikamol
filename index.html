@@ -9123,15 +9123,22 @@ function nucPart(an) {
 }
 /* secondary structure of each residue, for the residue symbols (helix, strand, loop), and the element it belongs to,
    numbered along each chain by kind (H4 = the chain's fourth helix), so the map can plot whole helices and strands */
-function mapSS(res, selP) {
+function mapSS(res, selP, whole) {
   const ssOf = new Map(), sseOf = new Map(), cnt = new Map(), run = new Map();
   comp.structure.eachResidue(r => {
     if (!r.isProtein()) return;
     const s = r.sstruc, k = `${r.chainname}|${r.resno}|${r.inscode || ''}|${r.resname}`, ss = s === 'h' || s === 'g' || s === 'i' ? 'H' : s === 'e' || s === 'b' ? 'E' : 'L';
     const ch = r.chainname, prev = run.get(ch), c = cnt.get(ch) || {H: 0, E: 0, L: 0};
-    if (!prev || prev.ss !== ss || r.resno - prev.rs > 1) { c[ss]++; cnt.set(ch, c); }
+    const fresh = !prev || prev.ss !== ss || r.resno - prev.rs > 1;
+    if (fresh) { c[ss]++; cnt.set(ch, c); }
     run.set(ch, {ss, rs: r.resno});
     ssOf.set(k, ss); sseOf.set(k, ss + c[ss]);
+    // the whole chain, for ShikaPlot's circle drawn along the sequence: modelled stretches and every element
+    if (whole && whole.has(ch)) {
+      const w = whole.get(ch), seg = w.seg[w.seg.length - 1];
+      if (seg && r.resno - seg[1] <= 1) seg[1] = r.resno; else w.seg.push([r.resno, r.resno]);
+      if (ss !== 'L') { const e = w.sse[w.sse.length - 1]; if (fresh || !e) w.sse.push([ss + c[ss], r.resno, r.resno]); else e[2] = r.resno; }
+    }
   }, new NGL.Selection(selP));
   for (const x of res.values()) { x.ss = x.kind === 'prot' ? ssOf.get(x.key) || 'L' : ''; if (sseOf.has(x.key)) x.sse = sseOf.get(x.key); }
 }
@@ -9570,12 +9577,13 @@ function ppMapData(e) {
     const m = e.resMaps.findIndex(x => x.has(r.key)), a0 = m >= 0 && e.resMaps[m].get(r.key)[0];
     if (a0) side(a0, m);
   }
-  mapSS(res, '/0 and not water');
+  const whole = new Map([...new Set([...res.values()].filter(r => r.kind === 'prot').map(r => r.ch))].map(ch => [ch, {ch, seg: [], sse: []}]));
+  mapSS(res, '/0 and not water', whole);
   const colors = {}; chains.forEach(c => { colors[c.name] = c.color; });
   const S = e.st, sn = ifcSymNote(e);
   return {v: 2, kind: 'pp', name: (S && S.name) || pdbId || 'structure', cut: e.cut, made: new Date().toISOString(),
     pp: {chA: e.groups ? e.groups[0].map(ifTokLabel).join('+') : e.chA, chB: e.groups ? (e.groups[1][0] === '*' ? '*' : e.groups[1].map(ifTokLabel).join('+')) : e.chB === '*' ? '*' : e.chB, sym: sn || '', sym2: !!e.sym2},
-    crit: mapCrit(), colors, res: [...res.values()], contacts};
+    crit: mapCrit(), colors, res: [...res.values()], contacts, chains: [...whole.values()].filter(w => w.seg.length)};
 }
 // buried area per residue and nucleotide for a nucleic-acid or ligand figure (ShikaPlot's two-column view of nucleic
 // acids shows it, as the interface figure does); the stored data are left as they are
