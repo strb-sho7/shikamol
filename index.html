@@ -1254,6 +1254,7 @@ body.molonly #fullBtn{background:#5aa9ff33;border-color:#5aa9ff88}
   <div class="frow" title="ラベル・測定値・スケールバー・凡例の文字を、仕上がりの幅で印刷したときのポイント数にそろえます。「画面に合わせる」は画面で見ている大きさの比率のまま拡大します"><span class="fl">文字の大きさ<small>印刷したとき</small></span><select id="imgPt"><option value="0">画面に合わせる</option><option value="6">6 pt</option><option value="7">7 pt</option><option value="8">8 pt</option><option value="9">9 pt</option><option value="10">10 pt</option><option value="12">12 pt</option></select></div>
     <div class="small" id="imgInfo"></div>
     <div class="row"><button class="pri" id="snap">PNGを書き出す</button><label class="small"><input type="checkbox" id="transp"> 透過背景</label></div>
+    <div class="row"><button id="artBtn" title="今の構造を、この向きと Chain の色のまま ShikaArt の新しいタブで模式図（論文の最後の図やスライド向けのイラスト風の図）にします">ShikaArt で模式図にする</button></div>
     <div class="row"><button id="figInfoBtn" title="いま表示している図の作り方（構造・Chain の色・マップのレベル・なめらか・色の塗り方・視点・使ったソフト）を英語の文にまとめてコピーします。図の説明文（legend）や Methods の下書きに使えます">図の情報をコピー</button><label class="small" title="PNG を書き出すとき、同じ名前の .txt に図の情報も保存します"><input type="checkbox" id="figInfoSave"> PNG と一緒に .txt も保存</label></div>
     <textarea id="figInfoTxt" readonly style="display:none;width:100%;box-sizing:border-box;height:180px;font:11px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:4px"></textarea>
     <div class="small">図の情報と「⑤ 保存と共有」のセッション（.json）を一緒に残しておけば、同じ図をいつでも作り直せます。</div>
@@ -2029,7 +2030,9 @@ const EXACT = new Map(Object.entries({
   '画像の書き出し（論文用 PNG）': 'Image export (publication PNG)', '幅': 'Width', '解像度': 'Resolution', '幅の目安': 'Width presets', '仕上がりの幅': 'Printed width', 'よく使う幅': 'Common widths', '論文の図': 'figures in papers', '1段（片側の列）の幅': 'Single-column width', '1.5段の幅': '1.5-column width', '2段（ページ全体）の幅': 'Double-column (full page) width',
   '論文・ポスター・スライドに載せたときの図の横幅。解像度（dpi）と合わせて画像の画素数が決まります（例: 85 mm を 600 dpi で 2,008 px）': 'The width of the figure as printed in a paper, poster or slide. With the resolution (dpi) it sets the number of pixels (e.g. 85 mm at 600 dpi = 2,008 px)',
   '論文の図は、ページの片側の列（1段）か、ページ全体の幅（2段）に合わせることが多いです。正確な幅は投稿先の規定を確認してください': 'Figures in papers usually fit one column (single) or the full page width (double). Check the exact widths in the journal’s guidelines', '縦横比': 'Aspect ratio',
-  '画面と同じ': 'Same as window', 'PNGを書き出す': 'Export PNG', '1段 85 mm': '1 column 85 mm', '1.5段 114 mm': '1.5 columns 114 mm', '2段 174 mm': '2 columns 174 mm',
+  '画面と同じ': 'Same as window', 'PNGを書き出す': 'Export PNG', 'ShikaArt で模式図にする': 'Schematic in ShikaArt',
+  '今の構造を、この向きと Chain の色のまま ShikaArt の新しいタブで模式図（論文の最後の図やスライド向けのイラスト風の図）にします': 'Draws the active structure as a schematic (an illustration for a summary figure or a slide) in ShikaArt in a new tab, in this orientation and with these chain colours',
+  'ShikaArt を開けませんでした（ポップアップのブロック）': 'Could not open ShikaArt (pop-up blocked)', 'ShikaArt に渡しました': 'Sent to ShikaArt', 'ShikaArt から返事がありませんでした': 'ShikaArt did not answer', '1段 85 mm': '1 column 85 mm', '1.5段 114 mm': '1.5 columns 114 mm', '2段 174 mm': '2 columns 174 mm',
   'PNGに解像度（dpi）の情報を書き込むので、Illustrator・PowerPoint・Word に配置すると指定した大きさになります。': 'The resolution (dpi) is written into the PNG, so it has the chosen size when placed in Illustrator, PowerPoint or Word.', '縦横比を「画面と同じ」以外にすると、分子の画面に書き出す範囲の枠が出ます。枠の中がそのまま画像になります。': 'With an aspect ratio other than "Same as the window", a frame on the molecule window shows the part that is exported; the inside of the frame becomes the image.', 'MSAから計算…': 'Compute from MSA…', 'ConSurfの結果を読み込む…': 'Load ConSurf result…', '保存度で色分け': 'Colour by conservation',
   'このChainの保存度を消去': 'Clear this chain', 'まだ保存度のデータはありません。': 'No conservation data yet.', '使い方と計算方法': 'How to use / method',
   '可変': 'variable', '平均': 'average', '保存': 'conserved', 'データ不足': 'insufficient data', 'データなし': 'no data', '（タンパク質Chainなし）': '(no protein chain)',
@@ -19803,6 +19806,35 @@ segSync();
 document.addEventListener('change', e => { if (e.target && e.target.tagName === 'SELECT') segSync(); }, true);
 window.MV = {status, get focusShownIdx() { return focusShownIdx; }, mutAnalyse, mutResIndex, get structs() { return structs; }, get maps() { return maps; }, get chains() { return chains; }, get stage() { return stage; },
   chainReps, drawGroups, symCompAt: (a, pp) => symCompAt(a, pp), selectAtom: (a, m) => selectAtom(a, m || 'set'), measPick: (c, a) => measPick(c, a), get measures() { return measures; }, pxPerA: () => pxPerA(), activate: i => activate(i), fetchEntryInfo, applyPendingAbs, renderImgInfo, exportImage};
+/* ShikaArt (strb-sho7/shikaart, beside this page as ../shikaart/) draws a schematic of the active structure. It opens at
+   #shikamol-art, says when it is ready, and gets the structure (a PDB ID, the file, or else the coordinates as now), the
+   orientation (rows: screen right, up, towards the viewer, in the file's frame) and the chain colours. */
+async function artSend() {
+  stash();
+  const S = structs[active]; if (!S || !S.comp) return status('先に構造を読み込んでください', true);
+  const src = S.structSrc || {}, e = stage.viewer.rotationGroup.matrix.elements, ce = S.comp.matrix.elements;
+  const nrm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
+  // NGL's camera looks along +z, so screen right and towards the viewer are the rotation's first and third rows negated
+  const V = [0, 1, 2].map(i => nrm([e[i], e[4 + i], e[8 + i]]).map(x => i === 1 ? x : -x)), C = [0, 1, 2].map(i => nrm([ce[i], ce[4 + i], ce[8 + i]]));
+  const mul = (A, B) => A.map(r => [0, 1, 2].map(j => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+  const msg = {type: 'shikaart-load', name: S.name, chains: chains.map(c => ({id: c.name, col: c.color || '#c8c8c8', hide: c.visible === false || (c.type === 'none' && !c.surf)}))};
+  // a superposed structure was moved (current = X·file + t): ShikaArt reads the file, so the turn includes X
+  let R = mul(V, C);
+  if (src.type === 'pdb' && !src.asm) { msg.pdb = String(src.id).toUpperCase(); if (S.xf) R = mul(R, S.xf.R); }
+  else if (src.file instanceof Blob) { msg.file = src.file instanceof File ? src.file : new File([src.file], src.name || S.name + '.cif'); if (S.xf) R = mul(R, S.xf.R); }
+  else msg.file = new File([new NGL.PdbWriter(S.comp.structure).getData()], S.name.replace(/[^\w.-]+/g, '_') + '.pdb');
+  msg.R = R;
+  const w = window.open('../shikaart/#shikamol-art', '_blank');
+  if (!w) return status('ShikaArt を開けませんでした（ポップアップのブロック）', true);
+  const t = setTimeout(() => { removeEventListener('message', on); status('ShikaArt から返事がありませんでした', true); }, 30000);
+  function on(ev) {
+    if (ev.source !== w || ev.origin !== location.origin || ev.data !== 'shikaart-ready') return;
+    clearTimeout(t); removeEventListener('message', on);
+    w.postMessage(msg, location.origin); status('ShikaArt に渡しました');
+  }
+  addEventListener('message', on);
+}
+$('#artBtn').onclick = artSend;
 if (structTabOpener) {
   window.addEventListener('DOMContentLoaded', () => {
     function receiveStructure(event) {
