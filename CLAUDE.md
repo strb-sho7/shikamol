@@ -257,7 +257,7 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
     criterion `HBSET.cont` (`contCut()`, field `#ifCut`, default 4.0 Å), used by every analysis; ShikaPlot reads and sets
     it through localStorage `pdv_crit2` (a `storage` listener keeps open tabs in step).
     Every row of the table has the button: chain–chain rows (and symmetry copies, groups, "everything else") are sent by
-    `ppMapData(e)` as `kind: 'pp'` (two columns in ShikaPlot; residues with side, element, buried area; contacts with `twin`).
+    `ppMapData(e)` as `kind: 'pp'` (two columns in ShikaPlot; residues with side, element, buried area; contacts with `twin`; `chains`: each protein chain's modelled stretches and elements, gathered by `mapSS(res, sel, whole)`, for ShikaPlot's circle along the whole sequence).
     A structure file for ShikaPlot's 3D button arrives at `#shikaplot-open-structure` (`structTabOpener`).
 - **Devices.** `IOS` and the user-agent checks: tablets favour speed, and whole EM maps are for a PC only.
 
