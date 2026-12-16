@@ -160,6 +160,11 @@ grep -n "^/\* -\{3,\}\|^   [A-Z]" index.html
   - Measurement texts: `ovlSnapshot`.
   - `layoutBottom()` places the status line between the deer and the scale bar.
 - **Export.**
+  - ShikaArt (`#artBtn` in the img section, `artSend`): opens `../shikaart/#shikamol-art`, waits for `shikaart-ready`, posts
+    `{type: 'shikaart-load', pdb | file, name, R, chains: [{id, col, hide}]}`. `R` rows = screen right, up, towards the viewer in the
+    file's frame: `rotationGroup` rows with the first and third negated (NGL's camera looks along +z), times the component's matrix and,
+    for a superposed structure read from its source, `S.xf.R`; structures without a PDB ID or file (assemblies, AlphaFold) go as
+    `NGL.PdbWriter` output of the current coordinates.
   - PNG: `exportImage` (tiles through `makeImageSafe`: `imgSamples` gives 4 × 4 samples per pixel on any screen, fewer for
     very large images; `fineRibbons` builds ribbons finer for the export and puts them back; outlines take up to 32
     directions there (`uN`); then labels, measurements, the scale bar and the legend are drawn on a 2D canvas; `pngSetDpi`).
