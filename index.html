@@ -17021,11 +17021,22 @@ function legSanitize(o) {
   return L;
 }
 /* the chains shown now (visible structures, visible chains), in order, with their default and current names */
+/* The legend lists chains by chain ID (A … Z, a … z, then AA; numbers by value, after letters as the PDB hands out IDs), as ShikaPlot and
+   ShikaArt do: the file's order (NGL groups an mmCIF's chains by entity) read as random. Colours keep the file's order */
+function chainCmp(a, b) {
+  const t = s => String(s).match(/\d+|\D+/g) || [], x = t(a), y = t(b);
+  for (let i = 0; i < Math.min(x.length, y.length); i++) {
+    const p = x[i], q = y[i], dp = /^\d/.test(p), dq = /^\d/.test(q);
+    const c = dp && dq ? +p - +q : dp !== dq ? (dp ? 1 : -1) : p.length - q.length || (p < q ? -1 : p > q ? 1 : 0);
+    if (c) return c;
+  }
+  return x.length - y.length;
+}
 function legItems(all) {
   const out = [], vis = structs.filter(S => S.visible !== false), multi = vis.length > 1;
   structs.forEach((S, i) => {
     if (S.visible === false) return;
-    (i === active ? chains : S.chains || []).forEach(c => {
+    (i === active ? chains : S.chains || []).slice().sort((x, y) => chainCmp(x.name, y.name)).forEach(c => {
       if (c.visible === false || (c.type === 'none' && !c.surf)) return;
       const k = `${S.name}:${c.name}`, desc = displayAlias(S, 'chain', c.name) || legDesc(c);
       const def = (multi ? S.name + ' ' : '') + (desc ? `${desc} (${c.name})` : `Chain ${c.name}`);
